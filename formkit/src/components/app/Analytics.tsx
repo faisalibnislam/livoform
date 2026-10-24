@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Button, EmptyState, Input, Segmented, Select } from "@/components/ui";
+import { Button, EmptyState, Segmented, Select } from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
 import { useToast } from "@/components/ui/Toast";
 import { BarChart, StatCard, TickBars } from "./ds";
 import { downloadAnalytics, duration, signed, ymd } from "./analyticsExport";
@@ -188,21 +189,19 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
         />
         {range === "custom" && (
           <span className="fk-daterange">
-            <Input
-              type="date"
-              aria-label="From"
+            <DateField
+              inputProps={{ "aria-label": "From" }}
               value={custom.from}
               max={custom.to || ymd(today)}
-              onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
+              onChange={(from) => setCustom((c) => ({ ...c, from }))}
             />
             <span aria-hidden>–</span>
-            <Input
-              type="date"
-              aria-label="To"
+            <DateField
+              inputProps={{ "aria-label": "To" }}
               value={custom.to}
-              min={custom.from}
+              min={custom.from || undefined}
               max={ymd(today)}
-              onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
+              onChange={(to) => setCustom((c) => ({ ...c, to }))}
             />
           </span>
         )}

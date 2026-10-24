@@ -9,7 +9,6 @@ import {
   useId,
   useRef,
   useState,
-  useSyncExternalStore,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type InputHTMLAttributes,
@@ -17,7 +16,10 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
-import { createPortal } from "react-dom";
+import { Portal } from "./Portal";
+import { ColorPicker } from "./ColorPicker";
+import { useCoarsePointer } from "./useCoarsePointer";
+import { fontOf, skinStyle, type Skin } from "./popover";
 import { Check, ChevronDown, Pipette, X } from "lucide-react";
 
 /**
@@ -272,10 +274,17 @@ export type SelectOption = {
   group?: string;
   /** A small mark before the label: a logo, an avatar. */
   icon?: ReactNode;
+  /** Shown, with its note saying why, but cannot be picked (a full place). */
+  disabled?: boolean;
 };
 
 /** The widest a dropdown menu grows to fit its options, unless its trigger is wider. */
 const MENU_MAX = 380;
+
+/** How long typed letters keep adding to one search ("ger" finds Germany). */
+const TYPEAHEAD_MS = 600;
+/** Clock reads live out here, where they are not part of a render. */
+const clock = () => Date.now();
 
 /**
  * The app's own dropdown, never the operating system's.
@@ -283,6 +292,13 @@ const MENU_MAX = 380;
  * It measures on open and flips above - or right-aligns - when the menu would
  * leave the viewport, re-measuring on scroll and resize. Do not hardcode
  * `top: 100%` back into the menu.
+ *
+ * A select-only combobox: focus stays on the trigger, the arrows, Home, End
+ * and Page keys move through the options (stepping over disabled ones),
+ * typing jumps to the option that starts with the letters, and Enter, Space
+ * or a click picks. A published form passes its `skin` and the field's own
+ * names (`triggerProps`: id, aria-labelledby, aria-describedby, required,
+ * invalid), so its dropdown questions look and read like the rest of it.
  */
 export function Select({
   value,
@@ -295,12 +311,17 @@ export function Select({
   searchPlaceholder = "Search",
   optionStyle,
   onOpen,
+  triggerProps,
+  className,
+  style,
+  skin,
 }: {
   value: string | null;
   options: SelectOption[];
   onChange: (value: string) => void;
   placeholder?: string;
-  ariaLabel: string;
+  /** The name read out; leave it out only when `triggerProps` carries aria-labelledby. */
+  ariaLabel?: string;
   size?: "sm" | "md";
   /** A filter box at the top of the menu, for long lists. */
   searchable?: boolean;
@@ -308,17 +329,31 @@ export function Select({
   /** Per-option styling - a font list shows each name in its own face. */
   optionStyle?: (o: SelectOption) => CSSProperties | undefined;
   onOpen?: () => void;
+  /** Names and states for the trigger: id, aria-labelledby, aria-describedby, aria-required, aria-invalid. */
+  triggerProps?: Pick<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "id" | "aria-labelledby" | "aria-describedby" | "aria-required" | "aria-invalid" | "disabled"
+  >;
+  /** On the trigger, in place of the app's pill (a published form draws its own). */
+  className?: string;
+  style?: CSSProperties;
+  /** A published form's look for the menu. */
+  skin?: Skin;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const menu = useRef<HTMLDivElement | null>(null);
   const search = useRef<HTMLInputElement | null>(null);
+  const typed = useRef<{ text: string; at: number }>({ text: "", at: 0 });
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState<"below" | "above">("below");
   const [alignRight, setAlignRight] = useState(false);
   const [rect, setRect] = useState<{ top: number; bottom: number; left: number; right: number; width: number } | null>(null);
+  const [font, setFont] = useState<string | undefined>(undefined);
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(-1);
   const id = useId();
+  const optionId = (k: number) => `${id}-o${k}`;
 
   const q = query.trim().toLowerCase();
   const shown = q
@@ -343,6 +378,7 @@ export function Select({
       setRect({ top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width });
     };
     place();
+    if (skin) setFont(fontOf(trigger.current));
 
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
@@ -357,23 +393,66 @@ export function Select({
       window.removeEventListener("resize", place);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [open, options.length, searchable, wide, longest]);
+  }, [open, options.length, searchable, wide, longest, skin]);
 
   useEffect(() => {
     if (open && searchable) search.current?.focus();
   }, [open, searchable]);
 
+  // The option the keyboard is on stays in view.
+  useEffect(() => {
+    if (!open || cursor < 0) return;
+    document.getElementById(optionId(cursor))?.scrollIntoView({ block: "nearest" });
+    // optionId only depends on id, which never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, cursor]);
+
   const selected = options.find((o) => o.value === value) ?? null;
+  const usable = (k: number) => !!shown[k] && !shown[k]!.disabled;
+  /** The nearest option that can be picked, from k in a direction. */
+  const step = (from: number, dir: 1 | -1) => {
+    for (let k = from; k >= 0 && k < shown.length; k += dir) if (usable(k)) return k;
+    return -1;
+  };
 
   const toggle = (next: boolean) => {
     setOpen(next);
     setQuery("");
-    setCursor(next ? Math.max(0, options.findIndex((o) => o.value === value)) : -1);
-    if (next) onOpen?.();
+    if (next) {
+      const at = options.findIndex((o) => o.value === value);
+      setCursor(at >= 0 ? at : step(0, 1));
+      onOpen?.();
+    } else {
+      setCursor(-1);
+      // From the search box, focus goes back to the trigger rather than to <body>.
+      if (searchable && root.current && !root.current.contains(document.activeElement)) trigger.current?.focus();
+    }
   };
   const pick = (o: SelectOption) => {
+    if (o.disabled) return;
     onChange(o.value);
     toggle(false);
+    trigger.current?.focus();
+  };
+
+  /** Typing a letter or two jumps to the option that starts with them. */
+  const typeahead = (key: string) => {
+    const now = clock();
+    const text = (now - typed.current.at < TYPEAHEAD_MS ? typed.current.text : "") + key.toLowerCase();
+    typed.current = { text, at: now };
+    const from = open ? cursor : options.findIndex((o) => o.value === value);
+    // One letter pressed again moves on to the next option with it.
+    const repeat = text.length > 1 && [...text].every((c) => c === text[0]);
+    const needle = repeat ? text[0]! : text;
+    const start = repeat || text.length === 1 ? from + 1 : Math.max(0, from);
+    for (let i = 0; i < shown.length; i++) {
+      const k = (start + i) % shown.length;
+      if (usable(k) && shown[k]!.label.toLowerCase().startsWith(needle)) {
+        if (!open) toggle(true);
+        setCursor(k);
+        return;
+      }
+    }
   };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
@@ -382,48 +461,73 @@ export function Select({
       e.stopPropagation();
       e.nativeEvent.stopImmediatePropagation();
       toggle(false);
+      trigger.current?.focus();
       return;
     }
-    if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-      e.preventDefault();
-      toggle(true);
+    const inSearch = e.target === search.current;
+    if (!open) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle(true);
+      } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        typeahead(e.key);
+      }
       return;
     }
-    if (!open) return;
-    if (e.key === "ArrowDown") {
+    const last = shown.length - 1;
+    const moves: Record<string, () => number> = {
+      ArrowDown: () => step(cursor + 1, 1),
+      ArrowUp: () => step(cursor - 1, -1),
+      Home: () => step(0, 1),
+      End: () => step(last, -1),
+      PageDown: () => step(Math.min(last, cursor + 8), 1),
+      PageUp: () => step(Math.max(0, cursor - 8), -1),
+    };
+    if (inSearch && (e.key === "Home" || e.key === "End")) return;
+    if (moves[e.key]) {
       e.preventDefault();
-      setCursor((c) => Math.min(shown.length - 1, c + 1));
-    } else if (e.key === "ArrowUp") {
+      const k = moves[e.key]!();
+      if (k >= 0) setCursor(k);
+    } else if ((e.key === "Enter" || (e.key === " " && !inSearch && clock() - typed.current.at > TYPEAHEAD_MS)) && shown[cursor]) {
+      // Enter picks here; it does not also send the form the dropdown sits in.
       e.preventDefault();
-      setCursor((c) => Math.max(0, c - 1));
-    } else if (e.key === "Enter" && shown[cursor]) {
-      e.preventDefault();
+      e.stopPropagation();
       pick(shown[cursor]!);
+    } else if (e.key === "Tab") {
+      toggle(false);
+    } else if (!inSearch && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === " ") e.preventDefault();
+      typeahead(e.key);
     }
+    if (e.key !== " " && e.key.length !== 1) typed.current = { text: "", at: 0 };
   };
+
+  const listId = `${id}-list`;
+  const labelledBy = triggerProps?.["aria-labelledby"];
 
   return (
     <div className="ui-select" ref={root} onKeyDown={onKeyDown}>
       <button
+        ref={trigger}
         type="button"
-        className="ui-select-trigger"
+        role="combobox"
+        className={className ?? "ui-select-trigger"}
+        style={style}
         data-size={size}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={ariaLabel}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && !searchable && cursor >= 0 ? optionId(cursor) : undefined}
+        aria-label={labelledBy ? undefined : ariaLabel}
+        {...triggerProps}
         onClick={() => toggle(!open)}
       >
         {selected?.icon && <span className="ui-select-icon">{selected.icon}</span>}
         <span
-          style={{
-            flex: 1,
-            minWidth: 0,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            color: selected ? undefined : "var(--color-text-placeholder)",
-            ...(selected ? optionStyle?.(selected) : undefined),
-          }}
+          className="ui-select-value"
+          data-placeholder={selected ? undefined : "true"}
+          style={selected ? optionStyle?.(selected) : undefined}
         >
           {selected?.label ?? placeholder}
         </span>
@@ -431,12 +535,8 @@ export function Select({
           size={16}
           strokeWidth={1.8}
           aria-hidden
-          style={{
-            flex: "0 0 auto",
-            color: "var(--neutral-500)",
-            transition: "transform .2s ease",
-            transform: open ? "rotate(180deg)" : undefined,
-          }}
+          className="ui-select-chevron"
+          style={{ transform: open ? "rotate(180deg)" : undefined }}
         />
       </button>
 
@@ -449,7 +549,9 @@ export function Select({
           ref={menu}
           className="ui-select-menu"
           data-searchable={searchable ? "true" : undefined}
+          data-skin={skin ? "true" : undefined}
           style={{
+            ...skinStyle(skin, font),
             position: "fixed",
             top: placement === "below" ? rect.bottom + 6 : undefined,
             bottom: placement === "above" ? window.innerHeight - rect.top + 6 : undefined,
@@ -467,6 +569,11 @@ export function Select({
               <input
                 ref={search}
                 value={query}
+                role="combobox"
+                aria-expanded="true"
+                aria-controls={listId}
+                aria-activedescendant={cursor >= 0 ? optionId(cursor) : undefined}
+                aria-autocomplete="list"
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setCursor(0);
@@ -476,7 +583,13 @@ export function Select({
               />
             </div>
           )}
-          <div id={id} role="listbox" aria-label={ariaLabel} className="ui-select-list">
+          <div
+            id={listId}
+            role="listbox"
+            aria-label={labelledBy ? undefined : ariaLabel}
+            aria-labelledby={labelledBy}
+            className="ui-select-list"
+          >
             {shown.length === 0 && <div className="ui-select-empty">Nothing matches “{query}”.</div>}
             {shown.map((o, k) => (
               <Fragment key={o.value}>
@@ -485,13 +598,16 @@ export function Select({
                   {o.group}
                 </div>
               )}
-              <button
-                type="button"
+              <div
+                id={optionId(k)}
                 role="option"
                 aria-selected={o.value === value}
+                aria-disabled={o.disabled || undefined}
                 data-active={k === cursor ? "true" : undefined}
                 className="ui-select-option"
-                onMouseEnter={() => setCursor(k)}
+                onMouseEnter={() => !o.disabled && setCursor(k)}
+                // Focus stays on the trigger (or the search box) while choosing.
+                onPointerDown={(e) => e.preventDefault()}
                 onClick={() => pick(o)}
               >
                 {o.icon && <span className="ui-select-icon">{o.icon}</span>}
@@ -499,21 +615,10 @@ export function Select({
                   <span className="ui-select-label" title={o.label} style={optionStyle?.(o)}>
                     {o.label}
                   </span>
-                  {o.note && (
-                    <span
-                      style={{
-                        display: "block",
-                        marginTop: 2,
-                        fontSize: 12.5,
-                        color: "var(--color-text-tertiary)",
-                      }}
-                    >
-                      {o.note}
-                    </span>
-                  )}
+                  {o.note && <span className="ui-select-note">{o.note}</span>}
                 </span>
                 {o.value === value && <Check size={15} strokeWidth={2} aria-hidden style={{ flex: "0 0 auto" }} />}
-              </button>
+              </div>
               </Fragment>
             ))}
           </div>
@@ -538,9 +643,9 @@ function isLight(hex: string) {
 }
 
 /**
- * A colour: a row of swatches, the system picker behind an eyedropper, and a
- * hex field that only commits six valid digits - anything else says so in
- * red and changes nothing.
+ * A colour: a row of swatches, Formkit's own picker behind an eyedropper (the
+ * phone's own on a touch screen), and a hex field that only commits six
+ * valid digits - anything else says so in red and changes nothing.
  */
 export function ColorField({
   value,
@@ -554,6 +659,9 @@ export function ColorField({
   label: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const eyedropper = useRef<HTMLButtonElement | null>(null);
+  const coarse = useCoarsePointer();
   const clean = (v: string) => v.replace("#", "").trim().slice(0, 6);
   const shown = draft ?? clean(value);
   const invalid = draft !== null && draft.length > 0 && !HEX.test(draft);
@@ -561,6 +669,14 @@ export function ColorField({
     const c = clean(hex);
     if (HEX.test(c)) onChange(`#${c.toLowerCase()}`);
   };
+  const pipette = (
+    <Pipette
+      size={16}
+      strokeWidth={1.8}
+      aria-hidden
+      style={{ color: isLight(value) ? "var(--neutral-900)" : "var(--neutral-0)", opacity: 0.8 }}
+    />
+  );
 
   return (
     <div className="ui-color">
@@ -582,23 +698,50 @@ export function ColorField({
         ))}
       </div>
       <div className="ui-color-row">
-        <label className="ui-color-native" style={{ background: value }} title="Pick any colour">
-          <input
-            type="color"
-            value={HEX.test(clean(value)) ? `#${clean(value)}` : "#000000"}
+        {coarse ? (
+          <label className="ui-color-native" style={{ background: value }} title="Pick any colour">
+            <input
+              type="color"
+              value={HEX.test(clean(value)) ? `#${clean(value)}` : "#000000"}
+              aria-label={`${label}: pick any colour`}
+              onChange={(e) => {
+                setDraft(null);
+                commit(e.target.value);
+              }}
+            />
+            {pipette}
+          </label>
+        ) : (
+          <button
+            ref={eyedropper}
+            type="button"
+            className="ui-color-native"
+            style={{ background: value }}
+            title="Pick any colour"
             aria-label={`${label}: pick any colour`}
-            onChange={(e) => {
+            aria-haspopup="dialog"
+            aria-expanded={picking}
+            onClick={() => setPicking((p) => !p)}
+          >
+            {pipette}
+          </button>
+        )}
+        {picking && !coarse && (
+          <ColorPicker
+            value={HEX.test(clean(value)) ? `#${clean(value)}` : "#000000"}
+            presets={presets}
+            label={label}
+            anchor={eyedropper}
+            onChange={(hex) => {
               setDraft(null);
-              commit(e.target.value);
+              commit(hex);
+            }}
+            onClose={(refocus) => {
+              setPicking(false);
+              if (refocus) eyedropper.current?.focus();
             }}
           />
-          <Pipette
-            size={16}
-            strokeWidth={1.8}
-            aria-hidden
-            style={{ color: isLight(value) ? "var(--neutral-900)" : "var(--neutral-0)", opacity: 0.8 }}
-          />
-        </label>
+        )}
         <span className="ui-color-hex" data-invalid={invalid ? "true" : undefined}>
           <span style={{ color: "var(--color-text-tertiary)" }}>#</span>
           <input
@@ -732,22 +875,7 @@ export function Segmented<T extends string>({
 
 /* ---------- overlays ---------- */
 
-/**
- * Every overlay renders at the end of <body>. Rendered where it is declared, a
- * fixed overlay is trapped in whatever stacking context its ancestors make,
- * and the sticky dock paints over it however high its own z-index is.
- */
-const noSubscription = () => () => {};
-
-/**
- * Renders into <body>. The server has no <body> to portal into, so while the
- * page hydrates this renders nothing, as the server did, and the portal
- * appears straight after; mounted any later (a click), it appears at once.
- */
-export function Portal({ children }: { children: ReactNode }) {
-  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
-  return ready ? createPortal(children, document.body) : null;
-}
+export { Portal };
 
 export function Modal({
   title,

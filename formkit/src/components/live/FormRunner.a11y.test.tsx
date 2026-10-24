@@ -28,6 +28,9 @@ const form = {
     { _id: "g", kind: "field", type: "signature", title: "Sign the agreement", required: true },
     { _id: "x", kind: "field", type: "matrix", title: "Rate us", rows: ["Speed", "Price"], options: ["Poor", "Good"] },
     { _id: "k", kind: "field", type: "ranking", title: "Order these", options: ["A", "B"] },
+    { _id: "dt", kind: "field", type: "date", title: "When", required: true },
+    { _id: "tm", kind: "field", type: "time", title: "What time" },
+    { _id: "nb", kind: "field", type: "number", title: "How many" },
   ],
 } as unknown as OpenForm;
 
@@ -87,5 +90,24 @@ describe("the live form, for assistive technology", () => {
     expect(grid).toContain('aria-label="Rate us: Speed"');
     expect(grid.match(/tabindex="0"/g)?.length).toBe(2);
     expect(html).toContain('aria-label="Move B up"');
+  });
+
+  test("dates, times, numbers and dropdowns are Formkit's own controls, named by the question", () => {
+    // On the server (and on a desktop) never the system's pickers or spinners.
+    expect(html).not.toMatch(/type="(date|time|number)"/);
+    expect(html).not.toContain("<select");
+    const date = tag(/<input[^>]*id="q-dt-input"[^>]*>/);
+    expect(date).toContain('aria-labelledby="q-dt-title"');
+    expect(date).toContain('aria-required="true"');
+    expect(date).toContain('placeholder="MM/DD/YYYY"');
+    expect(html).toContain('aria-label="Choose a date"');
+    const time = tag(/<input[^>]*id="q-tm-input"[^>]*>/);
+    expect(time).toContain('role="combobox"');
+    expect(time).toContain('aria-labelledby="q-tm-title"');
+    expect(tag(/<input[^>]*id="q-nb-input"[^>]*>/)).toContain('inputMode="decimal"');
+    const dropdown = tag(/<button[^>]*id="q-d-input"[^>]*>/);
+    expect(dropdown).toContain('role="combobox"');
+    expect(dropdown).toContain('aria-labelledby="q-d-title"');
+    expect(dropdown).toContain('aria-haspopup="listbox"');
   });
 });

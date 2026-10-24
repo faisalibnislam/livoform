@@ -5,6 +5,9 @@ import { Clock, Globe } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Switch } from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
+import { NumberInput } from "@/components/ui/NumberField";
+import { TimeField } from "@/components/ui/TimeField";
 import { epochToZoned, formatIn, untilLabel, zoneLabel, zonedToEpoch } from "../time";
 import { tracked } from "./saveStatus";
 
@@ -70,30 +73,30 @@ export function OpeningRule({ formId, opensAt, zone }: { formId: Id<"forms">; op
       {wall && (
         <>
           <div className="fk-closing-when">
-            <label>
+            <div>
               <span>Date</span>
-              <input
-                type="date"
+              <DateField
+                className="fk-closing-field"
                 value={wall.date}
-                aria-label="Opening date"
-                onChange={(e) => {
-                  const next = zonedToEpoch(e.target.value, wall.time, zone);
+                inputProps={{ "aria-label": "Opening date" }}
+                onChange={(date) => {
+                  const next = date ? zonedToEpoch(date, wall.time, zone) : null;
                   if (next) void save(next);
                 }}
               />
-            </label>
-            <label>
+            </div>
+            <div>
               <span>Time</span>
-              <input
-                type="time"
+              <TimeField
+                className="fk-closing-field"
                 value={wall.time}
-                aria-label="Opening time"
-                onChange={(e) => {
-                  const next = zonedToEpoch(wall.date, e.target.value || "09:00", zone);
+                inputProps={{ "aria-label": "Opening time" }}
+                onChange={(time) => {
+                  const next = zonedToEpoch(wall.date, time || "09:00", zone);
                   if (next) void save(next);
                 }}
               />
-            </label>
+            </div>
             <div style={{ flex: 1, minWidth: 180 }}>
               <span>Time zone</span>
               <div className="fk-closing-zone" title={zone}>
@@ -150,30 +153,30 @@ export function ClosingRules({
       {wall && (
         <>
           <div className="fk-closing-when">
-            <label>
+            <div>
               <span>Date</span>
-              <input
-                type="date"
+              <DateField
+                className="fk-closing-field"
                 value={wall.date}
-                aria-label="Closing date"
-                onChange={(e) => {
-                  const next = zonedToEpoch(e.target.value, wall.time, zone);
+                inputProps={{ "aria-label": "Closing date" }}
+                onChange={(date) => {
+                  const next = date ? zonedToEpoch(date, wall.time, zone) : null;
                   if (next) void save({ closeAt: next });
                 }}
               />
-            </label>
-            <label>
+            </div>
+            <div>
               <span>Time</span>
-              <input
-                type="time"
+              <TimeField
+                className="fk-closing-field"
                 value={wall.time}
-                aria-label="Closing time"
-                onChange={(e) => {
-                  const next = zonedToEpoch(wall.date, e.target.value || "23:59", zone);
+                inputProps={{ "aria-label": "Closing time" }}
+                onChange={(time) => {
+                  const next = zonedToEpoch(wall.date, time || "23:59", zone);
                   if (next) void save({ closeAt: next });
                 }}
               />
-            </label>
+            </div>
             <div style={{ flex: 1, minWidth: 180 }}>
               <span>Time zone</span>
               <div className="fk-closing-zone" title={zone}>
@@ -208,8 +211,7 @@ export function ClosingRules({
         <div className="fk-closing-when" style={{ paddingBottom: 18 }}>
           <label>
             <span>Maximum responses</span>
-            <input
-              type="number"
+            <NumberInput
               min={1}
               value={limit}
               aria-label="Maximum responses"

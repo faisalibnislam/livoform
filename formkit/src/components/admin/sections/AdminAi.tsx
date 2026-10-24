@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "convex/react";
 import { Search } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { Badge, Button, EmptyState, Field, Input, PillTabs, ProgressBar } from "@/components/ui";
+import { NumberField } from "@/components/ui/NumberField";
 import { StatCard } from "@/components/app/ds";
 import { useToast } from "@/components/ui/Toast";
 
@@ -80,8 +81,7 @@ export function AdminAi() {
             help="For Free accounts without a limit of their own (Pro gets 50, Business 200). Apply to all also clears every personal limit."
           >
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <Input
-                type="number"
+              <NumberField
                 min={0}
                 value={typed}
                 onChange={(e) => setDraftDefault(e.target.value)}

@@ -29,7 +29,10 @@ test("a form offered in Spanish speaks Spanish for ?lang=es", async ({ page }) =
   await expect(page.getByText("Empecemos tu proyecto")).toBeVisible();
   await expect(page.getByRole("button", { name: "Siguiente" })).toBeVisible();
   await expect(page.getByText("Página 1 de 2")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Idioma" })).toHaveValue("es");
-  await page.getByRole("combobox", { name: "Idioma" }).selectOption("en");
+  // The switcher is the form's own listbox, not the system's.
+  const language = page.getByRole("combobox", { name: "Idioma" });
+  await expect(language).toHaveText("Español");
+  await language.click();
+  await page.getByRole("option", { name: "English" }).click();
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
 });

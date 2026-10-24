@@ -610,13 +610,14 @@ function Responses({
               </span>
               <span className="fk-section-spacer" />
               {manage && (
-                <select
+                <Select
+                  size="sm"
                   className="fk-bulk-btn"
-                  aria-label="Set the status of the selected responses"
-                  value=""
-                  onChange={async (e) => {
-                    const to = e.target.value;
-                    if (!to) return;
+                  ariaLabel="Set the status of the selected responses"
+                  placeholder="Set status…"
+                  value={null}
+                  options={(statusList?.statuses ?? []).map((s) => ({ value: s.key, label: s.label }))}
+                  onChange={async (to) => {
                     try {
                       await setStatus({ ids: selected, status: to });
                       toast(`Marked ${statusList?.statuses.find((s) => s.key === to)?.label ?? to}`, {
@@ -627,14 +628,7 @@ function Responses({
                       toast(errorText(err, "That did not change."));
                     }
                   }}
-                >
-                  <option value="">Set status…</option>
-                  {(statusList?.statuses ?? []).map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
+                />
               )}
               <button
                 type="button"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { SignaturePad } from "./SignaturePad";
 import { MatrixControl, RankingControl } from "./GridControls";
 import { LANG_NAMES, LangContext, RTL, isLang, localize, pickLang, tr, useT, type Lang, type Translation } from "./i18n";
@@ -26,6 +26,13 @@ import { ruleProblem } from "../../../convex/model/validate";
 import { videoEmbed } from "../../../convex/model/video";
 import { LogoLockup } from "./LogoLockup";
 import { Logo } from "@/components/brand/Logo";
+import { Select } from "@/components/ui";
+import { DateField, type DateWords } from "@/components/ui/DateField";
+import { TimeField, type TimeWords } from "@/components/ui/TimeField";
+import { NumberInput } from "@/components/ui/NumberField";
+import { useBrowserLanguages, useCoarsePointer } from "@/components/ui/useCoarsePointer";
+import type { Skin } from "@/components/ui/popover";
+import { localeForLang } from "@/lib/dateFormat";
 
 /**
  * The form, as somebody answering it sees it - on the public link, and in the
@@ -245,21 +252,46 @@ export function FormRunner(props: RunnerProps) {
   return (
     <LangContext.Provider value={lang}>
       <div dir={RTL.has(lang) ? "rtl" : undefined} lang={lang}>
-        {offered.length > 1 && (
-          <label className="fk-live-lang">
-            <span className="sr-only">{tr(lang, "language")}</span>
-            <select value={lang} onChange={(e) => setChosen(e.target.value as Lang)}>
-              {offered.map((l) => (
-                <option key={l} value={l}>
-                  {LANG_NAMES[l]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        {offered.length > 1 && <LangSwitch lang={lang} offered={offered} onChange={setChosen} theme={props.data.theme} />}
         <FormRunnerInner {...props} data={data} />
       </div>
     </LangContext.Provider>
+  );
+}
+
+/**
+ * The language switcher, top right: the form's own dropdown with a mouse, the
+ * phone's own list on a touch screen.
+ */
+function LangSwitch({ lang, offered, onChange, theme }: { lang: Lang; offered: Lang[]; onChange: (l: Lang) => void; theme: unknown }) {
+  const coarse = useCoarsePointer();
+  const t = themeOf(theme);
+  if (coarse) {
+    return (
+      <label className="fk-live-lang">
+        <span className="sr-only">{tr(lang, "language")}</span>
+        <select value={lang} onChange={(e) => onChange(e.target.value as Lang)}>
+          {offered.map((l) => (
+            <option key={l} value={l}>
+              {LANG_NAMES[l]}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+  return (
+    <div className="fk-live-lang">
+      <Select
+        size="sm"
+        className="fk-live-lang-btn"
+        ariaLabel={tr(lang, "language")}
+        value={lang}
+        options={offered.map((l) => ({ value: l, label: LANG_NAMES[l] }))}
+        onChange={(l) => onChange(l as Lang)}
+        skin={{ bg: "#ffffff", ink: "#21282e", accent: t.primary, accentInk: buttonInk(t.primary), radius: 12 }}
+      />
+    </div>
   );
 }
 
@@ -1111,13 +1143,12 @@ function FormRunnerInner({
         {tx("atLeast", { amount: money(choose.minimum, data.payment!.currency) })}
       </div>
       <div className="fk-live-q-control">
-        <input
+        <NumberInput
           id="fk-pay-amount"
           className="fk-live-input"
-          type="number"
-          inputMode="decimal"
+          decimal
           min={choose.minimum}
-          step="0.01"
+          step={0.01}
           value={chosen}
           onChange={(e) => setChosen(e.target.value)}
           style={{ maxWidth: 220 }}
@@ -1434,6 +1465,13 @@ function Control({
   const radius = Math.min(theme.radius, 24);
   // "Other" was picked but nothing typed yet (an empty answer is no answer).
   const [otherOpen, setOtherOpen] = useState(false);
+  // A file is being dragged over the drop zone.
+  const [dragging, setDragging] = useState(false);
+  // Dates and times are written the way the form's language does, in the
+  // visitor's own region when their browser speaks it (en-GB, not en-US).
+  const lang = useContext(LangContext);
+  const locale = localeForLang(lang, useBrowserLanguages());
+  const coarse = useCoarsePointer();
   // What every native control carries: its name (the question), its help and
   // error text, and whether it is required or wrong.
   const native = {
@@ -1443,15 +1481,10 @@ function Control({
     "aria-required": a11y.required || undefined,
     "aria-invalid": a11y.invalid || undefined,
   };
-  // The question's own limits, given to the browser too, so the right
-  // keyboard and pickers show; the form still checks them in words.
+  // The question's own limits, given to the browser too (a number's and a
+  // date's go to their own controls); the form still checks them in words.
   const r = block.validation ?? {};
-  const limits =
-    block.type === "number"
-      ? { min: r.min, max: r.max }
-      : block.type === "date"
-        ? { min: r.minDate, max: r.maxDate }
-        : { maxLength: r.maxLength, minLength: r.minLength };
+  const limits = { maxLength: r.maxLength, minLength: r.minLength };
   const group = {
     id: a11y.id,
     "aria-labelledby": a11y.labelledBy,
@@ -1481,6 +1514,27 @@ function Control({
     outline: "none",
     boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)",
   };
+  // The box, for a control that holds an input and a button side by side.
+  const row: React.CSSProperties = { ...box, display: "flex", alignItems: "center", gap: 8 };
+  // The pickers and the dropdown's list, painted in the form's own colours.
+  const skin: Skin = {
+    bg: theme.surface && theme.surface !== theme.bg ? theme.surface : theme.bg,
+    ink: theme.text,
+    accent: theme.primary,
+    accentInk: buttonInk(theme.primary),
+    radius,
+  };
+  const dateWords: DateWords = {
+    open: tx("chooseDate"),
+    prev: tx("prevMonth"),
+    next: tx("nextMonth"),
+    month: tx("month"),
+    year: tx("year"),
+    today: tx("today"),
+    clear: tx("clear"),
+    invalid: tx("badDate", { example: "{example}" }),
+  };
+  const timeWords: TimeWords = { list: tx("times"), invalid: tx("badTime", { example: "{example}" }) };
 
   switch (block.type) {
     case "address":
@@ -1673,21 +1727,89 @@ function Control({
         />
       );
 
-    case "dropdown":
+    case "dropdown": {
+      const choices = offered.map(({ o, left }) => ({
+        value: o,
+        label: optionLabel(o),
+        note: placeNote(left) ?? undefined,
+        disabled: left !== null && left <= 0,
+      }));
+      if (coarse) {
+        // A finger: the phone's own list.
+        return (
+          <select
+            style={box}
+            value={value?.value ?? ""}
+            {...native}
+            onChange={(e) => onChange({ value: e.target.value })}
+          >
+            <option value="">{tx("chooseOne")}</option>
+            {choices.map((c) => (
+              <option key={c.value} value={c.value} disabled={c.disabled}>
+                {c.note ? `${c.label} (${c.note})` : c.label}
+              </option>
+            ))}
+          </select>
+        );
+      }
       return (
-        <select
-          style={box}
+        <Select
+          className="fk-live-select"
+          style={row}
+          value={value?.value || null}
+          options={choices}
+          placeholder={tx("chooseOne")}
+          triggerProps={native}
+          skin={skin}
+          onChange={(v) => onChange({ value: v })}
+        />
+      );
+    }
+
+    case "date":
+      return (
+        <DateField
+          className="fk-live-field"
+          style={row}
           value={value?.value ?? ""}
+          min={r.minDate}
+          max={r.maxDate}
+          locale={locale}
+          words={dateWords}
+          commit="input"
+          inputProps={native}
+          skin={skin}
+          onChange={(iso) => onChange({ value: iso })}
+        />
+      );
+
+    case "time":
+      return (
+        <TimeField
+          className="fk-live-field"
+          style={row}
+          value={value?.value ?? ""}
+          locale={locale}
+          words={timeWords}
+          commit="input"
+          inputProps={native}
+          skin={skin}
+          onChange={(hhmm) => onChange({ value: hhmm })}
+        />
+      );
+
+    case "number":
+      return (
+        <NumberInput
+          style={box}
+          decimal
+          placeholder={block.placeholder ?? ""}
+          value={value?.value ?? ""}
+          min={r.min}
+          max={r.max}
           {...native}
           onChange={(e) => onChange({ value: e.target.value })}
-        >
-          <option value="">{tx("chooseOne")}</option>
-          {offered.map(({ o, left }) => (
-            <option key={o} value={o} disabled={left !== null && left <= 0}>
-              {placeNote(left) ? `${optionLabel(o)} (${placeNote(left)})` : optionLabel(o)}
-            </option>
-          ))}
-        </select>
+        />
       );
 
     case "rating": {
@@ -1754,9 +1876,12 @@ function Control({
     }
 
     case "file":
+      // A file dropped on the box goes the same way as one picked (onFile
+      // checks its size and type).
       return (
         <label
           className="fk-live-file"
+          data-drag={dragging ? "true" : undefined}
           style={{
             ...box,
             display: "flex",
@@ -1764,13 +1889,37 @@ function Control({
             gap: 10,
             cursor: "pointer",
           }}
+          onDragEnter={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return;
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "copy";
+            if (!dragging) setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            // Moving onto something inside the box is not leaving it.
+            if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return;
+            setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) onFile(file);
+          }}
         >
           <Paperclip size={16} strokeWidth={1.8} aria-hidden />
           <span style={{ flex: 1, minWidth: 0 }}>
-            {value?.fileName ??
-              (block.accept?.length
-                ? tx("chooseTypedFile", { types: block.accept.join(" "), mb: capMb })
-                : tx("chooseFile", { mb: capMb }))}
+            {dragging
+              ? tx("dropFile")
+              : (value?.fileName ??
+                (block.accept?.length
+                  ? tx("chooseTypedFile", { types: block.accept.join(" "), mb: capMb })
+                  : tx("chooseFile", { mb: capMb })))}
           </span>
           <input
             type="file"
@@ -1822,17 +1971,11 @@ function Control({
           type={
             block.type === "email"
               ? "email"
-              : block.type === "number"
-                ? "number"
-                : block.type === "date"
-                  ? "date"
-                  : block.type === "time"
-                    ? "time"
-                    : block.type === "phone"
-                      ? "tel"
-                      : block.type === "url"
-                        ? "url"
-                        : "text"
+              : block.type === "phone"
+                ? "tel"
+                : block.type === "url"
+                  ? "url"
+                  : "text"
           }
           autoComplete={
             block.type === "name"

@@ -8,6 +8,7 @@ import {
   type InputHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { NumberField } from "@/components/ui/NumberField";
 
 /**
  * Text that is typed here and saved to Convex.
@@ -117,18 +118,82 @@ export function DraftTextarea({
   );
 }
 
+/**
+ * A number typed here and saved: a plain box without the browser's spinner,
+ * with − and + beside it when `stepper` is set.
+ */
+function DraftNumber({
+  value,
+  onCommit,
+  size,
+  wrapStyle,
+  ...rest
+}: Common &
+  Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size" | "type" | "min" | "max" | "step"> & {
+    size: "sm" | "md";
+    wrapStyle?: React.CSSProperties;
+    min?: number;
+    max?: number;
+    step?: number;
+    stepper?: boolean;
+    decimal?: boolean;
+  }) {
+  const d = useDraft(value, onCommit);
+  return (
+    <NumberField
+      {...rest}
+      inputSize={size}
+      wrapStyle={wrapStyle}
+      value={d.value}
+      onChange={(e) => d.onChange(e.target.value)}
+      onFocus={(e) => {
+        d.onFocus();
+        rest.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        d.onBlur();
+        rest.onBlur?.(e);
+      }}
+    />
+  );
+}
+
 /** A `DraftInput` in the design system's pill. */
 export function DraftPill({
   size = "sm",
   icon,
   wrapStyle,
+  numeric,
+  stepper,
+  decimal,
   ...rest
 }: Common &
   Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size"> & {
     size?: "sm" | "md";
     icon?: React.ReactNode;
     wrapStyle?: React.CSSProperties;
+    /** A number: a plain box without the browser's spinner (NumberField). */
+    numeric?: boolean;
+    /** With numeric: − and + buttons, for small counts. */
+    stepper?: boolean;
+    /** With numeric: takes a decimal point. */
+    decimal?: boolean;
   }) {
+  if (numeric) {
+    const { min, max, step, ...input } = rest;
+    return (
+      <DraftNumber
+        {...input}
+        size={size}
+        wrapStyle={wrapStyle}
+        stepper={stepper}
+        decimal={decimal}
+        min={min === undefined ? undefined : Number(min)}
+        max={max === undefined ? undefined : Number(max)}
+        step={step === undefined ? undefined : Number(step)}
+      />
+    );
+  }
   return (
     <span className="ui-input-wrap" data-size={size} style={wrapStyle}>
       {icon}

@@ -6,7 +6,7 @@ import { AlertTriangle, Check, CheckCircle2, ChevronDown, Copy, ExternalLink, Lo
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import type { FunctionReturnType } from "convex/server";
-import { Button } from "@/components/ui";
+import { Button, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { errorText } from "./bits";
 
@@ -331,17 +331,18 @@ export function DomainSetup({
             )}
 
             <div className="fk-dsetup-provider">
-              <label htmlFor={`prov-${domainId}`}>Steps for</label>
+              <span id={`prov-${domainId}`}>Steps for</span>
               <span className="fk-dsetup-select">
-                <select id={`prov-${domainId}`} value={provider.id} onChange={(e) => setPick(e.target.value)}>
-                  {PROVIDERS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                      {dns?.provider?.id === p.id ? " (your DNS)" : ""}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={15} strokeWidth={1.8} aria-hidden />
+                <Select
+                  size="sm"
+                  value={provider.id}
+                  triggerProps={{ "aria-labelledby": `prov-${domainId}` }}
+                  options={PROVIDERS.map((p) => ({
+                    value: p.id,
+                    label: dns?.provider?.id === p.id ? `${p.name} (your DNS)` : p.name,
+                  }))}
+                  onChange={setPick}
+                />
               </span>
             </div>
             {main && (

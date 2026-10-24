@@ -7,6 +7,8 @@ import { GraduationCap, Send } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, Field, Segmented, Switch } from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
+import { TimeField } from "@/components/ui/TimeField";
 import { useToast } from "@/components/ui/Toast";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
@@ -35,12 +37,47 @@ type Settings = {
   releaseAt?: number;
 };
 
-const toLocalInput = (at?: number) => {
-  if (!at) return "";
+/** A moment as its date and time on this computer's clock: ["2026-10-24", "14:30"]. */
+const toLocalParts = (at?: number): [string, string] => {
+  if (!at) return ["", ""];
   const d = new Date(at);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return [`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`];
 };
+
+/**
+ * When held results are released: a date and a time side by side, in this
+ * computer's time zone. A date alone releases them at 9:00; clearing the date
+ * clears the time.
+ */
+function ReleaseAt({ at, onChange }: { at?: number; onChange: (at: number | undefined) => void }) {
+  const [date, time] = toLocalParts(at);
+  const [pending, setPending] = useState<string | null>(null);
+  const send = (d: string, t: string) => {
+    const next = d ? new Date(`${d}T${t || "09:00"}`).getTime() : undefined;
+    if (next !== at) onChange(next);
+  };
+  return (
+    <span style={{ display: "flex", gap: 8, width: 300 }}>
+      <span style={{ flex: 1.3, minWidth: 0 }}>
+        <DateField
+          size="sm"
+          value={date}
+          inputProps={{ "aria-label": "Release them on" }}
+          onChange={(d) => send(d, time || pending || "")}
+        />
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <TimeField
+          size="sm"
+          value={time || pending || ""}
+          inputProps={{ "aria-label": "Release them at" }}
+          onChange={(t) => (date ? send(date, t) : setPending(t))}
+        />
+      </span>
+    </span>
+  );
+}
 
 export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form }) {
   const toast = useToast();
@@ -178,17 +215,7 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
                 <div style={{ fontSize: 14 }}>Release them at</div>
                 <div className="fk-proprow-hint">Optional. Or release them yourself below.</div>
               </div>
-              <span className="ui-input-wrap" data-size="sm" style={{ width: 230 }}>
-                <input
-                  type="datetime-local"
-                  aria-label="Release them at"
-                  defaultValue={toLocalInput(stored.releaseAt)}
-                  onBlur={(e) => {
-                    const at = e.target.value ? new Date(e.target.value).getTime() : undefined;
-                    if (at !== stored.releaseAt) void put({ releaseAt: at });
-                  }}
-                />
-              </span>
+              <ReleaseAt at={stored.releaseAt} onChange={(releaseAt) => void put({ releaseAt })} />
             </div>
           )}
           {toggle("Show the right answers", "Their results list every question, what they answered and the right answer.", "showAnswers")}
