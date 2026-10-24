@@ -112,6 +112,11 @@ export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) 
   if (authPage && authed) {
     return nextjsMiddlewareRedirect(request, "/app");
   }
+}, {
+  // Convex Auth treats any ?code= as its own sign-in code. Google, Notion,
+  // Airtable and HubSpot send their codes to /integrations/callback/, and
+  // trying those as a sign-in fails and signs the person out.
+  shouldHandleCode: (request) => !request.nextUrl.pathname.startsWith("/integrations/"),
 });
 
 export default proxy;
