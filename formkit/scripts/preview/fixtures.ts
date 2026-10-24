@@ -933,6 +933,26 @@ export const QUERIES: Record<string, unknown> = {
         ],
       };
     }
+    if (flag("fk_fields")) {
+      // ?fk_fields=1: a date (only in 2026), a time, a dropdown with a full
+      // place, a number and a file upload, on one page; ?fk_dark=1 paints it
+      // with the dark Midnight theme. For the custom-controls e2e tests.
+      const field = (b: Record<string, unknown>) => ({ ...RUNNER.blocks[0]!, help: null, required: false, options: null, ...b });
+      return {
+        ...RUNNER,
+        welcome: null,
+        theme: flag("fk_dark")
+          ? { preset: "midnight", bg: "#21282E", surface: "#2b333a", text: "#ffffff", primary: "#a3c8e7", radius: 24 }
+          : { preset: "sky", bg: "#d8e9f7", surface: "#ffffff", text: "#21282E", primary: "#2e78bb", radius: 28 },
+        blocks: [
+          field({ _id: "fd", type: "date", title: "When is the event?", validation: { minDate: "2026-01-01", maxDate: "2026-12-31" } }),
+          field({ _id: "ft", type: "time", title: "What time should we arrive?" }),
+          field({ _id: "fs", type: "dropdown", title: "Which workshop?", required: true, options: ["Pottery", "Printmaking", "Weaving", "Woodwork"], left: [4, 0, null, 1] }),
+          field({ _id: "fn", type: "number", title: "How many people are coming?", validation: { min: 1, max: 12 } }),
+          field({ _id: "ff", type: "file", title: "Anything we should see?" }),
+        ],
+      };
+    }
     if (flag("fk_lang")) {
       // Offered in Spanish as well: ?lang=es, or a Spanish browser, gets it.
       return {

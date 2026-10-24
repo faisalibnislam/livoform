@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
-import { Badge, Button, Field, Input, Switch } from "@/components/ui";
+import { Badge, Button, Field, Switch } from "@/components/ui";
+import { NumberField } from "@/components/ui/NumberField";
 import { useToast } from "@/components/ui/Toast";
 
 /**
@@ -69,7 +70,7 @@ function FlagPanel({ flag }: { flag: Flag }) {
       {flag.enabled && (
         <div style={{ display: "flex", alignItems: "flex-end", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
           <Field label="Rollout" help="The share of accounts that get it. The same accounts stay in as it rises.">
-            <Input type="number" min={0} max={100} value={typed} onChange={(e) => setRollout(e.target.value)} wrapStyle={{ width: 110 }} />
+            <NumberField min={0} max={100} value={typed} onChange={(e) => setRollout(e.target.value)} wrapStyle={{ width: 110 }} />
           </Field>
           <Button
             size="sm"

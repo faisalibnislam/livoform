@@ -4,6 +4,8 @@ import { createContext, useContext, useRef, useState, type ReactNode } from "rea
 import { ArrowLeft, ArrowRight, Check, Eye, Mic, RotateCcw, Star, Upload } from "lucide-react";
 import { THEME_PRESETS } from "../../../convex/model/themePresets";
 import type { PreviewQuestion, TemplatePreview } from "@/content/templatePreview";
+import { Select } from "@/components/ui";
+import { DateField } from "@/components/ui/DateField";
 
 /**
  * The template, live: the real questions, one at a time, as a respondent
@@ -200,16 +202,25 @@ function Field({
       );
     case "date":
       return (
-        <input id="fk-tp-input" className="fk-tp-input" type="date" value={text} onChange={(e) => onChange(e.target.value)} />
+        <DateField
+          className="fk-tp-input fk-tp-field"
+          commit="input"
+          value={text}
+          inputProps={{ id: "fk-tp-input" }}
+          onChange={(v) => onChange(v)}
+        />
       );
     case "dropdown":
       return (
-        <select id="fk-tp-input" className="fk-tp-input" value={text} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Choose one</option>
-          {(q.options ?? []).map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
+        <Select
+          className="fk-tp-input fk-tp-select"
+          placeholder="Choose one"
+          value={text || null}
+          options={(q.options ?? []).map((o) => ({ value: o, label: o }))}
+          triggerProps={{ id: "fk-tp-input" }}
+          ariaLabel={q.title}
+          onChange={(v) => onChange(v)}
+        />
       );
     case "single-choice":
     case "yes-no": {

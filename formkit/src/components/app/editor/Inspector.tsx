@@ -21,10 +21,12 @@ import {
 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
-import { Badge, Button, Field, IconButton, Input, Select, Switch } from "@/components/ui";
+import { Badge, Button, Field, IconButton, Select, Switch } from "@/components/ui";
 import { errorText } from "../settings/bits";
 import { useToast } from "@/components/ui/Toast";
 import { DraftArea, DraftPill } from "./Draft";
+import { DateField } from "@/components/ui/DateField";
+import { NumberField } from "@/components/ui/NumberField";
 import {
   CONTENT_TYPES,
   FIELD_TYPES,
@@ -337,12 +339,12 @@ export function FieldSettings({
             {(block.type === "yes-no" ? ["Yes", "No"] : options).map((o, i) => (
               <label key={`${o}-${i}`} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5 }}>
                 <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o}</span>
-                <Input
-                  type="number"
+                <NumberField
+                  stepper
                   aria-label={`Points for ${o}`}
                   disabled={calcGate.locked}
                   defaultValue={block.scores?.[i] ?? 0}
-                  wrapStyle={{ width: 90 }}
+                  wrapStyle={{ width: 120 }}
                   onBlur={(e) => {
                     const n = Number(e.target.value) || 0;
                     const count = block.type === "yes-no" ? 2 : options.length;
@@ -420,7 +422,10 @@ export function FieldSettings({
           {block.type === "scale" && (
             <Field label="From">
               <DraftPill
-                type="number"
+                numeric
+                stepper
+                min={0}
+                max={1}
                 value={String(block.scaleMin ?? 1)}
                 // 0 or 1, and always below the top of the scale.
                 onCommit={(v) => patch({ scaleMin: Math.max(0, Math.min((block.scaleMax ?? 5) - 1, Math.round(Number(v)) || 0)) })}
@@ -429,7 +434,10 @@ export function FieldSettings({
           )}
           <Field label={block.type === "rating" ? "Stars" : "To"}>
             <DraftPill
-              type="number"
+              numeric
+              stepper
+              min={block.type === "scale" ? (block.scaleMin ?? 1) + 1 : 2}
+              max={10}
               value={String(block.scaleMax ?? 5)}
               onCommit={(v) =>
                 patch({
@@ -902,10 +910,10 @@ function AnswerRules({
     case "number":
       return pair(
         <Field label="Lowest">
-          <DraftPill type="number" value={r.min === undefined ? "" : String(r.min)} placeholder="Any" onCommit={(v) => set({ min: num(v) })} />
+          <DraftPill numeric decimal value={r.min === undefined ? "" : String(r.min)} placeholder="Any" onCommit={(v) => set({ min: num(v) })} />
         </Field>,
         <Field label="Highest">
-          <DraftPill type="number" value={r.max === undefined ? "" : String(r.max)} placeholder="Any" onCommit={(v) => set({ max: num(v) })} />
+          <DraftPill numeric decimal value={r.max === undefined ? "" : String(r.max)} placeholder="Any" onCommit={(v) => set({ max: num(v) })} />
         </Field>,
       );
     case "short-text":
@@ -914,10 +922,10 @@ function AnswerRules({
         <>
           {pair(
             <Field label="Fewest characters">
-              <DraftPill type="number" value={r.minLength === undefined ? "" : String(r.minLength)} placeholder="Any" onCommit={(v) => set({ minLength: whole(v) })} />
+              <DraftPill numeric value={r.minLength === undefined ? "" : String(r.minLength)} placeholder="Any" onCommit={(v) => set({ minLength: whole(v) })} />
             </Field>,
             <Field label="Most characters">
-              <DraftPill type="number" value={r.maxLength === undefined ? "" : String(r.maxLength)} placeholder="Any" onCommit={(v) => set({ maxLength: whole(v) })} />
+              <DraftPill numeric value={r.maxLength === undefined ? "" : String(r.maxLength)} placeholder="Any" onCommit={(v) => set({ maxLength: whole(v) })} />
             </Field>,
           )}
           {block.type === "short-text" && (
@@ -940,21 +948,24 @@ function AnswerRules({
         </>
       );
     case "date":
-      return pair(
-        <Field label="Earliest">
-          <DraftPill type="date" value={r.minDate ?? ""} onCommit={(v) => set({ minDate: v || undefined })} />
-        </Field>,
-        <Field label="Latest">
-          <DraftPill type="date" value={r.maxDate ?? ""} onCommit={(v) => set({ maxDate: v || undefined })} />
-        </Field>,
+      // One above the other: side by side, the panel is too narrow for a date.
+      return (
+        <div style={{ display: "grid", gap: 12, padding: "12px 0" }}>
+          <Field label="Earliest">
+            <DateField size="sm" value={r.minDate ?? ""} max={r.maxDate} inputProps={{ "aria-label": "Earliest date" }} onChange={(v) => set({ minDate: v || undefined })} />
+          </Field>
+          <Field label="Latest">
+            <DateField size="sm" value={r.maxDate ?? ""} min={r.minDate} inputProps={{ "aria-label": "Latest date" }} onChange={(v) => set({ maxDate: v || undefined })} />
+          </Field>
+        </div>
       );
     case "multi-choice":
       return pair(
         <Field label="Pick at least">
-          <DraftPill type="number" value={r.minPicks === undefined ? "" : String(r.minPicks)} placeholder="Any" onCommit={(v) => set({ minPicks: whole(v) })} />
+          <DraftPill numeric stepper min={0} value={r.minPicks === undefined ? "" : String(r.minPicks)} placeholder="Any" onCommit={(v) => set({ minPicks: whole(v) })} />
         </Field>,
         <Field label="Pick at most">
-          <DraftPill type="number" value={r.maxPicks === undefined ? "" : String(r.maxPicks)} placeholder="Any" onCommit={(v) => set({ maxPicks: whole(v) })} />
+          <DraftPill numeric stepper min={1} value={r.maxPicks === undefined ? "" : String(r.maxPicks)} placeholder="Any" onCommit={(v) => set({ maxPicks: whole(v) })} />
         </Field>,
       );
     default:

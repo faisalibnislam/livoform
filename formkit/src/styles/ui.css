@@ -476,6 +476,444 @@
   color: var(--blue-700);
 }
 
+.ui-select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-select-value[data-placeholder="true"] {
+  color: var(--color-text-placeholder);
+}
+.ui-select-chevron {
+  flex: 0 0 auto;
+  color: var(--neutral-500);
+  transition: transform 0.2s ease;
+}
+.ui-select-option {
+  user-select: none;
+}
+.ui-select-option[aria-disabled="true"],
+.ui-select-option[aria-disabled="true"]:hover {
+  background: transparent;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-select-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-text-tertiary);
+}
+/* A published form's dropdown: its own colours, accent and rounding (Skin). */
+.ui-select-menu[data-skin="true"] {
+  background: var(--pk-bg);
+  color: var(--pk-ink);
+  border-radius: calc(min(var(--pk-radius), 18px) + 6px);
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.3),
+    0 0 0 1px color-mix(in srgb, var(--pk-ink) 12%, transparent);
+}
+.ui-select-menu[data-skin="true"] .ui-select-option {
+  color: inherit;
+  font-size: 15px;
+  border-radius: min(var(--pk-radius), 12px);
+}
+.ui-select-menu[data-skin="true"] .ui-select-option:hover,
+.ui-select-menu[data-skin="true"] .ui-select-option[data-active="true"] {
+  background: color-mix(in srgb, var(--pk-ink) 8%, transparent);
+}
+.ui-select-menu[data-skin="true"] .ui-select-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--pk-accent) 16%, transparent);
+  color: inherit;
+}
+.ui-select-menu[data-skin="true"] .ui-select-option[data-active="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--pk-accent);
+}
+.ui-select-menu[data-skin="true"] .ui-select-note {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* ---------- popovers: calendar, times, colour ---------- */
+
+/* Painted into <body> and placed by useAnchoredPosition. In the app they take
+   the design system's tokens; on a published form, the form's Skin. */
+.ui-pop {
+  position: fixed;
+  z-index: 400;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--pk-bg, var(--neutral-0));
+  color: var(--pk-ink, var(--neutral-900));
+  box-shadow:
+    var(--shadow-float),
+    0 0 0 1px color-mix(in srgb, var(--pk-ink, #21282e) 8%, transparent);
+  font-size: 14px;
+}
+.ui-pop[data-skin="true"] {
+  border-radius: calc(min(var(--pk-radius), 18px) + 6px);
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.3),
+    0 0 0 1px color-mix(in srgb, var(--pk-ink) 12%, transparent);
+}
+.ui-pop :focus-visible {
+  outline: 2px solid var(--pk-accent, var(--blue-500));
+  outline-offset: 1px;
+}
+
+/* A date or time typed into a box, with its button or clock at the end. */
+.ui-datefield {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ui-datefield > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ui-datefield-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+/* The box around it shows focus (the pill, or a form's own box). */
+.ui-datefield-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.ui-datefield-input::placeholder {
+  color: inherit;
+  opacity: 0.45;
+}
+.ui-datefield-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-block: -6px;
+  margin-inline-end: -8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.ui-datefield-btn:hover,
+.ui-datefield-btn[aria-expanded="true"] {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.ui-datefield-icon {
+  flex: 0 0 auto;
+  opacity: 0.55;
+}
+.ui-datefield-err {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-error, var(--red-600));
+}
+
+/* The calendar. */
+.ui-cal {
+  width: 312px;
+}
+.ui-cal-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.ui-cal-pick {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.ui-cal-pick > .ui-select:first-child {
+  flex: 1.4;
+  min-width: 0;
+}
+.ui-cal-pick > .ui-select:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.ui-pop[data-skin="true"] .ui-select-trigger {
+  background: color-mix(in srgb, var(--pk-ink) 5%, transparent);
+  box-shadow: none;
+  color: inherit;
+  border-radius: min(var(--pk-radius), 999px);
+}
+.ui-pop[data-skin="true"] .ui-select-trigger[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--pk-accent);
+}
+.ui-pop[data-skin="true"] .ui-select-chevron {
+  color: inherit;
+  opacity: 0.6;
+}
+.ui-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ui-cal-nav:hover {
+  background: color-mix(in srgb, var(--pk-ink, var(--neutral-900)) 8%, transparent);
+}
+.ui-cal-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background: transparent;
+}
+.ui-pop[dir="rtl"] .ui-flip-rtl {
+  transform: scaleX(-1);
+}
+.ui-cal-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+}
+.ui-cal-grid th {
+  padding: 4px 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  opacity: 0.78;
+}
+.ui-cal-day {
+  height: 38px;
+  padding: 0;
+  border-radius: min(var(--pk-radius, 12px), 999px);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+}
+.ui-cal-day:hover {
+  background: color-mix(in srgb, var(--pk-ink, var(--neutral-900)) 8%, transparent);
+}
+.ui-cal-day[data-outside="true"] {
+  opacity: 0.6;
+}
+.ui-cal-day[aria-current="date"] {
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pk-accent, var(--blue-500)) 60%, transparent);
+}
+.ui-cal-day[aria-selected="true"],
+.ui-cal-day[aria-selected="true"]:hover {
+  background: var(--pk-accent, var(--blue-500));
+  color: var(--pk-accent-ink, #fff);
+  opacity: 1;
+}
+.ui-cal-day[aria-disabled="true"],
+.ui-cal-day[aria-disabled="true"]:hover {
+  background: transparent;
+  opacity: 0.25;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.ui-cal-day:focus-visible {
+  outline: 2px solid var(--pk-accent, var(--blue-500));
+  outline-offset: 0;
+}
+.ui-cal-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 6px 4px 0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--pk-ink, var(--neutral-900)) 10%, transparent);
+}
+.ui-cal-link {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pk-accent, var(--blue-600));
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+.ui-pop[data-skin="true"] .ui-cal-link {
+  color: inherit;
+}
+.ui-cal-link:hover {
+  background: color-mix(in srgb, var(--pk-ink, var(--neutral-900)) 7%, transparent);
+}
+.ui-cal-link:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The times offered under a time field. */
+.ui-times {
+  max-height: min(248px, var(--pop-room, 248px));
+  overflow-y: auto;
+  padding: 6px;
+}
+.ui-times-option {
+  padding: 8px 12px;
+  border-radius: min(var(--pk-radius, 12px), 12px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.ui-times-option:hover {
+  background: color-mix(in srgb, var(--pk-ink, var(--neutral-900)) 8%, transparent);
+}
+.ui-times-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--pk-accent, var(--blue-500)) 16%, transparent);
+  font-weight: 550;
+}
+.ui-times-option[data-active="true"] {
+  background: color-mix(in srgb, var(--pk-ink, var(--neutral-900)) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--pk-accent, var(--blue-500));
+}
+
+/* The colour picker. */
+.ui-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 264px;
+  padding: 14px;
+}
+.ui-picker-area {
+  position: relative;
+  height: 156px;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+/* White to the left, black at the bottom, over the hue the element is painted. */
+.ui-picker-area::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
+    linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+}
+.ui-picker-hue {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+  touch-action: none;
+}
+.ui-picker-thumb {
+  position: absolute;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 0 0 3.5px rgba(0, 0, 0, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.ui-picker-area:focus-visible,
+.ui-picker-hue:focus-visible {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 2px;
+}
+.ui-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ui-picker-preview {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.ui-picker .ui-color-hex {
+  height: 38px;
+}
+.ui-picker-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ui-color-swatch[data-size="sm"] {
+  width: 24px;
+  height: 24px;
+}
+button.ui-color-native {
+  padding: 0;
+  border: none;
+}
+
+/* Numbers: a plain box, never the browser's spinner arrows. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.ui-number[data-stepper="true"] {
+  gap: 4px;
+  padding: 0 5px;
+}
+.ui-number[data-stepper="true"] input {
+  width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ui-number-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+.ui-number-step:hover {
+  background: var(--neutral-150);
+  color: var(--neutral-900);
+}
+.ui-number-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* ---------- colour ---------- */
 
 .ui-color {

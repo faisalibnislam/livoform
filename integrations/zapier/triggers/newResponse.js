@@ -7,7 +7,7 @@ const { API, flatten } = require("../lib");
 module.exports = {
   key: "new_response",
   noun: "Response",
-  display: { label: "New Response", description: "Starts when someone sends a response to one of your forms." },
+  display: { label: "New Response", description: "Triggers when someone sends a response to one of your forms." },
   operation: {
     type: "hook",
     inputFields: [{ key: "form", label: "Form", required: true, dynamic: "forms.id.title" }],

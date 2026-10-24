@@ -1273,10 +1273,41 @@ button.fk-chip {
   display: flex;
   flex-direction: column;
 }
-.fk-closing-when span:first-child {
+.fk-closing-when > label > span:first-child,
+.fk-closing-when > div > span:first-child {
   margin-bottom: 7px;
   font-size: 13.5px;
   color: var(--color-text-tertiary);
+}
+/* The date and time (DateField, TimeField): the same filled box, with the
+   calendar button or the clock inside it. */
+.fk-closing-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 190px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  background: var(--neutral-100);
+  font-size: 15px;
+  color: var(--color-text-primary);
+}
+.fk-closing-field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--blue-500);
+}
+.fk-closing-field[data-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--color-border-error);
+}
+.fk-closing-when .fk-closing-field input,
+.fk-closing-when .fk-closing-field input:focus {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fk-closing-when .ui-datefield-err {
+  max-width: 190px;
 }
 .fk-closing-when input {
   height: 48px;
@@ -3131,6 +3162,44 @@ button.fk-chip {
   outline: 2px solid var(--fk-live-accent, #2e78bb);
   outline-offset: 2px;
 }
+/* A file dragged over the box: it lights up in the form's accent. */
+.fk-live .fk-live-file[data-drag="true"] {
+  background: color-mix(in srgb, var(--fk-live-accent, #2e78bb) 10%, transparent) !important;
+  box-shadow: inset 0 0 0 2px var(--fk-live-accent, #2e78bb) !important;
+}
+.fk-live .fk-live-file[data-drag="true"] > * {
+  pointer-events: none;
+}
+
+/* A date or time box (DateField, TimeField): the ring goes round the whole
+   box, not round the text inside it. */
+.fk-live .fk-live-field:focus-within {
+  outline: 2px solid var(--fk-live-accent, #2e78bb) !important;
+  outline-offset: 2px;
+}
+.fk-live .fk-live-field .ui-datefield-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.fk-live .fk-live-field[data-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--red-500) !important;
+}
+/* A dropdown question (ui Select, in the form's own box). */
+.fk-live-select {
+  text-align: start;
+  cursor: pointer;
+}
+.fk-live-select .ui-select-value[data-placeholder="true"] {
+  color: inherit;
+  opacity: 0.75;
+}
+.fk-live-select .ui-select-chevron {
+  color: inherit;
+  opacity: 0.6;
+}
+.fk-live-select[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--fk-live-accent, #2e78bb) !important;
+}
 
 /* Cloudflare Turnstile: shown only when Cloudflare asks for an interaction. */
 .fk-live-turnstile {
@@ -4247,6 +4316,11 @@ button.fk-chip {
 }
 .fk-bulk-btn:focus-visible {
   box-shadow: var(--focus-ring-inverse);
+}
+/* "Set status…" is the app's own dropdown, drawn as one of the bar's buttons. */
+.fk-bulk-btn .ui-select-value[data-placeholder="true"],
+.fk-bulk-btn .ui-select-chevron {
+  color: inherit;
 }
 .fk-table tbody tr[data-picked="true"] {
   background: var(--blue-50);
@@ -7369,6 +7443,24 @@ html.fk-own-bar::-webkit-scrollbar {
 [dir="rtl"] .fk-live-lang {
   right: auto;
   left: 14px;
+}
+.fk-live-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  color: #21282e;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.fk-live-lang-btn .ui-select-chevron {
+  color: inherit;
+  opacity: 0.6;
 }
 .fk-live-lang select {
   font: inherit;

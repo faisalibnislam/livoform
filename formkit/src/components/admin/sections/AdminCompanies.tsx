@@ -9,6 +9,8 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { PLANS, type PlanId } from "../../../../convex/model/plans";
 import { Badge, Button, EmptyState, Field, Input, Modal, PillTabs, ProgressBar, Segmented, Select, Switch, Textarea } from "@/components/ui";
+import { NumberField } from "@/components/ui/NumberField";
+import { DateField } from "@/components/ui/DateField";
 import { useToast } from "@/components/ui/Toast";
 import { StatCard } from "@/components/app/ds";
 import { OwnerMark } from "@/components/app/owners";
@@ -671,7 +673,9 @@ function GiveModal({ company: c, onClose }: { company: Detail; onClose: () => vo
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Select value={length} onChange={setLength} options={LENGTHS} ariaLabel="How long" />
             {length === "date" && (
-              <Input type="date" value={on} onChange={(e) => setOn(e.target.value)} aria-label="End date" style={{ maxWidth: 180 }} />
+              <span style={{ display: "block", maxWidth: 200 }}>
+                <DateField value={on} onChange={setOn} inputProps={{ "aria-label": "End date" }} />
+              </span>
             )}
           </div>
         </Field>
@@ -805,7 +809,7 @@ function CreditsModal({ company: c, onClose }: { company: Detail; onClose: () =>
               ]}
             />
             {amount === "other" && (
-              <Input type="number" min={1} value={other} onChange={(e) => setOther(e.target.value)} aria-label="Credits" style={{ maxWidth: 120 }} />
+              <NumberField min={1} value={other} onChange={(e) => setOther(e.target.value)} aria-label="Credits" style={{ maxWidth: 120 }} />
             )}
           </div>
         </Field>

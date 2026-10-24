@@ -8,6 +8,7 @@ import { Eye, Search, X } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, EmptyState, Field, Input, PillTabs, Segmented, Select, Switch, Textarea } from "@/components/ui";
+import { NumberField } from "@/components/ui/NumberField";
 import { useToast } from "@/components/ui/Toast";
 import { fullTime, relativeTime } from "@/components/app/bits";
 import { CursorPager, useCursorPages } from "./CursorPager";
@@ -358,8 +359,7 @@ function UserPanel({
               <>
                 <Field label="Monthly limit" help={`${current.ai.used} used this month.`}>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <Input
-                      type="number"
+                    <NumberField
                       min={0}
                       value={limit ?? String(current.ai.limit)}
                       onChange={(e) => setLimit(e.target.value)}

@@ -9,7 +9,7 @@ module.exports = {
       label: "API key",
       required: true,
       helpText:
-        "Make one in Formkit under Settings → Developers. Tick **Read your forms** and **Read responses**. It starts fk_live_.",
+        "Make one in Formkit under Settings → Developers. Tick **Read your forms** and **Read responses**. It starts fk_live_. [How API keys work](https://formkit.app/help/api)",
     },
   ],
   test: { url: `${API}/me` },
