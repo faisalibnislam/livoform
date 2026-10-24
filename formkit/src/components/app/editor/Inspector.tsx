@@ -948,13 +948,16 @@ function AnswerRules({
         </>
       );
     case "date":
-      return pair(
-        <Field label="Earliest">
-          <DateField size="sm" value={r.minDate ?? ""} max={r.maxDate} inputProps={{ "aria-label": "Earliest date" }} onChange={(v) => set({ minDate: v || undefined })} />
-        </Field>,
-        <Field label="Latest">
-          <DateField size="sm" value={r.maxDate ?? ""} min={r.minDate} inputProps={{ "aria-label": "Latest date" }} onChange={(v) => set({ maxDate: v || undefined })} />
-        </Field>,
+      // One above the other: side by side, the panel is too narrow for a date.
+      return (
+        <div style={{ display: "grid", gap: 12, padding: "12px 0" }}>
+          <Field label="Earliest">
+            <DateField size="sm" value={r.minDate ?? ""} max={r.maxDate} inputProps={{ "aria-label": "Earliest date" }} onChange={(v) => set({ minDate: v || undefined })} />
+          </Field>
+          <Field label="Latest">
+            <DateField size="sm" value={r.maxDate ?? ""} min={r.minDate} inputProps={{ "aria-label": "Latest date" }} onChange={(v) => set({ maxDate: v || undefined })} />
+          </Field>
+        </div>
       );
     case "multi-choice":
       return pair(
