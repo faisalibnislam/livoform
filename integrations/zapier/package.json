@@ -8,9 +8,9 @@
     "test": "node --test test.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
-    "zapier-platform-core": "15.19.0"
+    "zapier-platform-core": "19.2.1"
   }
 }

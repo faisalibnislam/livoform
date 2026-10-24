@@ -1,0 +1,72 @@
+{
+  "type": "action",
+  "label": "Make an API call",
+  "description": "Performs an authorized call to any Formkit API v2 endpoint, for anything the other modules don't cover.",
+  "connection": "apikey",
+  "parameters": [
+    {
+      "name": "url",
+      "type": "text",
+      "label": "URL",
+      "help": "A path relative to https://formkit.app/api/v2, for example /forms. See formkit.app/api-docs.",
+      "required": true
+    },
+    {
+      "name": "method",
+      "type": "select",
+      "label": "Method",
+      "required": true,
+      "default": "GET",
+      "options": [
+        { "label": "GET", "value": "GET" },
+        { "label": "POST", "value": "POST" },
+        { "label": "PATCH", "value": "PATCH" },
+        { "label": "DELETE", "value": "DELETE" }
+      ]
+    },
+    {
+      "name": "headers",
+      "type": "array",
+      "label": "Headers",
+      "help": "The API key is sent for you; you don't need to add it here.",
+      "spec": [
+        { "name": "key", "type": "text", "label": "Key" },
+        { "name": "value", "type": "text", "label": "Value" }
+      ]
+    },
+    {
+      "name": "qs",
+      "type": "array",
+      "label": "Query string",
+      "spec": [
+        { "name": "key", "type": "text", "label": "Key" },
+        { "name": "value", "type": "text", "label": "Value" }
+      ]
+    },
+    {
+      "name": "body",
+      "type": "any",
+      "label": "Body",
+      "help": "JSON, for POST and PATCH."
+    }
+  ],
+  "communication": {
+    "url": "{{if(startsWith(parameters.url, '/'), parameters.url, '/' + parameters.url)}}",
+    "method": "{{parameters.method}}",
+    "headers": "{{toCollection(parameters.headers, 'key', 'value')}}",
+    "qs": "{{toCollection(parameters.qs, 'key', 'value')}}",
+    "body": "{{parameters.body}}",
+    "response": {
+      "output": {
+        "body": "{{body}}",
+        "headers": "{{headers}}",
+        "statusCode": "{{statusCode}}"
+      }
+    }
+  },
+  "interface": [
+    { "name": "body", "type": "any", "label": "Body" },
+    { "name": "headers", "type": "collection", "label": "Headers" },
+    { "name": "statusCode", "type": "number", "label": "Status code" }
+  ]
+}
