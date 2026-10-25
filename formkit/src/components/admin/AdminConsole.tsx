@@ -29,6 +29,7 @@ import { Button } from "@/components/ui";
 import { AdminOverview } from "./sections/AdminOverview";
 import { clearViewerHint } from "@/lib/viewerHint";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { AdminAsk } from "./AdminAsk";
 
 // The overview opens first; every other section loads when it is opened.
 const AdminUsers = dynamic(() => import("./sections/AdminUsers").then((m) => m.AdminUsers));
@@ -330,6 +331,8 @@ export function AdminConsole() {
           </button>
         </div>
       </nav>
+
+      <AdminAsk section={current.key} />
 
       <main className="fk-admin-main">
         <header className="fk-admin-head">

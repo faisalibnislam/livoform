@@ -183,3 +183,17 @@ test("with the page in view, what the page can answer or do goes to it", () => {
   expect(screenIntent("Add a question about budget", "append", on)).toBe("append");
   expect(screenIntent("Make a booking form", "create", on)).toBe("create");
 });
+
+test("Formkit AI in the console is staff-only, and every question is audited", async () => {
+  const t = backend();
+  const customer = await person(t, "customer@example.com");
+  const staff = await person(t, "staff@example.com");
+  await t.run((ctx) => ctx.db.patch(staff.userId, { staffRole: "owner" }));
+  const ask = { text: "Which account used the most AI?", section: "ai", page: "AI access: Maya, 40 builds" };
+
+  await expect(customer.as.action(api.adminAsk.ask, ask)).rejects.toThrow(/staff-only/);
+  // No model key in tests: the answer says so, and the question is still on record.
+  await staff.as.action(api.adminAsk.ask, ask);
+  const log = await t.run((ctx) => ctx.db.query("auditLog").collect());
+  expect(log.filter((l) => l.action === "Asked Formkit AI on the console").map((l) => [l.actorId, l.subject])).toEqual([[staff.userId, "ai"]]);
+});
