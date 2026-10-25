@@ -59,8 +59,10 @@ export type { Draft, DraftItem, DraftRule };
  *
  * Every answer from the model is treated as untrusted input: types are coerced,
  * rules are checked against the same operators the Logic tab offers, a theme
- * can only be one of the presets, and nothing personal from a response (names,
- * emails, phone numbers, addresses, files) is ever sent to it.
+ * can only be one of the presets. Reading a form's responses sends nothing
+ * personal (names, emails, phone numbers, addresses, files); reading the page
+ * the person has open sends what it shows, which can include those (see the
+ * privacy policy, src/content/legal.ts).
  */
 
 /* ------------------------------------------------------------------ */

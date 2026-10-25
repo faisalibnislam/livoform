@@ -70,6 +70,8 @@ async function decorate(ctx: Parameters<typeof formUrl>[0], form: Doc<"forms">) 
     closesAt: form.closing?.closeAt ?? null,
     opensAt: form.opensAt ?? null,
     remindHours: form.remind?.hours ?? null,
+    /** Formkit AI answers people's questions on the live form. */
+    helper: !!form.helper,
     closesAfter: form.closing?.closeAfter ?? null,
     deletedAt: form.deletedAt ?? null,
     /** Days left before the bin empties, for the red chip on a deleted row. */
@@ -522,6 +524,18 @@ export const setCalc = mutation({
 });
 
 /** Set, change or clear the password a form asks for. Only its hash is kept. */
+/** Pro: Formkit AI on the live form, for people answering it. Off unless switched on. */
+export const setHelper = mutation({
+  args: { formId: v.id("forms"), on: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { formId, on }) => {
+    const form = await formFor(ctx, formId);
+    if (on) await requireFeature(ctx, form, "forms.helper");
+    await ctx.db.patch(formId, { helper: on || undefined, updatedAt: Date.now() });
+    return null;
+  },
+});
+
 export const setPassword = mutation({
   args: { formId: v.id("forms"), password: v.optional(v.string()) },
   returns: v.null(),

@@ -76,7 +76,7 @@ const GROUPS: { label: string; items: SectionItem[] }[] = [
     label: "Messages",
     items: [
       { value: "notifications", label: "Notifications", hint: "Emails to you and them", icon: <Bell {...ICON} /> },
-      { value: "ai", label: "AI reply", hint: "A written reply to each", icon: <Sparkles {...ICON} /> },
+      { value: "ai", label: "AI", hint: "Replies, and help on the form", icon: <Sparkles {...ICON} /> },
       { value: "emails", label: "Email log", hint: "Everything sent", icon: <Mail {...ICON} /> },
     ],
   },
@@ -138,6 +138,8 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   const redirectGate = useGate("forms.redirect", form?.ownerPlan?.features);
   const pipeGate = useGate("logic.piping", form?.ownerPlan?.features);
   const remindGate = useGate("forms.reminders", form?.ownerPlan?.features);
+  const helperGate = useGate("forms.helper", form?.ownerPlan?.features);
+  const setHelper = useMutation(api.forms.setHelper);
   const setReminder = useMutation(api.forms.setReminder);
   const viewer = useViewer();
   const log = useQuery(api.notifications.log, { formId });
@@ -913,6 +915,25 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
         </Card>
       )}
 
+      {section === "ai" && (
+        <Card
+          title="Formkit AI on your form"
+          lede="People answering can ask what a question means or what happens after they send it. It answers from your form's own words, never answers for them, and is off until you turn it on. Each question uses one of your AI responses."
+        >
+          <Row label="Let people ask Formkit AI" hint="A button on the live form, in the corner.">
+            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {helperGate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "forms.helper" })} />}
+              <Switch
+                checked={!!form.helper}
+                label="Let people ask Formkit AI"
+                onChange={(on) =>
+                  on && helperGate.locked ? openUpgrade({ feature: "forms.helper" }) : void tracked(setHelper({ formId, on }))
+                }
+              />
+            </span>
+          </Row>
+        </Card>
+      )}
       {section === "ai" && <AiReplySection formId={formId} form={form} />}
 
       {section === "quiz" && <QuizSection formId={formId} form={form} />}

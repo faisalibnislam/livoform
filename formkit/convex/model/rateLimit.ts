@@ -32,6 +32,9 @@ export const RULES = {
   /** Responses from AI agents (agents.ts): per form, and per caller's address. */
   agentsPerForm: { max: 60, windowMs: HOUR },
   agentsPerCaller: { max: 10, windowMs: HOUR },
+  /** Questions to Formkit AI on a live form (formHelper.ts). */
+  helperPerForm: { max: 300, windowMs: HOUR },
+  helperPerDevice: { max: 20, windowMs: HOUR },
   /** Help centre signals, for everyone together. */
   helpSignals: { max: 2000, windowMs: HOUR },
 } satisfies Record<string, Rule>;

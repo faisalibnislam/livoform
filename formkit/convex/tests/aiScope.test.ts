@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { draftAsJson, toDraft, type DraftField, type RawDraft } from "../model/aiForms";
 import { aiIntent, looksEnglish, screenIntent } from "../model/aiIntent";
-import { backend, person } from "./fixtures.helpers";
+import { backend, form, person } from "./fixtures.helpers";
 
 /** What the model sends back, with the empty values it is asked to fill in. */
 const q = (over: Record<string, unknown>) => ({
@@ -196,4 +196,22 @@ test("Formkit AI in the console is staff-only, and every question is audited", a
   await staff.as.action(api.adminAsk.ask, ask);
   const log = await t.run((ctx) => ctx.db.query("auditLog").collect());
   expect(log.filter((l) => l.action === "Asked Formkit AI on the console").map((l) => [l.actorId, l.subject])).toEqual([[staff.userId, "ai"]]);
+});
+
+test("the helper on a live form is off until a Pro owner turns it on, and costs nothing when it cannot answer", async () => {
+  const t = backend();
+  const free = await person(t, "free-owner@example.com");
+  const pro = await person(t, "pro-owner@example.com");
+  await t.run((ctx) => ctx.db.patch(pro.userId, { planComp: "pro" }));
+  const onFree = await form(t, free.userId);
+  const onPro = await form(t, pro.userId);
+  const ask = (formId: typeof onPro) => t.action(api.formHelper.ask, { formId, question: "What does this question mean?", deviceId: "d1" });
+
+  expect(await ask(onPro)).toMatch(/not available/);
+  await expect(free.as.mutation(api.forms.setHelper, { formId: onFree, on: true })).rejects.toThrow();
+  await pro.as.mutation(api.forms.setHelper, { formId: onPro, on: true });
+  // No model key in tests: it says so, and nothing is spent.
+  expect(await ask(onPro)).toMatch(/not answering/);
+  const usage = await t.run((ctx) => ctx.db.query("aiAllowance").collect());
+  expect(usage.reduce((n, u) => n + (u.responses ?? 0), 0)).toBe(0);
 });
