@@ -216,7 +216,7 @@ export function AskProvider({
         return;
       }
       const sending = attach;
-      const history = thread.slice(-8).map((m) => ({ from: m.from, text: m.text }));
+      const history = thread.slice(-20).map((m) => ({ from: m.from, text: m.text }));
       setThread((t) => [
         ...t,
         {

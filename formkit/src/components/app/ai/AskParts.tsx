@@ -487,6 +487,9 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
               <div className="fk-ask-quiet">
                 {n} {n === 1 ? "question" : "questions"}
                 {d.rules.length ? ` · ${d.rules.length} ${d.rules.length === 1 ? "rule" : "rules"}` : ""}
+                {d.endings?.length ? ` · ${d.endings.length} ${d.endings.length === 1 ? "ending" : "endings"}` : ""}
+                {d.calc?.length ? ` · ${d.calc.map((c) => c.name).join(", ")}` : ""}
+                {d.quiz ? ` · quiz${d.quiz.passMark ? `, pass at ${d.quiz.passMark}%` : ""}` : ""}
                 {d.theme ? ` · ${THEME_PRESETS.find((t) => t.id === d.theme)?.name ?? d.theme} theme` : ""}
               </div>
             </div>
@@ -498,6 +501,18 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
               it.kind === "pagebreak" ? (
                 <li key={i} className="fk-ask-page" data-in={reveal(i)}>
                   <span>{it.pageName}</span>
+                </li>
+              ) : it.kind === "content" ? (
+                <li key={i} className="fk-ask-row" data-in={reveal(i)}>
+                  <span className="fk-ask-num" />
+                  <span className="fk-ask-icon">
+                    <FieldIcon name={fieldType(it.type).icon} size={15} />
+                  </span>
+                  <span className="fk-ask-row-body">
+                    <span>{it.title}</span>
+                    {it.type === "image" && <span className="fk-ask-help">Add the picture in the builder.</span>}
+                  </span>
+                  <span className="fk-ask-type">{fieldType(it.type).label}</span>
                 </li>
               ) : (
                 <li key={i} className="fk-ask-row" data-in={reveal(i)}>
@@ -511,9 +526,16 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
                       {it.required && <span className="fk-ask-req"> *</span>}
                     </span>
                     {it.help && <span className="fk-ask-help">{it.help}</span>}
-                    {it.options && <span className="fk-ask-help">{it.options.join(" · ")}</span>}
+                    {it.options && (
+                      <span className="fk-ask-help">
+                        {it.options.map((o, k) => (it.points ? `${o} (${it.points[k]})` : o)).join(" · ")}
+                      </span>
+                    )}
+                    {it.rows && <span className="fk-ask-help">Rows: {it.rows.join(" · ")}</span>}
+                    {it.correct && <span className="fk-ask-help">Answer: {it.correct.join(" or ")}</span>}
+                    {it.type === "hidden" && it.key && <span className="fk-ask-help">From the link as ?{it.key}=</span>}
                   </span>
-                  <span className="fk-ask-type">{fieldType(it.type).label}</span>
+                  <span className="fk-ask-type">{it.nps ? "NPS" : fieldType(it.type).label}</span>
                 </li>
               ),
             )}
@@ -537,7 +559,11 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
                 };
                 return (
                   <span key={i} className="fk-ask-help">
-                    <strong>{r.name}</strong>: {r.action} “{name(r.target)}” when “{name(r.when)}”{" "}
+                    <strong>{r.name}</strong>:{" "}
+                    {r.action === "ending"
+                      ? `end on “${d.endings?.find((e) => e.id === r.ending)?.name ?? "an ending"}”`
+                      : `${r.action === "jump" ? "jump to" : r.action} “${name(r.target ?? 0)}”`}{" "}
+                    when “{name(r.when)}”{" "}
                     {r.operator.replace(/-/g, " ")}
                     {r.value ? ` ${r.value}` : ""}
                   </span>
