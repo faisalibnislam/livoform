@@ -130,7 +130,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
     const forms: Entry[] = (data?.forms ?? []).map((f) => ({
       key: f._id,
       label: f.title,
-      meta: `${f.status === "published" ? "Collecting" : f.status === "closed" ? "Closed" : "Draft"} · ${f.questions} questions`,
+      meta: `${f.status === "published" ? "Live" : f.status === "closed" ? "Closed" : "Draft"} · ${f.questions} questions`,
       icon: icon(FileText),
       group: "Forms",
       run: go(`/app/forms/${f._id}`),

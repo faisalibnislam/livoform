@@ -389,7 +389,7 @@ function AppFrame({ children }: { children: ReactNode }) {
         name: "Forms",
         meta: counts ? `${counts.all} ${counts.all === 1 ? "form" : "forms"}` : "Your forms",
         icon: <FileText size={15} strokeWidth={1.8} aria-hidden />,
-        label: "Collecting:",
+        label: "Live:",
         value: known(!!counts, String(live)),
       },
       {

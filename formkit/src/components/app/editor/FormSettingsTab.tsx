@@ -3,9 +3,9 @@
 import { useSeededQuery, useViewer } from "@/lib/seed";
 import { SITE_URL } from "@/lib/site";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Eye, KeyRound, Lock, Mail, Plus, Reply, Send, Trash2, TriangleAlert, Unlock, Clock } from "lucide-react";
+import { Bell, CircleCheck, CreditCard, Eye, GraduationCap, Inbox, KeyRound, Lock, Mail, Plug, Plus, Reply, Send, Settings2, ShieldCheck, Sparkles, Trash2, TriangleAlert, Unlock, Clock } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, Field, IconButton, Input, Modal, PillTabs, Select, Switch } from "@/components/ui";
@@ -57,6 +57,20 @@ type Security = {
 };
 
 type Section = "general" | "responses" | "notifications" | "ai" | "quiz" | "security" | "submission" | "connections" | "payments" | "emails";
+
+const ICON = { size: 16, strokeWidth: 1.9, "aria-hidden": true } as const;
+const SECTIONS: { value: Section; label: string; icon: React.ReactNode }[] = [
+  { value: "general", label: "General", icon: <Settings2 {...ICON} /> },
+  { value: "responses", label: "Responses", icon: <Inbox {...ICON} /> },
+  { value: "notifications", label: "Notifications", icon: <Bell {...ICON} /> },
+  { value: "ai", label: "AI reply", icon: <Sparkles {...ICON} /> },
+  { value: "quiz", label: "Quiz", icon: <GraduationCap {...ICON} /> },
+  { value: "security", label: "Security", icon: <ShieldCheck {...ICON} /> },
+  { value: "submission", label: "Submission", icon: <CircleCheck {...ICON} /> },
+  { value: "connections", label: "Connections", icon: <Plug {...ICON} /> },
+  { value: "payments", label: "Payments", icon: <CreditCard {...ICON} /> },
+  { value: "emails", label: "Email log", icon: <Mail {...ICON} /> },
+];
 
 const VARIABLES = ["{{name}}", "{{email}}", "{{form_name}}", "{{submitted_at}}"];
 const DEFAULT_NOTE = "This form is closed. Thank you to everyone who answered.";
@@ -116,7 +130,9 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   const softDelete = useMutation(api.forms.softDelete);
   const sendTest = useAction(api.notifications.sendTest);
 
-  const [section, setSection] = useState<Section>("general");
+  // `?section=` opens one straight away, as the inbox's Google Sheets button does.
+  const asked = useSearchParams().get("section");
+  const [section, setSection] = useState<Section>(SECTIONS.find((s) => s.value === asked)?.value ?? "general");
   const [closing, setClosingOpen] = useState<null | "close" | "reopen">(null);
   const [trash, setTrash] = useState(false);
   const [pw, setPw] = useState<string | null>(null);
@@ -168,18 +184,8 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
           ariaLabel="Settings section"
           value={section}
           onChange={setSection}
-          tabs={[
-            { value: "general", label: "General" },
-            { value: "responses", label: "Responses" },
-            { value: "notifications", label: "Notifications" },
-            { value: "ai", label: "AI reply" },
-            { value: "quiz", label: "Quiz" },
-            { value: "security", label: "Security" },
-            { value: "submission", label: "Submission" },
-            { value: "connections", label: "Connections" },
-            { value: "payments", label: "Payments" },
-            { value: "emails", label: "Email log" },
-          ]}
+          size="lg"
+          tabs={SECTIONS}
         />
       </div>
 

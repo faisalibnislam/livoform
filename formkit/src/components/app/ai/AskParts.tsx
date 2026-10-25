@@ -30,7 +30,7 @@ import { openUpgrade, useGate, usePlan } from "@/components/plan/usePlan";
 import { PLANS } from "../../../../convex/model/plans";
 
 const statusNote = (s: string) =>
-  s === "published" ? "Collecting" : s === "closed" ? "Closed" : s === "archived" ? "Archived" : "Draft";
+  s === "published" ? "Live" : s === "closed" ? "Closed" : s === "archived" ? "Archived" : "Draft";
 
 /* ---------- the conversation ---------- */
 

@@ -297,7 +297,9 @@ button.fk-prochip[data-plan="business"]:hover {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: var(--neutral-100);
+  /* White, so each app's own colours read true. */
+  background: var(--neutral-0);
+  box-shadow: inset 0 0 0 1px var(--neutral-150);
   color: var(--neutral-800);
 }
 .fk-connect-url {

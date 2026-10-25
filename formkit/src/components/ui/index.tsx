@@ -812,14 +812,17 @@ export function PillTabs<T extends string>({
   value,
   onChange,
   ariaLabel,
+  size,
 }: {
   tabs: { value: T; label: string; icon?: ReactNode }[];
   value: T;
   onChange: (next: T) => void;
   ariaLabel: string;
+  /** "lg" for a page's own section menu, which should stand out. */
+  size?: "sm" | "lg";
 }) {
   return (
-    <div className="ui-pilltabs fk-no-scrollbar" role="tablist" aria-label={ariaLabel}>
+    <div className="ui-pilltabs fk-no-scrollbar" role="tablist" aria-label={ariaLabel} data-size={size}>
       {tabs.map((t) => (
         <button
           key={t.value}

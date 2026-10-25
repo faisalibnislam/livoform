@@ -152,7 +152,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
 
   const statusLabel =
     form.status === "published"
-      ? "Collecting"
+      ? "Live"
       : form.status === "closed"
         ? "Closed"
         : form.status === "archived"
@@ -163,7 +163,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
     form.status === "published"
       ? (pending ?? 0) > 0
         ? "Publish changes"
-        : "Collecting"
+        : "Live"
       : form.status === "closed"
         ? "Reopen"
         : "Publish";

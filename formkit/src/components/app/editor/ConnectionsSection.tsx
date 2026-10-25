@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Check, Copy, CreditCard, Hash, KeyRound, Link2, MessageSquare, RotateCcw, Send, Sheet, Trash2, Unplug, UsersRound, Webhook } from "lucide-react";
+import { Check, Copy, CreditCard, KeyRound, Link2, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Modal, Select, Switch } from "@/components/ui";
@@ -11,10 +11,12 @@ import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { Row, errorText } from "../settings/bits";
 import { fullTime } from "../bits";
+import { BrandLogo, type Brand } from "@/components/brand/BrandLogo";
 
 type Kind = "webhook" | "slack" | "discord" | "teams" | "sheets";
 type AppKind = "gsheets" | "notion" | "airtable" | "hubspot";
 const APP_KINDS: AppKind[] = ["gsheets", "notion", "airtable", "hubspot"];
+const APP_BRAND: Record<AppKind, Brand> = { gsheets: "sheets", notion: "notion", airtable: "airtable", hubspot: "hubspot" };
 const APP_HINT: Record<AppKind, string> = {
   gsheets: "A spreadsheet Formkit makes in your Google Drive, with a row for each response, kept up to date.",
   notion: "A database in a Notion page you pick, with a page for each response.",
@@ -26,35 +28,35 @@ const KINDS: { kind: Kind; label: string; icon: React.ReactNode; hint: string; f
   {
     kind: "webhook",
     label: "Webhook",
-    icon: <Webhook size={17} strokeWidth={1.8} aria-hidden />,
+    icon: <BrandLogo brand="webhook" />,
     hint: "Every new response, as JSON, to an address of yours. Zapier's and Make's “catch hook” addresses work here too.",
     feature: "connect.webhooks",
   },
   {
     kind: "slack",
     label: "Slack",
-    icon: <Hash size={17} strokeWidth={1.8} aria-hidden />,
+    icon: <BrandLogo brand="slack" />,
     hint: "A short message in a channel for each new response.",
     feature: "connect.slack",
   },
   {
     kind: "discord",
     label: "Discord",
-    icon: <MessageSquare size={17} strokeWidth={1.8} aria-hidden />,
+    icon: <BrandLogo brand="discord" />,
     hint: "A message in a Discord channel for each new response.",
     feature: "connect.slack",
   },
   {
     kind: "teams",
     label: "Microsoft Teams",
-    icon: <UsersRound size={17} strokeWidth={1.8} aria-hidden />,
+    icon: <BrandLogo brand="teams" />,
     hint: "A card in a Teams channel for each new response.",
     feature: "connect.slack",
   },
   {
     kind: "sheets",
     label: "Google Sheets, by link",
-    icon: <Sheet size={17} strokeWidth={1.8} aria-hidden />,
+    icon: <BrandLogo brand="sheets" />,
     hint: "A sheet you make reads your responses from a private link. Nothing to sign in to.",
     feature: "connect.sheets",
   },
@@ -252,7 +254,7 @@ export function ConnectionsSection({
             const account = apps!.accounts.find((a) => a.provider === p.id);
             return (
               <button key={k} type="button" className="fk-connect-kind" onClick={() => void startApp(k)}>
-                <span className="fk-connect-icon">{k === "gsheets" ? <Sheet size={17} strokeWidth={1.8} aria-hidden /> : <Link2 size={17} strokeWidth={1.8} aria-hidden />}</span>
+                <span className="fk-connect-icon"><BrandLogo brand={APP_BRAND[k]} /></span>
                 <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
                     {p.label}
@@ -271,7 +273,7 @@ export function ConnectionsSection({
       {(rows ?? []).map((c) => {
         const meta =
           KINDS.find((k) => k.kind === c.kind) ??
-          ({ kind: c.kind, label: apps?.providers.find((p) => p.kind === c.kind)?.label ?? "App", icon: <Link2 size={17} strokeWidth={1.8} aria-hidden />, hint: "", feature: "connect.sheets" } as (typeof KINDS)[number]);
+          ({ kind: c.kind, label: apps?.providers.find((p) => p.kind === c.kind)?.label ?? "App", icon: c.kind in APP_BRAND ? <BrandLogo brand={APP_BRAND[c.kind as AppKind]} /> : <Link2 size={17} strokeWidth={1.8} aria-hidden />, hint: "", feature: "connect.sheets" } as (typeof KINDS)[number]);
         return (
           <div key={c._id} className="fk-domainrow">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -687,6 +689,9 @@ export function PaymentsSection({
   return (
     <section className="fk-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ marginBottom: 6 }}>
+          <BrandLogo brand="stripe" size={30} />
+        </span>
         <h3 style={{ margin: "0 0 6px", flex: 1 }}>Take a payment</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "payments" })} />}
       </div>
