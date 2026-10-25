@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { draftAsJson, toDraft, type DraftField, type RawDraft } from "../model/aiForms";
-import { aiIntent, looksEnglish } from "../model/aiIntent";
+import { aiIntent, looksEnglish, screenIntent } from "../model/aiIntent";
 import { backend, person } from "./fixtures.helpers";
 
 /** What the model sends back, with the empty values it is asked to fill in. */
@@ -170,4 +170,16 @@ test("what a plan does not include is left out of the saved form", async () => {
   expect(onBusiness.blocks.find((b) => b.title === "Two plus two?")).toMatchObject({ answerKey: ["4"], marks: 1 });
   const ending = onBusiness.rules.find((r) => r.formId === onBusiness.form._id && r.action === "ending")!;
   expect(ending.endingId).toBe("e_not_a_fit");
+});
+
+test("with the page in view, what the page can answer or do goes to it", () => {
+  const on = { hasForm: true, acts: true };
+  expect(screenIntent("Tag Tom's response as VIP", aiIntent("Tag Tom's response as VIP", { hasForm: true, hasDraft: false }), on)).toBe("screen");
+  expect(screenIntent("hello", "chat", { hasForm: false, acts: false })).toBe("screen");
+  // Away from a form, reading responses means reading the page.
+  expect(screenIntent("how many responses do I have?", "insight", { hasForm: false, acts: false })).toBe("screen");
+  expect(screenIntent("what do the responses say?", "insight", on)).toBe("insight");
+  // Building and editing forms keep their own jobs.
+  expect(screenIntent("Add a question about budget", "append", on)).toBe("append");
+  expect(screenIntent("Make a booking form", "create", on)).toBe("create");
 });

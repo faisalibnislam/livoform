@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAction } from "convex/react";
 import { ArrowRight, FileUp, Link2 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { Button, Field, Input, Modal } from "@/components/ui";
 import { errorText } from "./settings/bits";
+import { useAskMaybe } from "./ai/AskProvider";
 
 /**
  * Bringing a form over from another tool (convex/importForm.ts): a public
@@ -31,6 +31,7 @@ export function ImportFormDialog({
 }) {
   const router = useRouter();
   const fromLink = useAction(api.importForm.fromLink);
+  const ask = useAskMaybe();
   const fromFile = useAction(api.importForm.fromFile);
   const file = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(initialUrl ?? "");
@@ -133,9 +134,16 @@ export function ImportFormDialog({
         </Button>
         <span style={{ fontSize: 13, color: "var(--color-text-tertiary)" }}>
           JSON from Typeform or Formkit, CSV or text. For a PDF or document,{" "}
-          <Link href="/app/ask" className="fk-linkbtn" onClick={onClose}>
+          <button
+            type="button"
+            className="fk-linkbtn"
+            onClick={() => {
+              onClose();
+              ask?.setDrawerOpen(true);
+            }}
+          >
             ask Formkit AI
-          </Link>
+          </button>
           .
         </span>
         <input

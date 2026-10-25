@@ -64,6 +64,7 @@ import { PageSkeleton } from "./Skeleton";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { useGate } from "@/components/plan/usePlan";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { useAskScreen } from "./ai/AskProvider";
 import { formOptions, ownerOptions, ownersFrom, OwnerLine, type Owner } from "./owners";
 
 /**
@@ -288,6 +289,7 @@ function Responses({
   const data = useLastDefined(useSeededQuery(api.responses.rows, listArgs));
   const loaded = useFirstLoad(base && data);
   const setStatus = useMutation(api.responses.setStatus);
+  const setTags = useMutation(api.responses.setTags);
   const remove = useMutation(api.responses.remove);
   const readFor = useMutation(api.inbox.readFor);
   // Viewers and Commenters read responses; only those who can edit change them.
@@ -372,6 +374,131 @@ function Responses({
       ids: byRows ? rows.map((r) => r._id) : undefined,
     });
   }
+
+  // What Formkit AI sees of the inbox, and what it may do here. Rows go in
+  // newest first until the budget is spent, answers and all.
+  const statusKeys = (statusList?.statuses ?? []).map((x) => ({ key: x.key, label: x.label }));
+  const seen: unknown[] = [];
+  let budget = 12000;
+  for (const r of rows) {
+    const row = {
+      id: r._id,
+      form: r.formTitle,
+      who: r.respondentName,
+      email: r.respondentEmail,
+      status: r.status,
+      tags: r.tags,
+      sent: new Date(r.submittedAt).toISOString(),
+      partial: r.partial,
+      answers: Object.fromEntries(r.answers.map((a) => [a.question, a.value])),
+    };
+    budget -= JSON.stringify(row).length;
+    if (budget < 0) break;
+    seen.push(row);
+  }
+  const ids = (a: Record<string, unknown>) =>
+    (Array.isArray(a.ids) ? a.ids : []).map(String).filter((id) => rows.some((x) => x._id === id)) as Id<"responses">[];
+  useAskScreen({
+    hint: formId ? "Ask about these responses" : "Ask about your responses",
+    data: {
+      inbox: {
+        filters: { kind: chosenKind, status, tag, when, search: term, assigned },
+        statuses: statusKeys,
+        tagsInUse: tagsInUse ?? [],
+        shown: rows.length,
+        total: s?.total ?? 0,
+        rows: seen,
+      },
+    },
+    actions: [
+      {
+        name: "inbox_filter",
+        description: "Filters the inbox. Leave out what should stay as it is.",
+        params: `{ kind?: "all" | "complete" | "partial", status?: "any" | a status key, tag?: "any" | a tag, when?: "any" | "today" | "7" | "30" | "90", search?: string }`,
+        confirm: false,
+        run: (a) => {
+          if (a.kind === "all" || a.kind === "complete" || a.kind === "partial") setKind(a.kind);
+          if (typeof a.status === "string" && (a.status === "any" || statusKeys.some((x) => x.key === a.status))) setStatusFilter(a.status);
+          if (typeof a.tag === "string") setTag(a.tag || "any");
+          if (typeof a.when === "string" && ["any", "today", "7", "30", "90"].includes(a.when)) setWhen(a.when as typeof when);
+          if (typeof a.search === "string") setTerm(a.search);
+          refilter();
+          return "Filtered the inbox.";
+        },
+      },
+      ...(manage
+        ? [
+            {
+              name: "inbox_mark",
+              description: "Marks responses read or unread.",
+              params: "{ ids: string[], read: boolean }",
+              confirm: true,
+              run: async (a: Record<string, unknown>) => {
+                const picked = ids(a);
+                if (!picked.length) return "None of those responses are on screen.";
+                await setStatus({ ids: picked, status: a.read === false ? "new" : "read" });
+                return `Marked ${picked.length} ${picked.length === 1 ? "response" : "responses"} ${a.read === false ? "unread" : "read"}.`;
+              },
+            },
+            {
+              name: "inbox_status",
+              description: "Sets the status of responses.",
+              params: "{ ids: string[], status: a status key }",
+              confirm: true,
+              run: async (a: Record<string, unknown>) => {
+                const picked = ids(a);
+                const to = statusKeys.find((x) => x.key === a.status);
+                if (!picked.length || !to) return "I could not match those responses or that status.";
+                await setStatus({ ids: picked, status: to.key });
+                return `Set ${picked.length} ${picked.length === 1 ? "response" : "responses"} to ${to.label}.`;
+              },
+            },
+            {
+              name: "inbox_tags",
+              description: "Adds or removes tags on responses.",
+              params: "{ ids: string[], add?: string[], remove?: string[] }",
+              confirm: true,
+              run: async (a: Record<string, unknown>) => {
+                const picked = ids(a);
+                const add = (Array.isArray(a.add) ? a.add : []).map((t) => String(t).trim()).filter(Boolean);
+                const drop = new Set((Array.isArray(a.remove) ? a.remove : []).map((t) => String(t).trim().toLowerCase()));
+                for (const id of picked) {
+                  const was = rows.find((x) => x._id === id)?.tags ?? [];
+                  const next = [...new Set([...was.filter((t) => !drop.has(t.toLowerCase())), ...add])];
+                  await setTags({ responseId: id, tags: next });
+                }
+                return `Updated the tags on ${picked.length} ${picked.length === 1 ? "response" : "responses"}.`;
+              },
+            },
+          ]
+        : []),
+      {
+        name: "inbox_export",
+        description: "Downloads the responses shown, as a file.",
+        params: `{ format: "csv" | "xlsx" | "json" | "pdf-zip" | "pdf-one" }`,
+        confirm: false,
+        run: (a) => {
+          const format = String(a.format) as Format;
+          if (!["csv", "xlsx", "json", "pdf-zip", "pdf-one"].includes(format)) return "That is not a format I can export.";
+          if (format === "xlsx" && excelGate.locked) return "Excel export is part of Pro.";
+          exportHere(format);
+          return `Exporting as ${format.toUpperCase()}.`;
+        },
+      },
+      {
+        name: "inbox_open",
+        description: "Opens one response.",
+        params: "{ id: string }",
+        confirm: false,
+        run: (a) => {
+          const id = String(a.id);
+          if (!rows.some((x) => x._id === id)) return "That response is not on screen.";
+          setOpen(id);
+          return "Opened it.";
+        },
+      },
+    ],
+  });
 
   if (!loaded) return <PageSkeleton kind="table" />;
 

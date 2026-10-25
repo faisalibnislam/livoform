@@ -958,11 +958,14 @@ export function Drawer({
   onClose,
   children,
   footer,
+  wide,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** Reading width, for long content. */
+  wide?: boolean;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -981,7 +984,7 @@ export function Drawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="ui-drawer" role="dialog" aria-modal="true" aria-label={title}>
+      <aside className="ui-drawer" role="dialog" aria-modal="true" aria-label={title} data-wide={wide || undefined}>
         <div
           style={{
             display: "flex",

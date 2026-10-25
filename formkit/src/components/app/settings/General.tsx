@@ -2,7 +2,6 @@
 
 import { useViewer } from "@/lib/seed";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useMutation } from "convex/react";
 import { Clock } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
@@ -13,6 +12,7 @@ import { Panel } from "./bits";
 import { useFlags } from "../useFlags";
 import { PageSkeleton } from "../Skeleton";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { useAskMaybe } from "../ai/AskProvider";
 
 /**
  * Settings → Preferences. The AI card exists only for an account that has
@@ -24,6 +24,7 @@ type Pref = "sync" | SkyPeriod;
 export function GeneralSection() {
   const toast = useToast();
   const viewer = useViewer();
+  const ask = useAskMaybe();
   const flags = useFlags();
   const save = useMutation(api.users.setPreferences);
   const [clock, setClock] = useState<{ hour: number; label: string } | null>(null);
@@ -56,11 +57,9 @@ export function GeneralSection() {
           aside={<Badge tone="success">On</Badge>}
         >
           <div className="fk-setpanel-actions">
-            <Link href="/app/ask">
-              <Button variant="secondary" iconLeft={<FormkitAiMark size={18} />}>
-                Open Formkit AI
-              </Button>
-            </Link>
+            <Button variant="secondary" iconLeft={<FormkitAiMark size={18} />} onClick={() => ask?.setDrawerOpen(true)}>
+              Open Formkit AI
+            </Button>
           </div>
         </Panel>
       )}

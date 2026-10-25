@@ -29,6 +29,7 @@ import { useLastDefined } from "./useFirstLoad";
 import { LockedNote, ProChip } from "@/components/plan/UpgradeSheet";
 import { useGate } from "@/components/plan/usePlan";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { useAskScreen } from "./ai/AskProvider";
 import { formOptions, ownerOptions, ownersFrom, OwnerLine } from "./owners";
 
 /**
@@ -170,6 +171,35 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
   const neverStart = data && data.views ? Math.max(0, Math.round((1 - data.starts / data.views) * 100)) : null;
   const finish = data && data.starts ? Math.round((data.completed / data.starts) * 100) : null;
   const dropPeak = Math.max(1, ...(data?.dropOff ?? []).map((q) => q.share));
+
+  useAskScreen({
+    hint: formId ? "Ask about this form's numbers" : "Ask about the numbers",
+    actions: [
+      {
+        name: "analytics_range",
+        description: "Shows the last 7, 30 or 90 days.",
+        params: `{ days: "7" | "30" | "90" }`,
+        confirm: false,
+        run: (a) => {
+          if (a.days !== "7" && a.days !== "30" && a.days !== "90") return "I can show 7, 30 or 90 days.";
+          setRange(a.days);
+          return `Showing the last ${a.days} days.`;
+        },
+      },
+      {
+        name: "analytics_export",
+        description: "Downloads these figures as a file.",
+        params: `{ format: "csv" | "xlsx" }`,
+        confirm: false,
+        run: async (a) => {
+          if (a.format !== "csv" && a.format !== "xlsx") return "I can export CSV or Excel.";
+          if (a.format === "xlsx" && excelGate.locked) return "Excel export is part of Pro.";
+          await exportAnalytics(a.format);
+          return `Exported as ${a.format.toUpperCase()}.`;
+        },
+      },
+    ],
+  });
 
   if (!data) return <PageSkeleton kind="table" />;
 

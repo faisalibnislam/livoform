@@ -115,9 +115,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
         also: "ai assistant",
         run: () => {
           onClose();
-          if (editing || pathname.startsWith("/app/ask")) {
-            if (!pathname.startsWith("/app/ask")) ask.setDrawerOpen(true);
-          } else router.push("/app/ask");
+          ask.setDrawerOpen(true);
         },
       });
     }
@@ -146,7 +144,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
     const q = term.trim().toLowerCase();
     if (!q) return [...actions, ...forms.slice(0, 5), ...sections];
     return [...actions, ...forms, ...sections].filter((e) => `${e.label} ${e.also ?? ""}`.toLowerCase().includes(q));
-  }, [ask, data, editing, onClose, onCreate, pathname, router, term, toast]);
+  }, [ask, data, editing, onClose, onCreate, router, term, toast]);
 
   const at = Math.min(cursor, Math.max(0, entries.length - 1));
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "convex/react";
-import { Maximize2 } from "lucide-react";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { Drawer } from "@/components/ui";
 import { useAsk } from "./AskProvider";
@@ -11,68 +11,59 @@ import { AskCanvas, AskComposer, AskCredits, AskLimitModal, AskTarget, AskThread
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
- * Formkit AI away from its own page: a launcher in the corner that opens a
- * side drawer with the same conversation. In the builder the drawer works on
- * the form that is open.
- *
- * The launcher starts out saying what it is, then settles to a small pill once
- * it has been used or the page has been scrolled.
+ * Formkit AI, floating over every screen: a launcher in the corner that opens
+ * the conversation in a side drawer, which widens for building and long
+ * answers. It reads the page that is open, and in a form it works on that
+ * form. The launcher says what it can do here: the page's own hint, or
+ * "Ask anything" away from a form.
  */
 export function AskDock() {
   const ask = useAsk();
   const router = useRouter();
   const pathname = usePathname() ?? "";
-  const onPage = pathname.startsWith("/app/ask");
+  const search = useSearchParams();
   const inBuilder = /^\/app\/forms\/[^/]+/.test(pathname);
   const form = useQuery(api.forms.get, ask.formId && inBuilder ? { formId: ask.formId } : "skip");
-  const [calm, setCalm] = useState(false);
-  const opened = useRef(false);
+  const hint = ask.hint ?? hintFor(pathname, search.get("tab"));
 
+  // ?ai=open (the old Formkit AI page sends people here) opens it wide.
+  const asked = search.get("ai") === "open";
+  const { setDrawerOpen, setExpanded } = ask;
   useEffect(() => {
-    const settle = () => {
-      if (window.scrollY > 120) setCalm(true);
-    };
-    window.addEventListener("scroll", settle, { passive: true });
-    const t = window.setTimeout(() => setCalm(true), 9000);
-    return () => {
-      window.removeEventListener("scroll", settle);
-      window.clearTimeout(t);
-    };
-  }, []);
-
-  // The full page has the conversation already; the drawer would be a copy.
-  useEffect(() => {
-    if (onPage) ask.setDrawerOpen(false);
-  }, [onPage, ask]);
+    if (!asked) return;
+    setExpanded(true);
+    setDrawerOpen(true);
+    const q = new URLSearchParams(search.toString());
+    q.delete("ai");
+    router.replace(q.size ? `${pathname}?${q}` : pathname, { scroll: false });
+  }, [asked, search, pathname, router, setDrawerOpen, setExpanded]);
 
   return (
     <>
-      {!onPage && !ask.drawerOpen && (
+      {!ask.drawerOpen && (
         <button
           type="button"
           className="fk-ask-launch"
-          data-calm={calm || ask.thread.length > 0 ? "true" : undefined}
-          aria-label={`Formkit AI, ${ask.left} form ${ask.left === 1 ? "credit" : "credits"} left`}
-          onClick={() => {
-            opened.current = true;
-            setCalm(true);
-            ask.setDrawerOpen(true);
-          }}
+          aria-label={`Formkit AI: ${hint}`}
+          onClick={() => ask.setDrawerOpen(true)}
         >
           <span className="fk-ask-launch-mark" aria-hidden>
             <FormkitAiMark size={36} />
           </span>
           <span className="fk-ask-launch-label">
-            {inBuilder ? "Ask Formkit AI about this form" : "Formkit AI"}
-          </span>
-          <span className="fk-ask-launch-count" aria-hidden>
-            {ask.left}
+            <strong>Formkit AI</strong>
+            <span>{hint}</span>
           </span>
         </button>
       )}
 
-      {ask.drawerOpen && !onPage && (
-        <Drawer title="Formkit AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
+      {ask.drawerOpen && (
+        <Drawer
+          title="Formkit AI"
+          wide={ask.expanded}
+          onClose={() => ask.setDrawerOpen(false)}
+          footer={<AskComposer autoFocus />}
+        >
           <div className="fk-ask-drawer">
             <div className="fk-ask-drawer-head">
               {inBuilder ? (
@@ -87,22 +78,23 @@ export function AskDock() {
               <button type="button" className="fk-ask-link" onClick={ask.newChat} disabled={ask.busy}>
                 New chat
               </button>
-              <button
-                type="button"
-                className="fk-ask-link"
-                onClick={() => {
-                  ask.setDrawerOpen(false);
-                  router.push("/app/ask");
-                }}
-              >
-                <Maximize2 size={13} strokeWidth={1.8} aria-hidden /> Full page
+              <button type="button" className="fk-ask-link" onClick={() => ask.setExpanded(!ask.expanded)}>
+                {ask.expanded ? (
+                  <>
+                    <Minimize2 size={13} strokeWidth={1.8} aria-hidden /> Narrower
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 size={13} strokeWidth={1.8} aria-hidden /> Expand
+                  </>
+                )}
               </button>
             </div>
             {ask.thread.length === 0 && (
               <p className="fk-ask-quiet" style={{ margin: 0 }}>
                 {inBuilder
-                  ? "Ask me to add questions, rewrite them in another tone, write logic rules, pick a theme or read the responses."
-                  : "Describe a form in a sentence and I will write it, or pick one of yours and ask for a change."}
+                  ? "I can see this page. Ask me about it, to add questions, rewrite them, write logic, pick a theme or read the responses."
+                  : "I can see this page. Ask me about it or to do something here, describe a form and I will write it, or pick one of yours to change."}
               </p>
             )}
             <AskThread />
@@ -115,4 +107,18 @@ export function AskDock() {
       <AskLimitModal />
     </>
   );
+}
+
+/** The launcher's line on pages that do not set their own. */
+function hintFor(pathname: string, tab: string | null) {
+  if (/^\/app\/forms\/[^/]+/.test(pathname)) {
+    if (tab === "design") return "Change how it looks";
+    if (tab === "logic") return "Write a rule";
+    return "Ask about this form";
+  }
+  if (pathname === "/app") return "Ask about your forms";
+  if (pathname.startsWith("/app/forms")) return "Find or change a form";
+  if (pathname.startsWith("/app/templates")) return "Find a template";
+  if (pathname.startsWith("/app/settings")) return "Ask about your account";
+  return "Ask anything";
 }

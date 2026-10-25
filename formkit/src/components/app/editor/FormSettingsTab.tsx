@@ -23,6 +23,7 @@ import { openPreview } from "./previewBus";
 import { FormLinks, OwnerSummary, PublishedUnderPicker } from "./PublishedUnder";
 import { tracked } from "./saveStatus";
 import { useSettingsDraft } from "./useSettingsDraft";
+import { useAskScreen } from "../ai/AskProvider";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, useGate } from "@/components/plan/usePlan";
 
@@ -141,6 +142,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   const viewer = useViewer();
   const log = useQuery(api.notifications.log, { formId });
   const update = useMutation(api.forms.update);
+  const patch = useMutation(api.forms.patchSettings);
   const setClosing = useMutation(api.forms.setClosing);
   const setPassword = useMutation(api.forms.setPassword);
   const setAgents = useMutation(api.agents.setEnabled);
@@ -178,6 +180,115 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
       rateLimit: true,
       requireEmail: false,
     }) as Security,
+  );
+
+  // What Formkit AI may change here: a fixed set of keys, each after a Confirm.
+  const pick = (a: Record<string, unknown>, keys: string[], kind: "boolean" | "string") =>
+    Object.fromEntries(keys.filter((k) => typeof a[k] === kind).map((k) => [k, kind === "string" ? String(a[k]).slice(0, 2000) : a[k]]));
+  useAskScreen(
+    form
+      ? {
+          hint: "Ask or change a setting",
+          data: {
+            form: {
+              id: formId,
+              title: form.title,
+              status: form.status,
+              section,
+              notify: { to: notify.to, confirm: notify.confirm, replyTo: notify.replyTo },
+              security: { multiple: security.multiple, editAfter: security.editAfter, spam: security.spam, rateLimit: security.rateLimit, requireEmail: security.requireEmail },
+              closing: form.closing ?? null,
+              thanks: form.thanks ?? null,
+            },
+          },
+          actions: [
+            {
+              name: "settings_section",
+              description: `Shows one section of the form's settings: ${SECTIONS.map((x) => x.value).join(", ")}.`,
+              params: "{ section: string }",
+              confirm: false,
+              run: (a) => {
+                const to = SECTIONS.find((x) => x.value === a.section);
+                if (!to) return "There is no section by that name.";
+                setSection(to.value);
+                return `Opened ${to.label}.`;
+              },
+            },
+            {
+              name: "settings_closing",
+              description: "Closes or reopens the form now, or sets when it closes: a date, or after a number of responses (null turns that rule off).",
+              params: "{ closeNow?: boolean, reopen?: boolean, closeAt?: string (ISO date) | null, closeAfter?: number | null, message?: string }",
+              confirm: true,
+              run: async (a) => {
+                const closeAt = a.closeAt === null ? null : typeof a.closeAt === "string" ? Date.parse(a.closeAt) : undefined;
+                if (closeAt !== undefined && closeAt !== null && Number.isNaN(closeAt)) return "I could not read that date.";
+                const closeAfter = a.closeAfter === null ? null : typeof a.closeAfter === "number" ? Math.max(1, Math.round(a.closeAfter)) : undefined;
+                await tracked(
+                  setClosing({
+                    formId,
+                    closeNow: a.closeNow === true || undefined,
+                    reopen: a.reopen === true || undefined,
+                    closing: {
+                      ...(closeAt !== undefined ? { closeAt } : {}),
+                      ...(closeAfter !== undefined ? { closeAfter } : {}),
+                      ...(typeof a.message === "string" ? { message: a.message.slice(0, 500) } : {}),
+                    },
+                  }),
+                );
+                return "Updated when the form closes.";
+              },
+            },
+            {
+              name: "settings_notify",
+              description: "Changes who is emailed about each response, and the confirmation email sent to the person who answered.",
+              params: "{ to?: string (emails, comma separated), subject?: string, confirm?: boolean, replyTo?: string, confirmSubject?: string, confirmBody?: string }",
+              confirm: true,
+              run: async (a) => {
+                const p = { ...pick(a, ["to", "subject", "replyTo", "confirmSubject", "confirmBody"], "string"), ...pick(a, ["confirm"], "boolean") };
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(patch({ formId, key: "notify", patch: p }));
+                return "Updated the notifications.";
+              },
+            },
+            {
+              name: "settings_security",
+              description: "Switches who can answer and how: several answers per person, changing an answer after sending, spam protection, one answer a minute per device, an email address required.",
+              params: "{ multiple?: boolean, editAfter?: boolean, spam?: boolean, rateLimit?: boolean, requireEmail?: boolean }",
+              confirm: true,
+              run: async (a) => {
+                const p = pick(a, ["multiple", "editAfter", "spam", "rateLimit", "requireEmail"], "boolean");
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(patch({ formId, key: "security", patch: p }));
+                return "Updated who can answer.";
+              },
+            },
+            {
+              name: "settings_thanks",
+              description: "Changes the thank-you screen people see after sending.",
+              params: "{ title?: string, message?: string }",
+              confirm: true,
+              run: async (a) => {
+                const p = pick(a, ["title", "message"], "string");
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(patch({ formId, key: "thanks", patch: p }));
+                return "Updated the thank-you screen.";
+              },
+            },
+            {
+              name: "settings_title",
+              description: "Renames the form or changes its description.",
+              params: "{ title?: string, description?: string }",
+              confirm: true,
+              run: async (a) => {
+                const p = pick(a, ["title", "description"], "string");
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(update({ formId, patch: p }));
+                return "Updated the form's name.";
+              },
+            },
+          ],
+        }
+      : null,
   );
 
   if (!form) return null;

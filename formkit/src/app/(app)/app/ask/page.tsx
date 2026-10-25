@@ -1,7 +1,6 @@
-import { AskFormkit } from "@/components/app/AskFormkit";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Formkit AI" };
-
+/** Formkit AI floats over every screen now; the old page opens it, wide, on the dashboard. */
 export default function AskPage() {
-  return <AskFormkit />;
+  redirect("/app?ai=open");
 }

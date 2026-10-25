@@ -6369,7 +6369,7 @@ button.fk-chip {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 52px;
+  height: 56px;
   padding: 0 10px 0 8px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -6395,19 +6395,21 @@ button.fk-chip {
   height: 36px;
   border-radius: 50%;
 }
-.fk-ask-launch-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 26px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.16);
-  font-size: 12px;
+.fk-ask-launch-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 10px;
+  line-height: 1.2;
+  text-align: left;
 }
-.fk-ask-launch[data-calm="true"] .fk-ask-launch-label {
-  display: none;
+.fk-ask-launch-label strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.fk-ask-launch-label span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.7);
 }
 @media (max-width: 640px) {
   .fk-ask-launch {
