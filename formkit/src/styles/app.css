@@ -3443,10 +3443,11 @@ button.fk-chip {
 }
 /* The Formkit badge: a pill pinned to the bottom-right of the window (or of
    the preview screen, which positions it). */
+/* Top right, so the corner below stays free for Formkit AI's launcher. */
 .fk-live-credit {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  top: 16px;
   z-index: 50;
   display: inline-flex;
   align-items: center;
