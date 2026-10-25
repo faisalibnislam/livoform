@@ -7,7 +7,9 @@
  * form that is already open never quietly becomes a new one.
  */
 
-export type Intent = "create" | "revise" | "append" | "logic" | "theme" | "tone" | "insight" | "chat";
+export type Intent = "create" | "revise" | "append" | "logic" | "theme" | "tone" | "insight" | "across" | "chat";
+
+export const INTENTS: Intent[] = ["create", "revise", "append", "logic", "theme", "tone", "insight", "across", "chat"];
 
 const KIND =
   /\b(form|survey|questionnaire|intake|sign.?up|registration|application|feedback|contact|booking|order|waitlist|poll|rsvp|quiz|check.?in|enquiry|inquiry)\b/;
@@ -18,6 +20,15 @@ export function aiIntent(raw: string, context: { hasForm: boolean; hasDraft: boo
   const p = ` ${t.toLowerCase()} `;
   const has = (re: RegExp) => re.test(p);
   const words = t.split(/\s+/).filter(Boolean).length;
+
+  // Several forms at once: "across my event forms", "all my forms", "every form".
+  if (
+    has(/\b(across|all|every|each of)\b[^.?!]{0,24}\bforms\b|\bevery form\b|\bmy forms\b/) &&
+    has(/summar|\bsay|said|complain|people|respon|trend|common|compar|\bmost\b|feedback|\bwhat\b|\bhow\b|\bwhy\b|\?/) &&
+    !(KIND.test(p) && ASKS.test(t))
+  ) {
+    return "across";
+  }
 
   if (has(/summar|what are people|responses say|insight|read the responses|drop.?off|how many responses|what do (the )?responses/)) {
     return "insight";
@@ -67,7 +78,26 @@ export function aiPlan(intent: Intent, source?: string) {
       return ["Reading every question", "Rewriting in the tone you asked for", "Keeping the meaning intact"];
     case "insight":
       return ["Collecting your responses", "Looking for patterns", "Writing it up"];
+    case "across":
+      return ["Collecting your forms", "Reading each one's responses", "Comparing them", "Writing it up"];
     default:
       return [];
   }
+}
+
+const COMMON_EN =
+  /\b(the|a|an|and|or|to|of|for|in|on|with|my|me|i|you|it|this|that|is|are|can|could|please|make|add|build|create|form|question|what|how|why|who|which|more|less)\b/;
+
+/**
+ * Whether a message reads as English, so the keyword routing above can be
+ * trusted with it. Anything else is routed by the model instead.
+ */
+export function looksEnglish(raw: string) {
+  const t = raw.trim().toLowerCase();
+  const letters = t.match(/\p{L}/gu) ?? [];
+  if (!letters.length) return true;
+  const latin = letters.filter((c) => c >= "a" && c <= "z").length;
+  if (latin / letters.length < 0.8) return false;
+  const words = t.split(/\s+/).filter(Boolean);
+  return words.length < 3 || COMMON_EN.test(` ${t} `);
 }

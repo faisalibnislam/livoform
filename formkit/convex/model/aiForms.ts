@@ -1,4 +1,6 @@
 import { MULTI, VALUELESS, opsFor, valueControl } from "./logicOps";
+import { evaluate, suggestKey, unknownKeys, validKey } from "./calc";
+import { videoEmbed } from "./video";
 import { THEME_PRESETS } from "./themePresets";
 import { voice } from "./gemini";
 
@@ -15,7 +17,18 @@ export { QUESTION_TYPES, type QuestionType };
 export const CHOICE_TYPES = new Set(["single-choice", "multi-choice", "dropdown"]);
 /** Answers that identify a person. They stay out of anything sent to the model. */
 export const PERSONAL_TYPES = new Set(["name", "email", "phone", "address", "file", "signature", "voice", "company", "url"]);
-export const RULE_ACTIONS = ["show", "hide", "require"] as const;
+/**
+ * What only Formkit AI builds with, on top of the spec types the API and
+ * imports take: grids, ordering, NPS, hidden values and content blocks. "nps"
+ * is the model's word; it is stored as a 0 to 10 scale marked nps.
+ */
+export const AI_FIELD_TYPES = ["matrix", "ranking", "nps", "hidden"] as const;
+export const CONTENT_TYPES = ["statement", "image", "video"] as const;
+type ContentType = (typeof CONTENT_TYPES)[number];
+const AI_TYPES = [...QUESTION_TYPES, ...AI_FIELD_TYPES, ...CONTENT_TYPES];
+/** Types that list options people pick or order. */
+const OPTION_TYPES = new Set([...CHOICE_TYPES, "ranking", "matrix"]);
+export const RULE_ACTIONS = ["show", "hide", "require", "jump", "ending"] as const;
 const ALL_OPERATORS = [...RULE_OPERATORS];
 
 export const VOICE = `House style:
@@ -35,26 +48,41 @@ Writing a form:
 - Mark a question required only when the form is useless without its answer.
 - help is an optional one-line hint, usually empty.
 - Never ask for more personal data than the stated purpose needs.
-- Types: ${QUESTION_TYPES.join(", ")}.`;
+- Types: ${QUESTION_TYPES.join(", ")}, ${AI_FIELD_TYPES.join(", ")}.
+- matrix rates several things on one scale: options are the columns (two to eight), rows are the things rated (two to ten).
+- ranking asks people to put three to eight options in order.
+- nps is "How likely are you to recommend ...", answered 0 to 10. No options.
+- hidden is never shown: it carries a value from the link, like where someone came from. Give it a key. Never required.
+- Content items (kind content) are not questions: statement (title is the text, help a second line), image (title is the caption; the owner adds the picture), video (only with a YouTube or Vimeo link they gave you, in videoUrl).
+- A score (a lead score, a total, a quiz mark): give each question that feeds it a key and points for each option, in the same order as the options, then add a calculation whose formula adds or weighs those keys with + - * / ( ) and min, max, round, abs.
+- A quiz or test: set quiz true and give each marked question correct, its right option or options. passMark is a percent, or 0.
+- Different people finishing differently: add endings (name, title, message) and an ending rule for each.
+- Rules read an earlier answer. show, hide and require change a later question; jump skips ahead to a later question; ending sends people to one of the endings, named in ending.
+- key is lowercase with underscores, like company_size.`;
 
 export const ITEM_SCHEMA = {
   type: "OBJECT",
   properties: {
-    kind: { type: "STRING", enum: ["question", "page"] },
-    type: { type: "STRING", enum: [...QUESTION_TYPES] },
+    kind: { type: "STRING", enum: ["question", "page", "content"] },
+    type: { type: "STRING", enum: AI_TYPES },
     title: { type: "STRING", description: "The question, or the page's name for a page item." },
     help: { type: "STRING", description: "A one-line hint, usually empty." },
     required: { type: "BOOLEAN" },
     options: {
       type: "ARRAY",
       items: { type: "STRING" },
-      description: "Required for single-choice, multi-choice and dropdown: two to eight answers. Empty for every other type.",
+      description: "Required for single-choice, multi-choice, dropdown, ranking and matrix (its columns): two to eight. Empty for every other type.",
     },
+    rows: { type: "ARRAY", items: { type: "STRING" }, description: "matrix only: the things rated, two to ten. Empty otherwise." },
+    key: { type: "STRING", description: "lowercase_with_underscores. For hidden fields and any question a calculation reads. Empty otherwise." },
+    points: { type: "ARRAY", items: { type: "NUMBER" }, description: "Points per option, in the options' order, when the form keeps a score. Empty otherwise." },
+    correct: { type: "ARRAY", items: { type: "STRING" }, description: "Quiz only: the right option or options. Empty otherwise." },
+    videoUrl: { type: "STRING", description: "video only: the YouTube or Vimeo link they gave." },
   },
   // Gemini leaves optional properties out more often than not, so every one is
   // asked for; an empty value is how "not this" is said.
-  required: ["kind", "type", "title", "help", "required", "options"],
-  propertyOrdering: ["kind", "type", "title", "help", "required", "options"],
+  required: ["kind", "type", "title", "help", "required", "options", "rows", "key", "points", "correct"],
+  propertyOrdering: ["kind", "type", "title", "help", "required", "options", "rows", "key", "points", "correct", "videoUrl"],
 };
 
 export const RULE_SCHEMA = {
@@ -74,10 +102,33 @@ export const RULE_SCHEMA = {
     },
     value2: { type: "STRING", description: "The upper end, for between only. Otherwise empty." },
     action: { type: "STRING", enum: [...RULE_ACTIONS] },
-    target: { type: "STRING", description: "The exact wording of the question it shows, hides or requires. It comes after the one it reads." },
+    target: {
+      type: "STRING",
+      description: "The exact wording of the question it shows, hides, requires or jumps to. It comes after the one it reads. Empty for ending.",
+    },
+    ending: { type: "STRING", description: "For ending: the name of the ending. Empty otherwise." },
   },
-  required: ["name", "when", "operator", "value", "action", "target"],
-  propertyOrdering: ["name", "when", "operator", "value", "value2", "action", "target"],
+  required: ["name", "when", "operator", "value", "action", "target", "ending"],
+  propertyOrdering: ["name", "when", "operator", "value", "value2", "action", "target", "ending"],
+};
+
+const ENDING_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    name: { type: "STRING", description: "A short name rules use, like 'Not a fit'." },
+    title: { type: "STRING" },
+    message: { type: "STRING" },
+  },
+  required: ["name", "title", "message"],
+};
+
+const CALC_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    name: { type: "STRING", description: "lowercase_with_underscores, like lead_score." },
+    formula: { type: "STRING", description: "Question keys and earlier calculations with + - * / ( ) min max round abs." },
+  },
+  required: ["name", "formula"],
 };
 
 export const DRAFT_SCHEMA = {
@@ -91,21 +142,38 @@ export const DRAFT_SCHEMA = {
     thanksMessage: { type: "STRING" },
     items: { type: "ARRAY", items: ITEM_SCHEMA },
     rules: { type: "ARRAY", items: RULE_SCHEMA },
+    endings: { type: "ARRAY", items: ENDING_SCHEMA, description: "Only when people should finish on different screens. Usually empty." },
+    calculations: { type: "ARRAY", items: CALC_SCHEMA, description: "Only when the form keeps a score or a total. Usually empty." },
+    quiz: { type: "BOOLEAN", description: "True only for a quiz or test with right answers." },
+    passMark: { type: "NUMBER", description: "A quiz's pass mark as a percent, or 0." },
     theme: { type: "STRING", enum: THEME_PRESETS.map((t) => t.id) },
     note: { type: "STRING", description: "One sentence on anything the person should know, or empty." },
   },
-  required: ["title", "description", "welcomeTitle", "welcomeMessage", "thanksTitle", "thanksMessage", "items", "rules", "note"],
+  required: ["title", "description", "welcomeTitle", "welcomeMessage", "thanksTitle", "thanksMessage", "items", "rules", "endings", "calculations", "quiz", "note"],
+};
+
+export type DraftField = {
+  kind: "field";
+  type: QuestionType | "matrix" | "ranking" | "hidden";
+  title: string;
+  help?: string;
+  required: boolean;
+  options?: string[];
+  /** Matrix: the things rated; options are its columns. */
+  rows?: string[];
+  /** A 0 to 10 "would you recommend" scale. */
+  nps?: true;
+  /** What calculations and links call it. */
+  key?: string;
+  /** Points per option, in the options' order. */
+  points?: number[];
+  /** Quiz: the right answer or answers. */
+  correct?: string[];
 };
 
 export type DraftItem =
-  | {
-      kind: "field";
-      type: QuestionType;
-      title: string;
-      help?: string;
-      required: boolean;
-      options?: string[];
-    }
+  | DraftField
+  | { kind: "content"; type: ContentType; title: string; help?: string; videoUrl?: string }
   | { kind: "pagebreak"; pageName: string };
 
 /** A rule in a draft points at questions by their number, counting from 1. */
@@ -117,8 +185,13 @@ export type DraftRule = {
   /** The upper end of "between". */
   value2?: string;
   action: (typeof RULE_ACTIONS)[number];
-  target: number;
+  /** The question it changes or jumps to; none for an ending. */
+  target?: number;
+  /** For an ending rule: which ending, by id. */
+  ending?: string;
 };
+
+export type DraftEnding = { id: string; name: string; title: string; message: string };
 
 export type Draft = {
   title: string;
@@ -127,6 +200,9 @@ export type Draft = {
   thanks: { title: string; message: string };
   items: DraftItem[];
   rules: DraftRule[];
+  endings?: DraftEnding[];
+  calc?: { name: string; formula: string }[];
+  quiz?: { passMark?: number };
   theme?: string;
 };
 
@@ -146,23 +222,101 @@ export function coerceType(t: unknown): QuestionType {
   return (QUESTION_TYPES as readonly string[]).includes(String(t)) ? (t as QuestionType) : "short-text";
 }
 
-export type RawItem = { kind?: string; type?: string; title?: string; help?: string; required?: boolean; options?: unknown };
+export type RawItem = {
+  kind?: string;
+  type?: string;
+  title?: string;
+  help?: string;
+  required?: boolean;
+  options?: unknown;
+  rows?: unknown;
+  key?: string;
+  points?: unknown;
+  correct?: unknown;
+  videoUrl?: string;
+};
 
+const texts = (list: unknown, max: number, verbatim: boolean) =>
+  [...new Set((Array.isArray(list) ? list : []).map((o) => clean(o, max, verbatim)).filter(Boolean))];
+
+/** A key as calculations and links use it, or nothing. */
+export function keyOf(raw: unknown) {
+  const k = String(raw ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^[^a-z]+|_+$/g, "")
+    .slice(0, 40);
+  return k && validKey(k) ? k : "";
+}
+
+/**
+ * One item of a draft, or nothing. The API and imports (verbatim) keep to the
+ * spec types; Formkit AI's own drafts may also use grids, ordering, NPS,
+ * hidden values, content blocks, keys, points and quiz answers.
+ */
 export function toItem(raw: RawItem, verbatim = false): DraftItem | null {
   const title = clean(raw.title, 240, verbatim);
   if (!title) return null;
   if (raw.kind === "page") return { kind: "pagebreak", pageName: title.slice(0, 60) };
-  const type = coerceType(raw.type);
-  const item: DraftItem = { kind: "field", type, title, required: raw.required === true };
+  const extended = !verbatim;
+
+  if (raw.kind === "content" || (CONTENT_TYPES as readonly string[]).includes(String(raw.type))) {
+    if (!extended) return null;
+    const type = ((CONTENT_TYPES as readonly string[]).includes(String(raw.type)) ? raw.type : "statement") as ContentType;
+    const help = clean(raw.help, 300);
+    if (type === "video") {
+      // Only a link the platform can embed; the model never makes one up.
+      const url = String(raw.videoUrl ?? "").trim();
+      return url && videoEmbed(url) ? { kind: "content", type, title, videoUrl: url.slice(0, 300) } : null;
+    }
+    return { kind: "content", type, title, ...(help ? { help } : {}) };
+  }
+
+  const asked = String(raw.type);
+  const nps = extended && asked === "nps";
+  const type: DraftField["type"] = nps
+    ? "scale"
+    : extended && (AI_FIELD_TYPES as readonly string[]).includes(asked)
+      ? (asked as DraftField["type"])
+      : coerceType(asked);
+  const item: DraftField = { kind: "field", type, title, required: raw.required === true };
+  if (nps) item.nps = true;
   const help = clean(raw.help, 200, verbatim);
   if (help) item.help = help;
-  if (CHOICE_TYPES.has(type)) {
-    const options = [
-      ...new Set((Array.isArray(raw.options) ? raw.options : []).map((o) => clean(o, 80, verbatim)).filter(Boolean)),
-    ].slice(0, verbatim ? 50 : 10);
+  if (OPTION_TYPES.has(type)) {
+    const options = texts(raw.options, 80, verbatim).slice(0, verbatim ? 50 : 10);
     // A choice question without real options is a text question.
     if (options.length >= 2) item.options = options;
     else item.type = "short-text";
+  }
+  if (item.type === "matrix") {
+    const rows = texts(raw.rows, 120, verbatim).slice(0, 10);
+    // A grid of one row is a single choice.
+    if (rows.length >= 2) item.rows = rows;
+    else item.type = "single-choice";
+  }
+  if (!extended) return item;
+
+  const key = keyOf(raw.key);
+  if (item.type === "hidden") {
+    item.required = false;
+    item.key = key || suggestKey(title);
+  } else if (key) {
+    item.key = key;
+  }
+  if (item.options && CHOICE_TYPES.has(item.type) && Array.isArray(raw.points) && raw.points.length === item.options.length) {
+    const points = raw.points.map((n) => (typeof n === "number" && Number.isFinite(n) ? Math.max(-1000, Math.min(1000, Math.round(n * 10) / 10)) : 0));
+    if (points.some((n) => n !== 0)) item.points = points;
+  }
+  if (Array.isArray(raw.correct) && raw.correct.length) {
+    const said = texts(raw.correct, 200, true);
+    const correct = item.options
+      ? item.options.filter((o) => said.some((c) => c.toLowerCase() === o.toLowerCase()))
+      : ["short-text", "number"].includes(item.type)
+        ? said.slice(0, 5)
+        : [];
+    if (correct.length) item.correct = correct;
   }
   return item;
 }
@@ -189,18 +343,44 @@ function resolveQuestion(ref: number | string | undefined, fields: RuleField[]) 
   return loose + 1;
 }
 
+/** An ending a rule names, by its id or its name. */
+function resolveEnding(ref: string | undefined, endings: DraftEnding[]) {
+  if (!ref) return undefined;
+  const wanted = norm(ref);
+  return endings.find((e) => e.id === ref || norm(e.name) === wanted || norm(e.title) === wanted);
+}
+
 /** A rule the Logic tab could have written, or nothing: any operator its question offers. */
 export function checkRule(
-  raw: { name?: string; when?: number | string; operator?: string; value?: string; value2?: string; action?: string; target?: number | string },
+  raw: {
+    name?: string;
+    when?: number | string;
+    operator?: string;
+    value?: string;
+    value2?: string;
+    action?: string;
+    target?: number | string;
+    ending?: string;
+  },
   fields: RuleField[],
+  endings: DraftEnding[] = [],
 ): DraftRule | null {
-  const whenAt = resolveQuestion(raw.when, fields);
-  const targetAt = resolveQuestion(raw.target, fields);
-  const when = fields[whenAt - 1];
-  const target = fields[targetAt - 1];
-  // A rule only ever looks back: it reads an earlier answer to change a later question.
-  if (!when || !target || targetAt <= whenAt) return null;
   if (!RULE_ACTIONS.includes(raw.action as (typeof RULE_ACTIONS)[number])) return null;
+  const whenAt = resolveQuestion(raw.when, fields);
+  const when = fields[whenAt - 1];
+  if (!when) return null;
+  // An ending rule sends people to one of the form's endings; every other
+  // rule only ever looks back: it reads an earlier answer to change, or jump
+  // to, a later question.
+  let targetAt: number | undefined;
+  let ending: string | undefined;
+  if (raw.action === "ending") {
+    ending = resolveEnding(raw.ending, endings)?.id;
+    if (!ending) return null;
+  } else {
+    targetAt = resolveQuestion(raw.target, fields);
+    if (!fields[targetAt - 1] || targetAt <= whenAt) return null;
+  }
   const op = raw.operator ?? "";
   if (!opsFor(when).some((o) => o.value === op)) return null;
 
@@ -249,12 +429,13 @@ export function checkRule(
     value,
     ...(value2 !== undefined ? { value2 } : {}),
     action: raw.action as DraftRule["action"],
-    target: targetAt,
+    ...(targetAt ? { target: targetAt } : {}),
+    ...(ending ? { ending } : {}),
   };
 }
 
-export function fieldsOf(items: DraftItem[]): RuleField[] {
-  return items.filter((i): i is Extract<DraftItem, { kind: "field" }> => i.kind === "field");
+export function fieldsOf(items: DraftItem[]): DraftField[] {
+  return items.filter((i): i is DraftField => i.kind === "field");
 }
 
 export type RawDraft = {
@@ -266,9 +447,44 @@ export type RawDraft = {
   thanksMessage?: string;
   items?: RawItem[];
   rules?: Parameters<typeof checkRule>[0][];
+  endings?: { name?: string; title?: string; message?: string }[];
+  calculations?: { name?: string; formula?: string }[];
+  quiz?: boolean;
+  passMark?: number;
   theme?: string;
   note?: string;
 };
+
+/** Endings the model asked for, each with an id rules can point at. */
+function toEndings(raw: RawDraft["endings"]): DraftEnding[] {
+  const out: DraftEnding[] = [];
+  for (const e of (Array.isArray(raw) ? raw : []).slice(0, 6)) {
+    // Names are for people: "not_a_fit" reads as "Not a fit".
+    const said = clean(String(e?.name ?? "").replace(/_+/g, " "), 60);
+    const name = said.charAt(0).toUpperCase() + said.slice(1);
+    const title = clean(e?.title, 200) || name;
+    if (!name || !title) continue;
+    let id = `e_${keyOf(name) || out.length + 1}`.slice(0, 40);
+    while (out.some((o) => o.id === id)) id = `${id}_2`.slice(0, 40);
+    out.push({ id, name, title, message: clean(e?.message, 2000) });
+  }
+  return out;
+}
+
+/** Calculations that only read keys the draft has, and work out to a number. */
+function toCalc(raw: RawDraft["calculations"], keys: Set<string>) {
+  const known = new Set(keys);
+  const out: { name: string; formula: string }[] = [];
+  for (const c of (Array.isArray(raw) ? raw : []).slice(0, 10)) {
+    const name = keyOf(c?.name);
+    const formula = String(c?.formula ?? "").trim().slice(0, 500);
+    if (!name || known.has(name) || !formula || unknownKeys(formula, known).length) continue;
+    if (evaluate(formula, Object.fromEntries([...known].map((k) => [k, 1]))) === null) continue;
+    out.push({ name, formula });
+    known.add(name);
+  }
+  return out;
+}
 
 export function toDraft(raw: RawDraft | null, { verbatim = false }: { verbatim?: boolean } = {}): { draft: Draft; note: string } | null {
   if (!raw || !Array.isArray(raw.items)) return null;
@@ -279,13 +495,27 @@ export function toDraft(raw: RawDraft | null, { verbatim = false }: { verbatim?:
   // No page break at the very start or end, and never two in a row.
   const tidy = items.filter(
     (it, i, all) =>
-      it.kind === "field" || (i > 0 && i < all.length - 1 && all[i - 1]!.kind === "field"),
+      it.kind !== "pagebreak" || (i > 0 && i < all.length - 1 && all[i - 1]!.kind !== "pagebreak"),
   );
   if (!tidy.some((i) => i.kind === "field")) return null;
 
   const fields = fieldsOf(tidy);
+  // Keys are unique across the form, as calculations and links need.
+  const keys = new Set<string>();
+  for (const f of fields) {
+    if (!f.key) continue;
+    let k = f.key;
+    for (let n = 2; keys.has(k); n++) k = `${f.key}_${n}`.slice(0, 40);
+    f.key = k;
+    keys.add(k);
+  }
+  const endings = verbatim ? [] : toEndings(raw.endings);
+  const calc = verbatim ? [] : toCalc(raw.calculations, keys);
+  const quiz = !verbatim && raw.quiz === true && fields.some((f) => f.correct?.length);
+  if (!quiz) for (const f of fields) delete f.correct;
   const c = (s: unknown, max: number) => clean(s, max, verbatim);
   const title = c(raw.title, 120) || "Untitled form";
+  const passMark = typeof raw.passMark === "number" && raw.passMark > 0 ? Math.min(100, Math.round(raw.passMark)) : undefined;
   return {
     draft: {
       title,
@@ -294,24 +524,31 @@ export function toDraft(raw: RawDraft | null, { verbatim = false }: { verbatim?:
       thanks: { title: c(raw.thanksTitle, 120) || "Thank you", message: c(raw.thanksMessage, 400) },
       items: tidy,
       rules: (Array.isArray(raw.rules) ? raw.rules : [])
-        .map((r) => checkRule(r, fields))
+        .map((r) => checkRule(r, fields, endings))
         .filter((r): r is DraftRule => r !== null)
         .slice(0, verbatim ? 50 : 8),
+      ...(endings.length ? { endings } : {}),
+      ...(calc.length ? { calc } : {}),
+      ...(quiz ? { quiz: passMark ? { passMark } : {} } : {}),
       theme: THEME_PRESETS.some((t) => t.id === raw.theme) ? raw.theme : undefined,
     },
     note: c(raw.note, 300),
   };
 }
 
-/** A form as the model reads it: numbered questions, pages as headings. */
-export function describe(items: { kind: string; type?: string; title?: string; options?: string[]; pageName?: string; required?: boolean }[]) {
+/** A form as the model reads it: numbered questions, pages as headings, content as notes. */
+export function describe(
+  items: { kind: string; type?: string; title?: string; options?: string[]; rows?: string[]; pageName?: string; required?: boolean }[],
+) {
   let n = 0;
   return items
     .map((b) => {
       if (b.kind === "pagebreak") return `Page: ${b.pageName ?? "Untitled page"}`;
+      if (b.kind === "content") return `(${b.type}) ${b.title ?? ""}`;
       n += 1;
       const opts = b.options?.length ? ` Options: ${b.options.join(" | ")}.` : "";
-      return `${n}. [${b.type}${b.required ? ", required" : ""}] ${b.title ?? ""}${opts}`;
+      const rows = b.rows?.length ? ` Rows: ${b.rows.join(" | ")}.` : "";
+      return `${n}. [${b.type}${b.required ? ", required" : ""}] ${b.title ?? ""}${opts}${rows}`;
     })
     .join("\n");
 }
@@ -327,13 +564,35 @@ export function draftAsJson(d: Draft) {
     items: d.items.map((i) =>
       i.kind === "pagebreak"
         ? { kind: "page", title: i.pageName }
-        : { kind: "question", type: i.type, title: i.title, help: i.help ?? "", required: i.required, options: i.options ?? [] },
+        : i.kind === "content"
+          ? { kind: "content", type: i.type, title: i.title, help: i.help ?? "", ...(i.videoUrl ? { videoUrl: i.videoUrl } : {}) }
+          : {
+              kind: "question",
+              type: i.nps ? "nps" : i.type,
+              title: i.title,
+              help: i.help ?? "",
+              required: i.required,
+              options: i.options ?? [],
+              rows: i.rows ?? [],
+              key: i.key ?? "",
+              points: i.points ?? [],
+              correct: i.correct ?? [],
+            },
     ),
-    // Rules go out naming their questions, the way the model is asked to write them.
+    // Rules go out naming their questions and endings, the way the model is asked to write them.
     rules: d.rules.map((r) => {
       const fields = fieldsOf(d.items);
-      return { ...r, when: fields[r.when - 1]?.title ?? "", target: fields[r.target - 1]?.title ?? "" };
+      return {
+        ...r,
+        when: fields[r.when - 1]?.title ?? "",
+        target: r.target ? (fields[r.target - 1]?.title ?? "") : "",
+        ending: r.ending ? (d.endings?.find((e) => e.id === r.ending)?.name ?? "") : "",
+      };
     }),
+    endings: (d.endings ?? []).map((e) => ({ name: e.name, title: e.title, message: e.message })),
+    calculations: d.calc ?? [],
+    quiz: Boolean(d.quiz),
+    passMark: d.quiz?.passMark ?? 0,
     theme: d.theme,
   });
 }
