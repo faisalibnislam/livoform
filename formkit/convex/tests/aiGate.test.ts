@@ -5,7 +5,7 @@ import { backend, form, person, response, type Backend } from "./fixtures.helper
 
 /**
  * The AI that runs by itself on responses (AI replies, AI logic) obeys the
- * same switches as Ask Formkit: a platform pause or an account turned off
+ * same switches as Formkit AI: a platform pause or an account turned off
  * means no model call. And a reply the AI flags for a person is held back.
  */
 

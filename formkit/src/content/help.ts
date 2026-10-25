@@ -195,27 +195,27 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     "id": "ai",
     "name": "Building with AI",
     "icon": "sparkles",
-    "desc": "Ask Formkit writes a form from a description. Where it is available, and what it costs.",
+    "desc": "Formkit AI writes a form from a description. Where it is available, and what it costs.",
     "articles": [
       {
         "id": "ai-what",
-        "title": "What Ask Formkit does",
+        "title": "What Formkit AI does",
         "summary": "Describe the form you need and it drafts the questions.",
-        "body": "Ask Formkit turns a description into a working draft: fields of the right type, in a sensible order, with your wording tightened rather than replaced.\n## What you can ask for\n- A new form from a sentence: \"an intake form for a branding project, with budget and timeline\".\n- On Pro and Business, a form from a brief you paste, a document you upload or one of your existing forms.\n- A rewrite of the copy on a form you have already built.\n- Logic: describe the branch and it writes the rules.\n- A theme suggestion based on a brand description.\n- A summary of what a batch of responses says.\n## It drafts, you decide\nEverything it produces lands on the canvas as an ordinary draft. Edit it, delete half of it, publish it. It is your form from the moment it appears.",
+        "body": "Formkit AI turns a description into a working draft: fields of the right type, in a sensible order, with your wording tightened rather than replaced.\n## What you can ask for\n- A new form from a sentence: \"an intake form for a branding project, with budget and timeline\".\n- On Pro and Business, a form from a brief you paste, a document you upload or one of your existing forms.\n- A rewrite of the copy on a form you have already built.\n- Logic: describe the branch and it writes the rules.\n- A theme suggestion based on a brand description.\n- A summary of what a batch of responses says.\n## It drafts, you decide\nEverything it produces lands on the canvas as an ordinary draft. Edit it, delete half of it, publish it. It is your form from the moment it appears.",
         "updated": "2026-09-30"
       },
       {
         "id": "ai-access",
-        "title": "Why can I not see Ask Formkit?",
+        "title": "Why can I not see Formkit AI?",
         "summary": "It is on for every account, unless it has been paused or turned off for yours.",
-        "body": "Ask Formkit is on for every account, on every plan. The launcher sits in the app chrome and the Ask workspace is under its own tab.\n## If you cannot see it\nA Formkit administrator can turn it off for one account, for example after misuse. When it is off, nothing about it appears in the app. Write to support if you think that has happened by mistake.\n## If it is paused\nOccasionally the whole feature is paused across the platform, for maintenance or a model change. When the pause lifts, it comes back for everyone, with the allowance and credits you had left.",
+        "body": "Formkit AI is on for every account, on every plan. The launcher sits in the app chrome and the Ask workspace is under its own tab.\n## If you cannot see it\nA Formkit administrator can turn it off for one account, for example after misuse. When it is off, nothing about it appears in the app. Write to support if you think that has happened by mistake.\n## If it is paused\nOccasionally the whole feature is paused across the platform, for maintenance or a model change. When the pause lifts, it comes back for everyone, with the allowance and credits you had left.",
         "updated": "2026-09-29"
       },
       {
         "id": "ai-credits",
         "title": "AI allowance and credits",
         "summary": "What each plan includes a month, and what credits cover once it runs out.",
-        "body": "Every company has a monthly AI allowance, shared by everyone in it. It refills on the first of each month.\n## The allowance, per seat\n- New forms built by AI: 3 on Free, 50 on Pro, 200 on Business.\n- AI edits to questions, logic and themes: 10 on Free, 25 on Pro, 50 on Business.\n- Responses AI works on (replies, AI logic and pulled facts): 20 on Pro, 50 on Business.\n- AI insights reports: 3 on Pro, 10 on Business.\nOn Pro and Business each seat adds its allowance to one pool, so a Pro company of three has 150 builds a month for whoever needs them. A Free company has its allowance once, however many members it has.\n## What is free\nOrdinary conversation with the assistant, and asking it questions about Formkit, never count.\n## AI credits\nOnce a month's allowance is used, AI credits keep things going. A form build is 2 credits, an edit 1, a response AI works on 1 and an insights report 3. Packs are $5 for 100, $20 for 420 and $50 for 1,050, bought under Settings → Plan by the company's owner or an admin. Credits belong to the company, are only used after the allowance, and last 12 months. Free companies can use them for builds and edits.\n## Working from a brief\nOn Pro and Business, Ask Formkit can also build from a pasted brief, an uploaded document or one of your existing forms.",
+        "body": "Every company has a monthly AI allowance, shared by everyone in it. It refills on the first of each month.\n## The allowance, per seat\n- New forms built by AI: 3 on Free, 50 on Pro, 200 on Business.\n- AI edits to questions, logic and themes: 10 on Free, 25 on Pro, 50 on Business.\n- Responses AI works on (replies, AI logic and pulled facts): 20 on Pro, 50 on Business.\n- AI insights reports: 3 on Pro, 10 on Business.\nOn Pro and Business each seat adds its allowance to one pool, so a Pro company of three has 150 builds a month for whoever needs them. A Free company has its allowance once, however many members it has.\n## What is free\nOrdinary conversation with the assistant, and asking it questions about Formkit, never count.\n## AI credits\nOnce a month's allowance is used, AI credits keep things going. A form build is 2 credits, an edit 1, a response AI works on 1 and an insights report 3. Packs are $5 for 100, $20 for 420 and $50 for 1,050, bought under Settings → Plan by the company's owner or an admin. Credits belong to the company, are only used after the allowance, and last 12 months. Free companies can use them for builds and edits.\n## Working from a brief\nOn Pro and Business, Formkit AI can also build from a pasted brief, an uploaded document or one of your existing forms.",
         "updated": "2026-09-29",
         "related": [
           "ai-what",

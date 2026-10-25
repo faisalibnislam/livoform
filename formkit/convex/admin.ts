@@ -49,7 +49,7 @@ export const PERM_LABELS: Record<string, { label: string; detail: string }> = {
   },
   "ai.access": {
     label: "Manage AI access",
-    detail: "Turn Ask Formkit off for one person, set their limit and grant extra credits.",
+    detail: "Turn Formkit AI off for one person, set their limit and grant extra credits.",
   },
   moderation: { label: "Moderate forms", detail: "Lock a reported form or dismiss the report." },
   support: { label: "Reply to support", detail: "Answer tickets as Formkit and close them." },
@@ -259,7 +259,7 @@ export const usersPage = query({
   handler: async (ctx, { search, status = "all", ai = "all", plan = "all", cursor = null }) => {
     await requireStaff(ctx, "users.view");
     const term = search?.trim().toLowerCase();
-    // Ask Formkit is on unless staff turned it off for someone.
+    // Formkit AI is on unless staff turned it off for someone.
     const aiOff = async (u: Doc<"users">) =>
       (
         await ctx.db
@@ -493,10 +493,10 @@ export const setAiAccess = mutation({
     if (enabled === true && !row?.enabled) {
       await notify(ctx, userId, {
         kind: "ai",
-        title: "Ask Formkit is on for your account",
+        title: "Formkit AI is on for your account",
         body: "Describe a form in a sentence and Formkit writes it.",
         href: "/app/ask",
-        action: "Open Ask Formkit",
+        action: "Open Formkit AI",
         icon: "sparkles",
       });
     } else if (grant && (row?.enabled ?? false)) {
@@ -505,7 +505,7 @@ export const setAiAccess = mutation({
         title: `${grant} more AI form builds`,
         body: "Formkit added them to this month.",
         href: "/app/ask",
-        action: "Open Ask Formkit",
+        action: "Open Formkit AI",
         icon: "sparkles",
       });
     }
@@ -520,9 +520,9 @@ export const setAiAccess = mutation({
 
     const what =
       enabled === true
-        ? "Turned on Ask Formkit"
+        ? "Turned on Formkit AI"
         : enabled === false
-          ? "Turned off Ask Formkit"
+          ? "Turned off Formkit AI"
           : grant
             ? `Granted ${grant} extra credits`
             : resetUsage
@@ -550,7 +550,7 @@ export const setAiPlatform = mutation({
     const staff = await requireStaff(ctx, "ai.access");
     if (paused !== undefined) {
       await setPlatformValue(ctx, "aiPaused", paused);
-      await writeAudit(ctx, staff, paused ? "Paused Ask Formkit everywhere" : "Resumed Ask Formkit");
+      await writeAudit(ctx, staff, paused ? "Paused Formkit AI everywhere" : "Resumed Formkit AI");
     }
     const current = (await platformValue<number>(ctx, "aiDefault")) ?? 5;
     const next = revert ? await platformValue<number>(ctx, "aiDefaultPrevious") : defaultLimit;
@@ -602,8 +602,8 @@ export const clearAiOverridesRest = internalMutation({
 const AI_SET = 2000;
 
 /**
- * Who has Ask Formkit, how much they use, and who is on a limit of their own.
- * "on": everyone who has used Ask Formkit this month. "off": accounts staff
+ * Who has Formkit AI, how much they use, and who is on a limit of their own.
+ * "on": everyone who has used Formkit AI this month. "off": accounts staff
  * turned it off for. "all": both, plus anyone with a personal limit or grant.
  */
 export const aiStats = query({

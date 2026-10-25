@@ -19,7 +19,7 @@ import { aiIntent, aiPlan } from "../../../../convex/model/aiIntent";
 import { useToast } from "@/components/ui/Toast";
 
 /**
- * Ask Formkit's working state, shared by the full page and the drawer so one
+ * Formkit AI's working state, shared by the full page and the drawer so one
  * conversation carries between them. The thread, the canvas and a pending
  * draft are kept in this browser per person, so a reload or a trip to the
  * builder does not lose them.
@@ -83,7 +83,7 @@ export function useAsk() {
   return ask;
 }
 
-/** Null when the account does not have Ask Formkit. */
+/** Null when the account does not have Formkit AI. */
 export function useAskMaybe() {
   return useContext(AskContext);
 }
@@ -116,7 +116,7 @@ export function nextMonthLabel() {
 }
 
 /**
- * Always in the tree, whether or not the account has Ask Formkit: with no
+ * Always in the tree, whether or not the account has Formkit AI: with no
  * userId it provides nothing. Wrapping the app only once the account had
  * loaded would change the tree's shape and rebuild the whole page - the
  * tabs visibly blinking a moment after every load.
@@ -261,7 +261,7 @@ export function AskProvider({
             setLimitOpen(true);
             say(
               result.what === "edits"
-                ? `That is this month's ${result.limit} AI edits for this company. AI credits keep Ask Formkit going, under Settings → Plan.`
+                ? `That is this month's ${result.limit} AI edits for this company. AI credits keep Formkit AI going, under Settings → Plan.`
                 : `That is this month's ${result.limit} AI-built forms for this company. AI credits keep it going (2 a form), under Settings → Plan.`,
             );
             break;

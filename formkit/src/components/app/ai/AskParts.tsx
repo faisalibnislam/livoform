@@ -236,7 +236,7 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
           rows={1}
           value={value}
           autoFocus={autoFocus}
-          aria-label="Ask Formkit"
+          aria-label="Formkit AI"
           placeholder={placeholder ?? (ask.formId ? "Ask for a change, or describe a new form" : "Describe the form you need")}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -395,7 +395,7 @@ export function AskLimitModal() {
       title={out ? "That is this month's AI-built forms" : "What counts"}
       description={
         out
-          ? `You have built ${limit} ${limit === 1 ? "form" : "forms"} with Ask Formkit this month.`
+          ? `You have built ${limit} ${limit === 1 ? "form" : "forms"} with Formkit AI this month.`
           : `You have ${left} of ${limit} left this month.`
       }
       onClose={() => setLimitOpen(false)}
@@ -417,7 +417,7 @@ export function AskLimitModal() {
       }
     >
       <div className="fk-ask-limit">
-        <p>Each company has a monthly AI allowance. Building a whole new form counts as one AI build. Everything else Ask Formkit does counts as one AI edit:</p>
+        <p>Each company has a monthly AI allowance. Building a whole new form counts as one AI build. Everything else Formkit AI does counts as one AI edit:</p>
         <ul>
           <li>Changing a draft before you open it</li>
           <li>Adding or rewriting questions</li>

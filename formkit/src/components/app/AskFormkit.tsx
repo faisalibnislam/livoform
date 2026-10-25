@@ -10,7 +10,7 @@ import { AskCanvas, AskComposer, AskCredits, AskTarget, AskThread } from "./ai/A
 import { PageSkeleton } from "./Skeleton";
 
 /**
- * Ask Formkit, full page: the conversation on the left, what it builds or
+ * Formkit AI, full page: the conversation on the left, what it builds or
  * changes on the right, stacked with a switch between them on a narrow screen.
  *
  * This page exists only for an account on the allow-list; the shell does not
@@ -125,7 +125,7 @@ export function AskFormkit() {
       <section className="fk-panel fk-ask-chat">
         <div className="fk-ask-chat-head">
           <span className="fk-ask-chat-title">
-            <Sparkles size={15} strokeWidth={1.8} aria-hidden /> Ask Formkit
+            <Sparkles size={15} strokeWidth={1.8} aria-hidden /> Formkit AI
           </span>
           <span style={{ flex: 1 }} />
           <button type="button" className="fk-ask-link" onClick={ask.newChat} disabled={ask.busy}>

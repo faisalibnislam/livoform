@@ -38,7 +38,7 @@ const TABS = [
     id: "ai",
     icon: Sparkles,
     label: "Describe it, get the form",
-    body: "Ask Formkit writes every question from one sentence. 3 builds and 10 edits a month on Free.",
+    body: "Formkit AI writes every question from one sentence. 3 builds and 10 edits a month on Free.",
     scene: "ai-form-builder",
     hint: "Pick a prompt and watch it build",
   },

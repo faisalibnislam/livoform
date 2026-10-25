@@ -127,7 +127,7 @@ function AiCard({ query }: { query?: string }) {
       <span className="fk-tb-ai-prompt">
         “{query ? `A ${query} form` : "A booking form for my photography studio, with a deposit"}”
       </span>
-      <span className="fk-tb-ai-copy">Ask Formkit writes the whole form from one sentence. 3 AI builds a month on Free.</span>
+      <span className="fk-tb-ai-copy">Formkit AI writes the whole form from one sentence. 3 AI builds a month on Free.</span>
       <span className="fk-tb-go">
         Build it with AI <ArrowRight size={15} strokeWidth={2} aria-hidden />
       </span>

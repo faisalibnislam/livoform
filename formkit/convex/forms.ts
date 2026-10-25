@@ -211,7 +211,7 @@ export const summary = query({
   },
 });
 
-/** Titles to pick from - Ask Formkit's menus - without reading any questions. */
+/** Titles to pick from - Formkit AI's menus - without reading any questions. */
 export const picker = query({
   args: {},
   handler: async (ctx) => {

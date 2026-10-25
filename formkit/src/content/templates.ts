@@ -301,7 +301,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I summarise the responses?",
-        a: "Ask Formkit can summarise a batch of responses. That costs nothing. Only creating a new form spends a credit.",
+        a: "Formkit AI can summarise a batch of responses. That costs nothing. Only creating a new form spends a credit.",
       },
       {
         q: "What if somebody abandons it halfway?",

@@ -108,8 +108,8 @@ export function AiBuildScene({ compact }: SceneProps) {
     <SceneFrame
       innerRef={ref}
       compact={compact}
-      title="Ask Formkit"
-      label={`Ask Formkit turns “${d.prompt}” into a form with ${d.questions.length} questions.`}
+      title="Formkit AI"
+      label={`Formkit AI turns “${d.prompt}” into a form with ${d.questions.length} questions.`}
       right={
         !compact && (
           <button type="button" className="fk-sc-icon" onClick={() => restart(pick)} aria-label="Play again">

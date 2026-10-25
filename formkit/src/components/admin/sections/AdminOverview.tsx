@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 /**
  * What the platform is doing, from the hourly count (convex/adminTally.ts) and,
  * for what staff act on, live: the headline numbers
- * over 30 or 90 days, who is in what standing, sign-ups a day, Ask Formkit
+ * over 30 or 90 days, who is in what standing, sign-ups a day, Formkit AI
  * against what accounts could spend, and the things waiting on staff.
  */
 export function AdminOverview() {
@@ -54,7 +54,7 @@ export function AdminOverview() {
         <StatCard label="New users" value={stats.newInRange.toLocaleString()} caption={`${stats.users.toLocaleString()} accounts in all`} />
         <StatCard label="Live forms" value={stats.live.toLocaleString()} caption={`of ${stats.forms.toLocaleString()} forms`} />
         <StatCard label="Responses" value={stats.responsesInRange.toLocaleString()} caption={`${stats.responses.toLocaleString()} in all`} />
-        <StatCard label="AI forms built" value={stats.aiFormsBuilt.toLocaleString()} caption={`${stats.aiAllowed} accounts have Ask Formkit`} />
+        <StatCard label="AI forms built" value={stats.aiFormsBuilt.toLocaleString()} caption={`${stats.aiAllowed} accounts have Formkit AI`} />
       </div>
 
       <div className="fk-grid" data-cols="two">
@@ -95,7 +95,7 @@ export function AdminOverview() {
 
       <div className="fk-grid" data-cols="two">
         <section className="fk-panel">
-          <h3>Ask Formkit this month</h3>
+          <h3>Formkit AI this month</h3>
           <p className="fk-panel-lede">
             {stats.aiUsed.toLocaleString()} of {stats.aiCapacity.toLocaleString()} credits accounts could spend this month.
           </p>
@@ -109,10 +109,10 @@ export function AdminOverview() {
             </span>
             <Switch
               checked={!stats.aiPaused}
-              label="Ask Formkit is running"
+              label="Formkit AI is running"
               onChange={async (on) => {
                 await setAiPlatform({ paused: !on });
-                toast(on ? "Ask Formkit is running" : "Ask Formkit is paused for everyone");
+                toast(on ? "Formkit AI is running" : "Formkit AI is paused for everyone");
               }}
             />
           </div>

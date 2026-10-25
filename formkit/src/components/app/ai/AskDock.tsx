@@ -10,7 +10,7 @@ import { useAsk } from "./AskProvider";
 import { AskCanvas, AskComposer, AskCredits, AskLimitModal, AskTarget, AskThread } from "./AskParts";
 
 /**
- * Ask Formkit away from its own page: a launcher in the corner that opens a
+ * Formkit AI away from its own page: a launcher in the corner that opens a
  * side drawer with the same conversation. In the builder the drawer works on
  * the form that is open.
  *
@@ -51,7 +51,7 @@ export function AskDock() {
           type="button"
           className="fk-ask-launch"
           data-calm={calm || ask.thread.length > 0 ? "true" : undefined}
-          aria-label={`Ask Formkit, ${ask.left} form ${ask.left === 1 ? "credit" : "credits"} left`}
+          aria-label={`Formkit AI, ${ask.left} form ${ask.left === 1 ? "credit" : "credits"} left`}
           onClick={() => {
             opened.current = true;
             setCalm(true);
@@ -62,7 +62,7 @@ export function AskDock() {
             <Sparkles size={16} strokeWidth={1.8} />
           </span>
           <span className="fk-ask-launch-label">
-            {inBuilder ? "Ask Formkit about this form" : "Ask Formkit"}
+            {inBuilder ? "Ask Formkit AI about this form" : "Formkit AI"}
           </span>
           <span className="fk-ask-launch-count" aria-hidden>
             {ask.left}
@@ -71,7 +71,7 @@ export function AskDock() {
       )}
 
       {ask.drawerOpen && !onPage && (
-        <Drawer title="Ask Formkit" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
+        <Drawer title="Formkit AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
           <div className="fk-ask-drawer">
             <div className="fk-ask-drawer-head">
               {inBuilder ? (

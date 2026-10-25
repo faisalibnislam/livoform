@@ -229,7 +229,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-09-27",
-    title: "Ask Formkit",
+    title: "Formkit AI",
     tag: "New",
     body: "Describe a form and Formkit writes it. On Pro it can also work from a pasted brief or an uploaded document. It can add questions, write logic rules, pick a theme and rewrite the wording in a new tone, and nothing changes until you accept it.",
     links: [{ label: "AI form builder", href: "/features/ai-form-builder" }],

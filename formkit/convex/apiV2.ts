@@ -458,7 +458,7 @@ export const write = internalMutation({
   },
 });
 
-/** A spec in the API's words, read the way Ask Formkit's drafts are. */
+/** A spec in the API's words, read the way Formkit AI's drafts are. */
 function specOf(b: Body): RawDraft {
   const welcome = (b.welcome ?? {}) as Body;
   const thanks = (b.thanks ?? {}) as Body;

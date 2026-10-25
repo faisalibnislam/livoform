@@ -108,7 +108,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
     if (ask) {
       actions.push({
         key: "ask",
-        label: editing ? "Ask Formkit about this form" : "Ask Formkit",
+        label: editing ? "Ask Formkit AI about this form" : "Formkit AI",
         meta: `${ask.left} form ${ask.left === 1 ? "credit" : "credits"} left`,
         icon: icon(Sparkles),
         group: "Actions",

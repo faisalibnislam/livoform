@@ -113,7 +113,7 @@ const SECTIONS: {
     icon: <Sparkles size={17} strokeWidth={1.8} aria-hidden />,
     permission: "ai.access",
     title: "AI access",
-    lede: "Ask Formkit is on for every account, with monthly credits set by plan. Turn it off for one account, or pause it for everyone.",
+    lede: "Formkit AI is on for every account, with monthly credits set by plan. Turn it off for one account, or pause it for everyone.",
   },
   {
     key: "revenue",

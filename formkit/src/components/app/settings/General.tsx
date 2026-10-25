@@ -15,7 +15,7 @@ import { PageSkeleton } from "../Skeleton";
 
 /**
  * Settings → Preferences. The AI card exists only for an account that has
- * been allowed Ask Formkit - nobody else sees a word about it here.
+ * been allowed Formkit AI - nobody else sees a word about it here.
  */
 
 type Pref = "sync" | SkyPeriod;
@@ -57,7 +57,7 @@ export function GeneralSection() {
           <div className="fk-setpanel-actions">
             <Link href="/app/ask">
               <Button variant="secondary" iconLeft={<Sparkles size={16} strokeWidth={1.8} aria-hidden />}>
-                Open Ask Formkit
+                Open Formkit AI
               </Button>
             </Link>
           </div>

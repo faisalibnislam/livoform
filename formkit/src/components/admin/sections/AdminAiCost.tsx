@@ -14,10 +14,10 @@ import { StatCard } from "@/components/app/ds";
  */
 
 const FEATURE: Record<string, string> = {
-  "ask.build": "Ask Formkit: building forms",
-  "ask.edit": "Ask Formkit: editing forms",
-  "ask.chat": "Ask Formkit: chat",
-  "ask.insight": "Ask Formkit: reading responses",
+  "ask.build": "Formkit AI: building forms",
+  "ask.edit": "Formkit AI: editing forms",
+  "ask.chat": "Formkit AI: chat",
+  "ask.insight": "Formkit AI: reading responses",
   reply: "AI replies",
   "reply.try": "AI replies: samples",
   "logic.check": "AI logic checks",

@@ -134,7 +134,7 @@ export function ImportFormDialog({
         <span style={{ fontSize: 13, color: "var(--color-text-tertiary)" }}>
           JSON from Typeform or Formkit, CSV or text. For a PDF or document,{" "}
           <Link href="/app/ask" className="fk-linkbtn" onClick={onClose}>
-            ask Formkit
+            ask Formkit AI
           </Link>
           .
         </span>

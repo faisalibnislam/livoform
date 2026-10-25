@@ -19,13 +19,13 @@ export const FLAGS = [
     key: "ai.live",
     label: "Live AI generation",
     description:
-      "Ask Formkit calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.",
+      "Formkit AI calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.",
     defaultOn: true,
   },
   {
     key: "ai.brief",
     label: "Build from a brief",
-    description: "Ask Formkit can work from a pasted brief, an uploaded document or an existing form.",
+    description: "Formkit AI can work from a pasted brief, an uploaded document or an existing form.",
     defaultOn: true,
   },
   {

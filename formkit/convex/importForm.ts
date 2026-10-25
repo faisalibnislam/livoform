@@ -134,7 +134,7 @@ export const fromLink = action({
 /**
  * An exported file: Formkit's own spec or a Typeform definition (JSON) are
  * read directly; a CSV or text file of questions is read by the AI. PDFs and
- * documents go through Ask Formkit, which reads them already.
+ * documents go through Formkit AI, which reads them already.
  */
 export const fromFile = action({
   args: { name: v.string(), text: v.string() },

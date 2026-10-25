@@ -462,8 +462,8 @@ function RenewRow({ plan, company, canChange }: { plan: PlanSummary; company: st
 }
 
 const KINDS = [
-  { key: "builds", label: "New forms built by AI", hint: "Ask Formkit making a whole form." },
-  { key: "edits", label: "AI edits", hint: "Adding or rewriting questions, logic, themes, questions to Ask Formkit." },
+  { key: "builds", label: "New forms built by AI", hint: "Formkit AI making a whole form." },
+  { key: "edits", label: "AI edits", hint: "Adding or rewriting questions, logic, themes, questions to Formkit AI." },
   { key: "responses", label: "Responses AI works on", hint: "An AI reply, AI logic or details pulled out. Each response counts once." },
   { key: "reports", label: "Insights reports", hint: "A read across your responses: themes, opportunities, complaints." },
 ] as const;

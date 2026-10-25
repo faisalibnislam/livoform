@@ -130,7 +130,7 @@ export async function writeAudit(
 }
 
 /**
- * Ask Formkit is on for every account, with monthly credits set by its plan.
+ * Formkit AI is on for every account, with monthly credits set by its plan.
  * Staff can still turn it off for one account (an `aiAccess` row with
  * `enabled: false`), and a platform pause suspends everyone at once.
  */

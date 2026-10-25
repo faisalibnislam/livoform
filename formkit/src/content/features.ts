@@ -44,13 +44,13 @@ const CORE_FEATURE_PAGES: Story[] = [
     seo: "AI form builder: build a form from a sentence",
     meta: "Formkit's AI form builder turns a sentence into a working form with questions, pages and logic. Free for 3 forms a month; Pro builds from briefs and documents.",
     kicker: "AI form builder",
-    lead: "Write what you need in plain words, or on Pro paste a brief, a document or an old form. Ask Formkit drafts the questions, splits them into pages and writes the logic, in your wording. Then keep changing it by asking.",
+    lead: "Write what you need in plain words, or on Pro paste a brief, a document or an old form. Formkit AI drafts the questions, splits them into pages and writes the logic, in your wording. Then keep changing it by asking.",
     icon: "sparkles",
     plan: "Every plan",
     sections: [
       {
         title: "From a sentence, a brief or a document",
-        body: "Start from “an intake form for a branding studio, with budget and timeline”. On Pro and Business, paste the brief a client sent you, upload a document or pick one of your existing forms, and Ask Formkit builds from that.",
+        body: "Start from “an intake form for a branding studio, with budget and timeline”. On Pro and Business, paste the brief a client sent you, upload a document or pick one of your existing forms, and Formkit AI builds from that.",
       },
       {
         title: "Edit by asking",
@@ -62,7 +62,7 @@ const CORE_FEATURE_PAGES: Story[] = [
         body: "Everything the AI makes is an ordinary draft. Nothing is published until you publish it, and every question can be edited by hand like any other.",
       },
     ],
-    steps: ["Open Ask Formkit from the top bar", "Describe the form (or, on Pro, paste a brief)", "Review the draft on the canvas", "Ask for changes, then publish"],
+    steps: ["Open Formkit AI from the top bar", "Describe the form (or, on Pro, paste a brief)", "Review the draft on the canvas", "Ask for changes, then publish"],
     templates: ["client-onboarding", "quote-request", "creative-brief"],
     help: ["ai-what", "ai-credits", "ai-access"],
     related: ["logic", "ai-replies"],

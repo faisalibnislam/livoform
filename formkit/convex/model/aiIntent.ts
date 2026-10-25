@@ -1,5 +1,5 @@
 /**
- * What a message to Ask Formkit is asking for.
+ * What a message to Formkit AI is asking for.
  *
  * Shared by the server, which acts on it, and the app, which shows the steps it
  * is working through while it waits. Only "create" spends a credit, so the

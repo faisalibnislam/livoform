@@ -15,7 +15,7 @@ import { CursorPager, useCursorPages } from "./CursorPager";
 
 /**
  * Users. A filtered, paged list - a table on a wide screen, cards on a narrow
- * one - and a side panel for whoever is open: their numbers, Ask Formkit,
+ * one - and a side panel for whoever is open: their numbers, Formkit AI,
  * a message into their bell, the emails Formkit sent them, their standing, and
  * deletion, which asks for their email typed out because it destroys every
  * form and response they own.
@@ -70,7 +70,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
           />
           <Select
             size="sm"
-            ariaLabel="Ask Formkit"
+            ariaLabel="Formkit AI"
             value={ai}
             onChange={(v) => {
               setParam({ ai: v });
@@ -343,13 +343,13 @@ function UserPanel({
         {can("ai.access") && (
           <div className="fk-admin-block">
             <div className="fk-admin-row">
-              <span style={{ flex: 1 }}>Ask Formkit</span>
+              <span style={{ flex: 1 }}>Formkit AI</span>
               <Switch
                 checked={current.ai.allowed}
-                label="Ask Formkit for this account"
+                label="Formkit AI for this account"
                 onChange={async (on) => {
                   await setAiAccess({ userId: current._id, enabled: on });
-                  toast(on ? "Ask Formkit turned on" : "Ask Formkit turned off", {
+                  toast(on ? "Formkit AI turned on" : "Formkit AI turned off", {
                     detail: on ? "It appears in their app straight away." : "Every AI surface disappears from their app.",
                   });
                 }}
