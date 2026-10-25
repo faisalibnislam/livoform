@@ -11,7 +11,7 @@ import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { Row, errorText } from "../settings/bits";
 import { fullTime } from "../bits";
-import { BrandLogo, type Brand } from "@/components/brand/BrandLogo";
+import { BrandLogo, StripeWordmark, type Brand } from "@/components/brand/BrandLogo";
 
 type Kind = "webhook" | "slack" | "discord" | "teams" | "sheets";
 type AppKind = "gsheets" | "notion" | "airtable" | "hubspot";
@@ -689,11 +689,11 @@ export function PaymentsSection({
   return (
     <section className="fk-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ marginBottom: 6 }}>
-          <BrandLogo brand="stripe" size={30} />
-        </span>
         <h3 style={{ margin: "0 0 6px", flex: 1 }}>Take a payment</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "payments" })} />}
+        <span style={{ marginBottom: 6 }}>
+          <StripeWordmark height={26} />
+        </span>
       </div>
       <p className="fk-panel-lede">
         People pay through your own Stripe account as they send the form, and their answers arrive once the payment has
