@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { draftAsJson, toDraft, type DraftField, type RawDraft } from "../model/aiForms";
-import { aiIntent, looksEnglish } from "../model/aiIntent";
-import { backend, person } from "./fixtures.helpers";
+import { aiIntent, looksEnglish, screenIntent } from "../model/aiIntent";
+import { backend, form, person } from "./fixtures.helpers";
 
 /** What the model sends back, with the empty values it is asked to fill in. */
 const q = (over: Record<string, unknown>) => ({
@@ -170,4 +170,48 @@ test("what a plan does not include is left out of the saved form", async () => {
   expect(onBusiness.blocks.find((b) => b.title === "Two plus two?")).toMatchObject({ answerKey: ["4"], marks: 1 });
   const ending = onBusiness.rules.find((r) => r.formId === onBusiness.form._id && r.action === "ending")!;
   expect(ending.endingId).toBe("e_not_a_fit");
+});
+
+test("with the page in view, what the page can answer or do goes to it", () => {
+  const on = { hasForm: true, acts: true };
+  expect(screenIntent("Tag Tom's response as VIP", aiIntent("Tag Tom's response as VIP", { hasForm: true, hasDraft: false }), on)).toBe("screen");
+  expect(screenIntent("hello", "chat", { hasForm: false, acts: false })).toBe("screen");
+  // Away from a form, reading responses means reading the page.
+  expect(screenIntent("how many responses do I have?", "insight", { hasForm: false, acts: false })).toBe("screen");
+  expect(screenIntent("what do the responses say?", "insight", on)).toBe("insight");
+  // Building and editing forms keep their own jobs.
+  expect(screenIntent("Add a question about budget", "append", on)).toBe("append");
+  expect(screenIntent("Make a booking form", "create", on)).toBe("create");
+});
+
+test("Formkit AI in the console is staff-only, and every question is audited", async () => {
+  const t = backend();
+  const customer = await person(t, "customer@example.com");
+  const staff = await person(t, "staff@example.com");
+  await t.run((ctx) => ctx.db.patch(staff.userId, { staffRole: "owner" }));
+  const ask = { text: "Which account used the most AI?", section: "ai", page: "AI access: Maya, 40 builds" };
+
+  await expect(customer.as.action(api.adminAsk.ask, ask)).rejects.toThrow(/staff-only/);
+  // No model key in tests: the answer says so, and the question is still on record.
+  await staff.as.action(api.adminAsk.ask, ask);
+  const log = await t.run((ctx) => ctx.db.query("auditLog").collect());
+  expect(log.filter((l) => l.action === "Asked Formkit AI on the console").map((l) => [l.actorId, l.subject])).toEqual([[staff.userId, "ai"]]);
+});
+
+test("the helper on a live form is off until a Pro owner turns it on, and costs nothing when it cannot answer", async () => {
+  const t = backend();
+  const free = await person(t, "free-owner@example.com");
+  const pro = await person(t, "pro-owner@example.com");
+  await t.run((ctx) => ctx.db.patch(pro.userId, { planComp: "pro" }));
+  const onFree = await form(t, free.userId);
+  const onPro = await form(t, pro.userId);
+  const ask = (formId: typeof onPro) => t.action(api.formHelper.ask, { formId, question: "What does this question mean?", deviceId: "d1" });
+
+  expect(await ask(onPro)).toMatch(/not available/);
+  await expect(free.as.mutation(api.forms.setHelper, { formId: onFree, on: true })).rejects.toThrow();
+  await pro.as.mutation(api.forms.setHelper, { formId: onPro, on: true });
+  // No model key in tests: it says so, and nothing is spent.
+  expect(await ask(onPro)).toMatch(/not answering/);
+  const usage = await t.run((ctx) => ctx.db.query("aiAllowance").collect());
+  expect(usage.reduce((n, u) => n + (u.responses ?? 0), 0)).toBe(0);
 });

@@ -684,6 +684,34 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
           )}
         </div>
       );
+    case "actions":
+      return (
+        <div className="fk-ask-card">
+          <div>
+            <div className="fk-ask-quiet">On this page</div>
+            <div className="fk-ask-card-title">
+              {canvas.items.length === 1 ? "One change to confirm" : `${canvas.items.length} changes to confirm`}
+            </div>
+          </div>
+          {canvas.items.map((a, i) => (
+            <div key={i} className="fk-ask-help" data-in={reveal(i)}>
+              {a.summary}
+            </div>
+          ))}
+          {canvas.state === "waiting" ? (
+            <div className="fk-ask-actions">
+              <Button iconLeft={<Check size={16} strokeWidth={1.8} aria-hidden />} onClick={() => void ask.confirmActions()}>
+                Confirm
+              </Button>
+              <Button variant="secondary" onClick={ask.discard}>
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            <span className="fk-ask-quiet">Done.</span>
+          )}
+        </div>
+      );
     case "insight":
       return (
         <div className="fk-ask-card">

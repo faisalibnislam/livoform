@@ -19,12 +19,15 @@ import { aiIntent, aiPlan } from "../../../../convex/model/aiIntent";
 import { useToast } from "@/components/ui/Toast";
 
 /**
- * Formkit AI's working state, shared by the full page and the drawer so one
- * conversation carries between them. The thread, the canvas and a pending
- * draft are kept in this browser per person, so a reload or a trip to the
- * builder does not lose them.
+ * Formkit AI's working state: one conversation, in the drawer that floats over
+ * every screen. The thread, the canvas and a pending draft are kept in this
+ * browser per person, so a reload or a trip to the builder does not lose them.
  *
- * Only an account on the allow-list ever mounts this; see AppShell.
+ * Every request carries the page: its text as the person sees it, plus what
+ * the page registers with useAskScreen (data, actions and the launcher's
+ * hint). Actions the AI proposes are carried out by the page that offered
+ * them: at once when they only change the view, after a Confirm when they
+ * change anything.
  */
 
 export type AskResult = FunctionReturnType<typeof api.ai.run>;
@@ -34,6 +37,7 @@ export type Message = { id: string; from: "user" | "fk"; text: string; note?: st
 
 export type Canvas =
   | { kind: "draft"; draft: Draft; revised: boolean }
+  | { kind: "actions"; items: ProposedAction[]; state: "waiting" | "done" | "gone" }
   | Extract<AskResult, { kind: "added" | "rules" | "theme" | "insight" }>
   | (Extract<AskResult, { kind: "diff" }> & { applied?: boolean });
 
@@ -45,6 +49,30 @@ export type Attachment = {
   storageId?: Id<"_storage">;
   mime?: string;
 };
+
+/** Something a page lets Formkit AI do, described for the model and run by the page. */
+export type ScreenAction = {
+  name: string;
+  /** One sentence for the model: what it does. */
+  description: string;
+  /** The args it takes, described for the model, like "{ ids: string[], read: boolean }". */
+  params: string;
+  /** Changes data: shown with a Confirm button first. Views, filters and moves run at once. */
+  confirm: boolean;
+  /** Does it, and says what happened. */
+  run: (args: Record<string, unknown>) => Promise<string | void> | string | void;
+};
+
+/** What a page tells Formkit AI about itself. */
+export type Screen = {
+  /** The launcher's line on this page, like "Ask about these responses". */
+  hint?: string;
+  /** What the page knows in structured form: ids, filters, settings. */
+  data?: unknown;
+  actions?: ScreenAction[];
+};
+
+export type ProposedAction = Extract<AskResult, { kind: "screen" }>["actions"][number];
 
 type Saved = { thread: Message[]; canvas: Canvas | null; target: string };
 
@@ -68,6 +96,15 @@ type Ask = {
   setLimitOpen: (open: boolean) => void;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
+  /** The drawer at reading width, for building and long answers. */
+  expanded: boolean;
+  setExpanded: (wide: boolean) => void;
+  /** The launcher's line for the page that is open. */
+  hint: string | null;
+  /** Pages describe themselves through useAskScreen; this is how it reaches here. */
+  register: (id: string, read: () => Screen) => () => void;
+  /** Carries out the actions waiting for a Confirm. */
+  confirmActions: () => Promise<void>;
   send: (text: string) => Promise<void>;
   commit: () => Promise<void>;
   discard: () => void;
@@ -86,6 +123,35 @@ export function useAsk() {
 /** Null when the account does not have Formkit AI. */
 export function useAskMaybe() {
   return useContext(AskContext);
+}
+
+let screenSeq = 0;
+
+/**
+ * A page telling Formkit AI what it shows and what it can do. Called on every
+ * render with the page's current state; the AI reads it only when a request
+ * goes out, so nothing re-renders for it.
+ */
+export function useAskScreen(screen: Screen | null) {
+  const ask = useContext(AskContext);
+  const latest = useRef(screen);
+  useEffect(() => {
+    latest.current = screen;
+  });
+  const [id] = useState(() => `s${screenSeq++}`);
+  const hint = screen?.hint;
+  const register = ask?.register;
+  useEffect(() => {
+    if (!register) return;
+    return register(id, () => latest.current ?? {});
+    // The hint is read at registration, so a new one registers again.
+  }, [register, id, hint]);
+}
+
+/** The page as the person sees it, without the drawer or the launcher. */
+function pageText() {
+  const main = document.getElementById("fk-app-main") ?? document.querySelector("main");
+  return (main?.innerText ?? "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 14000);
 }
 
 const KEY = "fk.ask.v1.";
@@ -148,7 +214,26 @@ export function AskProvider({
   const [attach, setAttach] = useState<Attachment | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const timers = useRef<number[]>([]);
+  // Pages on screen, newest last; each is read only when a request goes out.
+  const screens = useRef(new Map<string, () => Screen>());
+  const [hint, setHint] = useState<string | null>(null);
+  const register = useCallback((id: string, read: () => Screen) => {
+    screens.current.set(id, read);
+    setHint([...screens.current.values()].map((r) => r().hint).filter(Boolean).pop() ?? null);
+    return () => {
+      screens.current.delete(id);
+      setHint([...screens.current.values()].map((r) => r().hint).filter(Boolean).pop() ?? null);
+    };
+  }, []);
+  // The actions the pages offer now, by name; a later page wins a shared name.
+  const offered = useCallback(() => {
+    const all = new Map<string, ScreenAction>();
+    for (const read of screens.current.values()) for (const a of read().actions ?? []) all.set(a.name, a);
+    for (const a of goAction(router)) if (!all.has(a.name)) all.set(a.name, a);
+    return all;
+  }, [router]);
   // The saved conversation is read once the account is known, and again if
   // a different account signs in.
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
@@ -206,6 +291,29 @@ export function AskProvider({
   const left = Math.max(0, limit - used);
   const draft = canvas?.kind === "draft" ? canvas.draft : null;
 
+  /** One proposed action, by the page that offers it now; what happened, in a sentence. */
+  const runOne = useCallback(
+    async (a: ProposedAction) => {
+      const def = offered().get(a.name);
+      if (!def) return "That page has moved on, so I did not do it. Ask again from where you are.";
+      try {
+        return (await def.run(a.args)) || a.summary;
+      } catch (e) {
+        return e instanceof Error ? `That did not work: ${e.message.replace(/^[\s\S]*Uncaught Error:\s*/, "").split("\n")[0]}` : "That did not work.";
+      }
+    },
+    [offered],
+  );
+
+  const confirmActions = useCallback(async () => {
+    if (canvas?.kind !== "actions" || canvas.state !== "waiting") return;
+    setCanvas({ ...canvas, state: "done" });
+    for (const a of canvas.items) {
+      const done = await runOne(a);
+      if (done) say(done);
+    }
+  }, [canvas, runOne, say]);
+
   const send = useCallback(
     async (raw: string) => {
       const text = raw.trim();
@@ -242,6 +350,16 @@ export function AskProvider({
         );
       });
 
+      const pages = [...screens.current.values()].map((read) => read());
+      const data = Object.assign({}, ...pages.map((p) => (p.data && typeof p.data === "object" ? p.data : {})));
+      const screen = {
+        path: `${window.location.pathname}${window.location.search}`,
+        title: document.title,
+        text: pageText(),
+        data: Object.keys(data).length ? JSON.stringify(data).slice(0, 16000) : undefined,
+        actions: [...offered().values()].map(({ name, description, params, confirm }) => ({ name, description, params, confirm })),
+      };
+
       try {
         const result = await run({
           text,
@@ -249,6 +367,7 @@ export function AskProvider({
           draft: intent === "create" ? undefined : (draft ?? undefined),
           attach: sending ?? undefined,
           history,
+          screen,
         });
         clearTimers();
         setPlan([]);
@@ -313,6 +432,21 @@ export function AskProvider({
             reveal(result.items.length);
             say(result.text);
             break;
+          case "screen": {
+            say(result.text);
+            const now = result.actions.filter((a) => !a.confirm);
+            const later = result.actions.filter((a) => a.confirm);
+            // Views, filters and moves happen at once; anything that changes data waits.
+            for (const a of now) {
+              const done = await runOne(a);
+              if (done) say(done);
+            }
+            if (later.length) {
+              setCanvas({ kind: "actions", items: later, state: "waiting" });
+              reveal(later.length);
+            }
+            break;
+          }
         }
       } catch (e) {
         clearTimers();
@@ -323,7 +457,7 @@ export function AskProvider({
         setBusy(false);
       }
     },
-    [attach, busy, draft, formId, left, reveal, run, say, thread],
+    [attach, busy, draft, formId, left, reveal, run, runOne, say, thread, offered],
   );
 
   const commit = useCallback(async () => {
@@ -332,7 +466,7 @@ export function AskProvider({
       const id = await commitDraft({ draft });
       const n = draft.items.filter((i) => i.kind === "field").length;
       setCanvas(null);
-      setTarget(id);
+      // The builder it opens in is the form's own page; away from it, the page is what is asked about.
       setDrawerOpen(false);
       toast("Form created", { detail: `${draft.title}: ${n} ${n === 1 ? "question" : "questions"}` });
       say(`${draft.title} is in your forms as a draft. Ask me for logic, a theme or a different tone.`);
@@ -388,14 +522,53 @@ export function AskProvider({
       setLimitOpen,
       drawerOpen,
       setDrawerOpen,
+      expanded,
+      setExpanded,
+      hint,
+      register,
+      confirmActions,
       send,
       commit,
       discard,
       applyRewrite,
       newChat,
     }),
-    [thread, canvas, busy, plan, shown, attach, target, formId, left, limit, limitOpen, drawerOpen, send, commit, discard, applyRewrite, newChat],
+    [thread, canvas, busy, plan, shown, attach, target, formId, left, limit, limitOpen, drawerOpen, expanded, hint, register, confirmActions, send, commit, discard, applyRewrite, newChat],
   );
 
   return <AskContext.Provider value={userId ? value : null}>{children}</AskContext.Provider>;
+}
+
+/** Moving around the app: there on every page, so "take me to my responses" works anywhere. */
+function goAction(router: ReturnType<typeof useRouter>): ScreenAction[] {
+  const places: Record<string, string> = {
+    dashboard: "/app",
+    forms: "/app/forms",
+    responses: "/app/responses",
+    analytics: "/app/analytics",
+    templates: "/app/templates",
+    settings: "/app/settings",
+    plan: "/app/settings?tab=plan",
+  };
+  const tabs = ["build", "design", "logic", "responses", "analytics", "settings"];
+  return [
+    {
+      name: "go",
+      description: `Opens a page: ${Object.keys(places).join(", ")}; or one form's tab (${tabs.join(", ")}) by its id from the data.`,
+      params: "{ to: string, formId?: string, tab?: string }",
+      confirm: false,
+      run: (args) => {
+        const formId = typeof args.formId === "string" ? args.formId : "";
+        const tab = typeof args.tab === "string" && tabs.includes(args.tab) ? args.tab : "build";
+        if (formId && /^[a-z0-9]+$/.test(formId)) {
+          router.push(tab === "build" ? `/app/forms/${formId}` : `/app/forms/${formId}?tab=${tab}`);
+          return `Opened the form's ${tab} tab.`;
+        }
+        const to = places[String(args.to)];
+        if (!to) return "I could not find that page.";
+        router.push(to);
+        return `Opened ${String(args.to)}.`;
+      },
+    },
+  ];
 }

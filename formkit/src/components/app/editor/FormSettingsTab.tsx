@@ -23,6 +23,7 @@ import { openPreview } from "./previewBus";
 import { FormLinks, OwnerSummary, PublishedUnderPicker } from "./PublishedUnder";
 import { tracked } from "./saveStatus";
 import { useSettingsDraft } from "./useSettingsDraft";
+import { useAskScreen } from "../ai/AskProvider";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, useGate } from "@/components/plan/usePlan";
 
@@ -75,7 +76,7 @@ const GROUPS: { label: string; items: SectionItem[] }[] = [
     label: "Messages",
     items: [
       { value: "notifications", label: "Notifications", hint: "Emails to you and them", icon: <Bell {...ICON} /> },
-      { value: "ai", label: "AI reply", hint: "A written reply to each", icon: <Sparkles {...ICON} /> },
+      { value: "ai", label: "AI", hint: "Replies, and help on the form", icon: <Sparkles {...ICON} /> },
       { value: "emails", label: "Email log", hint: "Everything sent", icon: <Mail {...ICON} /> },
     ],
   },
@@ -137,10 +138,13 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   const redirectGate = useGate("forms.redirect", form?.ownerPlan?.features);
   const pipeGate = useGate("logic.piping", form?.ownerPlan?.features);
   const remindGate = useGate("forms.reminders", form?.ownerPlan?.features);
+  const helperGate = useGate("forms.helper", form?.ownerPlan?.features);
+  const setHelper = useMutation(api.forms.setHelper);
   const setReminder = useMutation(api.forms.setReminder);
   const viewer = useViewer();
   const log = useQuery(api.notifications.log, { formId });
   const update = useMutation(api.forms.update);
+  const patch = useMutation(api.forms.patchSettings);
   const setClosing = useMutation(api.forms.setClosing);
   const setPassword = useMutation(api.forms.setPassword);
   const setAgents = useMutation(api.agents.setEnabled);
@@ -178,6 +182,115 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
       rateLimit: true,
       requireEmail: false,
     }) as Security,
+  );
+
+  // What Formkit AI may change here: a fixed set of keys, each after a Confirm.
+  const pick = (a: Record<string, unknown>, keys: string[], kind: "boolean" | "string") =>
+    Object.fromEntries(keys.filter((k) => typeof a[k] === kind).map((k) => [k, kind === "string" ? String(a[k]).slice(0, 2000) : a[k]]));
+  useAskScreen(
+    form
+      ? {
+          hint: "Ask or change a setting",
+          data: {
+            form: {
+              id: formId,
+              title: form.title,
+              status: form.status,
+              section,
+              notify: { to: notify.to, confirm: notify.confirm, replyTo: notify.replyTo },
+              security: { multiple: security.multiple, editAfter: security.editAfter, spam: security.spam, rateLimit: security.rateLimit, requireEmail: security.requireEmail },
+              closing: form.closing ?? null,
+              thanks: form.thanks ?? null,
+            },
+          },
+          actions: [
+            {
+              name: "settings_section",
+              description: `Shows one section of the form's settings: ${SECTIONS.map((x) => x.value).join(", ")}.`,
+              params: "{ section: string }",
+              confirm: false,
+              run: (a) => {
+                const to = SECTIONS.find((x) => x.value === a.section);
+                if (!to) return "There is no section by that name.";
+                setSection(to.value);
+                return `Opened ${to.label}.`;
+              },
+            },
+            {
+              name: "settings_closing",
+              description: "Closes or reopens the form now, or sets when it closes: a date, or after a number of responses (null turns that rule off).",
+              params: "{ closeNow?: boolean, reopen?: boolean, closeAt?: string (ISO date) | null, closeAfter?: number | null, message?: string }",
+              confirm: true,
+              run: async (a) => {
+                const closeAt = a.closeAt === null ? null : typeof a.closeAt === "string" ? Date.parse(a.closeAt) : undefined;
+                if (closeAt !== undefined && closeAt !== null && Number.isNaN(closeAt)) return "I could not read that date.";
+                const closeAfter = a.closeAfter === null ? null : typeof a.closeAfter === "number" ? Math.max(1, Math.round(a.closeAfter)) : undefined;
+                await tracked(
+                  setClosing({
+                    formId,
+                    closeNow: a.closeNow === true || undefined,
+                    reopen: a.reopen === true || undefined,
+                    closing: {
+                      ...(closeAt !== undefined ? { closeAt } : {}),
+                      ...(closeAfter !== undefined ? { closeAfter } : {}),
+                      ...(typeof a.message === "string" ? { message: a.message.slice(0, 500) } : {}),
+                    },
+                  }),
+                );
+                return "Updated when the form closes.";
+              },
+            },
+            {
+              name: "settings_notify",
+              description: "Changes who is emailed about each response, and the confirmation email sent to the person who answered.",
+              params: "{ to?: string (emails, comma separated), subject?: string, confirm?: boolean, replyTo?: string, confirmSubject?: string, confirmBody?: string }",
+              confirm: true,
+              run: async (a) => {
+                const p = { ...pick(a, ["to", "subject", "replyTo", "confirmSubject", "confirmBody"], "string"), ...pick(a, ["confirm"], "boolean") };
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(patch({ formId, key: "notify", patch: p }));
+                return "Updated the notifications.";
+              },
+            },
+            {
+              name: "settings_security",
+              description: "Switches who can answer and how: several answers per person, changing an answer after sending, spam protection, one answer a minute per device, an email address required.",
+              params: "{ multiple?: boolean, editAfter?: boolean, spam?: boolean, rateLimit?: boolean, requireEmail?: boolean }",
+              confirm: true,
+              run: async (a) => {
+                const p = pick(a, ["multiple", "editAfter", "spam", "rateLimit", "requireEmail"], "boolean");
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(patch({ formId, key: "security", patch: p }));
+                return "Updated who can answer.";
+              },
+            },
+            {
+              name: "settings_thanks",
+              description: "Changes the thank-you screen people see after sending.",
+              params: "{ title?: string, message?: string }",
+              confirm: true,
+              run: async (a) => {
+                const p = pick(a, ["title", "message"], "string");
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(patch({ formId, key: "thanks", patch: p }));
+                return "Updated the thank-you screen.";
+              },
+            },
+            {
+              name: "settings_title",
+              description: "Renames the form or changes its description.",
+              params: "{ title?: string, description?: string }",
+              confirm: true,
+              run: async (a) => {
+                const p = pick(a, ["title", "description"], "string");
+                if (!Object.keys(p).length) return "Nothing to change.";
+                await tracked(update({ formId, patch: p }));
+                return "Updated the form's name.";
+              },
+            },
+          ],
+        }
+      : null,
   );
 
   if (!form) return null;
@@ -802,6 +915,25 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
         </Card>
       )}
 
+      {section === "ai" && (
+        <Card
+          title="Formkit AI on your form"
+          lede="People answering can ask what a question means or what happens after they send it. It answers from your form's own words, never answers for them, and is off until you turn it on. Each question uses one of your AI responses."
+        >
+          <Row label="Let people ask Formkit AI" hint="A button on the live form, in the corner.">
+            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {helperGate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "forms.helper" })} />}
+              <Switch
+                checked={!!form.helper}
+                label="Let people ask Formkit AI"
+                onChange={(on) =>
+                  on && helperGate.locked ? openUpgrade({ feature: "forms.helper" }) : void tracked(setHelper({ formId, on }))
+                }
+              />
+            </span>
+          </Row>
+        </Card>
+      )}
       {section === "ai" && <AiReplySection formId={formId} form={form} />}
 
       {section === "quiz" && <QuizSection formId={formId} form={form} />}

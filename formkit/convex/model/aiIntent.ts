@@ -7,7 +7,7 @@
  * form that is already open never quietly becomes a new one.
  */
 
-export type Intent = "create" | "revise" | "append" | "logic" | "theme" | "tone" | "insight" | "across" | "chat";
+export type Intent = "create" | "revise" | "append" | "logic" | "theme" | "tone" | "insight" | "across" | "chat" | "screen";
 
 export const INTENTS: Intent[] = ["create", "revise", "append", "logic", "theme", "tone", "insight", "across", "chat"];
 
@@ -80,6 +80,8 @@ export function aiPlan(intent: Intent, source?: string) {
       return ["Collecting your responses", "Looking for patterns", "Writing it up"];
     case "across":
       return ["Collecting your forms", "Reading each one's responses", "Comparing them", "Writing it up"];
+    case "screen":
+      return ["Reading the page", "Working it out"];
     default:
       return [];
   }
@@ -100,4 +102,21 @@ export function looksEnglish(raw: string) {
   if (latin / letters.length < 0.8) return false;
   const words = t.split(/\s+/).filter(Boolean);
   return words.length < 3 || COMMON_EN.test(` ${t} `);
+}
+
+/** Asking for something to be done on the page: filter, mark, tag, export, change. */
+const ACT =
+  /\b(mark|filter|show (me )?(only|just)|only show|search|find|export|download|tag|untag|status|set |turn (on|off)|switch (on|off)|enable|disable|change|close|reopen|take me|go to|open)\b/;
+
+/**
+ * What a message is for once the page is known: anything the page itself can
+ * answer or do is "screen"; building and editing forms keep their own jobs.
+ */
+export function screenIntent(raw: string, intent: Intent, context: { hasForm: boolean; acts: boolean }): Intent {
+  const p = ` ${raw.trim().toLowerCase()} `;
+  if (context.acts && ACT.test(p) && intent !== "create" && intent !== "append" && intent !== "theme") return "screen";
+  if (intent === "chat") return "screen";
+  // Reading responses needs a form; away from one, the page is what there is to read.
+  if (intent === "insight" && !context.hasForm) return "screen";
+  return intent;
 }

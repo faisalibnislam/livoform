@@ -48,7 +48,6 @@ import { AvatarPill, ClientTab, TabSummary } from "./ds";
 import { SessionGate } from "./AccountGates";
 import { SETTINGS_TABS, settingsHref, settingsTabOf } from "./Settings";
 import { clearViewerHint } from "@/lib/viewerHint";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Opened by a click or a shortcut, so not part of the first load; fetched in
@@ -81,7 +80,7 @@ const CommandPalette = dynamic(PANELS.CommandPalette);
  * of it. Do not add one back.
  */
 
-type NavKey = "home" | "forms" | "responses" | "analytics" | "templates" | "ask";
+type NavKey = "home" | "forms" | "responses" | "analytics" | "templates";
 
 /** The band's own breathing room under the title when no dock is present. */
 const BAND_PAD = 116;
@@ -94,12 +93,6 @@ const NAV: { value: NavKey; label: string; href: string; icon: ReactNode }[] = [
   { value: "templates", label: "Templates", href: "/app/templates", icon: <LayoutTemplate size={16} strokeWidth={1.8} aria-hidden /> },
 ];
 
-const ASK_NAV = {
-  value: "ask" as const,
-  label: "Ask",
-  href: "/app/ask",
-  icon: <FormkitAiMark size={18} />,
-};
 
 function greeting(hour: number) {
   if (hour < 12) return "Good morning";
@@ -341,10 +334,8 @@ function AppFrame({ children }: { children: ReactNode }) {
   const settingsTab = settingsTabOf(search.get("tab"));
   const sharing = useQuery(api.collaborators.people, inSettings ? {} : "skip");
 
-  const nav = useMemo(
-    () => (viewer?.ai.allowed ? [...NAV, ASK_NAV] : NAV),
-    [viewer?.ai.allowed],
-  );
+  // Formkit AI is not a place: it floats over every screen (ai/AskDock.tsx).
+  const nav = NAV;
 
   const current: NavKey = editorId
     ? "forms"
@@ -358,9 +349,7 @@ function AppFrame({ children }: { children: ReactNode }) {
             ? "analytics"
             : pathname?.startsWith("/app/templates")
               ? "templates"
-              : pathname?.startsWith("/app/ask")
-                ? "ask"
-                : "home";
+              : "home";
 
   const counts = formsList?.counts;
   const live = counts?.published ?? 0;
@@ -369,9 +358,6 @@ function AppFrame({ children }: { children: ReactNode }) {
   const unread = inbox?.unread ?? 0;
   const templateCount = templates?.length ?? 0;
   const completion = analytics?.completionRate ?? 0;
-
-  const askAllowed = viewer?.ai.allowed ?? false;
-  const askCreditsLeft = viewer ? Math.max(0, viewer.ai.limit - viewer.ai.used) : 0;
 
   const dock = useMemo(
     () => [
@@ -420,22 +406,8 @@ function AppFrame({ children }: { children: ReactNode }) {
         label: "Templates:",
         value: known(templates !== undefined, String(templateCount)),
       },
-      // The AI surface exists only for an account that has been allowed it.
-      ...(askAllowed
-        ? [
-            {
-              key: "ask" as NavKey,
-              href: "/app/ask",
-              name: "Formkit AI",
-              meta: "Describe a form",
-              icon: <FormkitAiMark size={17} />,
-              label: "Credits left:",
-              value: String(askCreditsLeft),
-            },
-          ]
-        : []),
     ],
-    [counts, live, newResponses, analytics, completion, templates, templateCount, askAllowed, askCreditsLeft],
+    [counts, live, newResponses, analytics, completion, templates, templateCount],
   );
 
   /* In Settings the dock holds its sections instead of the pages, each with
@@ -503,13 +475,6 @@ function AppFrame({ children }: { children: ReactNode }) {
       eyebrow: "Library",
       title: "Templates",
       sub: "Start from something that already works.",
-    },
-    ask: {
-      eyebrow: viewer
-        ? `${Math.max(0, viewer.ai.limit - viewer.ai.used)} of ${viewer.ai.limit} AI form builds left this month`
-        : "",
-      title: "Formkit AI",
-      sub: "Describe a form, or ask for a change to one you already have.",
     },
   };
 

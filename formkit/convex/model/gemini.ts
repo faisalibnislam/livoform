@@ -26,6 +26,8 @@ export type AiFeature =
   | "ask.edit"
   | "ask.chat"
   | "ask.insight"
+  | "admin.ask"
+  | "form.help"
   | "reply"
   | "reply.try"
   | "logic.check"

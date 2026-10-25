@@ -260,6 +260,8 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
     }))),
     /** Business: the quiz's settings the form itself needs - never the answers. */
     quiz: quizPublic,
+    /** Pro: Formkit AI answers questions about the form, when the owner turned it on. */
+    helper: live.helper && (await hasFeature(ctx, live, "forms.helper")) ? true : null,
     /** Business: an AI-written reply follows, and where it goes. */
     aiReply:
       form.aiReply?.enabled && (await hasFeature(ctx, form, "ai.reply"))

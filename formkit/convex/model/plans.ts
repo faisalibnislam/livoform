@@ -118,6 +118,7 @@ export const FEATURES = {
   payments: { plan: "pro", label: "Payments with your own Stripe", group: "Connections" },
   // Pro - AI on responses
   "ai.reply": { plan: "pro", label: "AI-written replies to every submission", group: "AI" },
+  "forms.helper": { plan: "pro", label: "Formkit AI answers people's questions on your form", group: "AI" },
   "ai.insights": { plan: "pro", label: "AI insights on your submissions", group: "AI" },
   "ai.transcribe": { plan: "pro", label: "Voice answers written out, searchable and in exports", group: "AI" },
   "logic.ai": { plan: "pro", label: "AI decides: logic that reads answers, and facts pulled from them", group: "AI" },

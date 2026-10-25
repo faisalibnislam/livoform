@@ -419,6 +419,12 @@ export default defineSchema({
       }),
     ),
     /**
+     * Pro: Formkit AI on the live form, answering people's questions about
+     * it from the form's own words. Off unless the owner turns it on. See
+     * convex/formHelper.ts.
+     */
+    helper: v.optional(v.boolean()),
+    /**
      * Pro: a reply written by AI for each person who answers, from the
      * owner's instructions and their answers. See convex/aiReply.ts.
      */

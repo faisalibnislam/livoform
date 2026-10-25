@@ -12,6 +12,7 @@ import { isLang, tr, type Lang } from "./i18n";
 const langOf = (x: unknown): Lang => (isLang(x) ? x : "en");
 import { FormRunner, Shell, type Answer, type OpenForm, type SubmitArgs } from "./FormRunner";
 import { sourceLabel, utmOf } from "./source";
+import { FormHelper } from "./FormHelper";
 
 /**
  * The public link. It fetches the form, asks for its password when it has one,
@@ -317,6 +318,7 @@ export function LiveForm({
 
   return (
     <>
+      {(data as OpenForm).helper && <FormHelper formId={(data as OpenForm).formId} deviceId={deviceId} />}
       <FormRunner
         data={data as OpenForm}
         mode="live"

@@ -9,6 +9,7 @@
 
 import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
 import type * as admin from "../admin.js";
+import type * as adminAsk from "../adminAsk.js";
 import type * as adminCompanies from "../adminCompanies.js";
 import type * as adminReports from "../adminReports.js";
 import type * as adminTally from "../adminTally.js";
@@ -41,6 +42,7 @@ import type * as emails_support from "../emails/support.js";
 import type * as exports from "../exports.js";
 import type * as flags from "../flags.js";
 import type * as formCheck from "../formCheck.js";
+import type * as formHelper from "../formHelper.js";
 import type * as forms from "../forms.js";
 import type * as handles from "../handles.js";
 import type * as helpSignals from "../helpSignals.js";
@@ -91,6 +93,7 @@ import type * as model_questionTypes from "../model/questionTypes.js";
 import type * as model_quiz from "../model/quiz.js";
 import type * as model_rateLimit from "../model/rateLimit.js";
 import type * as model_responseCounts from "../model/responseCounts.js";
+import type * as model_responseJson from "../model/responseJson.js";
 import type * as model_responseSearch from "../model/responseSearch.js";
 import type * as model_scan from "../model/scan.js";
 import type * as model_sealed from "../model/sealed.js";
@@ -146,6 +149,7 @@ import type * as users from "../users.js";
  */
 declare const fullApi: ApiFromModules<{
   "admin": typeof admin,
+  "adminAsk": typeof adminAsk,
   "adminCompanies": typeof adminCompanies,
   "adminReports": typeof adminReports,
   "adminTally": typeof adminTally,
@@ -178,6 +182,7 @@ declare const fullApi: ApiFromModules<{
   "exports": typeof exports,
   "flags": typeof flags,
   "formCheck": typeof formCheck,
+  "formHelper": typeof formHelper,
   "forms": typeof forms,
   "handles": typeof handles,
   "helpSignals": typeof helpSignals,
@@ -228,6 +233,7 @@ declare const fullApi: ApiFromModules<{
   "model/quiz": typeof model_quiz,
   "model/rateLimit": typeof model_rateLimit,
   "model/responseCounts": typeof model_responseCounts,
+  "model/responseJson": typeof model_responseJson,
   "model/responseSearch": typeof model_responseSearch,
   "model/scan": typeof model_scan,
   "model/sealed": typeof model_sealed,

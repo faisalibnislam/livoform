@@ -17,6 +17,8 @@ const FEATURE: Record<string, string> = {
   "ask.build": "Formkit AI: building forms",
   "ask.edit": "Formkit AI: editing forms",
   "ask.chat": "Formkit AI: chat",
+  "admin.ask": "Formkit AI: admin console",
+  "form.help": "Formkit AI: helping respondents",
   "ask.insight": "Formkit AI: reading responses",
   reply: "AI replies",
   "reply.try": "AI replies: samples",

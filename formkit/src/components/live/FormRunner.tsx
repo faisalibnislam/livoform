@@ -146,6 +146,8 @@ export type OpenForm = {
   translations?: Translation[];
   quiz?: QuizSettings | null;
   aiReply?: { delivery: "form" | "email" | "both" } | null;
+  /** Formkit AI answers questions about the form (FormHelper). */
+  helper?: true | null;
   formId: Id<"forms">;
   title: string;
   brand: { name: string; logoUrl: string | null; color: string | null; badge?: boolean };
