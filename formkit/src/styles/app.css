@@ -3483,6 +3483,10 @@ button.fk-chip {
 .fk-preview-screen .fk-live-credit {
   position: absolute;
 }
+/* A form offered in several languages has its switcher in that corner: the credit sits under it. */
+body:has(.fk-live-lang) .fk-live-credit {
+  top: 64px;
+}
 .fk-live-choices {
   display: flex;
   flex-direction: column;
