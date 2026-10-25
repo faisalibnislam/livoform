@@ -6009,8 +6009,6 @@ button.fk-chip {
   height: 26px;
   margin-top: 4px;
   border-radius: 50%;
-  background: var(--blue-100);
-  color: var(--blue-700);
 }
 .fk-ask-note {
   display: block;
@@ -6067,7 +6065,6 @@ button.fk-chip {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--neutral-100);
 }
 .fk-ask-blank p {
   margin: 0;
@@ -6397,8 +6394,6 @@ button.fk-chip {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--blue-300);
-  color: var(--neutral-900);
 }
 .fk-ask-launch-count {
   display: inline-flex;

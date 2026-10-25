@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
-import { Maximize2, Sparkles } from "lucide-react";
+import { Maximize2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { Drawer } from "@/components/ui";
 import { useAsk } from "./AskProvider";
 import { AskCanvas, AskComposer, AskCredits, AskLimitModal, AskTarget, AskThread } from "./AskParts";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Formkit AI away from its own page: a launcher in the corner that opens a
@@ -59,7 +60,7 @@ export function AskDock() {
           }}
         >
           <span className="fk-ask-launch-mark" aria-hidden>
-            <Sparkles size={16} strokeWidth={1.8} />
+            <FormkitAiMark size={36} />
           </span>
           <span className="fk-ask-launch-label">
             {inBuilder ? "Ask Formkit AI about this form" : "Formkit AI"}

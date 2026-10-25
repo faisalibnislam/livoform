@@ -824,9 +824,7 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--blue-300);
+  border-radius: 50%;
 }
 .fk-tb-ai b {
   margin-top: 6px;

@@ -48,6 +48,7 @@ import { AvatarPill, ClientTab, TabSummary } from "./ds";
 import { SessionGate } from "./AccountGates";
 import { SETTINGS_TABS, settingsHref, settingsTabOf } from "./Settings";
 import { clearViewerHint } from "@/lib/viewerHint";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Opened by a click or a shortcut, so not part of the first load; fetched in
@@ -97,7 +98,7 @@ const ASK_NAV = {
   value: "ask" as const,
   label: "Ask",
   href: "/app/ask",
-  icon: <Sparkles size={16} strokeWidth={1.8} aria-hidden />,
+  icon: <FormkitAiMark size={18} />,
 };
 
 function greeting(hour: number) {
@@ -427,7 +428,7 @@ function AppFrame({ children }: { children: ReactNode }) {
               href: "/app/ask",
               name: "Formkit AI",
               meta: "Describe a form",
-              icon: <Sparkles size={15} strokeWidth={1.8} aria-hidden />,
+              icon: <FormkitAiMark size={17} />,
               label: "Credits left:",
               value: String(askCreditsLeft),
             },

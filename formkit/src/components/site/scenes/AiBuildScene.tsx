@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { RotateCcw, Sparkles, Wand2 } from "lucide-react";
+import { RotateCcw, Wand2 } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /** A sentence goes in; a form comes out, one question at a time. */
 
@@ -127,7 +128,7 @@ export function AiBuildScene({ compact }: SceneProps) {
         />
       )}
       <div className="fk-ai-prompt">
-        <Sparkles size={15} strokeWidth={2} aria-hidden />
+        <FormkitAiMark size={18} />
         <span>
           {typed}
           {!done && phase === "typing" && <i className="fk-ai-caret" aria-hidden />}

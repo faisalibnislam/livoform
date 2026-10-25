@@ -3,11 +3,12 @@
 import { useViewer } from "@/lib/seed";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, GitBranch, MessageSquarePlus, Palette, PenLine, Sparkles, Wand2 } from "lucide-react";
+import { BarChart3, GitBranch, MessageSquarePlus, Palette, PenLine, Wand2 } from "lucide-react";
 import { Segmented } from "@/components/ui";
 import { useAskMaybe } from "./ai/AskProvider";
 import { AskCanvas, AskComposer, AskCredits, AskTarget, AskThread } from "./ai/AskParts";
 import { PageSkeleton } from "./Skeleton";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Formkit AI, full page: the conversation on the left, what it builds or
@@ -125,7 +126,7 @@ export function AskFormkit() {
       <section className="fk-panel fk-ask-chat">
         <div className="fk-ask-chat-head">
           <span className="fk-ask-chat-title">
-            <Sparkles size={15} strokeWidth={1.8} aria-hidden /> Formkit AI
+            <FormkitAiMark size={18} /> Formkit AI
           </span>
           <span style={{ flex: 1 }} />
           <button type="button" className="fk-ask-link" onClick={ask.newChat} disabled={ask.busy}>

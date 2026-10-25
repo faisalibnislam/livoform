@@ -14,7 +14,6 @@ import {
   Loader,
   Palette,
   Paperclip,
-  Sparkles,
   X,
 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
@@ -28,6 +27,7 @@ import { THEME_PRESETS } from "../../../../convex/model/themePresets";
 import { nextMonthLabel, useAsk, type Attachment } from "./AskProvider";
 import { openUpgrade, useGate, usePlan } from "@/components/plan/usePlan";
 import { PLANS } from "../../../../convex/model/plans";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 const statusNote = (s: string) =>
   s === "published" ? "Live" : s === "closed" ? "Closed" : s === "archived" ? "Archived" : "Draft";
@@ -47,7 +47,7 @@ export function AskThread() {
         <div key={m.id} className="fk-ask-msg" data-from={m.from}>
           {m.from === "fk" && (
             <span className="fk-ask-mark" aria-hidden>
-              <Sparkles size={13} strokeWidth={1.8} />
+              <FormkitAiMark size={26} />
             </span>
           )}
           <div>
@@ -59,7 +59,7 @@ export function AskThread() {
       {busy && !plan.length && (
         <div className="fk-ask-msg" data-from="fk">
           <span className="fk-ask-mark" aria-hidden>
-            <Sparkles size={13} strokeWidth={1.8} />
+            <FormkitAiMark size={26} />
           </span>
           <div>
             <p className="fk-ask-typing" aria-label="Formkit is writing">
@@ -465,7 +465,7 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
     return (
       <div className="fk-ask-blank">
         <span aria-hidden>
-          <Sparkles size={18} strokeWidth={1.8} />
+          <FormkitAiMark size={44} />
         </span>
         <p>Whatever Formkit builds or changes shows up here.</p>
       </div>

@@ -17,7 +17,6 @@ import {
   Megaphone,
   ScrollText,
   ShieldAlert,
-  Sparkles,
   ToggleRight,
   UserCog,
   Users,
@@ -29,6 +28,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui";
 import { AdminOverview } from "./sections/AdminOverview";
 import { clearViewerHint } from "@/lib/viewerHint";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 // The overview opens first; every other section loads when it is opened.
 const AdminUsers = dynamic(() => import("./sections/AdminUsers").then((m) => m.AdminUsers));
@@ -110,7 +110,7 @@ const SECTIONS: {
     key: "ai",
     label: "AI access",
     group: "Customers",
-    icon: <Sparkles size={17} strokeWidth={1.8} aria-hidden />,
+    icon: <FormkitAiMark size={18} />,
     permission: "ai.access",
     title: "AI access",
     lede: "Formkit AI is on for every account, with monthly credits set by plan. Turn it off for one account, or pause it for everyone.",
