@@ -380,7 +380,7 @@ export const describe = action({
 /**
  * Plain words to rules for this form: every operator, condition groups,
  * jumps, hidden options, endings and calculated results, each checked
- * against the form before it is offered. "Describe a rule" and Ask Formkit
+ * against the form before it is offered. "Describe a rule" and Formkit AI
  * both write logic this way.
  */
 export async function writeRules(

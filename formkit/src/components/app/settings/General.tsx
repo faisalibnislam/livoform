@@ -4,7 +4,7 @@ import { useViewer } from "@/lib/seed";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation } from "convex/react";
-import { Clock, Sparkles } from "lucide-react";
+import { Clock } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { periodFor, type SkyPeriod } from "@/components/brand/AppSky";
 import { Badge, Button, Segmented } from "@/components/ui";
@@ -12,10 +12,11 @@ import { useToast } from "@/components/ui/Toast";
 import { Panel } from "./bits";
 import { useFlags } from "../useFlags";
 import { PageSkeleton } from "../Skeleton";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Settings → Preferences. The AI card exists only for an account that has
- * been allowed Ask Formkit - nobody else sees a word about it here.
+ * been allowed Formkit AI - nobody else sees a word about it here.
  */
 
 type Pref = "sync" | SkyPeriod;
@@ -56,8 +57,8 @@ export function GeneralSection() {
         >
           <div className="fk-setpanel-actions">
             <Link href="/app/ask">
-              <Button variant="secondary" iconLeft={<Sparkles size={16} strokeWidth={1.8} aria-hidden />}>
-                Open Ask Formkit
+              <Button variant="secondary" iconLeft={<FormkitAiMark size={18} />}>
+                Open Formkit AI
               </Button>
             </Link>
           </div>

@@ -11,7 +11,7 @@ import { StatCard } from "@/components/app/ds";
 import { useToast } from "@/components/ui/Toast";
 
 /**
- * Ask Formkit across the platform.
+ * Formkit AI across the platform.
  *
  * It is on for every account, with monthly credits set by plan (Free's
  * allowance is the default below). Staff can turn it off for one account, set
@@ -69,7 +69,7 @@ export function AdminAi() {
               onClick={async () => {
                 const pause = !stats?.aiPaused;
                 await setAiPlatform({ paused: pause });
-                toast(pause ? "Ask Formkit is paused for everyone" : "Ask Formkit is running again");
+                toast(pause ? "Formkit AI is paused for everyone" : "Formkit AI is running again");
               }}
             >
               {stats?.aiPaused ? "Resume" : "Pause"}
@@ -213,7 +213,7 @@ export function AdminAi() {
               title={term ? "Nobody matches" : show === "on" ? "Nobody yet this month" : "Nobody here"}
               description={
                 show === "on" && !term
-                  ? "Nobody has built a form with Ask Formkit since the first of the month."
+                  ? "Nobody has built a form with Formkit AI since the first of the month."
                   : "Try another search or filter."
               }
             />

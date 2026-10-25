@@ -1,6 +1,6 @@
 /**
  * The theme presets a form can be painted with, shared by the Design tab and by
- * Ask Formkit's theme picker so the two can never disagree.
+ * Formkit AI's theme picker so the two can never disagree.
  *
  * Every dark value is `#21282E`, Formkit's one dark colour.
  */

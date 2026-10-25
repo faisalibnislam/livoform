@@ -19,7 +19,6 @@ import {
   Clock,
   Building2,
   FileDown,
-  FileSpreadsheet,
   FileText,
   Hourglass,
   Inbox,
@@ -64,6 +63,7 @@ import { useNarrow } from "./useNarrow";
 import { PageSkeleton } from "./Skeleton";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { useGate } from "@/components/plan/usePlan";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { formOptions, ownerOptions, ownersFrom, OwnerLine, type Owner } from "./owners";
 
 /**
@@ -192,6 +192,12 @@ function Responses({
   const exportRows = useExporter();
   const excel = useFlag("exports.xlsx");
   const excelGate = useGate("exports.xlsx");
+  const router = useRouter();
+  const pathname = usePathname();
+  const sheetsGate = useGate("connect.sheets");
+  // A form already kept in a Google Sheet opens it; otherwise Sheets is set up in Connections.
+  const links = useQuery(api.connections.forForm, formId ? { formId } : "skip");
+  const liveSheet = links?.find((c) => c.kind === "gsheets" && c.place?.url)?.place?.url ?? null;
   const [chosenKind, setKind] = useState<Kind>("all");
   const [pickedForm, setPickedForm] = useState<string>("all");
   const [pickedOwner, setPickedOwner] = useState<string>("all");
@@ -558,11 +564,25 @@ function Responses({
         <span className="fk-range-note">
           {plus(rows.length, more)} of {total.toLocaleString("en-US")} responses
         </span>
+        {formId && (
+          <Button
+            variant="secondary"
+            onClick={sheetsGate.guard(() =>
+              liveSheet
+                ? window.open(liveSheet, "_blank", "noopener")
+                : router.push(`${pathname}?tab=settings&section=connections`),
+            )}
+            iconLeft={<BrandLogo brand="sheets" size={18} />}
+          >
+            {liveSheet ? "Open in Google Sheets" : "Google Sheets"}
+            {sheetsGate.locked && <ProChip />}
+          </Button>
+        )}
         {excel && (
           <Button
             variant="secondary"
             onClick={excelGate.guard(() => exportHere("xlsx"))}
-            iconLeft={<FileSpreadsheet size={16} strokeWidth={1.8} aria-hidden />}
+            iconLeft={<BrandLogo brand="excel" size={18} />}
           >
             Export Excel
             {excelGate.locked && <ProChip />}
@@ -1447,7 +1467,7 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
           <Button
             variant="secondary"
             onClick={excelGate.guard(() => void exportRows({ what: "contacts", format: "xlsx" }))}
-            iconLeft={<FileSpreadsheet size={16} strokeWidth={1.8} aria-hidden />}
+            iconLeft={<BrandLogo brand="excel" size={18} />}
           >
             Export Excel
             {excelGate.locked && <ProChip />}

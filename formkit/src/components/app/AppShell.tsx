@@ -48,6 +48,7 @@ import { AvatarPill, ClientTab, TabSummary } from "./ds";
 import { SessionGate } from "./AccountGates";
 import { SETTINGS_TABS, settingsHref, settingsTabOf } from "./Settings";
 import { clearViewerHint } from "@/lib/viewerHint";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Opened by a click or a shortcut, so not part of the first load; fetched in
@@ -75,7 +76,7 @@ const CommandPalette = dynamic(PANELS.CommandPalette);
  * edge however tall the active one grows - the active tab carries a summary row
  * its neighbours do not, and a reserved constant would clip it.
  *
- * Ask Formkit appears only when the account has been allowed it. An account
+ * Formkit AI appears only when the account has been allowed it. An account
  * without access sees no AI surface at all: no tab, no locked state, no mention
  * of it. Do not add one back.
  */
@@ -97,7 +98,7 @@ const ASK_NAV = {
   value: "ask" as const,
   label: "Ask",
   href: "/app/ask",
-  icon: <Sparkles size={16} strokeWidth={1.8} aria-hidden />,
+  icon: <FormkitAiMark size={18} />,
 };
 
 function greeting(hour: number) {
@@ -229,14 +230,14 @@ function AppFrame({ children }: { children: ReactNode }) {
   const newResponses = useSeededQuery(api.responses.unreadCount, {});
   useInboxAlerts(inbox);
 
-  // Ask Formkit being turned on or off while the app is open is news.
+  // Formkit AI being turned on or off while the app is open is news.
   const toastAccess = useToast();
   const aiWas = useRef<boolean | null>(null);
   const aiNow = viewer?.ai.allowed;
   useEffect(() => {
     if (aiNow === undefined) return;
     if (aiWas.current !== null && aiWas.current !== aiNow) {
-      toastAccess(aiNow ? "Ask Formkit is on for your account" : "Ask Formkit is off for now", {
+      toastAccess(aiNow ? "Formkit AI is on for your account" : "Formkit AI is off for now", {
         detail: aiNow ? "Find it in the corner, or under Ask in the tabs." : "Everything it built for you is still in your forms.",
       });
     }
@@ -389,7 +390,7 @@ function AppFrame({ children }: { children: ReactNode }) {
         name: "Forms",
         meta: counts ? `${counts.all} ${counts.all === 1 ? "form" : "forms"}` : "Your forms",
         icon: <FileText size={15} strokeWidth={1.8} aria-hidden />,
-        label: "Collecting:",
+        label: "Live:",
         value: known(!!counts, String(live)),
       },
       {
@@ -425,9 +426,9 @@ function AppFrame({ children }: { children: ReactNode }) {
             {
               key: "ask" as NavKey,
               href: "/app/ask",
-              name: "Ask Formkit",
+              name: "Formkit AI",
               meta: "Describe a form",
-              icon: <Sparkles size={15} strokeWidth={1.8} aria-hidden />,
+              icon: <FormkitAiMark size={17} />,
               label: "Credits left:",
               value: String(askCreditsLeft),
             },
@@ -507,7 +508,7 @@ function AppFrame({ children }: { children: ReactNode }) {
       eyebrow: viewer
         ? `${Math.max(0, viewer.ai.limit - viewer.ai.used)} of ${viewer.ai.limit} AI form builds left this month`
         : "",
-      title: "Ask Formkit",
+      title: "Formkit AI",
       sub: "Describe a form, or ask for a change to one you already have.",
     },
   };
@@ -833,7 +834,7 @@ function AppFrame({ children }: { children: ReactNode }) {
     );
   }
 
-  // Ask Formkit exists only for an account on the allow-list: without it the
+  // Formkit AI exists only for an account on the allow-list: without it the
   // provider holds nothing and there is no launcher or drawer to find. It is
   // always rendered, so the account loading never changes the tree's shape.
   return (

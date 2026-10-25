@@ -37,7 +37,7 @@ const POPULAR = [
 
 /** The four guides a new person needs, in order, each with a small drawing of the step. */
 const START = [
-  { href: "/help/create-first-form", title: "Create your first form", line: "Start blank, from a template, or by describing it to Ask Formkit.", art: "create" },
+  { href: "/help/create-first-form", title: "Create your first form", line: "Start blank, from a template, or by describing it to Formkit AI.", art: "create" },
   { href: "/help/logic-basics", title: "Add logic", line: "Skip, show and hide, so people only answer what applies.", art: "logic" },
   { href: "/help/share-link", title: "Share it", line: "Your own link, an embed on your site, or a QR code.", art: "share" },
   { href: "/help/read-responses", title: "Read the answers", line: "Every response in one inbox, with where people stop.", art: "read" },

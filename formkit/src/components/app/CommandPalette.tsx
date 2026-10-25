@@ -14,7 +14,6 @@ import {
   Rocket,
   Search,
   Settings2,
-  Sparkles,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { api } from "../../../convex/_generated/api";
@@ -22,6 +21,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { Input, Modal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useAskMaybe } from "./ai/AskProvider";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * Cmd-K. Things to do first - make a form, and, inside the builder, publish
@@ -108,9 +108,9 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
     if (ask) {
       actions.push({
         key: "ask",
-        label: editing ? "Ask Formkit about this form" : "Ask Formkit",
+        label: editing ? "Ask Formkit AI about this form" : "Formkit AI",
         meta: `${ask.left} form ${ask.left === 1 ? "credit" : "credits"} left`,
-        icon: icon(Sparkles),
+        icon: <FormkitAiMark size={18} />,
         group: "Actions",
         also: "ai assistant",
         run: () => {
@@ -130,7 +130,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
     const forms: Entry[] = (data?.forms ?? []).map((f) => ({
       key: f._id,
       label: f.title,
-      meta: `${f.status === "published" ? "Collecting" : f.status === "closed" ? "Closed" : "Draft"} · ${f.questions} questions`,
+      meta: `${f.status === "published" ? "Live" : f.status === "closed" ? "Closed" : "Draft"} · ${f.questions} questions`,
       icon: icon(FileText),
       group: "Forms",
       run: go(`/app/forms/${f._id}`),

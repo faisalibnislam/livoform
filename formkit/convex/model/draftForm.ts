@@ -8,7 +8,7 @@ import { THEME_PRESETS } from "./themePresets";
 /**
  * A checked draft (model/aiForms.ts toDraft) made into a real form: questions,
  * pages, rules and theme together, as a draft nobody can answer until it is
- * published. Ask Formkit, the API and imports all build forms this way.
+ * published. Formkit AI, the API and imports all build forms this way.
  */
 
 export function presetTheme(id: string, primary?: string) {

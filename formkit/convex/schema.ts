@@ -194,7 +194,7 @@ export default defineSchema({
     /** The company the app is showing: "me:<userId>" for their own, or a company id. */
     space: v.optional(v.string()),
 
-    // Ask Formkit. Access is an admin-granted allow-list, off by default.
+    // Formkit AI. Access is an admin-granted allow-list, off by default.
     aiUsed: v.optional(v.number()),
     aiLive: v.optional(v.boolean()),
     aiLiveSet: v.optional(v.boolean()),

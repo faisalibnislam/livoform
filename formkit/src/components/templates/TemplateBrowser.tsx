@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { Glyph } from "@/components/brand/Glyph";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
  * /templates: search and filter every template in place, each card showing a
@@ -121,13 +122,13 @@ function AiCard({ query }: { query?: string }) {
   return (
     <Link href="/signup" className="fk-tb-ai">
       <span className="fk-tb-ai-icon">
-        <Sparkles size={20} strokeWidth={2} aria-hidden />
+        <FormkitAiMark size={42} />
       </span>
       <b>{query ? "Describe it instead" : "Not here? Describe it."}</b>
       <span className="fk-tb-ai-prompt">
         “{query ? `A ${query} form` : "A booking form for my photography studio, with a deposit"}”
       </span>
-      <span className="fk-tb-ai-copy">Ask Formkit writes the whole form from one sentence. 3 AI builds a month on Free.</span>
+      <span className="fk-tb-ai-copy">Formkit AI writes the whole form from one sentence. 3 AI builds a month on Free.</span>
       <span className="fk-tb-go">
         Build it with AI <ArrowRight size={15} strokeWidth={2} aria-hidden />
       </span>

@@ -2,13 +2,13 @@
 
 import { useSeededQuery, useViewer } from "@/lib/seed";
 import { SITE_URL } from "@/lib/site";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Eye, KeyRound, Lock, Mail, Plus, Reply, Send, Trash2, TriangleAlert, Unlock, Clock } from "lucide-react";
+import { Bell, CircleCheck, CreditCard, Eye, GraduationCap, Inbox, KeyRound, Lock, Mail, Plug, Plus, Reply, Send, Settings2, ShieldCheck, Sparkles, Trash2, TriangleAlert, Unlock, Clock } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
-import { Button, Field, IconButton, Input, Modal, PillTabs, Select, Switch } from "@/components/ui";
+import { Button, Field, IconButton, Input, Modal, Select, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { fullTime } from "../bits";
 import { CloseFormDialog } from "../dialogs/CloseFormDialog";
@@ -57,6 +57,37 @@ type Security = {
 };
 
 type Section = "general" | "responses" | "notifications" | "ai" | "quiz" | "security" | "submission" | "connections" | "payments" | "emails";
+
+const ICON = { size: 17, strokeWidth: 1.8, "aria-hidden": true } as const;
+type SectionItem = { value: Section; label: string; hint: string; icon: React.ReactNode };
+const GROUPS: { label: string; items: SectionItem[] }[] = [
+  {
+    label: "Form",
+    items: [
+      { value: "general", label: "General", hint: "Owner, links and language", icon: <Settings2 {...ICON} /> },
+      { value: "responses", label: "Responses", hint: "Limits and closing", icon: <Inbox {...ICON} /> },
+      { value: "submission", label: "Submission", hint: "What happens after", icon: <CircleCheck {...ICON} /> },
+      { value: "security", label: "Security", hint: "Passwords and spam", icon: <ShieldCheck {...ICON} /> },
+      { value: "quiz", label: "Quiz", hint: "Scores and answers", icon: <GraduationCap {...ICON} /> },
+    ],
+  },
+  {
+    label: "Messages",
+    items: [
+      { value: "notifications", label: "Notifications", hint: "Emails to you and them", icon: <Bell {...ICON} /> },
+      { value: "ai", label: "AI reply", hint: "A written reply to each", icon: <Sparkles {...ICON} /> },
+      { value: "emails", label: "Email log", hint: "Everything sent", icon: <Mail {...ICON} /> },
+    ],
+  },
+  {
+    label: "Connect",
+    items: [
+      { value: "connections", label: "Connections", hint: "Sheets, Slack, webhooks", icon: <Plug {...ICON} /> },
+      { value: "payments", label: "Payments", hint: "Take payment with Stripe", icon: <CreditCard {...ICON} /> },
+    ],
+  },
+];
+const SECTIONS = GROUPS.flatMap((g) => g.items);
 
 const VARIABLES = ["{{name}}", "{{email}}", "{{form_name}}", "{{submitted_at}}"];
 const DEFAULT_NOTE = "This form is closed. Thank you to everyone who answered.";
@@ -116,7 +147,16 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   const softDelete = useMutation(api.forms.softDelete);
   const sendTest = useAction(api.notifications.sendTest);
 
-  const [section, setSection] = useState<Section>("general");
+  // `?section=` opens one straight away, as the inbox's Google Sheets button does.
+  const asked = useSearchParams().get("section");
+  const [section, setSection] = useState<Section>(SECTIONS.find((s) => s.value === asked)?.value ?? "general");
+  // On a phone the menu is a row that scrolls; keep the open section in sight.
+  const nav = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const row = nav.current;
+    const open = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && open && row.scrollWidth > row.clientWidth) row.scrollLeft = open.offsetLeft - 12;
+  }, [section]);
   const [closing, setClosingOpen] = useState<null | "close" | "reopen">(null);
   const [trash, setTrash] = useState(false);
   const [pw, setPw] = useState<string | null>(null);
@@ -163,25 +203,30 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
 
   return (
     <div className="fk-formsettings">
-      <div style={{ display: "flex", overflowX: "auto" }} className="fk-no-scrollbar">
-        <PillTabs
-          ariaLabel="Settings section"
-          value={section}
-          onChange={setSection}
-          tabs={[
-            { value: "general", label: "General" },
-            { value: "responses", label: "Responses" },
-            { value: "notifications", label: "Notifications" },
-            { value: "ai", label: "AI reply" },
-            { value: "quiz", label: "Quiz" },
-            { value: "security", label: "Security" },
-            { value: "submission", label: "Submission" },
-            { value: "connections", label: "Connections" },
-            { value: "payments", label: "Payments" },
-            { value: "emails", label: "Email log" },
-          ]}
-        />
-      </div>
+      <nav ref={nav} className="fk-settings-nav fk-no-scrollbar" aria-label="Settings section">
+        {GROUPS.map((g) => (
+          <div key={g.label} className="fk-settings-group">
+            <span className="fk-settings-group-label">{g.label}</span>
+            {g.items.map((it) => (
+              <button
+                key={it.value}
+                type="button"
+                className="fk-settings-link"
+                aria-current={section === it.value ? "page" : undefined}
+                onClick={() => setSection(it.value)}
+              >
+                <span className="fk-settings-link-icon">{it.icon}</span>
+                <span className="fk-settings-link-text">
+                  <span>{it.label}</span>
+                  <small>{it.hint}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className="fk-formsettings-body">
 
       {section === "general" && (
         <Card
@@ -854,6 +899,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
           {null}
         </Modal>
       )}
+      </div>
     </div>
   );
 }

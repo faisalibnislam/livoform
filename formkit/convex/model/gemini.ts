@@ -1,5 +1,5 @@
 /**
- * The model behind Ask Formkit: Google's Gemini API.
+ * The model behind Formkit AI: Google's Gemini API.
  *
  * The key lives in the Convex deployment's environment as GEMINI_API_KEY and
  * never reaches the browser. GEMINI_MODEL, if set, is tried first; after it the
@@ -87,7 +87,7 @@ export async function generate({
 }): Promise<{ text: string; model: string }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
-    throw new ModelError("Ask Formkit has no model key yet. Set GEMINI_API_KEY on the Convex deployment.", "no-key");
+    throw new ModelError("Formkit AI has no model key yet. Set GEMINI_API_KEY on the Convex deployment.", "no-key");
   }
 
   const flash = [process.env.GEMINI_MODEL, ...MODELS];

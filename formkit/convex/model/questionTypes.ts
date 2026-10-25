@@ -1,5 +1,5 @@
 /**
- * The question types a form can be built with from a spec: by Ask Formkit,
+ * The question types a form can be built with from a spec: by Formkit AI,
  * the API, the MCP server and imports. No server code here, so the website
  * can read it too.
  */

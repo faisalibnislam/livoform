@@ -47,7 +47,7 @@ import { flagOn } from "./model/flags";
 export type { Draft, DraftItem, DraftRule };
 
 /**
- * Ask Formkit, on Gemini.
+ * Formkit AI, on Gemini.
  *
  * On for every account, with a monthly allowance from its plan
  * (model/aiMeter.ts). Staff can turn it off for one account, or pause AI for
@@ -293,7 +293,7 @@ export const addQuestions = internalMutation({
   handler: async (ctx, { formId, items }) => {
     const user = await requireUser(ctx);
     await formFor(ctx, formId);
-    await remember(ctx, formId, "Questions from Ask Formkit", { userId: user._id });
+    await remember(ctx, formId, "Questions from Formkit AI", { userId: user._id });
     let order = await nextOrder(ctx, formId);
     for (const it of items) {
       await ctx.db.insert("blocks", {
@@ -313,7 +313,7 @@ export const addQuestions = internalMutation({
       ctx,
       formId,
       user._id,
-      `added ${items.length} ${items.length === 1 ? "question" : "questions"} with Ask Formkit`,
+      `added ${items.length} ${items.length === 1 ? "question" : "questions"} with Formkit AI`,
       "sparkles",
     );
   },
@@ -328,7 +328,7 @@ export const setTheme = internalMutation({
       theme: { ...((form.theme as object | undefined) ?? {}), ...presetTheme(preset, primary) },
       updatedAt: Date.now(),
     });
-    await logActivity(ctx, formId, user._id, "set the theme with Ask Formkit", "palette");
+    await logActivity(ctx, formId, user._id, "set the theme with Formkit AI", "palette");
   },
 });
 
@@ -342,7 +342,7 @@ export const applyRewrite = mutation({
   handler: async (ctx, { formId, items }) => {
     const user = await requireUser(ctx);
     await formFor(ctx, formId);
-    await remember(ctx, formId, "Ask Formkit's rewrite", { userId: user._id });
+    await remember(ctx, formId, "Formkit AI's rewrite", { userId: user._id });
     let changed = 0;
     for (const it of items) {
       const block = await ctx.db.get(it.blockId);
@@ -354,7 +354,7 @@ export const applyRewrite = mutation({
     }
     if (changed) {
       await ctx.db.patch(formId, { updatedAt: Date.now() });
-      await logActivity(ctx, formId, user._id, `rewrote ${changed} ${changed === 1 ? "question" : "questions"} with Ask Formkit`, "sparkles");
+      await logActivity(ctx, formId, user._id, `rewrote ${changed} ${changed === 1 ? "question" : "questions"} with Formkit AI`, "sparkles");
     }
     return changed;
   },
@@ -366,7 +366,7 @@ export const commit = mutation({
   returns: v.id("forms"),
   handler: async (ctx, { draft: raw }) => {
     const user = await requireUser(ctx);
-    if (!(await aiAllowed(ctx, user._id))) throw new Error("Ask Formkit is not on for this account.");
+    if (!(await aiAllowed(ctx, user._id))) throw new Error("Formkit AI is not on for this account.");
     // The draft came back through the browser, so it is checked again here.
     const checked = toDraft(parseJson<RawDraft>(draftAsJson(raw as Draft)));
     if (!checked) throw new Error("That draft could not be read. Ask for it again.");
@@ -374,7 +374,7 @@ export const commit = mutation({
       draft: checked.draft,
       ownerId: user._id,
       actorId: user._id,
-      activity: "created the form with Ask Formkit",
+      activity: "created the form with Formkit AI",
     });
   },
 });
@@ -382,7 +382,7 @@ export const commit = mutation({
 /* ------------------------------------------------------------------ */
 /* The conversation                                                     */
 
-/** What this month's AI allowance looks like, in the words Ask Formkit uses. */
+/** What this month's AI allowance looks like, in the words Formkit AI uses. */
 function allowanceText(seat: Pick<Seat, "limit" | "used" | "editLimit" | "editsUsed">) {
   const builds = Math.max(0, seat.limit - seat.used);
   const edits = Math.max(0, seat.editLimit - seat.editsUsed);
@@ -433,7 +433,7 @@ export const run = action({
       formId: args.formId,
       riffId: attach?.kind === "form" ? attach.formId : undefined,
     });
-    if (!seat.allowed) throw new Error("Ask Formkit is not on for this account.");
+    if (!seat.allowed) throw new Error("Formkit AI is not on for this account.");
     // Every model call below is costed to the person asking.
     const m: Asker = { ctx, userId: seat.userId };
 
@@ -479,7 +479,7 @@ export const run = action({
           kind: "say",
           text:
             e.reason === "no-key"
-              ? "Ask Formkit is not connected to its model yet. An admin needs to add the key."
+              ? "Formkit AI is not connected to its model yet. An admin needs to add the key."
               : `${e.message} Nothing was changed${intent === "create" ? " and no credit was used" : ""}.`,
           note: e.reason === "no-key" ? undefined : "Nothing spent",
         };

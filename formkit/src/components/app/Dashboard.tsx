@@ -55,7 +55,7 @@ function accentFor(status: string) {
 }
 
 function statusBadge(status: string) {
-  if (status === "published") return <Badge tone="success">Collecting</Badge>;
+  if (status === "published") return <Badge tone="success">Live</Badge>;
   if (status === "closed") return <Badge tone="neutral">Closed</Badge>;
   return <Badge tone="draft">Draft</Badge>;
 }
@@ -175,7 +175,7 @@ export function Dashboard() {
           chart={
             <TickBars
               value={live + paused ? (live / (live + paused)) * 100 : 0}
-              labelLeft="Collecting"
+              labelLeft="Live"
               labelRight="Paused"
               footLeft={String(live)}
               footRight={String(paused)}

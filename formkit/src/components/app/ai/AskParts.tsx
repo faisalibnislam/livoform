@@ -14,7 +14,6 @@ import {
   Loader,
   Palette,
   Paperclip,
-  Sparkles,
   X,
 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
@@ -28,9 +27,10 @@ import { THEME_PRESETS } from "../../../../convex/model/themePresets";
 import { nextMonthLabel, useAsk, type Attachment } from "./AskProvider";
 import { openUpgrade, useGate, usePlan } from "@/components/plan/usePlan";
 import { PLANS } from "../../../../convex/model/plans";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 const statusNote = (s: string) =>
-  s === "published" ? "Collecting" : s === "closed" ? "Closed" : s === "archived" ? "Archived" : "Draft";
+  s === "published" ? "Live" : s === "closed" ? "Closed" : s === "archived" ? "Archived" : "Draft";
 
 /* ---------- the conversation ---------- */
 
@@ -47,7 +47,7 @@ export function AskThread() {
         <div key={m.id} className="fk-ask-msg" data-from={m.from}>
           {m.from === "fk" && (
             <span className="fk-ask-mark" aria-hidden>
-              <Sparkles size={13} strokeWidth={1.8} />
+              <FormkitAiMark size={26} />
             </span>
           )}
           <div>
@@ -59,7 +59,7 @@ export function AskThread() {
       {busy && !plan.length && (
         <div className="fk-ask-msg" data-from="fk">
           <span className="fk-ask-mark" aria-hidden>
-            <Sparkles size={13} strokeWidth={1.8} />
+            <FormkitAiMark size={26} />
           </span>
           <div>
             <p className="fk-ask-typing" aria-label="Formkit is writing">
@@ -236,7 +236,7 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
           rows={1}
           value={value}
           autoFocus={autoFocus}
-          aria-label="Ask Formkit"
+          aria-label="Formkit AI"
           placeholder={placeholder ?? (ask.formId ? "Ask for a change, or describe a new form" : "Describe the form you need")}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -395,7 +395,7 @@ export function AskLimitModal() {
       title={out ? "That is this month's AI-built forms" : "What counts"}
       description={
         out
-          ? `You have built ${limit} ${limit === 1 ? "form" : "forms"} with Ask Formkit this month.`
+          ? `You have built ${limit} ${limit === 1 ? "form" : "forms"} with Formkit AI this month.`
           : `You have ${left} of ${limit} left this month.`
       }
       onClose={() => setLimitOpen(false)}
@@ -417,7 +417,7 @@ export function AskLimitModal() {
       }
     >
       <div className="fk-ask-limit">
-        <p>Each company has a monthly AI allowance. Building a whole new form counts as one AI build. Everything else Ask Formkit does counts as one AI edit:</p>
+        <p>Each company has a monthly AI allowance. Building a whole new form counts as one AI build. Everything else Formkit AI does counts as one AI edit:</p>
         <ul>
           <li>Changing a draft before you open it</li>
           <li>Adding or rewriting questions</li>
@@ -465,7 +465,7 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
     return (
       <div className="fk-ask-blank">
         <span aria-hidden>
-          <Sparkles size={18} strokeWidth={1.8} />
+          <FormkitAiMark size={44} />
         </span>
         <p>Whatever Formkit builds or changes shows up here.</p>
       </div>

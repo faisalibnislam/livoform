@@ -3,7 +3,7 @@ import { THEME_PRESETS } from "./themePresets";
 import { voice } from "./gemini";
 
 /**
- * What Ask Formkit asks the model for, and how its answers are checked before
+ * What Formkit AI asks the model for, and how its answers are checked before
  * anything is saved: the JSON schemas, the house style, and the validators that
  * coerce types, drop unusable options and refuse any rule the Logic tab could
  * not have written. Pure functions, so they can be exercised on their own.

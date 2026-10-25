@@ -99,7 +99,7 @@ export const FEATURES = {
   "analytics.full": { plan: "pro", label: "Where people come from, and their devices", group: "Responses" },
   "exports.xlsx": { plan: "pro", label: "Excel export", group: "Responses" },
   "exports.copy": { plan: "pro", label: "Email a copy of every response", group: "Responses" },
-  "ai.brief": { plan: "pro", label: "Ask Formkit from a brief, document or form", group: "Responses" },
+  "ai.brief": { plan: "pro", label: "Formkit AI from a brief, document or form", group: "Responses" },
   // Pro - smarter forms
   "logic.calc": { plan: "pro", label: "Calculations and scoring", group: "Smarter forms" },
   "logic.hidden": { plan: "pro", label: "Hidden fields and pre-filled answers", group: "Smarter forms" },

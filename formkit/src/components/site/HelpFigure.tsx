@@ -15,7 +15,7 @@ const FOR_ARTICLE: Record<string, { scene: string; caption: string }> = {
   "logic-groups": { scene: "logic", caption: "One rule per line, and the path it sends people down." },
   "logic-map": { scene: "logic", caption: "The logic map: every path through the form at once." },
   "logic-ai": { scene: "logic", caption: "Switch to AI decides and pick an answer for the AI to read." },
-  "ai-what": { scene: "ai-form-builder", caption: "Pick a prompt and watch Ask Formkit draft the form." },
+  "ai-what": { scene: "ai-form-builder", caption: "Pick a prompt and watch Formkit AI draft the form." },
   "ai-credits": { scene: "ai-form-builder", caption: "Each form the AI builds counts as one build." },
   quizzes: { scene: "quizzes", caption: "Answer before the clock runs out; each answer is marked as you go." },
   "quiz-results": { scene: "quizzes", caption: "Finish the quiz to see the mark and the pass mark." },

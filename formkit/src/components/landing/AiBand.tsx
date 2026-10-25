@@ -26,7 +26,7 @@ const ROWS = [
     n: "01",
     kicker: "Build with AI",
     title: "Describe it. Formkit builds it.",
-    body: "Say what you need in a sentence. Ask Formkit drafts the questions, pages and logic, then changes anything you ask.",
+    body: "Say what you need in a sentence. Formkit AI drafts the questions, pages and logic, then changes anything you ask.",
     points: [
       "3 AI-built forms a month on Free, 50 a seat on Pro",
       "On Pro, build from a brief, a document or an old form",
@@ -224,7 +224,7 @@ export function AiBand() {
       </div>
 
       <p className="fk-aib-foot" data-rise>
-        AI runs on Google&rsquo;s Gemini models. Chatting with Ask Formkit about Formkit never counts against your
+        AI runs on Google&rsquo;s Gemini models. Chatting with Formkit AI about Formkit never counts against your
         allowance. <Link href="/pricing">See what each plan includes</Link>
       </p>
     </section>

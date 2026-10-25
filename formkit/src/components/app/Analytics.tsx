@@ -12,7 +12,6 @@ import type { FunctionReturnType } from "convex/server";
 import {
   CircleCheck,
   Eye,
-  FileSpreadsheet,
   FileText,
   MousePointerClick,
   Percent,
@@ -29,6 +28,7 @@ import { PageSkeleton } from "./Skeleton";
 import { useLastDefined } from "./useFirstLoad";
 import { LockedNote, ProChip } from "@/components/plan/UpgradeSheet";
 import { useGate } from "@/components/plan/usePlan";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { formOptions, ownerOptions, ownersFrom, OwnerLine } from "./owners";
 
 /**
@@ -234,7 +234,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
             variant="secondary"
             disabled={!data || !!noForms}
             onClick={excelGate.guard(() => exportAnalytics("xlsx"))}
-            iconLeft={<FileSpreadsheet size={16} strokeWidth={1.8} aria-hidden />}
+            iconLeft={<BrandLogo brand="excel" size={18} />}
           >
             Export Excel
             {excelGate.locked && <ProChip />}

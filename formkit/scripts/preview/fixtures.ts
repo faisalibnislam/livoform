@@ -1597,8 +1597,8 @@ export const QUERIES: Record<string, unknown> = {
     ],
   },
   "admin:flags": [
-    { key: "ai.live", label: "Live AI generation", description: "Ask Formkit calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.", enabled: true, rollout: 100, changed: false },
-    { key: "ai.brief", label: "Build from a brief", description: "Ask Formkit can work from a pasted brief, an uploaded document or an existing form.", enabled: true, rollout: 40, changed: true },
+    { key: "ai.live", label: "Live AI generation", description: "Formkit AI calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.", enabled: true, rollout: 100, changed: false },
+    { key: "ai.brief", label: "Build from a brief", description: "Formkit AI can work from a pasted brief, an uploaded document or an existing form.", enabled: true, rollout: 40, changed: true },
     { key: "forms.partials", label: "Save partial responses", description: "When somebody leaves a form half-way, what they answered is kept with a link to carry on. Decided by the form owner's account.", enabled: true, rollout: 100, changed: false },
     { key: "app.dark", label: "Dark mode", description: "A dark theme for the app, chosen under Settings → General → Appearance.", enabled: false, rollout: 100, changed: false },
     { key: "exports.xlsx", label: "Excel export", description: "Responses, contacts and analytics download as .xlsx as well as CSV.", enabled: true, rollout: 100, changed: false },
@@ -1609,7 +1609,7 @@ export const QUERIES: Record<string, unknown> = {
 };
 
 /** Read by name, with the shape a still-loading query would have otherwise. */
-/** What Ask Formkit answers in the preview, chosen by what was asked. */
+/** What Formkit AI answers in the preview, chosen by what was asked. */
 export function aiReply({ text, formId, draft }: { text: string; formId?: string; draft?: unknown }) {
   const t = text.toLowerCase();
   const items = [

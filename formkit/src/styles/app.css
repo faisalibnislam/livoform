@@ -1227,12 +1227,126 @@ button.fk-chip {
 
 /* ---------- form settings, publishing, closing ---------- */
 
+/* A menu of sections down the side, the open one's cards beside it. */
 .fk-formsettings {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.fk-formsettings-body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 920px;
-  margin: 0 auto;
+  min-width: 0;
+}
+.fk-settings-nav {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 10px;
+  border-radius: 24px;
+  background: var(--neutral-0);
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--neutral-150);
+}
+.fk-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fk-settings-group-label {
+  padding: 0 10px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--neutral-500);
+}
+.fk-settings-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--neutral-800);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+.fk-settings-link:hover {
+  background: var(--neutral-50);
+}
+.fk-settings-link-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+}
+.fk-settings-link-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.fk-settings-link-text small {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--neutral-500);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fk-settings-link[aria-current="page"] {
+  background: var(--neutral-100);
+  color: var(--neutral-900);
+}
+.fk-settings-link[aria-current="page"] .fk-settings-link-icon {
+  background: var(--neutral-900);
+  color: var(--neutral-0);
+}
+/* Narrow: one column, and the menu becomes a row that scrolls. */
+@media (max-width: 900px) {
+  .fk-formsettings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .fk-settings-nav {
+    position: relative;
+    flex-direction: row;
+    gap: 4px;
+    padding: 6px;
+    overflow-x: auto;
+  }
+  .fk-settings-group {
+    flex-direction: row;
+  }
+  .fk-settings-group-label,
+  .fk-settings-link-text small {
+    display: none;
+  }
+  .fk-settings-link {
+    width: auto;
+    padding: 6px 12px 6px 6px;
+    white-space: nowrap;
+  }
+  .fk-settings-link-icon {
+    width: 28px;
+    height: 28px;
+  }
 }
 .fk-closestate {
   display: flex;
@@ -5455,7 +5569,7 @@ button.fk-chip {
   font-weight: 500;
 }
 
-/* ---------- Ask Formkit (ai/*.tsx, AskFormkit.tsx) ---------- */
+/* ---------- Formkit AI (ai/*.tsx, AskFormkit.tsx) ---------- */
 
 .fk-ask-quiet {
   display: inline-flex;
@@ -5895,8 +6009,6 @@ button.fk-chip {
   height: 26px;
   margin-top: 4px;
   border-radius: 50%;
-  background: var(--blue-100);
-  color: var(--blue-700);
 }
 .fk-ask-note {
   display: block;
@@ -5953,7 +6065,6 @@ button.fk-chip {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--neutral-100);
 }
 .fk-ask-blank p {
   margin: 0;
@@ -6283,8 +6394,6 @@ button.fk-chip {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--blue-300);
-  color: var(--neutral-900);
 }
 .fk-ask-launch-count {
   display: inline-flex;

@@ -63,7 +63,7 @@ export function SupportView({ userId }: { userId: Id<"users"> }) {
                 </span>
               </span>
               <Badge tone={f.status === "published" ? "success" : f.status === "closed" ? "warning" : "draft"}>
-                {f.status === "published" ? "Collecting" : f.status === "closed" ? "Closed" : f.status === "archived" ? "Archived" : "Draft"}
+                {f.status === "published" ? "Live" : f.status === "closed" ? "Closed" : f.status === "archived" ? "Archived" : "Draft"}
               </Badge>
             </div>
           ))}

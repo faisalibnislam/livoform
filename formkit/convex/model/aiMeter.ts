@@ -9,7 +9,7 @@ import { seatsOf, spaceKey, spaceOfForm } from "./spaces";
 /**
  * A company's monthly AI allowance, and the credits behind it.
  *
- * Four things are counted: new forms built by Ask Formkit, AI edits, responses
+ * Four things are counted: new forms built by Formkit AI, AI edits, responses
  * AI works on (once each, however many AI features run on them) and insights
  * reports. On a paid plan each seat adds the plan's allowance to one pool the
  * company shares; a Free company has it once. When a kind runs out, the
