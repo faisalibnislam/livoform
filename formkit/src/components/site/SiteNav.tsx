@@ -177,14 +177,16 @@ export function SiteNav({ current }: { current?: NavKey }) {
             onClick={() => setMenuOpen((o) => !o)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            aria-label="Account menu"
+            aria-label={`${viewer.name}, account menu`}
           >
             <PlanAvatar plan={viewer.plan}>
               {viewer.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="fk-nav-initials fk-nav-avatar" src={viewer.image} alt="" />
               ) : (
-                <span className="fk-nav-initials">{viewer.initials}</span>
+                <span className="fk-nav-initials" aria-hidden>
+                  {viewer.initials}
+                </span>
               )}
             </PlanAvatar>
             <span className="fk-nav-name">{viewer.name}</span>

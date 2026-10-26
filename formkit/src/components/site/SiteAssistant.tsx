@@ -150,12 +150,13 @@ export function SiteAssistant() {
 
   return (
     <>
-      <button type="button" className="fk-ask-launch" aria-label={`Formkit AI: ${page.hint}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="fk-ask-launch" aria-label={`Formkit AI ${page.hint}`} aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="fk-ask-launch-mark" aria-hidden>
           <FormkitAiMark size={36} mood={face.mood} lively />
         </span>
         <span className="fk-ask-launch-label">
           <strong>Formkit AI</strong>
+{" "}
           <span>{page.hint}</span>
         </span>
       </button>
