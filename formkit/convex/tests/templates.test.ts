@@ -34,6 +34,9 @@ test("there are a hundred, each with its own slug", () => {
 describe.each(BUILTIN_TEMPLATES.map((t) => [t.slug, t] as const))("%s", (slug, t) => {
   test("its questions are whole", () => {
     expect(t.name && t.blurb && t.audience && t.welcome.title && t.welcome.message && t.thanks.title && t.thanks.message).toBeTruthy();
+    // Quoting answers ({{key}}) is a paid feature; on Free it would show as written.
+    const text = JSON.stringify([t.welcome, t.thanks, t.endings ?? [], t.blocks]);
+    expect(text, "quotes an answer").not.toMatch(/\{\{/);
     // Cards never carry plan names.
     expect(t.blurb).not.toMatch(/\bPro\b|\bBusiness plan\b|every plan/i);
     const list = fields(t);
@@ -87,8 +90,12 @@ describe.each(BUILTIN_TEMPLATES.map((t) => [t.slug, t] as const))("%s", (slug, t
           expect(w.ai.trim().endsWith("?"), `${r.name}: the AI is asked a question`).toBe(true);
           continue;
         }
-        expect((RULE_OPERATORS as readonly string[]).includes(w.op), `${r.name}: ${w.op}`).toBe(true);
         const q = field(t, w.q);
+        if (w.op === "yes" || w.op === "no") {
+          expect(q.type, `${r.name}: ${w.op} on a ${q.type} question`).toBe("yes-no");
+          continue;
+        }
+        expect((RULE_OPERATORS as readonly string[]).includes(w.op), `${r.name}: ${w.op}`).toBe(true);
         if ((CHOICE.has(q.type) || q.type === "yes-no") && OPTION_OPS.has(w.op)) {
           for (const v of (w.value ?? "").split("|")) expect(optionsOf(q), `${r.name}: “${v}”`).toContain(v);
         }

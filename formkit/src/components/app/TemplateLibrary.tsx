@@ -227,6 +227,12 @@ export function TemplateLibrary() {
                   <span>
                     {t.pages} {t.pages === 1 ? "page" : "pages"}
                   </span>
+                  {t.sets.length > 0 && (
+                    <>
+                      <span>·</span>
+                      <span>{t.sets.join(", ")}</span>
+                    </>
+                  )}
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   <Button variant="secondary" size="sm" iconLeft={<Eye size={15} strokeWidth={1.8} aria-hidden />} onClick={() => setPreview(t.slug)}>

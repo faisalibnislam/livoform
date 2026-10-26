@@ -65,7 +65,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Everything you need from a new client before the work starts, in one form they can finish over a coffee.",
     meta: "A free client onboarding form template: contact, scope, brand assets, budget and sign-off, with logic that skips returning clients past what you know.",
-    lead: "Eleven questions, split across four pages so nobody faces a wall of inputs. A conditional rule sends returning clients straight to scope, which drops their form to eight questions.",
+    lead: "Eleven questions, split across four pages so nobody faces a wall of inputs. Two rules hide the brand questions from returning clients, so they answer nine. An AI reply that plays the brief back to the client is written and ready; it switches on with Pro.",
     questions: [
       q("Who is the main contact for this project?", "Name", "user"),
       q("Where should we send the proposal?", "Email", "at-sign"),
@@ -86,7 +86,7 @@ export const TEMPLATES: FormTemplate[] = [
     faqs: [
       {
         q: "Can I use this for retainer clients too?",
-        a: 'Yes. The "have we worked together before" rule exists for exactly that. Returning clients skip the three brand questions and answer eight instead of eleven.',
+        a: 'Yes. The "have we worked together before" rules exist for exactly that, on every plan. Returning clients skip the two brand questions and answer nine instead of eleven.',
       },
       {
         q: "What file types can clients upload?",
@@ -110,10 +110,11 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "The scoping questions that decide whether a website project runs smoothly or drifts for a month.",
     meta: "A free website questionnaire template: pages in scope, who writes the copy, launch priorities, current platform and who maintains the site after launch.",
-    lead: "Fourteen questions covering scope, content, technical position and ownership after launch. The longest template here, and the one that saves the most time later.",
+    lead: "Fifteen questions covering scope, content, technical position and ownership after launch. A rule asks about the current platform only when the site is a redesign, so a new build answers fourteen.",
     questions: [
       q("Who is the main contact for this site?", "Name", "user"),
       q("What is the site for, in one sentence?", "Short text", "type"),
+      q("Is this a new site or a redesign?", "Multiple choice", "circle-dot"),
       q("Which pages are in scope?", "Multiple choice", "list-checks"),
       q("Do you have a sitemap already?", "File upload", "paperclip"),
       q("Who writes the copy?", "Multiple choice", "pen-line"),
@@ -133,8 +134,8 @@ export const TEMPLATES: FormTemplate[] = [
     ],
     faqs: [
       {
-        q: "Is fourteen questions too many?",
-        a: "It is split across four pages with a progress indicator, so it reads as four short steps. Partial answers are kept, so somebody can start it and come back.",
+        q: "Is fifteen questions too many?",
+        a: "It is split across four pages with a progress indicator, so it reads as four short steps, and a new build skips one. Partial answers are kept, so somebody can start it and come back.",
       },
       {
         q: "Can I ask for the current site analytics?",
@@ -142,7 +143,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Does it work for a redesign as well as a new build?",
-        a: '"Which platform are you on today" and "is the domain already registered" cover the redesign case; delete them for a greenfield project.',
+        a: 'Both. It asks which one it is first, and a rule shows "which platform are you on today" only for a redesign, on every plan.',
       },
     ],
   },
@@ -158,7 +159,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Six questions people will actually finish, ending with the one that tells you whether to change anything.",
     meta: "A free customer feedback form template: six short questions on how the work landed, what to change, and whether they would recommend you.",
-    lead: "Short on purpose. Feedback forms fail because they are long, so this one asks six questions on a single page and can be finished in about two minutes.",
+    lead: "Short on purpose. Feedback forms fail because they are long, so this one asks six questions on a single page and can be finished in about two minutes. A thank-you written by AI to what each person said, and AI insights across every answer, are set up and switch on with Pro.",
     questions: [
       q("How did the work land?", "Rating", "star"),
       q("What worked best?", "Long text", "circle-check"),
@@ -174,15 +175,15 @@ export const TEMPLATES: FormTemplate[] = [
     faqs: [
       {
         q: "Should feedback be anonymous?",
-        a: "You decide. Remove the email question and nothing identifies the respondent, though you lose the ability to follow up.",
+        a: "You decide. As it comes, the form asks for no name or email, so nothing identifies the respondent. Add an email question if you want to follow up.",
+      },
+      {
+        q: "What does the AI do with the answers?",
+        a: "On Pro, each person sees a short thank-you written to what they said, on the thank-you screen, and AI insights read every response for sentiment and topics. Both are set up in the template and switch on with Pro.",
       },
       {
         q: "Can I see how many people dropped out?",
         a: "Yes. Analytics shows views, starts, completions and the question people stop on.",
-      },
-      {
-        q: "Can I send a copy of their answers back to them?",
-        a: "Turn on the respondent confirmation and optionally attach their answers.",
       },
     ],
   },
@@ -198,7 +199,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Enough to know whether an enquiry is worth a call, without making a good lead fill in a form they resent.",
     meta: "A free lead qualification form template: the problem, timeline, budget, who else decides and how they found you, routed to the right person.",
-    lead: "Eight questions across two pages. Routing rules send each enquiry to the right inbox based on what they picked, so nothing sits unclaimed.",
+    lead: "Eight questions across two pages. Small jobs and requests for advice skip the question about who else decides. On Pro, the form scores each lead from the kind of work, the timeline and the budget, sends strong and weak leads to their own endings, and has an AI reply ready to write back.",
     questions: [
       q("What is your name?", "Name", "user"),
       q("What is the best email to reach you on?", "Email", "at-sign"),
@@ -223,8 +224,8 @@ export const TEMPLATES: FormTemplate[] = [
         a: 'Yes. Routing rules read the answer to "what kind of work is this" and send the alert to the matching address. The first matching rule wins.',
       },
       {
-        q: "Can I embed this on my site?",
-        a: "Yes, inline, as a popup or full screen. The embed snippet is in the Share modal.",
+        q: "How does the lead score work?",
+        a: "Each answer to the kind of work and the timeline carries points, and the budget scale adds its own value, for a score out of eleven. A score of nine or more sees an ending promising a call within the day; three or less sees a slower reply. Calculations and several endings are on Pro, and you can change the points to suit.",
       },
     ],
   },
@@ -240,12 +241,13 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Sessions, dietary needs, accessibility and guests: the four things you would otherwise chase by email.",
     meta: "A free event registration form template: attendee details, session choices, dietary requirements, accessibility needs and guests, with a confirmation email.",
-    lead: "Nine questions over two pages, ending with a confirmation email that gives the attendee something to keep. Close the form when you are full. The link keeps working and shows your closing message.",
+    lead: "Ten questions over two pages. Online guests are not asked about food or seating, and the question about guests appears only when someone books more than one ticket. On Pro, the form charges for each ticket through your own Stripe account, starting at $25 a ticket until you set your price.",
     questions: [
       q("What is your name?", "Name", "user"),
       q("Which email should we send the ticket to?", "Email", "at-sign"),
       q("Which sessions are you joining?", "Multiple choice", "list-checks"),
       q("Are you attending in person or online?", "Multiple choice", "monitor"),
+      q("How many tickets would you like?", "Number", "ticket"),
       q("Any dietary requirements?", "Short text", "circle-alert"),
       q("Do you need accessible seating?", "Yes / no", "circle-dot"),
       q("Who are you bringing?", "Short text", "users"),
@@ -262,6 +264,10 @@ export const TEMPLATES: FormTemplate[] = [
         a: "Close the form. The link stays live and shows your closing message instead of the questions, so nobody gets a dead page.",
       },
       {
+        q: "How do tickets get paid for?",
+        a: "On Pro, once your Stripe account is connected, people pay for the number of tickets they asked for, up to ten, when they send the form. The money goes to your own Stripe account and Formkit takes no cut. Change the price, or remove the payment for a free event, in the form's settings.",
+      },
+      {
         q: "Do attendees get a confirmation?",
         a: "Turn on the respondent confirmation and write what it says. You can attach a copy of their answers.",
       },
@@ -274,7 +280,7 @@ export const TEMPLATES: FormTemplate[] = [
   {
     slug: "product-research",
     category: "Feedback",
-    features: ["insights"],
+    features: ["insights", "logic"],
     name: "Product research",
     icon: "scan-search",
     time: "4 min",
@@ -283,7 +289,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Ten questions that get at what someone actually does today, rather than what they say they would like.",
     meta: "A free product research form template: the problem, the current workaround, what breaks, what they would pay for, and permission to follow up.",
-    lead: "Written to avoid the usual trap of asking people to predict their own behaviour. Most questions are about what already happens, not what might.",
+    lead: "Written to avoid the usual trap of asking people to predict their own behaviour. Most questions are about what already happens, not what might. A rule shows the question about why they stopped only once they have said what they tried.",
     questions: [
       q("What are you trying to get done?", "Long text", "circle-help"),
       q("How do you do it today?", "Long text", "settings-2"),
@@ -307,7 +313,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I summarise the responses?",
-        a: "Open the responses and ask Formkit AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. On Pro, AI insights write a report across all of them.",
+        a: "Open the responses and ask Formkit AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. AI insights are set up in the template and switch on with Pro: they read each response for sentiment and topics and write a report across all of them.",
       },
       {
         q: "What if somebody abandons it halfway?",

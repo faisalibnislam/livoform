@@ -41,6 +41,8 @@ function at(blocks: TemplateBlock[], name: string, slug: string, opts?: { page?:
 function condition(w: TemplateWhen, blocks: TemplateBlock[], slug: string) {
   if ("calc" in w) return { source: "calc" as const, ref: w.calc, index: null, operator: w.op, value: w.value, ...(w.value2 !== undefined ? { value2: w.value2 } : {}) };
   if ("ai" in w) return { source: "ai" as const, index: at(blocks, w.q, slug), operator: w.op ?? "yes", value: w.ai, fallback: !!w.fallback };
+  // "yes" and "no" read a yes-or-no question as the builder writes it: is Yes, is No.
+  if (w.op === "yes" || w.op === "no") return { index: at(blocks, w.q, slug), operator: "is", value: w.op === "yes" ? "Yes" : "No" };
   return {
     index: at(blocks, w.q, slug),
     operator: w.op,

@@ -206,7 +206,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                   <Fact label="Questions" value={String(t.questions.length)} />
                   <Fact label="Pages" value={t.pages} />
                   <Fact label="Time to finish" value={t.time} />
-                  <Fact label="Conditional logic" value={t.logic ? "Included" : "Not needed"} />
+                  <Fact label="Comes with" value={t.sets?.length ? t.sets.join(", ") : "Questions and pages"} />
                   <Fact label="Price" value="Free" />
                 </dl>
                 <Link
