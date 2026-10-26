@@ -63,6 +63,7 @@ import type * as model_apiAuth from "../model/apiAuth.js";
 import type * as model_apiKeys from "../model/apiKeys.js";
 import type * as model_builtinTemplates from "../model/builtinTemplates.js";
 import type * as model_calc from "../model/calc.js";
+import type * as model_callerIp from "../model/callerIp.js";
 import type * as model_contacts from "../model/contacts.js";
 import type * as model_draftForm from "../model/draftForm.js";
 import type * as model_erase from "../model/erase.js";
@@ -202,6 +203,7 @@ declare const fullApi: ApiFromModules<{
   "model/apiKeys": typeof model_apiKeys;
   "model/builtinTemplates": typeof model_builtinTemplates;
   "model/calc": typeof model_calc;
+  "model/callerIp": typeof model_callerIp;
   "model/contacts": typeof model_contacts;
   "model/draftForm": typeof model_draftForm;
   "model/erase": typeof model_erase;

@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { callerIp } from "./model/callerIp";
 import { action, httpAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
@@ -419,7 +420,7 @@ async function form(req: Request): Promise<Record<string, string>> {
   return Object.fromEntries(new URLSearchParams(text));
 }
 
-const ipOf = (req: Request) => (req.headers.get("x-formkit-ip") ?? req.headers.get("x-forwarded-for") ?? "-").split(",")[0]!.trim().slice(0, 64);
+const ipOf = (req: Request) => callerIp(req);
 
 export const token = httpAction(async (ctx, req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST" } });
@@ -432,7 +433,7 @@ export const token = httpAction(async (ctx, req) => {
     clientId: f.client_id,
     refresh: f.refresh_token,
     resource: f.resource,
-    ip: ipOf(req),
+    ip: await ipOf(req),
   });
   if (!out.ok) return reply({ error: out.error, error_description: out.description }, out.error === "slow_down" ? 429 : 400);
   return reply({
@@ -461,7 +462,7 @@ export const registerClient = httpAction(async (ctx, req) => {
     redirectUris,
     clientUri: typeof body.client_uri === "string" ? body.client_uri : undefined,
     logoUri: typeof body.logo_uri === "string" ? body.logo_uri : undefined,
-    ip: ipOf(req),
+    ip: await ipOf(req),
   });
   if (!out.ok) return reply({ error: "invalid_redirect_uri", error_description: out.description }, 400);
   return reply(
