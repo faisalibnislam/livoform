@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, Plus } from "lucide-react";
 import { NightSky } from "@/components/brand/NightSky";
 import { Glyph } from "@/components/brand/Glyph";
+import { StoryMark } from "@/components/site/StoryMark";
 import { PublicPage } from "@/components/site/PublicPage";
 import { Reveal } from "@/components/site/Reveal";
 import { StoryScene } from "@/components/site/scenes";
@@ -95,7 +96,7 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
                 <span style={{ color: "#ffffff" }}>{story.name}</span>
               </nav>
               <span className="fk-story-kicker">
-                <Glyph name={story.icon} size={15} /> {story.kicker}
+                <StoryMark slug={story.slug} icon={story.icon} size={15} /> {story.kicker}
               </span>
               <h1 className="fk-story-title">{story.title}</h1>
               <p className="fk-story-lead">{story.lead}</p>
