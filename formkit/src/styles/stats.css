@@ -23,7 +23,8 @@
   gap: 2px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--neutral-100);
+  /* A step darker than the section's blue-50, so the switch reads on it. */
+  background: var(--blue-100);
 }
 .fk-an-ranges button {
   height: 34px;

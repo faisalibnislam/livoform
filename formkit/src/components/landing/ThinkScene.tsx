@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { } from "lucide-react";
 import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/site/scenes/shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 /**
  * "Forms that think", as one window: a written answer comes in, the AI reads
  * it and marks what matters, decides whether this is a good fit, and sends
@@ -189,13 +189,6 @@ export function ThinkScene() {
 
           <div className="fk-tk-flow">
             <svg viewBox="0 0 560 216" aria-hidden>
-              <defs>
-                <radialGradient id="fk-tk-orb" cx="50%" cy="40%" r="60%">
-                  <stop offset="0%" stopColor="#cfe3f5" />
-                  <stop offset="55%" stopColor="#5f9bd4" />
-                  <stop offset="100%" stopColor="#2f6aa6" />
-                </radialGradient>
-              </defs>
               <path d="M280 0 L280 26" className="fk-tk-in" data-on={shown >= 1 || undefined} />
               {BRANCH.map((d, i) => (
                 <path
@@ -215,11 +208,15 @@ export function ThinkScene() {
               )}
               <g className="fk-tk-orb" data-state={shown === 2 ? "think" : shown >= 3 ? "done" : shown === 1 ? "read" : "idle"}>
                 <circle cx="280" cy="52" r="34" className="fk-tk-ring" />
-                <circle cx="280" cy="52" r="26" fill="url(#fk-tk-orb)" />
-                <path
-                  d="M280 40 L283 49 L292 52 L283 55 L280 64 L277 55 L268 52 L277 49 Z"
-                  fill="#ffffff"
-                />
+                {/* Formkit AI itself: it looks down to read, its eyes spin while it
+                    thinks, and it bounces when it has decided. */}
+                <g transform="translate(254 26)">
+                  <FormkitAiMark
+                    size={52}
+                    lively={shown === 0}
+                    mood={shown === 1 ? "typing" : shown === 2 ? "thinking" : shown >= 3 ? "replied" : "idle"}
+                  />
+                </g>
               </g>
               <text x="322" y="40" className="fk-tk-ask">
                 AI decides

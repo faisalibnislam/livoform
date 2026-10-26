@@ -8,7 +8,7 @@ import { templateBySlug } from "@/content/templates";
 import { benchTemplate } from "@/content/templateCards";
 
 const description =
-  "How agencies, schools, sales teams, event organisers and HR teams use Formkit: the templates, logic and plans that fit each one.";
+  "How agencies, schools, sales, events, HR, nonprofits, support, product, marketing, coaches, estate agents, restaurants and studios use Formkit: the templates, logic and plans that fit each one.";
 
 export const metadata: Metadata = {
   title: "Form builder use cases by team",
@@ -46,6 +46,17 @@ export default function UseCasesPage() {
               { name: "Formkit", url: `${SITE_URL}/` },
               { name: "Use cases", url: `${SITE_URL}/use-cases` },
             ]),
+            {
+              "@type": "ItemList",
+              name: "Formkit use cases",
+              numberOfItems: USE_CASES.length,
+              itemListElement: USE_CASES.map((u, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                name: u.title,
+                url: `${SITE_URL}/use-cases/${u.slug}`,
+              })),
+            },
           ],
         }}
       />

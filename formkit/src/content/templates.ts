@@ -314,7 +314,7 @@ export const TEMPLATES: FormTemplate[] = [
 TEMPLATES.push(...MORE_TEMPLATES);
 
 /** The groups /templates lists them under, in order. */
-export const TEMPLATE_CATEGORIES = ["Business", "Agency", "Sales", "Marketing", "Feedback", "HR", "Events", "Education", "Personal"];
+export const TEMPLATE_CATEGORIES = ["Business", "Agency", "Sales", "Marketing", "Feedback", "HR", "Events", "Education", "Nonprofit", "Real estate", "Hospitality", "Wellness", "Personal"];
 
 /** "Contact form template", not "Contact form form template". */
 export function templateTitle(t: { name: string }) {

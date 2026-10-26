@@ -11,7 +11,7 @@ export const SITE_DATES = {
   compare: "2026-10-26",
   help: "2026-10-26",
   features: "2026-10-26",
-  useCases: "2026-09-30",
+  useCases: "2026-10-26",
   integrations: "2026-10-26",
   guides: "2026-10-26",
   changelog: "2026-10-26",
