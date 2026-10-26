@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { AlertTriangle, Mail, MonitorSmartphone, Sparkles, Wand2 } from "lucide-react";
+import { AlertTriangle, Mail, MonitorSmartphone, } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, Field, Segmented, Switch } from "@/components/ui";
@@ -14,6 +14,7 @@ import { errorText } from "../settings/bits";
 import { DraftArea, DraftPill } from "./Draft";
 import { tracked } from "./saveStatus";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Business: an AI-written reply to everyone who answers this form, from the
  * owner's own instructions - shown on the thank-you screen, emailed, or both.
@@ -78,7 +79,7 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
     <>
       <section className="fk-panel">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <Sparkles size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
+          <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
           <h3 style={{ flex: 1, margin: 0 }}>AI replies</h3>
           {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "ai.reply" })} />}
         </div>
@@ -116,7 +117,7 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
             variant="ghost"
             size="sm"
             style={{ marginTop: 6 }}
-            iconLeft={<Wand2 size={15} strokeWidth={1.8} aria-hidden />}
+            iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />}
             onClick={gate.guard(() => void put({ prompt: EXAMPLE }))}
           >
             Start from an example
@@ -253,7 +254,7 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
           <Button
             variant="secondary"
             disabled={trying || !stored.prompt.trim()}
-            iconLeft={<Sparkles size={15} strokeWidth={1.8} aria-hidden />}
+            iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />}
             onClick={gate.guard(() => void go())}
           >
             {trying ? "Writing…" : tried ? "Try again" : "Write a sample reply"}

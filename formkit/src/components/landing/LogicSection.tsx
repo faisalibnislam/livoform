@@ -10,13 +10,13 @@ import {
   FlaskConical,
   GitBranch,
   Plus,
-  Sparkles,
   Split,
   Waypoints,
 } from "lucide-react";
 import { SceneFrame, useReducedMotion, useStep } from "@/components/site/scenes/shared";
 import { NearView } from "@/components/site/NearView";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Logic, on its own stage: say what should happen in plain words, watch the
  * AI write the rule against the form's questions, add it, and see the new
@@ -144,7 +144,7 @@ const CAN = [
   { icon: GitBranch, title: "Skip, show and hide", body: "Send people past what doesn't apply to them.", plan: "Every plan" },
   { icon: Split, title: "Groups and comparisons", body: "And, or, more than, contains, the first rule that matches wins.", plan: "Every plan" },
   { icon: Waypoints, title: "The logic map and tester", body: "Every path at once, and a made-up person to walk it.", plan: "Every plan" },
-  { icon: Sparkles, title: "Describe a rule", body: "Say it in words; the AI writes it against your questions.", plan: "Every plan" },
+  { icon: AiIcon, title: "Describe a rule", body: "Say it in words; the AI writes it against your questions.", plan: "Every plan" },
   { icon: Eye, title: "AI decides", body: "“Does this sound urgent?” The AI reads the answer and picks the path.", plan: "Pro" },
   { icon: Calculator, title: "Calculations and endings", body: "Add answers into a price or a score, then end in the right place.", plan: "Pro" },
 ];
@@ -249,7 +249,7 @@ export function LogicSection() {
             <div className="fk-rs-body">
               <div className="fk-rs-left">
                 <span className="fk-rs-label">
-                  <Sparkles size={13} strokeWidth={2} aria-hidden /> Describe a rule
+                  <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Describe a rule
                 </span>
                 <div className="fk-rs-input" data-live={phase === "typing" || undefined}>
                   {phase === "idle" ? <span className="fk-rs-ph">Say what should happen…</span> : shown}
@@ -275,7 +275,7 @@ export function LogicSection() {
                   {phase === "writing" && (
                     <div className="fk-rs-match" key={`m-${rule.id}`}>
                       <span className="fk-rs-match-head">
-                        <Sparkles size={13} strokeWidth={2} aria-hidden /> Matching your words to the form
+                        <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Matching your words to the form
                       </span>
                       {rule.match.map(([words, to], i) => (
                         <span key={words} className="fk-rs-match-row" style={{ ["--i" as string]: i }}>

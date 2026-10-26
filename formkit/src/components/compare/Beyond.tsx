@@ -5,12 +5,12 @@ import {
   GitBranch,
   MousePointerClick,
   Palette,
-  Sparkles,
   TrendingDown,
 } from "lucide-react";
 import { SCENES } from "@/components/site/scenes";
 import { SceneFrame } from "@/components/site/scenes/shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * What a row of ticks can't show: four things Formkit does, live, to click
  * through. The first three are the feature pages' own scenes; the drop-off
@@ -36,7 +36,7 @@ const TABS = [
   },
   {
     id: "ai",
-    icon: Sparkles,
+    icon: AiIcon,
     label: "Describe it, get the form",
     body: "Formkit AI writes every question from one sentence. 3 builds and 10 edits a month on Free.",
     scene: "ai-form-builder",

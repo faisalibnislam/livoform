@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Bot, Check, Sparkles } from "lucide-react";
+import { Bot, Check } from "lucide-react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
 /**
@@ -65,7 +66,7 @@ export function AssistantScene({ compact }: SceneProps) {
           <p className="fk-as-me">Show me this week&rsquo;s responses to Client onboarding</p>
           {at >= 1 && (
             <p className="fk-as-ai">
-              <Sparkles size={13} strokeWidth={2} aria-hidden /> {at === 1 ? "Looking in Formkit…" : "Here they are. Two are new."}
+              <BrandLogo brand="claude" size={14} /> {at === 1 ? "Looking in Formkit…" : "Here they are. Two are new."}
             </p>
           )}
           {at >= 2 && <span className="fk-as-tool">Formkit · list_responses</span>}

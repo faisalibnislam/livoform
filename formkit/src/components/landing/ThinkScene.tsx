@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { } from "lucide-react";
 import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/site/scenes/shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * "Forms that think", as one window: a written answer comes in, the AI reads
  * it and marks what matters, decides whether this is a good fit, and sends
@@ -254,7 +255,7 @@ export function ThinkScene() {
 
           <div className="fk-tk-facts" data-on={shown === 4 || undefined}>
             <span className="fk-tk-facts-label">
-              <Sparkles size={13} strokeWidth={2} aria-hidden /> Kept for later
+              <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Kept for later
             </span>
             {p.facts.map(([label, value], i) => (
               <span key={`${p.id}-${label}`} className="fk-tk-fact" style={{ ["--i" as string]: i }}>

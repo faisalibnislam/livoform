@@ -26,7 +26,6 @@ import {
   Search,
   Settings2,
   Shield,
-  Sparkles,
   X,
 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
@@ -49,6 +48,7 @@ import { SessionGate } from "./AccountGates";
 import { SETTINGS_TABS, settingsHref, settingsTabOf } from "./Settings";
 import { clearViewerHint } from "@/lib/viewerHint";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Opened by a click or a shortcut, so not part of the first load; fetched in
  * the background once the shell is up, so opening one never waits.
@@ -579,7 +579,7 @@ function AppFrame({ children }: { children: ReactNode }) {
                 aria-label={`Upgrade ${viewer.space.name}`}
                 title={`See plans for ${viewer.space.name}`}
               >
-                <Sparkles size={16} strokeWidth={1.9} aria-hidden />
+                <AiIcon size={16} strokeWidth={1.9} aria-hidden />
                 <span>Upgrade</span>
               </Link>
             )}

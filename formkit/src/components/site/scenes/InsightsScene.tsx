@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Sparkles } from "lucide-react";
+import { FileText, } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /** What a month of responses says, read by the AI: sentiment, topics, who to call. */
 
 const DATA = {
@@ -154,7 +155,7 @@ export function InsightsScene({ compact }: SceneProps) {
               </button>
             ) : (
               <p>
-                <Sparkles size={14} strokeWidth={2} aria-hidden />
+                <AiIcon lively size={14} strokeWidth={2} aria-hidden />
                 {REPORT.slice(0, chars)}
                 {report === "writing" && <i className="fk-ai-caret" aria-hidden />}
               </p>

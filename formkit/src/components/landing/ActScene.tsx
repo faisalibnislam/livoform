@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Hash, Mail, Sparkles, Table2 } from "lucide-react";
+import { Check, Hash, Mail, Table2 } from "lucide-react";
 import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/site/scenes/shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * "Act on every answer", as one window: the enquiries inbox. Pick a
  * response (or let it move through them) and see what the AI read in it and
@@ -181,7 +182,7 @@ export function ActScene() {
 
             <div className="fk-act-read" data-on={readDone || undefined}>
               <span className="fk-act-read-label">
-                <Sparkles size={12} strokeWidth={2.2} aria-hidden /> The AI read
+                <AiIcon lively size={12} strokeWidth={2.2} aria-hidden /> The AI read
               </span>
               <span className="fk-act-chip" data-mood={p.mood}>
                 {p.mood === "positive" ? "Positive" : p.mood === "negative" ? "Negative" : "Neutral"}
@@ -200,7 +201,7 @@ export function ActScene() {
             <div className="fk-act-reply">
               <span className="fk-act-reply-head">
                 <span>
-                  <Sparkles size={13} strokeWidth={2.2} aria-hidden /> Reply
+                  <AiIcon lively size={13} strokeWidth={2.2} aria-hidden /> Reply
                 </span>
                 <span className="fk-act-sent" data-on={done || undefined}>
                   <Mail size={12} strokeWidth={2.2} aria-hidden /> {done ? "Sent" : readDone ? "Writing…" : "Reading…"}

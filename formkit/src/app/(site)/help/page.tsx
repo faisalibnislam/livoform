@@ -8,9 +8,10 @@ import { HelpSearch } from "@/components/site/HelpSearch";
 import { HelpCta } from "@/components/site/HelpCta";
 import { JsonLd, breadcrumb, organization } from "@/components/site/JsonLd";
 import { HELP_ARTICLES, HELP_CATEGORIES } from "@/content/help";
-import { ArrowRight, Check, GitBranch, Link2, Plus, QrCode, Sparkles } from "lucide-react";
+import { ArrowRight, Check, GitBranch, Link2, Plus, QrCode, } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 const TITLE = "Help center: guides for building forms";
 const DESCRIPTION = `Guides for building forms, sharing them and reading what comes back. ${HELP_ARTICLES.length} articles across ${HELP_CATEGORIES.length} categories.`;
 
@@ -52,7 +53,7 @@ function StartArt({ kind }: { kind: (typeof START)[number]["art"] }) {
             <Plus size={12} strokeWidth={2.6} /> Create form
           </span>
           <span className="fk-art-ai">
-            <Sparkles size={11} strokeWidth={2.2} /> “A client intake form”
+            <AiIcon lively size={11} strokeWidth={2.2} /> “A client intake form”
           </span>
           <span className="fk-art-lines">
             <i />

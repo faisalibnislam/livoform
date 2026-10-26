@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Pick an answer and watch the path through the form light up; or let the
  * AI read a written answer and choose the ending.
@@ -177,7 +178,7 @@ export function LogicScene({ compact, start = "rules" }: SceneProps & { start?: 
             <p>{a.text}</p>
           </div>
           <div className="fk-lg-ask" data-reading={reading || undefined}>
-            <Sparkles size={15} strokeWidth={2} aria-hidden />
+            <AiIcon lively size={15} strokeWidth={2} aria-hidden />
             <span>
               Is this a good fit for us? <em>Over $5,000 and at least a month away</em>
             </span>

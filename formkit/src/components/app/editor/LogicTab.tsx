@@ -3,7 +3,7 @@
 import { useSeededQuery } from "@/lib/seed";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useState } from "react";
-import { Check, Flag, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { Check, Flag, Plus, Trash2, X } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import { Button, IconButton, Segmented, Select, Switch } from "@/components/ui";
@@ -19,6 +19,7 @@ import { unknownKeys } from "../../../../convex/model/calc";
 import { groupsOf } from "../../../../convex/model/logicEval";
 import { LogicMap } from "./LogicMap";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Conditional logic. Show, hide or require a question, jump ahead or back, hide some
  * of a question's options, or finish on a particular ending - based on the
@@ -508,7 +509,7 @@ function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
   return (
     <section className="fk-panel fk-describe">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <Sparkles size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
+        <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
         <h3 style={{ flex: 1, margin: 0 }}>Describe a rule</h3>
       </div>
       <p className="fk-panel-lede">
@@ -594,7 +595,7 @@ function ConditionWords({ c, form }: { c: Condition; form: Form }) {
     return (
       <>
         <span className="fk-rchip" data-tone="ai">
-          <Sparkles size={12} strokeWidth={2} aria-hidden style={{ display: "inline-block", marginRight: 4 }} />
+          <AiIcon size={12} strokeWidth={2} aria-hidden style={{ display: "inline-block", marginRight: 4 }} />
           {c.value || "…"}
         </span>
         <span className="fk-rw">about</span>
@@ -747,7 +748,7 @@ function ConditionRow({
             placeholder="e.g. Does this mention a budget over $10,000?"
             value={c.value ?? ""}
             wrapStyle={{ flex: "1 1 280px", minWidth: 220 }}
-            icon={<Sparkles size={14} strokeWidth={1.8} aria-hidden style={{ marginLeft: 10, flex: "0 0 auto" }} />}
+            icon={<AiIcon size={14} strokeWidth={1.8} aria-hidden style={{ marginLeft: 10, flex: "0 0 auto" }} />}
             onCommit={(value) => set({ value })}
           />
           <div style={{ flex: "0 0 auto", width: 200 }}>

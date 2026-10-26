@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Mail, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Mail, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Business: the reply written for this person, on the thank-you screen. It
  * appears as soon as it's ready; if it takes too long, or goes by email only,
@@ -75,7 +76,7 @@ export function LiveReply({ responseId, token }: { responseId: Id<"responses">; 
   return (
     <div className="fk-live-reply" aria-live="polite">
       <div className="fk-live-reply-label">
-        <Sparkles size={14} strokeWidth={1.8} aria-hidden />
+        <AiIcon size={14} strokeWidth={1.8} aria-hidden />
         A reply for you{byEmail ? ". We’ve emailed you a copy" : ""}
       </div>
       <div className="fk-live-reply-text">{r.text}</div>

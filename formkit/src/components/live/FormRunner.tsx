@@ -6,7 +6,7 @@ import { MatrixControl, RankingControl } from "./GridControls";
 import { LANG_NAMES, LangContext, RTL, isLang, localize, pickLang, tr, useT, type Lang, type Translation } from "./i18n";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { voiceLength } from "../../../convex/model/voice";
-import { ArrowLeft, Check, Clock3, CornerDownLeft, CreditCard, Lock, Paperclip, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Clock3, CornerDownLeft, CreditCard, Lock, Paperclip, } from "lucide-react";
 import type { Id } from "../../../convex/_generated/dataModel";
 import {
   cleanCss,
@@ -34,6 +34,7 @@ import { useBrowserLanguages, useCoarsePointer } from "@/components/ui/useCoarse
 import type { Skin } from "@/components/ui/popover";
 import { localeForLang } from "@/lib/dateFormat";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * The form, as somebody answering it sees it - on the public link, and in the
  * builder's preview, which runs this same component.
@@ -1196,7 +1197,7 @@ function FormRunnerInner({
       {kept[b._id]?.followUp && (
         <div className="fk-live-followup">
           <label htmlFor={`q-${b._id}-followup`}>
-            <Sparkles size={14} strokeWidth={1.8} aria-hidden /> {kept[b._id]!.followUp!.question}
+            <AiIcon size={14} strokeWidth={1.8} aria-hidden /> {kept[b._id]!.followUp!.question}
           </label>
           <textarea
             id={`q-${b._id}-followup`}

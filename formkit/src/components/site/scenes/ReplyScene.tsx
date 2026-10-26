@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Mail, Sparkles } from "lucide-react";
+import { Mail, } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * A response arrives, the AI reads it, and a reply is written from the
  * owner's instructions. Change the instructions and the reply changes.
@@ -108,7 +109,7 @@ export function ReplyScene({ compact }: SceneProps) {
 
         <div className="fk-rp-out" data-reading={reading || undefined}>
           <span className="fk-rp-who">
-            <Sparkles size={14} strokeWidth={2} aria-hidden />
+            <AiIcon lively size={14} strokeWidth={2} aria-hidden />
             {reading ? "Reading the response…" : "Reply"}
             <span className="fk-rp-via">
               <Mail size={13} strokeWidth={2} aria-hidden /> Email and thank-you screen

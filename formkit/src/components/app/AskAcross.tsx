@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAction } from "convex/react";
-import { Sparkles } from "lucide-react";
+import { } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Input } from "@/components/ui";
@@ -11,6 +11,7 @@ import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, useGate } from "@/components/plan/usePlan";
 import { errorText } from "./settings/bits";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 type Answer = { headline: string; points: { title: string; detail: string }[]; byForm: { form: string; note: string }[]; read: number };
 
 /**
@@ -79,7 +80,7 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
           aria-label="Your question"
           wrapStyle={{ flex: 1, minWidth: 240 }}
         />
-        <Button type="submit" disabled={busy || picked.size === 0 || question.trim().length < 4} iconLeft={<Sparkles size={16} strokeWidth={1.8} aria-hidden />}>
+        <Button type="submit" disabled={busy || picked.size === 0 || question.trim().length < 4} iconLeft={<AiIcon size={16} strokeWidth={1.8} aria-hidden />}>
           {busy ? "Reading…" : "Ask"}
         </Button>
       </form>
