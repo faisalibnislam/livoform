@@ -23,6 +23,18 @@ import { templateBySlug } from "@/content/templates";
 import { helpArticle } from "@/content/help";
 import { SITE_URL } from "@/lib/site";
 
+/** Feature pairs that share their row equally rather than one wide, one narrow. */
+const HALF = new Set([
+  "ai-assistants",
+  "custom-domains",
+  "calculations",
+  "multi-language",
+  "notion-airtable-hubspot",
+  "slack-discord-teams",
+  "passkeys-two-factor",
+  "security",
+]);
+
 /** The sections that share this page: each is a list of Story pages. */
 export type StoryBase = "features" | "use-cases" | "integrations" | "guides";
 
@@ -315,7 +327,14 @@ export function StoryIndex({
             {showcase && <h2 className="fk-story-h2">{gridTitle}</h2>}
             <div className="fk-bento">
               {stories.map((s, i) => (
-                <SceneCard key={s.slug} story={s} base={base} wide={i % 4 === 0 || i % 4 === 3} full={i === stories.length - 1 && i % 4 === 2} />
+                <SceneCard
+                  key={s.slug}
+                  story={s}
+                  base={base}
+                  wide={!HALF.has(s.slug) && (i % 4 === 0 || i % 4 === 3)}
+                  half={HALF.has(s.slug)}
+                  full={i === stories.length - 1 && i % 4 === 2}
+                />
               ))}
             </div>
           </section>
