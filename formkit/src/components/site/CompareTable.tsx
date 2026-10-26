@@ -179,7 +179,8 @@ function Tally({ cells }: { cells: Cell[] }) {
           <i key={x.k} data-kind={x.k} style={{ flexGrow: x.n }} />
         ))}
       </span>
-      <small>{parts.map((x) => `${x.n} ${TONES[x.k].label.toLowerCase()}`).join(" · ")}</small>
+      {/* The counts stay for screen readers; on screen the bar says it. */}
+      <span className="sr-only">{parts.map((x) => `${x.n} ${TONES[x.k].label.toLowerCase()}`).join(", ")}</span>
     </span>
   );
 }
