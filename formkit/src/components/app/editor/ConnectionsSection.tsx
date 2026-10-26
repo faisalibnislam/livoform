@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Check, Copy, CreditCard, KeyRound, Link2, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
+import { Check, Copy, CreditCard, ExternalLink, KeyRound, Link2, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Modal, Select, Switch } from "@/components/ui";
@@ -225,6 +225,9 @@ export function ConnectionsSection({
   }
 
   const hasSheet = rows?.some((r) => r.kind === "sheets");
+  // What this form already sends to the app being set up, so the dialog leads with it.
+  const already = app ? ((rows ?? []).find((c) => c.kind === app.kind && c.place)?.place ?? null) : null;
+  const thing = app?.kind === "gsheets" ? "spreadsheet" : app?.kind === "notion" ? "database" : app?.kind === "airtable" ? "table" : "account";
 
   return (
     <section className="fk-panel">
@@ -505,7 +508,13 @@ export function ConnectionsSection({
               <Button variant="secondary" onClick={() => setApp(null)}>
                 Cancel
               </Button>
+              {already?.url && (
+                <a href={already.url} target="_blank" rel="noreferrer" className="ui-btn" data-variant="primary" data-size="md">
+                  <ExternalLink size={16} strokeWidth={1.8} aria-hidden /> Open the {thing}
+                </a>
+              )}
               <Button
+                variant={already ? "secondary" : "primary"}
                 disabled={busy === "app" || ((app.kind === "notion" || app.kind === "airtable") && !app.place)}
                 onClick={async () => {
                   setBusy("app");
@@ -520,12 +529,40 @@ export function ConnectionsSection({
                   }
                 }}
               >
-                {busy === "app" ? "Setting it up…" : app.kind === "gsheets" ? "Make the spreadsheet" : app.kind === "hubspot" ? "Connect" : "Make it"}
+                {busy === "app"
+                  ? "Setting it up…"
+                  : already && app.kind !== "hubspot"
+                    ? "Make a new one"
+                    : app.kind === "gsheets"
+                      ? "Make the spreadsheet"
+                      : app.kind === "hubspot"
+                        ? "Connect"
+                        : "Make it"}
               </Button>
             </>
           }
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {already && (
+              <div className="fk-domainrow">
+                <p style={{ margin: 0, fontSize: 14 }}>
+                  This form already sends responses to{" "}
+                  {already.url ? (
+                    <a href={already.url} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                      {already.name}
+                    </a>
+                  ) : (
+                    <strong>{already.name}</strong>
+                  )}
+                  .
+                </p>
+                {app.kind !== "hubspot" && (
+                  <p className="fk-proprow-hint" style={{ margin: "4px 0 0" }}>
+                    New responses keep going there. A new one starts another {thing}, which gets new responses too.
+                  </p>
+                )}
+              </div>
+            )}
             <p className="fk-proprow-hint" style={{ margin: 0 }}>
               Signed in as {apps?.accounts.find((a) => a.id === app.accountId)?.label}.{" "}
               <button
