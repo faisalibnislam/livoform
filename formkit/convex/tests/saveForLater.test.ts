@@ -32,7 +32,9 @@ describe("save and finish later", () => {
     expect(done.responseId).toBe(part.responseId);
     const all = await t.run((ctx) => ctx.db.query("responses").collect());
     expect(all).toHaveLength(1);
-    expect(all[0]).toMatchObject({ partial: false, respondentEmail: "ada@example.com" });
+    // The address is for the link only: confirmations never go to it.
+    expect(all[0]).toMatchObject({ partial: false, resumeEmail: "ada@example.com" });
+    expect(all[0].respondentEmail).toBeUndefined();
     vi.useRealTimers();
   });
 

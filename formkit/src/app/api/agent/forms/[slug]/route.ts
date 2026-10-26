@@ -1,3 +1,5 @@
+import { signedIpHeaders } from "@/lib/signedIp";
+
 /**
  * formkit.app/api/agent/forms/{slug} - forms an AI agent can read and fill in
  * for someone, when the owner allows it. The work is done by the Convex
@@ -12,11 +14,10 @@ const SITE = (process.env.CONVEX_SITE_URL ?? process.env.NEXT_PUBLIC_CONVEX_URL 
 async function pass(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const hasBody = request.method === "POST";
-  const caller = (request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim();
   const res = await fetch(`${SITE.replace(/\/$/, "")}/agent/forms/${encodeURIComponent(slug)}`, {
     method: request.method,
     headers: {
-      ...(caller ? { "X-Forwarded-For": caller } : {}),
+      ...(await signedIpHeaders(request)),
       ...(hasBody ? { "Content-Type": "application/json" } : {}),
     },
     body: hasBody ? await request.text() : undefined,

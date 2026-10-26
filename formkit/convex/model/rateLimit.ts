@@ -26,12 +26,23 @@ export const RULES = {
   /** Upload addresses handed out. */
   uploadsPerForm: { max: 500, windowMs: HOUR },
   uploadsPerDevice: { max: 40, windowMs: HOUR },
+  /** Spam-check puzzles handed out (publicForm.puzzle). */
+  puzzlesPerForm: { max: 600, windowMs: MINUTE },
+  puzzlesPerDevice: { max: 30, windowMs: HOUR },
+  /** "Save and finish later" links emailed, per form. */
+  resumeMailsPerForm: { max: 100, windowMs: HOUR },
+  /** Password guesses on a protected form (publicForm.unlock). */
+  unlocksPerForm: { max: 200, windowMs: HOUR },
+  unlocksPerDevice: { max: 10, windowMs: 15 * MINUTE },
   /** New responses, complete or partial. */
   responsesPerForm: { max: 300, windowMs: MINUTE },
   responsesPerDevice: { max: 20, windowMs: HOUR },
   /** Responses from AI agents (agents.ts): per form, and per caller's address. */
   agentsPerForm: { max: 60, windowMs: HOUR },
   agentsPerCaller: { max: 10, windowMs: HOUR },
+  /** Model calls by AI logic and follow-ups on a live form (aiLogic.ts). */
+  aiLogicPerForm: { max: 300, windowMs: HOUR },
+  aiLogicPerDevice: { max: 30, windowMs: HOUR },
   /** Questions to Formkit AI on a live form (formHelper.ts). */
   helperPerForm: { max: 300, windowMs: HOUR },
   helperPerDevice: { max: 20, windowMs: HOUR },

@@ -25,6 +25,7 @@ import { send } from "./notifications";
 import { renderAuthCodeEmail } from "./emails/authCode";
 import { renderSignInAlert } from "./emails/response";
 import { notify } from "./model/inbox";
+import { isSealed, seal, unseal } from "./model/sealed";
 
 /** A security notice in the person's own bell, beside any email. */
 async function securityNotice(ctx: MutationCtx, userId: Id<"users">, title: string, body: string) {
@@ -243,7 +244,7 @@ export const startTwoFactor = mutation({
     const user = await requireUser(ctx);
     if (user.twoFactor) throw new Error("Two-factor is already on.");
     const secret = newSecret();
-    await ctx.db.patch(user._id, { twoFactorPending: { secret, at: Date.now() } });
+    await ctx.db.patch(user._id, { twoFactorPending: { secret: await seal(secret), at: Date.now() } });
     return { secret, uri: otpauthUri(secret, user.email ?? "you") };
   },
 });
@@ -260,7 +261,7 @@ export const enableTwoFactor = mutation({
     if (!pending || Date.now() - pending.at > 30 * 60 * 1000) {
       return { ok: false as const, message: "That setup expired. Start again to get a fresh code." };
     }
-    const step = verifyTotp(pending.secret, code, Date.now());
+    const step = verifyTotp(await unseal(pending.secret), code, Date.now());
     if (step === null) {
       return { ok: false as const, message: "That code did not match. Check the app and try the newest one." };
     }
@@ -298,9 +299,11 @@ export const enableTwoFactor = mutation({
 async function checkSecondFactor(ctx: MutationCtx, user: Doc<"users">, code: string) {
   const tf = user.twoFactor;
   if (!tf) return true;
-  const step = verifyTotp(tf.secret, code, Date.now(), tf.lastStep);
+  const secret = await unseal(tf.secret);
+  const step = verifyTotp(secret, code, Date.now(), tf.lastStep);
   if (step !== null) {
-    await ctx.db.patch(user._id, { twoFactor: { ...tf, lastStep: step } });
+    // A secret kept from before encryption is sealed now it has been used.
+    await ctx.db.patch(user._id, { twoFactor: { ...tf, lastStep: step, secret: isSealed(tf.secret) ? tf.secret : await seal(secret) } });
     return true;
   }
   const hash = await sha256(`${user._id}:${code.trim().toLowerCase()}`);
@@ -311,15 +314,50 @@ async function checkSecondFactor(ctx: MutationCtx, user: Doc<"users">, code: str
   return false;
 }
 
+/**
+ * checkSecondFactor, with wrong codes counted on the account rather than the
+ * session, so starting new sessions does not buy more guesses. Every
+ * LOCK_AFTER wrong codes lock the account's code entry, for LOCK_MS the first
+ * time and twice as long each time after, up to a day. A right code clears it.
+ */
+async function guardedSecondFactor(ctx: MutationCtx, user: Doc<"users">, code: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  const now = Date.now();
+  const lock = user.twoFactorLock;
+  if (lock?.until && lock.until > now) {
+    const mins = Math.ceil((lock.until - now) / 60000);
+    return { ok: false, message: `Too many tries. Wait ${mins} ${mins === 1 ? "minute" : "minutes"} and try again.` };
+  }
+  if (await checkSecondFactor(ctx, user, code)) {
+    if (lock) await ctx.db.patch(user._id, { twoFactorLock: undefined });
+    return { ok: true };
+  }
+  const failures = (lock?.failures ?? 0) + 1;
+  const locks = lock?.locks ?? 0;
+  if (failures >= LOCK_AFTER) {
+    const until = now + Math.min(LOCK_MS * 2 ** locks, DAY);
+    await ctx.db.patch(user._id, { twoFactorLock: { failures: 0, locks: locks + 1, until } });
+    if (locks === 0) {
+      await securityNotice(
+        ctx,
+        user._id,
+        "Two-factor codes locked for now",
+        "Someone entered several wrong codes for your account. If it was not you, change your password.",
+      );
+    }
+  } else {
+    await ctx.db.patch(user._id, { twoFactorLock: { failures, locks, until: lock?.until } });
+  }
+  return { ok: false, message: "That code did not match. Use the newest one from your app, or a recovery code." };
+}
+
 export const disableTwoFactor = mutation({
   args: { code: v.string() },
   returns: v.object({ ok: v.boolean(), message: v.optional(v.string()) }),
   handler: async (ctx, { code }) => {
     const user = await requireUser(ctx);
     if (!user.twoFactor) return { ok: true };
-    if (!(await checkSecondFactor(ctx, user, code))) {
-      return { ok: false, message: "That code did not match. Use the newest one from your app, or a recovery code." };
-    }
+    const checked = await guardedSecondFactor(ctx, user, code);
+    if (!checked.ok) return { ok: false, message: checked.message };
     await ctx.db.patch(user._id, { twoFactor: undefined });
     await securityNotice(ctx, user._id, "Two-factor is off", "Signing in now asks only for your password.");
     return { ok: true };
@@ -335,9 +373,8 @@ export const newRecoveryCodes = mutation({
   handler: async (ctx, { code }) => {
     const user = await requireUser(ctx);
     if (!user.twoFactor) return { ok: false as const, message: "Two-factor is off." };
-    if (!(await checkSecondFactor(ctx, user, code))) {
-      return { ok: false as const, message: "That code did not match." };
-    }
+    const checked = await guardedSecondFactor(ctx, user, code);
+    if (!checked.ok) return { ok: false as const, message: checked.message };
     const fresh = (await ctx.db.get(user._id))!.twoFactor!;
     const codes = recoveryCodes();
     await ctx.db.patch(user._id, {
@@ -350,7 +387,8 @@ export const newRecoveryCodes = mutation({
 /**
  * The sign-in step after the password, for an account with two-factor on.
  * Reached through `currentUser`, since `requireUser` is exactly what refuses
- * this session until it succeeds. Five wrong codes lock it for five minutes.
+ * this session until it succeeds. Wrong codes lock the account's code entry
+ * for a while that grows each time (guardedSecondFactor).
  */
 export const verifySession = mutation({
   args: { code: v.string() },
@@ -372,20 +410,10 @@ export const verifySession = mutation({
       });
       info = (await ctx.db.get(id))!;
     }
-    if (info.lockedUntil && info.lockedUntil > now) {
-      const mins = Math.ceil((info.lockedUntil - now) / 60000);
-      return { ok: false, message: `Too many tries. Wait ${mins} ${mins === 1 ? "minute" : "minutes"} and try again.` };
-    }
-    if (await checkSecondFactor(ctx, user, code)) {
-      await ctx.db.patch(info._id, { twoFactorAt: now, failures: 0, lockedUntil: undefined });
-      return { ok: true };
-    }
-    const failures = (info.failures ?? 0) + 1;
-    await ctx.db.patch(info._id, {
-      failures: failures >= LOCK_AFTER ? 0 : failures,
-      lockedUntil: failures >= LOCK_AFTER ? now + LOCK_MS : undefined,
-    });
-    return { ok: false, message: "That code did not match. Use the newest one from your app, or a recovery code." };
+    const checked = await guardedSecondFactor(ctx, user, code);
+    if (!checked.ok) return { ok: false, message: checked.message };
+    await ctx.db.patch(info._id, { twoFactorAt: now, failures: 0, lockedUntil: undefined });
+    return { ok: true };
   },
 });
 

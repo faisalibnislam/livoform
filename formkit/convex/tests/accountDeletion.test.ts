@@ -4,7 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { proratedRefund } from "../billing";
 import { isSealed, seal, unseal } from "../model/sealed";
-import { backend, form, member, person, response, share } from "./fixtures.helpers";
+import { backend, form, member, person, response, share, makeStaff } from "./fixtures.helpers";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -106,7 +106,7 @@ describe("erasing an account", () => {
     const { user } = await busyAccount(t);
     await t.run((ctx) => ctx.db.patch(user.userId, { polarSubscriptionId: "sub_1" }));
     const staff = await person(t, "staff@formkit.app");
-    await t.run((ctx) => ctx.db.patch(staff.userId, { staffRole: "owner" }));
+    await makeStaff(t, staff);
     await staff.as.mutation(api.admin.deleteUser, { userId: user.userId, confirm: "leaving@example.com" });
     expect(await leftovers(t, user.userId, "leaving@example.com")).toEqual([]);
     const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());

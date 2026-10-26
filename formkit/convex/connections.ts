@@ -1,3 +1,4 @@
+import { NOT_PUBLIC, publicHttps, resolvesPublic } from "./model/publicUrl";
 import { ConvexError, v } from "convex/values";
 import { action, httpAction, internalAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
@@ -73,29 +74,7 @@ function randomHex(bytes: number) {
   return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Only public https addresses: no local or private network targets. */
-export function publicHttps(raw: string) {
-  let u: URL;
-  try {
-    u = new URL(raw.trim());
-  } catch {
-    return null;
-  }
-  if (u.protocol !== "https:") return null;
-  const h = u.hostname.toLowerCase();
-  if (
-    h === "localhost" ||
-    h.endsWith(".localhost") ||
-    h.endsWith(".internal") ||
-    /^(127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) ||
-    h === "[::1]" ||
-    h.startsWith("[fc") ||
-    h.startsWith("[fd")
-  ) {
-    return null;
-  }
-  return u.toString();
-}
+export { publicHttps };
 
 /* ------------------------------------------------------------------ */
 /* Managing a form's connections                                       */
@@ -623,18 +602,25 @@ async function sendOne(
   let status = 0;
   let detail: string | undefined;
   try {
-    const res = await fetch(c.url!, {
-      method: "POST",
-      headers,
-      body,
-      redirect: "manual",
-      signal: AbortSignal.timeout(10_000),
-    });
-    status = res.status;
-    ok = res.status >= 200 && res.status < 300;
-    if (!ok) detail = (await res.text().catch(() => "")).slice(0, 200) || res.statusText;
+    if (!(await resolvesPublic(c.url!))) {
+      detail = NOT_PUBLIC;
+    } else {
+      const res = await fetch(c.url!, {
+        method: "POST",
+        headers,
+        body,
+        redirect: "manual",
+        signal: AbortSignal.timeout(10_000),
+      });
+      status = res.status;
+      ok = res.status >= 200 && res.status < 300;
+      // Only the status is kept: what the other server replied is not shown
+      // back, so a delivery cannot be used to read pages it should not.
+      if (!ok) detail = res.statusText || `HTTP ${res.status}`;
+      await res.body?.cancel().catch(() => {});
+    }
   } catch (e) {
-    detail = e instanceof Error ? e.message.slice(0, 200) : "No answer";
+    detail = e instanceof Error && e.name === "TimeoutError" ? "No answer within 10 seconds" : "Could not connect";
   }
   await ctx.runMutation(internal.connections.recordDelivery, {
     connectionId: c._id,

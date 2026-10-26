@@ -19,24 +19,74 @@ const previewAliases = {
 /**
  * Headers on every response. Published forms (/f/…, /<handle>/…, custom
  * domains) are meant to be embedded on other sites, so only the signed-in
- * pages and sign-in itself refuse to be framed by another origin.
+ * pages, sign-in itself and the pages behind private links refuse to be
+ * framed by another origin.
  */
 const NO_FRAMING = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
 ];
+const PRIVATE_PAGES = [
+  "/app/:path*",
+  "/app",
+  "/admin/:path*",
+  "/admin",
+  "/onboarding",
+  "/signin",
+  "/signup",
+  // App sign-in consent, a respondent's own resume link, and returning from payment.
+  "/connect/:path*",
+  "/connect",
+  "/r/:path*",
+  "/pay/:path*",
+];
+
+/**
+ * Where browser reports of the content policy go: Sentry's security endpoint
+ * for the project in NEXT_PUBLIC_SENTRY_DSN (https://KEY@HOST/PROJECT).
+ */
+function reportUri() {
+  const m = /^https:\/\/([^@]+)@([^/]+)\/(\d+)$/.exec(process.env.NEXT_PUBLIC_SENTRY_DSN ?? "");
+  return m ? `https://${m[2]}/api/${m[3]}/security/?sentry_key=${m[1]}` : null;
+}
+
+/**
+ * The content policy, sent report-only for now: browsers report what it
+ * would block (to Sentry) without blocking anything, so anything missed shows
+ * up before it is enforced.
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https://*.convex.cloud",
+  "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.convex.site https://*.sentry.io https://challenges.cloudflare.com https://*.google-analytics.com https://www.googletagmanager.com",
+  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  ...(reportUri() ? [`report-uri ${reportUri()}`] : []),
+].join("; ");
+
 const headers: NextConfig["headers"] = async () => [
   {
     source: "/:path*",
     headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+      // Voice and video answers need the microphone and camera; nothing needs more.
+      {
+        key: "Permissions-Policy",
+        value: "camera=(self), microphone=(self), geolocation=(), payment=(self), usb=(), serial=(), bluetooth=(), browsing-topics=()",
+      },
+      { key: "Content-Security-Policy-Report-Only", value: CSP },
     ],
   },
-  ...["/app/:path*", "/app", "/admin/:path*", "/admin", "/onboarding", "/signin", "/signup"].map((source) => ({
-    source,
-    headers: NO_FRAMING,
-  })),
+  ...PRIVATE_PAGES.map((source) => ({ source, headers: NO_FRAMING })),
 ];
 
 const nextConfig: NextConfig = preview

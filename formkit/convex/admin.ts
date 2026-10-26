@@ -80,6 +80,8 @@ export const who = query({
         email: user.email ?? "",
         role: user.staffRole,
         permissions: await staffPermissions(ctx, user),
+        /** False until they turn on two-factor: the console shows only that step. */
+        twoFactor: !!user.twoFactor,
       },
     };
   },

@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { callerIp } from "./model/callerIp";
 import type { Doc } from "./_generated/dataModel";
 import { httpAction, internalMutation, internalQuery, mutation, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
@@ -251,7 +252,7 @@ const json = (r: Reply) =>
 
 /** A caller's address, hashed: counted against, never kept as it is. */
 async function callerOf(request: Request) {
-  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || "unknown";
+  const ip = await callerIp(request);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`agent:${ip}`)));
   return Array.from(digest.slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
 }

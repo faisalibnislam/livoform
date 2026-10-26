@@ -6,6 +6,7 @@ import {
   internalMutation,
   internalQuery,
   query,
+  type ActionCtx,
 } from "./_generated/server";
 import { api, internal } from "./_generated/api";
 import { Doc, Id } from "./_generated/dataModel";
@@ -15,6 +16,7 @@ import { emailsReply } from "./model/aiReply";
 import { senderFor } from "./emailDomains";
 import { hasFeature } from "./model/plans";
 import { securityOf } from "./model/security";
+import { CAPPED, takeMail as takeMailCap } from "./model/mailCaps";
 import {
   fill,
   renderConfirmation,
@@ -244,6 +246,25 @@ export async function send(
   }
 }
 
+export const takeMail = internalMutation({
+  args: { ownerId: v.id("users"), to: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { ownerId, to }) => takeMailCap(ctx, ownerId, to),
+});
+
+/** send(), for mail to someone who answered a form: within the daily caps (model/mailCaps.ts), or skipped. */
+export async function sendToRespondent(
+  ctx: ActionCtx,
+  ownerId: Id<"users">,
+  payload: Parameters<typeof send>[0],
+): Promise<{ state: "sent" | "failed" | "skipped"; detail?: string }> {
+  for (const to of payload.to) {
+    const ok: boolean = await ctx.runMutation(internal.notifications.takeMail, { ownerId, to });
+    if (!ok) return { state: "skipped", detail: CAPPED };
+  }
+  return await send(payload);
+}
+
 /** Scheduled by `publicForm.submit` once a response is complete. */
 export const onResponse = internalAction({
   args: { responseId: v.id("responses") },
@@ -286,7 +307,7 @@ export const onResponse = internalAction({
 
     // The confirmation needs an address, which only an email question supplies.
     if (job.confirmation && job.respondentEmail) {
-      const result = await send({
+      const result = await sendToRespondent(ctx, job.userId, {
         to: [job.respondentEmail],
         subject: job.confirmation.subject,
         replyTo: job.confirmation.replyTo,
@@ -322,7 +343,7 @@ export const confirmOnly = internalAction({
   handler: async (ctx, { responseId }) => {
     const job = await ctx.runQuery(internal.notifications.forResponse, { responseId, force: true });
     if (!job?.confirmation || !job.respondentEmail) return null;
-    const result = await send({
+    const result = await sendToRespondent(ctx, job.userId, {
       to: [job.respondentEmail],
       subject: job.confirmation.subject,
       replyTo: job.confirmation.replyTo,

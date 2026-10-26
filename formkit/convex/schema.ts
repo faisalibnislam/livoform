@@ -225,6 +225,8 @@ export default defineSchema({
       }),
     ),
     twoFactorPending: v.optional(v.object({ secret: v.string(), at: v.number() })),
+    /** Wrong two-factor codes on this account, and how often it has been locked (security.ts). */
+    twoFactorLock: v.optional(v.object({ failures: v.number(), locks: v.number(), until: v.optional(v.number()) })),
     emailChange: v.optional(
       v.object({ email: v.string(), codeHash: v.string(), expiresAt: v.number(), tries: v.number() }),
     ),
@@ -731,6 +733,8 @@ export default defineSchema({
     ),
     /** When the person last asked for their link back to finish later (once every two minutes). */
     resumeEmailedAt: v.optional(v.number()),
+    /** The address given to "save and finish later": resume links and reminders only. */
+    resumeEmail: v.optional(v.string()),
     /** When the one reminder to finish went out (forms.remind). */
     remindedAt: v.optional(v.number()),
     /** Who on the team is looking after it. */
@@ -1091,10 +1095,25 @@ export default defineSchema({
    * issued by an action (mutations cannot call Cloudflare) and spent by the
    * submission it was issued for. Old ones are swept hourly.
    */
+  /** A visit that gave a form's password (publicForm.unlock); ends when the password changes. */
+  formUnlocks: defineTable({
+    formId: v.id("forms"),
+    token: v.string(),
+    /** The password's salt when it was opened: a new password, a new salt. */
+    salt: v.string(),
+    at: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_at", ["at"]),
+
   humanPasses: defineTable({
     formId: v.id("forms"),
     at: v.number(),
     used: v.optional(v.boolean()),
+    /** A puzzle handed out (publicForm.puzzle): no pass until it is solved. */
+    puzzle: v.optional(v.string()),
+    bits: v.optional(v.number()),
+    solved: v.optional(v.boolean()),
   }).index("by_at", ["at"]),
 
   validationLog: defineTable({

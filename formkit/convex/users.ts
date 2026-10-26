@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { checkImage } from "./model/uploads";
 import { mutation, query } from "./_generated/server";
 import { aiAllowed, currentUser, requireUser, twoFactorPassed } from "./model/identity";
 import { requireFeature } from "./model/plans";
@@ -93,11 +94,16 @@ export const viewer = query({
   handler: async (ctx) => {
     const user = await currentUser(ctx);
     if (!user) return null;
+    // Before this session gives its two-factor code it learns only what the
+    // code screen needs: no companies.
+    const passed = await twoFactorPassed(ctx, user);
 
-    const companies = await ctx.db
-      .query("companies")
-      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
-      .collect();
+    const companies = passed
+      ? await ctx.db
+          .query("companies")
+          .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+          .collect()
+      : [];
 
     const allowed = await aiAllowed(ctx, user._id);
     const space = await currentSpace(ctx, user);
@@ -116,7 +122,7 @@ export const viewer = query({
       role: user.role ?? null,
       skyPref: user.skyPref ?? "sync",
       appTheme: user.appTheme ?? "light",
-      twoFactorNeeded: !(await twoFactorPassed(ctx, user)),
+      twoFactorNeeded: !passed,
       onboarded: user.onboardedAt !== undefined,
       deactivated: user.deactivatedAt !== undefined,
       /** Suspended by staff, as against deleted by the person themselves. */
@@ -318,6 +324,7 @@ export const setAvatar = mutation({
   returns: v.null(),
   handler: async (ctx, { storageId }) => {
     const user = await requireUser(ctx);
+    if (storageId) await checkImage(ctx, storageId);
     const previous = user.avatarId;
     await ctx.db.patch(user._id, {
       avatarId: storageId ?? undefined,
