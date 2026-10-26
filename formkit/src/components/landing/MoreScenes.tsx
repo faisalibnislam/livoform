@@ -72,7 +72,7 @@ function Plans({ core }: { core: boolean }) {
             id: "core" as const,
             price: `$${PLANS.core.price.month}`,
             per: "a month",
-            points: ["Your domain, payments and connections", "Quizzes, calculations and several endings", "No AI at all: nothing goes to an AI model"],
+            points: ["Your domain, payments and connections", "Quizzes, calculations and several endings", "AI-free: nothing goes to an AI model"],
           },
         ]
       : []),

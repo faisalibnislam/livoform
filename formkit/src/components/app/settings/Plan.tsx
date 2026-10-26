@@ -138,7 +138,7 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
           ? `The last payment did not go through. Update the card before ${date(plan.endsAt)} to keep ${plan.name}.`
           : perSeat(plan.id)
             ? `${seats} ${seats === 1 ? "seat" : "seats"} at $${price} a seat, billed ${billedEvery} through Polar. Seats follow the members.`
-            : `$${price} for the whole company, however many members, billed ${billedEvery} through Polar.`;
+            : `$${price} for the whole company, however many members, billed ${billedEvery} through Polar.${plan.id === "core" ? " AI-free: Formkit AI is off for everyone here." : ""}`;
 
   return (
     <>
@@ -494,8 +494,8 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
   if (s.plan === "core") {
     return (
       <Panel
-        title="No AI on Core"
-        lede="Core has no Formkit AI and no AI on responses, so nothing your company collects is sent to an AI model. Pro adds Formkit AI, AI replies, AI logic and insights."
+        title="AI-free on Core"
+        lede="Formkit AI is switched off for the whole company, so nothing you collect is sent to an AI model. If you ever want Formkit AI, AI replies or insights, Pro adds them, and you can switch back whenever you like."
       />
     );
   }

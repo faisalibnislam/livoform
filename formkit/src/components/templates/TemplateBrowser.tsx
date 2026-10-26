@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Glyph } from "@/components/brand/Glyph";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
- * /templates: search and filter every template in place, each card showing a
+ * /templates: every template by category, with a sticky bar to search them
+ * and jump between categories, each card showing a
  * miniature of the form itself (its welcome line and first questions, drawn
  * by answer type) rather than an icon alone.
  */
@@ -30,12 +31,25 @@ export type BrowserTemplate = {
 
 export function TemplateBrowser({ templates, categories }: { templates: BrowserTemplate[]; categories: string[] }) {
   const [query, setQuery] = useState("");
-  const [cat, setCat] = useState<string | null>(null);
+  const q = query.trim().toLowerCase();
 
-  // The category row scrolls sideways: picking one near either end brings the
-  // next ones into view, and the edges fade where there is more to see.
+  const shown = useMemo(
+    () => templates.filter((t) => !q || `${t.name} ${t.blurb} ${t.category} ${t.words}`.toLowerCase().includes(q)),
+    [templates, q],
+  );
+  // Every category is a section; search narrows what is in them.
+  const sections = useMemo(
+    () => categories.map((c) => ({ c, id: sectionId(c), list: shown.filter((t) => t.category === c) })).filter((x) => x.list.length),
+    [categories, shown],
+  );
+
+  // The category row is a sticky nav: picking one jumps to its section, and
+  // the section being read is highlighted, scrolled into view in the row.
+  // The row's edges fade where there is more to see.
   const catsRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ before: false, after: false });
+  const [here, setHere] = useState<string | null>(null);
   const measure = useCallback(() => {
     const el = catsRef.current;
     if (!el) return;
@@ -48,26 +62,46 @@ export function TemplateBrowser({ templates, categories }: { templates: BrowserT
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [measure]);
-  const reveal = (e: MouseEvent<HTMLButtonElement>) => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    e.currentTarget.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest", inline: "center" });
-  };
-  const q = query.trim().toLowerCase();
+  useEffect(() => {
+    let frame = 0;
+    const spy = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const line = stuckBottom(barRef.current) + 24;
+        let at: string | null = null;
+        for (const x of sections) {
+          const el = document.getElementById(x.id);
+          if (el && el.getBoundingClientRect().top <= line) at = x.id;
+        }
+        setHere(at ?? sections[0]?.id ?? null);
+      });
+    };
+    spy();
+    window.addEventListener("scroll", spy, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", spy);
+    };
+  }, [sections]);
+  // Keep the highlighted category visible in the row.
+  useEffect(() => {
+    const row = catsRef.current;
+    const btn = row?.querySelector<HTMLElement>(`[data-for="${here}"]`);
+    if (!row || !btn) return;
+    const left = btn.offsetLeft - row.clientWidth / 2 + btn.offsetWidth / 2;
+    row.scrollTo({ left, behavior: reduced() ? "auto" : "smooth" });
+  }, [here]);
 
-  const shown = useMemo(
-    () =>
-      templates.filter(
-        (t) =>
-          (!cat || t.category === cat) &&
-          (!q || `${t.name} ${t.blurb} ${t.category} ${t.words}`.toLowerCase().includes(q)),
-      ),
-    [templates, cat, q],
-  );
-  const grouped = !q && !cat;
+  const jump = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const offset = stuckBottom(barRef.current) + 12;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: reduced() ? "auto" : "smooth" });
+  };
 
   return (
     <div className="fk-tb">
-      <div className="fk-tb-bar">
+      <div className="fk-tb-bar" ref={barRef}>
         <label className="fk-tb-search">
           <Search size={18} strokeWidth={1.8} aria-hidden />
           <input
@@ -83,86 +117,68 @@ export function TemplateBrowser({ templates, categories }: { templates: BrowserT
             </button>
           )}
         </label>
-        <div
+        <nav
           ref={catsRef}
           className="fk-tb-cats"
-          role="radiogroup"
-          aria-label="Category"
+          aria-label="Template categories"
           data-more-before={edges.before || undefined}
           data-more-after={edges.after || undefined}
           onScroll={measure}
         >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!cat}
-            onClick={(e) => {
-              setCat(null);
-              reveal(e);
-            }}
-          >
-            All <span>{templates.length}</span>
-          </button>
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={cat === c}
+          {sections.map((x) => (
+            <a
+              key={x.c}
+              href={`#${x.id}`}
+              data-for={x.id}
+              aria-current={here === x.id ? "true" : undefined}
               onClick={(e) => {
-                setCat(cat === c ? null : c);
-                reveal(e);
+                e.preventDefault();
+                jump(x.id);
               }}
             >
-              {c} <span>{templates.filter((t) => t.category === c).length}</span>
-            </button>
+              {x.c} <span>{x.list.length}</span>
+            </a>
           ))}
-        </div>
+        </nav>
       </div>
 
+      {q && (
+        <p className="fk-tb-count" aria-live="polite">
+          {shown.length} {shown.length === 1 ? "template" : "templates"}
+        </p>
+      )}
       {shown.length === 0 ? (
         <div className="fk-tb-empty">
-          <p>
-            No template matches “{query.trim()}”
-            {cat ? ` in ${cat}` : ""}.
-          </p>
+          <p>No template matches “{query.trim()}”.</p>
           <AiCard query={query.trim()} />
         </div>
-      ) : grouped ? (
-        <>
-          {categories.map((c, i) => {
-            const list = shown.filter((t) => t.category === c);
-            if (!list.length) return null;
-            return (
-              <section key={c} id={c.toLowerCase()} className="fk-tpl-group">
-                <h2 className="fk-tpl-group-head">
-                  {c} <span>{list.length}</span>
-                </h2>
-                <div className="fk-tb-grid">
-                  {i === 0 && <AiCard />}
-                  {list.map((t) => (
-                    <TemplateCard key={t.slug} t={t} />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </>
       ) : (
-        <>
-          <p className="fk-tb-count" aria-live="polite">
-            {shown.length} {shown.length === 1 ? "template" : "templates"}
-          </p>
-          <div className="fk-tb-grid">
-            {shown.map((t) => (
-              <TemplateCard key={t.slug} t={t} />
-            ))}
-          </div>
-        </>
+        sections.map((x, i) => (
+          <section key={x.c} id={x.id} className="fk-tpl-group">
+            <h2 className="fk-tpl-group-head">
+              {x.c} <span>{x.list.length}</span>
+            </h2>
+            <div className="fk-tb-grid">
+              {i === 0 && !q && <AiCard />}
+              {x.list.map((t) => (
+                <TemplateCard key={t.slug} t={t} />
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </div>
   );
 }
+
+/** Where the sticky bar's bottom edge sits once it has stuck, wherever it is now. */
+function stuckBottom(bar: HTMLElement | null) {
+  if (!bar) return 0;
+  return parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
+}
+
+const sectionId = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function AiCard({ query }: { query?: string }) {
   return (

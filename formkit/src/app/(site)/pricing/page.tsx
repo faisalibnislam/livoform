@@ -153,6 +153,33 @@ function barFor(row: (typeof ALLOWANCES)[number], p: PlanId) {
   return v === 0 ? 0 : Math.max(8, Math.round((v / max) * 100));
 }
 
+/** Who each plan suits, for "Which plan is right for me?". Core shows once it is on sale. */
+const PICKS: { plan: PlanId; who: string; points: string[] }[] = [
+  {
+    plan: "free",
+    who: "You are starting out, or need a few good forms without a bill.",
+    points: ["Unlimited forms and responses", "Logic, themes and exports", "A little AI to get going"],
+  },
+  {
+    plan: "core",
+    who: "You want a polished, branded form tool, and prefer to read and reply to every answer yourself.",
+    points: ["Your domain, brand and payments", "Every connection and calculation", "AI-free for the whole company"],
+  },
+  {
+    plan: "pro",
+    who: "You would like Formkit AI to build forms, reply to people and find patterns for you.",
+    points: ["Everything in Core", "AI replies, AI logic and insights", "Formkit AI on your live forms"],
+  },
+  {
+    plan: "business",
+    who: "A team that needs approvals, an audit log and company sign-in.",
+    points: ["Everything in Pro", "Bigger AI allowance on every seat", "Shared templates and retention rules"],
+  },
+];
+
+/** Pro's points while Core is not shown, so they don't lean on it. */
+const PRO_ALONE = ["Your domain, brand and payments", "AI replies, AI logic and insights", "Formkit AI on your live forms"];
+
 function faqs(core: boolean) {
   const b = PLANS.business;
   return [
@@ -165,10 +192,16 @@ function faqs(core: boolean) {
       ? [
           {
             q: "What is Core?",
-            a: `Everything in Pro except AI, for $${PLANS.core.price.month} a month or $${PLANS.core.price.year} a year: your own domain, no “Powered by Formkit”, payments, webhooks and every connection, calculations, quizzes and Excel export. Core has no AI at all, not even the AI form building Free includes, so nothing your company collects is ever sent to an AI model. Move to Pro whenever you want Formkit AI.`,
+            a: `The complete form builder with your own brand and tools, for $${PLANS.core.price.month} a month or $${PLANS.core.price.year} a year for the whole company: your own domain, no “Powered by Formkit”, payments, webhooks and every connection, calculations, quizzes and Excel export. It is AI-free by design: Formkit AI is switched off for the company, including the AI form building Free has, so nothing you collect is sent to an AI model. If you want Formkit AI later, Pro adds it, and you can switch back whenever you like.`,
           },
         ]
       : []),
+    {
+      q: "Can I use Formkit without AI?",
+      a: core
+        ? "Yes. On every plan, Formkit AI only works when someone asks it to, so you can build, publish and read responses entirely by hand. If you want it off for good, choose Core: Formkit AI is switched off for the whole company, so nobody can turn it on by accident and nothing you collect is sent to an AI model. You keep the full builder, your own brand, payments and every connection."
+        : "Yes. On every plan, Formkit AI only works when someone asks it to, so you can build, publish and read responses entirely by hand. AI replies, AI logic and insights are off on a form until you switch them on.",
+    },
     ...FAQS.slice(2),
   ];
 }
@@ -279,7 +312,7 @@ export default async function PricingPage() {
             </h1>
             <p className="fk-price-sub">
               Unlimited forms, responses and members on Free, for as long as you like.{" "}
-              {core ? "Core puts your own brand and tools on it with no AI at all; Pro adds AI. " : "Pro puts your own brand, tools and AI on it. "}
+              {core ? "Core adds your own brand and tools, AI-free; Pro adds Formkit AI on top. " : "Pro puts your own brand, tools and AI on it. "}
               Business adds the controls a team needs, per seat. Every plan is company by company.
             </p>
             <ul className="fk-price-trust">
@@ -310,6 +343,32 @@ export default async function PricingPage() {
                 </p>
               </div>
               <PriceCalculator core={core} />
+            </section>
+
+            {/* Which plan is right for me? */}
+            <section className="fk-price-section" data-rise>
+              <div className="fk-price-section-head">
+                <span className="fk-price-kicker">Choosing</span>
+                <h2 className="fk-price-h2">Which plan is right for me?</h2>
+              </div>
+              <div className="fk-price-pick" data-count={core ? 4 : 3}>
+                {PICKS.filter((x) => core || x.plan !== "core").map((x) => ({ ...x, points: !core && x.plan === "pro" ? PRO_ALONE : x.points })).map((x) => (
+                  <div key={x.plan} className="fk-price-pick-card" data-plan={x.plan}>
+                    <b>
+                      {PLANS[x.plan].name}
+                      {x.plan === "core" && <NoAiBadge />}
+                    </b>
+                    <p>{x.who}</p>
+                    <ul>
+                      {x.points.map((p) => (
+                        <li key={p}>
+                          <Check size={14} strokeWidth={2.4} aria-hidden /> {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </section>
 
             {/* Every plan */}
@@ -345,7 +404,7 @@ export default async function PricingPage() {
                 <h2 className="fk-price-h2">Free builds with AI. Pro puts it to work on every answer.</h2>
                 <p className="fk-price-lede">
                   No add-on to buy and nothing to set up. The allowance comes with the plan, grows with every Business
-                  seat, and credits cover the busy months.{core ? " Core leaves AI out entirely." : ""}
+                  seat, and credits cover the busy months.{core ? " Core is AI-free by design." : ""}
                 </p>
               </div>
               <div className="fk-price-ai-cards">

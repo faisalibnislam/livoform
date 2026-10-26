@@ -85,7 +85,9 @@ export function UpgradeSheet() {
     <Modal
       title={title}
       description={
-        needs === "business"
+        current === "core" && needs === "pro"
+          ? "This is part of Pro. Core keeps Formkit AI off for your company, and nothing else changes if you stay. Switch to Pro whenever you want AI, and back whenever you like."
+          : needs === "business"
           ? "Business is for teams and agencies. Plans can be changed or cancelled any time."
           : needs === "core"
             ? "Core adds your own brand, your own domain and your tools, with no AI. Pro adds Formkit AI. Change or cancel any time."
