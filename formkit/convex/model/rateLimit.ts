@@ -37,6 +37,9 @@ export const RULES = {
   /** Responses from AI agents (agents.ts): per form, and per caller's address. */
   agentsPerForm: { max: 60, windowMs: HOUR },
   agentsPerCaller: { max: 10, windowMs: HOUR },
+  /** Model calls by AI logic and follow-ups on a live form (aiLogic.ts). */
+  aiLogicPerForm: { max: 300, windowMs: HOUR },
+  aiLogicPerDevice: { max: 30, windowMs: HOUR },
   /** Questions to Formkit AI on a live form (formHelper.ts). */
   helperPerForm: { max: 300, windowMs: HOUR },
   helperPerDevice: { max: 20, windowMs: HOUR },

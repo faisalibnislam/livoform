@@ -331,11 +331,11 @@ export function LiveForm({
         mode="live"
         resume={resume}
         onSubmit={onSubmit}
-        onFollowUp={(blockId, answer) => followUp({ formId: (data as OpenForm).formId, blockId, answer })}
+        onFollowUp={(blockId, answer) => followUp({ formId: (data as OpenForm).formId, blockId, answer, deviceId: deviceId() })}
         onSaveForLater={(data as OpenForm).rules.partials === false ? undefined : saveForLater}
         onPay={checkout}
         onPayFirst={onPayFirst}
-        onThink={(a) => think({ formId: (data as OpenForm).formId, ...a })}
+        onThink={(a) => think({ formId: (data as OpenForm).formId, ...a, deviceId: deviceId() })}
         onStartQuiz={() => startQuiz({ formId: (data as OpenForm).formId, deviceId: deviceId() })}
         onStart={() => void recordView({ formId: data.formId, started: true, source: sourceLabel(), deviceId: deviceId() })}
         upload={upload}
