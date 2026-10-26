@@ -352,7 +352,6 @@ export const INTEGRATION_PAGES: Story[] = [
     faqs: [
       { q: "Do I need a paid Zapier plan?", a: "No. Formkit's app works on Zapier's free plan, within its limits on Zaps and tasks. Webhooks by Zapier, the other route, needs a paid plan." },
       { q: "Which Formkit plan does it need?", a: "Pro, like every connection that sends responses on. Making the API key works on every plan." },
-      { q: "And Make?", a: "Use a webhook: paste the address from Make's Custom webhook module into a form's Connections, under Webhook." },
       { q: "What happens when I turn the Zap off?", a: "Zapier removes its connection from the form, and nothing more is sent." },
     ],
     updated: "2026-10-26",
@@ -364,7 +363,7 @@ export const INTEGRATION_PAGES: Story[] = [
     seo: "Form webhooks: signed JSON for every response",
     meta: "Formkit form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On Pro.",
     kicker: "Webhooks",
-    lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any service that accepts a webhook, such as Make's Custom webhook. Zapier has Formkit's own app.",
+    lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any service that accepts a webhook, such as Zapier's Catch Hook, though Zapier also has Formkit's own app.",
     icon: "webhook",
     plan: "Pro",
     sections: [
@@ -396,7 +395,7 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["webhooks", "api", "export-responses"],
     related: ["zapier", "slack", "chatgpt-claude"],
     faqs: [
-      { q: "Does it work with Zapier and Make?", a: "Yes. Zapier has Formkit's own app, with each question as a field. For Make, paste the address from its Custom webhook module, and responses arrive there as they come in." },
+      { q: "Does it work with Zapier?", a: "Yes. Zapier has Formkit's own app, with each question as a field, or paste the address from Zapier's Catch Hook trigger and responses arrive there as they come in." },
       { q: "What addresses can I use?", a: "Any public https:// address. Local and private network addresses are refused." },
       { q: "How do I check the signature?", a: "Work out the HMAC-SHA256 of the timestamp and the body with your secret and compare it with v1. The API page has code for it." },
       { q: "Are partial responses sent?", a: "No. A webhook hears about responses people sent, and the changes, payments and deletions you choose." },

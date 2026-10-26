@@ -30,7 +30,7 @@ const KINDS: { kind: Kind; label: string; icon: React.ReactNode; hint: string; f
     kind: "webhook",
     label: "Webhook",
     icon: <BrandLogo brand="webhook" />,
-    hint: "Every new response, as JSON, to an address of yours, such as your own code or a Make scenario.",
+    hint: "Every new response, as JSON, to an address of yours, such as your own code or Zapier's Catch Hook.",
     feature: "connect.webhooks",
   },
   {
@@ -104,13 +104,13 @@ const ADDING: Record<
     title: "Add a webhook",
     description: "Every new response is sent, as JSON, to an address you paste here.",
     steps: [
-      "In Make, start a scenario with Webhooks → Custom webhook. Your own code needs an https address that takes a POST.",
+      "Your own code needs an https address that takes a POST. In Zapier, Webhooks by Zapier → Catch Hook gives you one.",
       "Copy the address it gives you.",
-      "Paste it below and connect, then choose Send a test so Make sees a sample response.",
+      "Paste it below and connect, then choose Send a test so the other end sees a sample response.",
     ],
     guide: "webhooks",
-    placeholder: "https://hook.eu1.make.com/…",
-    name: "Make: add to CRM",
+    placeholder: "https://hooks.zapier.com/…",
+    name: "Zapier: add to CRM",
   },
   slack: {
     title: "Post to Slack",

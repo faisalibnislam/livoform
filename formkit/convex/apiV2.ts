@@ -380,7 +380,7 @@ export const write = internalMutation({
     if (route === "hook-add") {
       const form = await ownForm(ctx, ownerId, String(body.formId ?? ""));
       if (!form) return err(404, "No form with that `formId` on this account.");
-      if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to Zapier, Make or a webhook is part of Pro.");
+      if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to Zapier or a webhook is part of Pro.");
       const url = publicHttps(String(body.url ?? ""));
       if (!url) return err(422, "`url` must be a public https address.");
       const event = String(body.event ?? "response.created");
