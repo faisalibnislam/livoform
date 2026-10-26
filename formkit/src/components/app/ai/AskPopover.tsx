@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, X } from "lucide-react";
-import { IconButton } from "@/components/ui";
 
 /**
  * Formkit AI's chat, popping out of its launcher in the corner: a panel with
@@ -68,12 +67,9 @@ export function AskPopover({
 
   return (
     <section className="fk-ask-pop" role="dialog" aria-label={title}>
-      <header className="fk-ask-pop-head">
-        <h2>{title}</h2>
-        <IconButton label="Close" onClick={onClose}>
-          <X size={17} strokeWidth={1.8} aria-hidden />
-        </IconButton>
-      </header>
+      <button type="button" className="fk-ask-pop-close" aria-label={`Close ${title}`} title="Close" onClick={onClose}>
+        <X size={17} strokeWidth={1.8} aria-hidden />
+      </button>
       <div className="fk-ask-pop-scroll">
         <div className="fk-ask-pop-body" ref={body}>
           {children}

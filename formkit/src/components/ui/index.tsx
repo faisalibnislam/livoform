@@ -884,6 +884,7 @@ export function Modal({
   footer,
   children,
   width,
+  icon,
 }: {
   title: string;
   description?: string;
@@ -891,6 +892,8 @@ export function Modal({
   footer?: ReactNode;
   children: ReactNode;
   width?: number;
+  /** A mark before the title, like the logo of the service being connected. */
+  icon?: ReactNode;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -923,8 +926,10 @@ export function Modal({
                 fontSize: 20,
                 fontWeight: 600,
                 letterSpacing: "-.02em",
+                ...(icon ? { display: "flex", alignItems: "center", gap: 10 } : {}),
               }}
             >
+              {icon}
               {title}
             </h2>
             {description && (

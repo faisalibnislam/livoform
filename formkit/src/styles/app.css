@@ -1251,7 +1251,7 @@ button.fk-chip {
   padding: 14px 10px;
   border-radius: 24px;
   background: var(--neutral-0);
-  box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--neutral-150);
+  box-shadow: inset 0 0 0 1px var(--neutral-150);
 }
 .fk-settings-group {
   display: flex;
@@ -5721,7 +5721,7 @@ body:has(.fk-live-lang) .fk-live-credit {
 }
 .fk-ask-input {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
   padding: 7px;
   border-radius: 24px;
@@ -6428,19 +6428,29 @@ body:has(.fk-live-lang) .fk-live-credit {
     transform: translateY(10px) scale(0.96);
   }
 }
-.fk-ask-pop-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 12px 12px 18px;
-  box-shadow: inset 0 -1px 0 var(--neutral-150, #e3e7ea);
+/* No title bar: just a close button floating in the corner. */
+.fk-ask-pop-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--neutral-100, #f1f3f5);
+  color: var(--neutral-700, #4b545c);
+  cursor: pointer;
 }
-.fk-ask-pop-head h2 {
-  flex: 1;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.fk-ask-pop-close:hover {
+  background: var(--neutral-150, #e3e7ea);
+  color: var(--neutral-900, #21282e);
+}
+.fk-ask-pop-close:focus-visible {
+  outline: 2px solid #2d7fd0;
+  outline-offset: 2px;
 }
 .fk-ask-pop-scroll {
   position: relative;
@@ -6453,6 +6463,11 @@ body:has(.fk-live-lang) .fk-live-credit {
   min-height: 0;
   overflow-y: auto;
   padding: 14px 16px;
+}
+/* Room on the right of the first line for the close button. */
+.fk-ask-pop-body > :first-child > :first-child,
+.fk-ask-pop-body > :first-child:not(:has(> *)) {
+  padding-right: 40px;
 }
 /* Back to the newest message, once the reader has scrolled up. */
 .fk-ask-pop-down {
@@ -6585,6 +6600,9 @@ body:has(.fk-live-lang) .fk-live-credit {
 }
 .fk-palette-list > div:first-child .fk-palette-group {
   padding-top: 2px;
+}
+.fk-palette-row {
+  border-radius: 14px;
 }
 .fk-palette-row[aria-selected="true"] {
   background: var(--neutral-100);
