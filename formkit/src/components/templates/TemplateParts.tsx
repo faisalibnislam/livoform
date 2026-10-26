@@ -3,6 +3,7 @@ import { Glyph } from "@/components/brand/Glyph";
 import { QuestionJump } from "@/components/templates/TemplatePreviewer";
 import type { TemplatePreview, PreviewQuestion } from "@/content/templatePreview";
 import type { FormTemplate } from "@/content/templates";
+import { Face } from "@/components/brand/Face";
 
 /**
  * The pieces of a template's own page: the form drawn page by page (each
@@ -124,7 +125,9 @@ export function TemplateResponse({ t, preview }: { t: FormTemplate; preview: Tem
   return (
     <div className="fk-tr" aria-label="A sample response">
       <div className="fk-tr-head">
-        <span className="fk-tr-av">MO</span>
+        <span className="fk-tr-av">
+          <Face name="Maya Okafor" />
+        </span>
         <span>
           <b>Maya Okafor</b>
           <small>{name} · just now</small>

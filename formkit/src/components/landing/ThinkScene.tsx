@@ -5,6 +5,8 @@ import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/s
 
 import { AiIcon } from "@/components/brand/AiIcon";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { Face } from "@/components/brand/Face";
+import { facePhoto } from "@/lib/people";
 /**
  * "Forms that think", as one window: a written answer comes in, the AI reads
  * it and marks what matters, decides whether this is a good fit, and sends
@@ -167,7 +169,7 @@ export function ThinkScene() {
                   next(i);
                 }}
               >
-                {x.id}
+                <Face name={x.name} />
               </button>
             ))}
           </span>
@@ -176,7 +178,9 @@ export function ThinkScene() {
         <div className="fk-tk-body">
           <div className="fk-tk-answer" data-reading={shown === 1 || undefined} key={p.id}>
             <span className="fk-tk-who">
-              <span className="fk-tk-av">{p.id}</span>
+              <span className="fk-tk-av">
+                <Face name={p.name} />
+              </span>
               <b>{p.name}</b>
               <small>Tell us about the project</small>
             </span>
@@ -201,8 +205,11 @@ export function ThinkScene() {
               ))}
               {shown === 3 && !still && (
                 <g key={`walk-${at}`} className="fk-tk-walker">
+                  <clipPath id="fk-tk-walk-face">
+                    <circle r="10" />
+                  </clipPath>
                   <circle r="11" />
-                  <text dy="3.5">{p.id}</text>
+                  <image href={facePhoto(p.name)} x="-10" y="-10" width="20" height="20" clipPath="url(#fk-tk-walk-face)" />
                   <animateMotion dur="1s" fill="freeze" path={BRANCH[p.end]} calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.2 1" />
                 </g>
               )}

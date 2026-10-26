@@ -109,7 +109,6 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
                     {story.cta.label}
                   </a>
                 )}
-                <span className="fk-story-plan">{story.plan}</span>
               </div>
             </div>
             <div className="fk-story-hero-scene">

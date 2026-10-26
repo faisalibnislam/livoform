@@ -152,7 +152,7 @@ export function AnalyticsSection() {
           <span className="fk-an-note">Last {range} days, to today.</span>
           <span className="fk-an-spacer" />
           <span className="fk-an-export">
-            <FileSpreadsheet size={15} strokeWidth={1.8} aria-hidden /> Export Excel <em>Pro</em>
+            <FileSpreadsheet size={15} strokeWidth={1.8} aria-hidden /> Export Excel
           </span>
           <span className="fk-an-export">
             <FileText size={15} strokeWidth={1.8} aria-hidden /> Export CSV

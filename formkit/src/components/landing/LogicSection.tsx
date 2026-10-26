@@ -303,7 +303,6 @@ export function LogicSection() {
                             {tk.t}
                           </span>
                         ))}
-                        {rule.pro && <b className="fk-rs-pro">Pro</b>}
                       </p>
                       <div className="fk-rs-acts">
                         <button
@@ -423,7 +422,7 @@ export function LogicSection() {
             </span>
             <span>
               <b>
-                {c.title} <small data-pro={c.plan === "Pro" || undefined}>{c.plan}</small>
+                {c.title}
               </b>
               <span>{c.body}</span>
             </span>

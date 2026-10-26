@@ -589,10 +589,24 @@
   cursor: pointer;
 }
 .fk-tb-cats {
+  --fade: 56px;
   display: flex;
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+/* Fade the edge where more categories are hidden, rather than cutting them off. */
+.fk-tb-cats[data-more-after] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.fk-tb-cats[data-more-before] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+.fk-tb-cats[data-more-before][data-more-after] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
 .fk-tb-cats::-webkit-scrollbar {
   display: none;

@@ -1528,7 +1528,17 @@
 .fk-tk-people button[aria-pressed="true"] {
   background: var(--blue-600);
   color: #ffffff;
-  box-shadow: 0 0 0 3px var(--blue-100);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--blue-600);
+}
+/* With photos, the people not picked step back. */
+.fk-tk-people button[aria-pressed="false"] .fk-face {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.fk-tk-people button:hover .fk-face {
+  opacity: 1;
+  filter: none;
 }
 .fk-tk-body {
   display: flex;

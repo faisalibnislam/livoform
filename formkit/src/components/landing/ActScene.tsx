@@ -5,6 +5,7 @@ import { Check, Hash, Mail, Table2 } from "lucide-react";
 import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/site/scenes/shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
+import { Face } from "@/components/brand/Face";
 /**
  * "Act on every answer", as one window: the enquiries inbox. Pick a
  * response (or let it move through them) and see what the AI read in it and
@@ -148,7 +149,7 @@ export function ActScene() {
               <li key={x.id}>
                 <button type="button" role="option" aria-selected={i === at} onClick={() => pick(i)}>
                   <span className="fk-act-av" data-mood={x.mood}>
-                    {x.id}
+                    <Face name={x.name} />
                   </span>
                   <span className="fk-act-who">
                     <b>{x.name}</b>
