@@ -767,7 +767,10 @@
     height: 100vh;
     display: flex;
     align-items: center;
-    overflow: hidden;
+    /* Clipped a little outside the box, so the scene's shadow and the
+       link's focus ring are not cut. */
+    overflow: clip;
+    overflow-clip-margin: 40px;
   }
   .fk-aib-stage {
     width: 100%;
@@ -2026,7 +2029,10 @@
 }
 .fk-ig-marquee {
   max-width: 1240px;
-  margin: clamp(32px, 4vw, 48px) auto 0;
+  /* Room above and below for a logo's hover shadow and focus ring, which the
+     edge fade would otherwise cut. */
+  margin: calc(clamp(32px, 4vw, 48px) - 16px) auto -16px;
+  padding-block: 16px;
   overflow: hidden;
   /* Logos fade in and out at the edges. */
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);

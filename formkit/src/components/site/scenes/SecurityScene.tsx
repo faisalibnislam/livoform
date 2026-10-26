@@ -1,113 +1,82 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Fingerprint, Gauge, KeyRound, Mail, MonitorSmartphone, Play, ShieldCheck, UploadCloud } from "lucide-react";
-import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
+import { Check, FileX, Gauge, Play, ShieldCheck, ShieldX } from "lucide-react";
+import { SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
-/** A response, or a sign-in, passing Formkit's checks one by one. */
+/** Submissions arriving at a form: real people kept, spam and floods stopped. */
 
-const FLOWS = {
-  response: {
-    who: ["New response", "Priya Shah", "Contact form"],
-    checks: [
-      { name: "Spam check", done: "Passed, unseen", Icon: ShieldCheck },
-      { name: "Rate limit", done: "Within the limit", Icon: Gauge },
-      { name: "Upload", done: "A PDF: accepted", Icon: UploadCloud },
-      { name: "Confirmation email", done: "Sent to the address typed in", Icon: Mail },
-    ],
-  },
-  signin: {
-    who: ["Sign-in", "Maya Okafor", "Safari on a Mac"],
-    checks: [
-      { name: "Passkey", done: "Face ID confirmed", Icon: Fingerprint },
-      { name: "Two-factor", done: "A passkey counts", Icon: KeyRound },
-      { name: "This browser", done: "Seen before: no alert", Icon: MonitorSmartphone },
-      { name: "Session", done: "Listed in Settings", Icon: ShieldCheck },
-    ],
-  },
-} as const;
-type Flow = keyof typeof FLOWS;
-
-/** Rows are 60 units tall in a 240-unit column; the wires start mid-height. */
-const ys = [30, 90, 150, 210];
+const ARRIVALS = [
+  { who: "Priya Shah", what: "Contact form", kept: true, why: "Passed the spam check, unseen", Icon: ShieldCheck },
+  { who: "No name", what: "Sent with no spam pass", kept: false, why: "Failed the spam check", Icon: ShieldX },
+  { who: "Same device", what: "Again within the minute", kept: false, why: "Rate limit: one a minute", Icon: Gauge },
+  { who: "Leo Kim", what: "Booking request", kept: true, why: "Passed the spam check, unseen", Icon: ShieldCheck },
+  { who: "Upload", what: "invoice.html", kept: false, why: "Web pages can't be uploaded", Icon: FileX },
+] as const;
 
 export function SecurityScene({ compact }: SceneProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const seen = useInView(ref);
   const still = useReducedMotion();
-  const [flow, setFlow] = useState<Flow>("response");
+  const [count, setCount] = useState(0);
   const [run, setRun] = useState(0);
-  const [passed, setPassed] = useState(0);
   const live = seen && !still;
-  const { who, checks } = FLOWS[flow];
+  const n = ARRIVALS.length;
 
-  // Each check passes in turn; on the index the two flows take turns by themselves.
-  useStep(live && passed < checks.length, passed === 0 ? 900 : 650, () => setPassed(passed + 1), [passed, run, flow]);
-  useStep(live && compact === true && passed === checks.length, 2600, () => start(flow === "response" ? "signin" : "response"), [passed, flow]);
+  useStep(live && count < n, count === 0 ? 700 : 900, () => setCount(count + 1), [count, run]);
+  // On the index it plays again by itself.
+  useStep(live && compact === true && count === n, 3000, () => again(), [count]);
 
-  function start(next: Flow) {
-    setFlow(next);
-    setPassed(0);
+  function again() {
+    setCount(0);
     setRun(run + 1);
   }
 
-  const shown = still ? checks.length : passed;
+  const shown = still ? n : count;
+  const list = ARRIVALS.slice(0, shown);
+  const kept = list.filter((a) => a.kept).length;
 
   return (
     <SceneFrame
       innerRef={ref}
       compact={compact}
-      title="Security"
-      label="A new response passes the spam check, the rate limit, the upload check and the email limit; a sign-in passes the passkey and two-factor checks."
+      title="Security · Contact form"
+      label="Submissions arrive at a form: two real people are kept, and a spam submission, a flood from one device and a web page uploaded as a file are stopped."
       right={
         !compact && (
-          <button type="button" className="fk-sc-btn" onClick={() => start(flow)} disabled={live && passed < checks.length}>
+          <button type="button" className="fk-sc-btn" onClick={again} disabled={live && count < n}>
             <Play size={13} strokeWidth={2} aria-hidden /> Run again
           </button>
         )
       }
     >
-      {!compact && (
-        <Chips
-          label="What to check"
-          value={flow}
-          onChange={start}
-          options={[
-            { value: "response", label: "A response" },
-            { value: "signin", label: "A sign-in" },
-          ]}
-        />
-      )}
-      <div className="fk-cn">
-        <div className="fk-cn-src" key={`${flow}-${run}`}>
-          <span className="fk-cn-new">{who[0]}</span>
-          <b>{who[1]}</b>
-          <span>{who[2]}</span>
+      <div className="fk-sg">
+        <div className="fk-sg-tally" aria-hidden>
+          <span data-kind="kept">
+            <b>{kept}</b> kept
+          </span>
+          <span data-kind="stopped">
+            <b>{shown - kept}</b> stopped
+          </span>
         </div>
-
-        <svg className="fk-cn-wires" viewBox="0 0 90 240" preserveAspectRatio="none" aria-hidden>
-          {checks.map((c, i) => (
-            <g key={c.name} data-on={i < shown || undefined}>
-              <path d={`M0 120 C45 120 45 ${ys[i]} 90 ${ys[i]}`} className="fk-cn-wire" />
-            </g>
-          ))}
-        </svg>
-
-        <ul className="fk-cn-dests">
-          {checks.map((c, i) => (
-            <li key={c.name} data-on data-hit={i < shown || undefined}>
-              <span className="fk-cn-row">
-                <span className="fk-cn-icon">
-                  <c.Icon size={16} strokeWidth={2} aria-hidden />
+        <ul className="fk-sg-feed">
+          {list
+            .map((a) => (
+              <li key={`${run}-${a.who}-${a.what}`} data-kept={a.kept || undefined}>
+                <span className="fk-sg-icon">
+                  <a.Icon size={15} strokeWidth={2} aria-hidden />
                 </span>
-                <span className="fk-cn-name">
-                  <b>{c.name}</b>
-                  <span>{i < shown ? c.done : "Checking…"}</span>
+                <span className="fk-sg-text">
+                  <b>{a.who}</b>
+                  <span>{a.what}</span>
                 </span>
-                <span className="fk-cn-state">{i < shown ? <Check size={13} strokeWidth={2.6} aria-hidden /> : null}</span>
-              </span>
-            </li>
-          ))}
+                <span className="fk-sg-verdict">
+                  {a.kept ? <Check size={12} strokeWidth={2.6} aria-hidden /> : null}
+                  {a.kept ? "Kept" : a.why}
+                </span>
+              </li>
+            ))
+            .reverse()}
         </ul>
       </div>
     </SceneFrame>
