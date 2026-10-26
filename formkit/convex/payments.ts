@@ -688,9 +688,10 @@ export const hold = internalMutation({
     if (!(unit > 0)) return { free: await store(ctx, form, args, existing, false) };
 
     // What is kept while they pay: the answers, not how they proved they were a person.
-    const { password: _pw, pass: _pass, human: _human, trap: _trap, ...keep } = args;
+    const { password: _pw, unlock: _unlock, pass: _pass, human: _human, trap: _trap, ...keep } = args;
     void _pw;
     void _pass;
+    void _unlock;
     void _human;
     void _trap;
     const holdId = await ctx.db.insert("paymentHolds", {

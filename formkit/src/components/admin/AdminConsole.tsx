@@ -262,6 +262,24 @@ export function AdminConsole() {
     );
   }
 
+  if (!me.staff.twoFactor) {
+    // Staff can see every account, so the console waits for two-factor.
+    return (
+      <div className="fk-admin-main" style={{ maxWidth: 560, margin: "0 auto", minHeight: "100dvh", justifyContent: "center" }}>
+        <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: "-.024em" }}>Turn on two-factor first</h1>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>
+          The admin console can see every account, so it needs two-factor on yours. Set it up with an authenticator app
+          under Password and Security, then come back here.
+        </p>
+        <div>
+          <Link href="/app/settings">
+            <Button>Set up two-factor</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const allowed = SECTIONS.filter(
     (s) => !s.permission || me.staff!.permissions.includes(s.permission),
   );

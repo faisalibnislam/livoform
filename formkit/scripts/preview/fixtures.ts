@@ -1189,6 +1189,10 @@ export const QUERIES: Record<string, unknown> = {
     },
   },
   "mutation:publicForm:submit": () => ({ responseId: "r-preview", resumeToken: "t-preview", pay: false }),
+  // The spam check's puzzle, made trivial: any answer solves it here.
+  "mutation:publicForm:puzzle": () => ({ id: "hp-preview", challenge: "preview", bits: 0 }),
+  "mutation:publicForm:solvePuzzle": () => true,
+  "mutation:publicForm:unlock": () => ({ token: "unlock-preview" }),
   "mutation:publicForm:startQuiz": () => ({ attemptId: "qa1", startedAt: Date.now(), endsAt: Date.now() + 20 * 60_000 }),
   "quiz:summary": {
     count: 64,
@@ -1423,6 +1427,7 @@ export const QUERIES: Record<string, unknown> = {
       url: "https://hooks.zapier.com/hooks/catch/1234567/abcdef/",
       feed: null,
       enabled: true,
+      events: ["response.created"],
       last: { at: now - 3600_000, ok: true, status: 200 },
       recent: [
         { at: now - 3600_000, ok: true, status: 200, attempt: 1, detail: null },
@@ -1437,6 +1442,7 @@ export const QUERIES: Record<string, unknown> = {
       url: null,
       feed: "https://formal-terrier-849.convex.site/sheets/3f9a1c0b7d2e4a5b8c6d9e0f1a2b3c4d5e6f7a8b",
       enabled: true,
+      events: [],
       last: null,
       recent: [],
     },

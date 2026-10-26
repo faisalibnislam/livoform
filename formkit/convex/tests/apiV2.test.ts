@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { api } from "../_generated/api";
-import { backend, person } from "./fixtures.helpers";
+import { backend, person, solvedPass } from "./fixtures.helpers";
 
 type T = ReturnType<typeof backend>;
 
@@ -72,6 +72,7 @@ test("a Free account builds, edits and publishes a form through the API", async 
   const { responseId } = await t.mutation(api.publicForm.submit, {
     formId: made.body.id,
     partial: false,
+    pass: await solvedPass(t, made.body.id),
     answers: [
       { blockId: name, value: "Ada" },
       { blockId: edited.body.questions[1].id, value: "ada@example.com" },
@@ -131,6 +132,7 @@ test("a Pro key reads a form's summary", async () => {
     await t.mutation(api.publicForm.submit, {
       formId: made.body.id,
       partial: false,
+      pass: await solvedPass(t, made.body.id),
       answers: [
         { blockId: made.body.questions[0].id, value: "Someone" },
         { blockId: day, value: pick },

@@ -17,6 +17,7 @@ export const CASE_SCENES: Record<string, string> = {
   discord: "integrations",
   "microsoft-teams": "integrations",
   webhooks: "integrations",
+  zapier: "integrations",
   stripe: "payments",
   "chatgpt-claude": "ai-assistants",
   // Feature pages

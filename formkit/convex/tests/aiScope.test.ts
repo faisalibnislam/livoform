@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { draftAsJson, toDraft, type DraftField, type RawDraft } from "../model/aiForms";
 import { aiIntent, looksEnglish, screenIntent } from "../model/aiIntent";
-import { backend, form, person } from "./fixtures.helpers";
+import { backend, form, person, makeStaff } from "./fixtures.helpers";
 
 /** What the model sends back, with the empty values it is asked to fill in. */
 const q = (over: Record<string, unknown>) => ({
@@ -188,7 +188,7 @@ test("Formkit AI in the console is staff-only, and every question is audited", a
   const t = backend();
   const customer = await person(t, "customer@example.com");
   const staff = await person(t, "staff@example.com");
-  await t.run((ctx) => ctx.db.patch(staff.userId, { staffRole: "owner" }));
+  await makeStaff(t, staff);
   const ask = { text: "Which account used the most AI?", section: "ai", page: "AI access: Maya, 40 builds" };
 
   await expect(customer.as.action(api.adminAsk.ask, ask)).rejects.toThrow(/staff-only/);

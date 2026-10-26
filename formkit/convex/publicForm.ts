@@ -5,7 +5,7 @@ import { owed, takesPayment } from "./payments";
 import { ConvexError, v } from "convex/values";
 import { answerArg, submitArgs, type SubmitArgs } from "./model/submitArgs";
 import { action, internalAction, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
-import { send } from "./notifications";
+import { sendToRespondent } from "./notifications";
 import { renderResumeLink } from "./emails/response";
 import { validateAnswers } from "./model/validate";
 import { servedForm } from "./model/served";
@@ -18,14 +18,15 @@ import { markAll, marked } from "./model/quiz";
 import { Doc, Id } from "./_generated/dataModel";
 import { QueryCtx } from "./_generated/server";
 import { brandOf, formFor, shouldAutoClose, themeLogos } from "./model/forms";
-import { passwordMatches, securityOf } from "./model/security";
+import { legacyPassword, passwordMatches, securityOf } from "./model/security";
 import { flagOn } from "./model/flags";
 import { PLANS, hasFeature, planOfId } from "./model/plans";
 import { computeAll } from "./model/calc";
 import { accessOf } from "./model/access";
 import { searchTextOf } from "./model/responseSearch";
 import { countChange } from "./model/responseCounts";
-import { RULES, allowForm } from "./model/rateLimit";
+import { RULES, allow, allowForm } from "./model/rateLimit";
+import { checkRespondentFile } from "./model/uploads";
 import { contactKeyOf, notePerson } from "./model/contacts";
 import { formUrl, liveDomainOf } from "./model/handles";
 
@@ -80,11 +81,12 @@ async function partialsOn(ctx: QueryCtx, ownerId: Id<"users">) {
 async function checkUploads(
   ctx: MutationCtx,
   form: Doc<"forms">,
-  answers: { blockId: Id<"blocks">; fileId?: Id<"_storage"> }[],
+  answers: { blockId: Id<"blocks">; fileId?: Id<"_storage">; fileName?: string }[],
 ) {
   const capMb = PLANS[await planOfId(ctx, form)].uploadMb;
   for (const a of answers) {
     if (!a.fileId) continue;
+    await checkRespondentFile(ctx, a.fileId, a.fileName);
     const meta = await ctx.db.system.get(a.fileId);
     if (meta && meta.size > capMb * 1024 * 1024) {
       await ctx.storage.delete(a.fileId);
@@ -99,8 +101,6 @@ async function checkUploads(
   }
 }
 const RATE_MS = 60_000;
-/** Faster than this, a whole form was not read by a person. */
-const TOO_FAST_MS = 2_500;
 const CLOSED_NOTE = "This form is closed. Thank you to everyone who answered.";
 
 async function resolve(
@@ -336,9 +336,57 @@ export const linkState = query({
   },
 });
 
+/** How long opening a password-protected form lasts, before it is asked for again. */
+const UNLOCK_MS = 12 * 60 * 60_000;
+
+/**
+ * Whether this visit may see and answer the form: it has no password, or the
+ * visit holds an unlock from `unlock` made since the password was last set.
+ */
+async function unlocked(ctx: QueryCtx, form: Doc<"forms">, token: string | undefined) {
+  const s = securityOf(form.security);
+  if (!s.password || !s.passwordHash || !s.passwordSalt) return true;
+  if (!token || legacyPassword(form.security)) return false;
+  const row = await ctx.db
+    .query("formUnlocks")
+    .withIndex("by_token", (q) => q.eq("token", token))
+    .unique();
+  return !!row && row.formId === form._id && row.salt === s.passwordSalt && Date.now() - row.at < UNLOCK_MS;
+}
+
+/**
+ * Trades a form's password for an unlock this visit keeps. Guesses are
+ * limited per device and per form; the check itself is slow by design
+ * (model/security.ts), and a password stored the old way opens nothing.
+ */
+export const unlock = mutation({
+  args: { slug: v.string(), handle: v.optional(v.string()), password: v.string(), deviceId: v.optional(v.string()) },
+  returns: v.object({ token: v.optional(v.string()), problem: v.optional(v.union(v.literal("wrong"), v.literal("reset"), v.literal("slow"))) }),
+  handler: async (ctx, { slug, handle, password, deviceId }) => {
+    const form = await resolve(ctx, slug, handle);
+    if (!form) return { problem: "wrong" as const };
+    const s = securityOf(form.security);
+    if (legacyPassword(form.security)) return { problem: "reset" as const };
+    if (!(await allowForm(ctx, "unlock", form._id, deviceId, RULES.unlocksPerForm, RULES.unlocksPerDevice))) {
+      return { problem: "slow" as const };
+    }
+    if (!s.passwordSalt || !(await passwordMatches(form.security, password.slice(0, 200)))) return { problem: "wrong" as const };
+    const token = crypto.randomUUID();
+    await ctx.db.insert("formUnlocks", { formId: form._id, token, salt: s.passwordSalt, at: Date.now() });
+    return { token };
+  },
+});
+
 export const bySlug = query({
-  args: { slug: v.string(), handle: v.optional(v.string()), password: v.optional(v.string()) },
-  handler: async (ctx, { slug, handle, password }) => {
+  args: {
+    slug: v.string(),
+    handle: v.optional(v.string()),
+    /** No longer read: older pages sent the password itself. */
+    password: v.optional(v.string()),
+    /** From `unlock`, for a form with a password. */
+    unlock: v.optional(v.string()),
+  },
+  handler: async (ctx, { slug, handle, unlock: token }) => {
     const form = await resolve(ctx, slug, handle);
     if (!form) return null;
     // Scheduled to open: the link says when, rather than that it is unavailable.
@@ -369,14 +417,15 @@ export const bySlug = query({
       };
     }
 
-    if (!(await passwordMatches(form.security, password))) {
+    if (!(await unlocked(ctx, form, token))) {
       return {
         state: "locked" as const,
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
         theme: form.theme ?? null,
-        wrong: !!password,
+        /** The password was stored the old way: only the owner setting it again opens the form. */
+        reset: legacyPassword(form.security),
         language: form.language ?? "en",
       };
     }
@@ -599,8 +648,9 @@ export async function store(
     totalCount: blocks.filter((b) => b.type !== "hidden").length,
     answers,
     respondentName: named?.value,
-    // An address given to "save and finish later" stays when no email question was answered.
+    // Only the form's own email question gives the address confirmations go to.
     respondentEmail: mailed?.value?.trim().toLowerCase() || existing?.respondentEmail,
+    resumeEmail: existing?.resumeEmail,
     respondentPhone: phoned?.value?.trim(),
     respondentCompany: firm?.value?.trim(),
     device: args.device,
@@ -730,6 +780,8 @@ const PASS_MS = 10 * 60_000;
 async function spendPass(ctx: MutationCtx, id: Id<"humanPasses">, formId: Id<"forms">) {
   const pass = await ctx.db.get(id);
   if (!pass || pass.used || pass.formId !== formId || Date.now() - pass.at > PASS_MS) return false;
+  // A puzzle handed out but not yet solved is no pass.
+  if (pass.puzzle && !pass.solved) return false;
   await ctx.db.patch(id, { used: true });
   return true;
 }
@@ -737,7 +789,7 @@ async function spendPass(ctx: MutationCtx, id: Id<"humanPasses">, formId: Id<"fo
 /**
  * Checks a Cloudflare Turnstile token and, when it passes, hands back a
  * one-time pass the submission spends. Null when Turnstile is not set up
- * or the check failed; the form then asks the person to tick a box.
+ * or the check failed; the form then solves a puzzle instead.
  */
 export const verifyHuman = action({
   args: { formId: v.id("forms"), token: v.string() },
@@ -761,6 +813,63 @@ export const verifyHuman = action({
   },
 });
 
+/** Leading zero bits a puzzle's answer needs: about 65,000 tries, a second or so in a browser. */
+export const PUZZLE_BITS = 16;
+
+/**
+ * The fallback when Turnstile cannot run: a small proof-of-work. The server
+ * hands out a random challenge; the browser finds a number whose SHA-256
+ * with it starts with PUZZLE_BITS zero bits (solvePuzzle checks it). Cheap
+ * for one person, costly for a script sending thousands, and limited per
+ * form and device besides.
+ */
+export const puzzle = mutation({
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  returns: v.object({ id: v.id("humanPasses"), challenge: v.string(), bits: v.number() }),
+  handler: async (ctx, { formId, deviceId }) => {
+    const form = await ctx.db.get(formId);
+    if (!form || form.deletedAt || form.status !== "published") throw new ConvexError("That form is not accepting answers.");
+    if (!(await allowForm(ctx, "puzzle", formId, deviceId, RULES.puzzlesPerForm, RULES.puzzlesPerDevice))) {
+      throw new ConvexError("This form is taking a lot of answers right now. Try again in a minute.");
+    }
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const challenge = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    // Tests make it easier (FORMKIT_PUZZLE_BITS), so solving one stays quick on a slow machine.
+    const bits = Math.min(PUZZLE_BITS, Number(process.env.FORMKIT_PUZZLE_BITS) || PUZZLE_BITS);
+    const id = await ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: challenge, bits });
+    return { id, challenge, bits };
+  },
+});
+
+/** Turns a puzzle into a pass when the answer is right; each puzzle can be tried once. */
+export const solvePuzzle = mutation({
+  args: { id: v.id("humanPasses"), nonce: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { id, nonce }) => {
+    const pass = await ctx.db.get(id);
+    if (!pass?.puzzle || pass.solved || pass.used || Date.now() - pass.at > PASS_MS) return false;
+    const ok = await puzzleSolved(pass.puzzle, nonce.slice(0, 32), pass.bits ?? PUZZLE_BITS);
+    await ctx.db.patch(id, ok ? { solved: true } : { used: true });
+    return ok;
+  },
+});
+
+export async function puzzleSolved(challenge: string, nonce: string, bits: number) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${challenge}:${nonce}`)));
+  let zeros = 0;
+  for (const byte of digest) {
+    if (byte === 0) {
+      zeros += 8;
+      if (zeros >= bits) return true;
+      continue;
+    }
+    zeros += Math.clz32(byte) - 24;
+    break;
+  }
+  return zeros >= bits;
+}
+
 export const issuePass = internalMutation({
   args: { formId: v.id("forms") },
   returns: v.id("humanPasses"),
@@ -771,6 +880,11 @@ export const prunePasses = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
+    const stale = await ctx.db
+      .query("formUnlocks")
+      .withIndex("by_at", (q) => q.lt("at", Date.now() - UNLOCK_MS))
+      .take(1000);
+    for (const u of stale) await ctx.db.delete(u._id);
     const old = await ctx.db
       .query("humanPasses")
       .withIndex("by_at", (q) => q.lt("at", Date.now() - 3_600_000))
@@ -944,7 +1058,7 @@ export async function vet(
   if (!form || form.deletedAt) throw new ConvexError("That form is no longer available.");
   if (form.status !== "published") throw new ConvexError("That form is not accepting answers.");
   if (shouldAutoClose(form, Date.now())) throw new ConvexError("That form has closed.");
-  if (!(await passwordMatches(form.security, args.password))) {
+  if (!(await unlocked(ctx, form, args.unlock))) {
     throw new ConvexError("This form needs its password.");
   }
 
@@ -982,13 +1096,13 @@ export async function vet(
   if (!args.partial) {
     if (s.spam) {
       if (args.trap) throw new ConvexError("That did not send. Try again in a moment.");
-      const fast = (args.durationMs ?? Number.POSITIVE_INFINITY) < TOO_FAST_MS;
-      // With Turnstile set up, a submission either carries a pass from it,
-      // or the person ticks the box (when Turnstile could not run for them).
-      const turnstile = !!process.env.TURNSTILE_SECRET_KEY;
+      // Every finished submission carries a one-time pass: from Turnstile, or
+      // from the puzzle the browser solves when Turnstile cannot run for it.
+      // Finishing a partial is checked like a new one; only changing a
+      // response that was already sent (and proven then) is not.
       const proven = !!args.pass && (await spendPass(ctx, args.pass, form._id));
-      if (!proven && !args.human && !existing && (turnstile || fast)) {
-        throw new ConvexError({ code: "prove", message: "Tick the box to show you are a person." });
+      if (!proven && !(existing && !existing.partial)) {
+        throw new ConvexError({ code: "prove", message: "That did not send. Try again in a moment." });
       }
     }
 
@@ -1063,7 +1177,12 @@ export const emailResumeLink = mutation({
     if (r.resumeEmailedAt && Date.now() - r.resumeEmailedAt < 2 * 60_000) {
       throw new ConvexError("We have just sent it. Give it a minute, then check your spam folder.");
     }
-    await ctx.db.patch(r._id, { resumeEmailedAt: Date.now(), ...(r.respondentEmail ? {} : { respondentEmail: to }) });
+    if (!(await allow(ctx, `resumeMail:${formId}`, RULES.resumeMailsPerForm))) {
+      throw new ConvexError("This form is sending a lot of links right now. Try again later.");
+    }
+    // Kept apart from respondentEmail: confirmations go only to an answer of
+    // the form's own email question, never to an address given here.
+    await ctx.db.patch(r._id, { resumeEmailedAt: Date.now(), resumeEmail: to });
     await ctx.scheduler.runAfter(0, internal.publicForm.mailResumeLink, { responseId: r._id, to });
     return null;
   },
@@ -1098,10 +1217,11 @@ export const remindPartials = internalMutation({
       let here = 0;
       for (const r of rows) {
         if (here >= 50) break;
-        if (!r.partial || r.remindedAt || !r.resumeToken || !r.respondentEmail) continue;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.respondentEmail)) continue;
+        const to = r.resumeEmail ?? r.respondentEmail;
+        if (!r.partial || r.remindedAt || !r.resumeToken || !to) continue;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) continue;
         await ctx.db.patch(r._id, { remindedAt: now });
-        await ctx.scheduler.runAfter(0, internal.publicForm.mailResumeLink, { responseId: r._id, to: r.respondentEmail, reminder: true });
+        await ctx.scheduler.runAfter(0, internal.publicForm.mailResumeLink, { responseId: r._id, to, reminder: true });
         here++;
       }
       sent += here;
@@ -1116,7 +1236,7 @@ export const resumeMail = internalQuery({
     const r = await ctx.db.get(responseId);
     const form = r && (await ctx.db.get(r.formId));
     if (!r?.resumeToken || !form) return null;
-    return { title: form.title, token: r.resumeToken, brand: await brandOf(ctx, form) };
+    return { title: form.title, token: r.resumeToken, brand: await brandOf(ctx, form), ownerId: form.ownerId, formId: form._id };
   },
 });
 
@@ -1124,16 +1244,30 @@ export const mailResumeLink = internalAction({
   args: { responseId: v.id("responses"), to: v.string(), reminder: v.optional(v.boolean()) },
   returns: v.null(),
   handler: async (ctx, { responseId, to, reminder }) => {
-    const m: { title: string; token: string; brand: { name: string; logoUrl: string | null; color: string | null; badge: boolean } } | null =
-      await ctx.runQuery(internal.publicForm.resumeMail, { responseId });
+    const m: {
+      title: string;
+      token: string;
+      brand: { name: string; logoUrl: string | null; color: string | null; badge: boolean };
+      ownerId: Id<"users">;
+      formId: Id<"forms">;
+    } | null = await ctx.runQuery(internal.publicForm.resumeMail, { responseId });
     if (!m) return null;
     const site = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
     const link = `${site}/r/${m.token}`;
-    await send({
+    const subject = reminder ? `You started ${m.title}` : `Finish ${m.title} when you are ready`;
+    const result = await sendToRespondent(ctx, m.ownerId, {
       to: [to],
-      subject: reminder ? `You started ${m.title}` : `Finish ${m.title} when you are ready`,
+      subject,
       html: renderResumeLink({ title: m.title, link, brand: m.brand, reminder }),
       text: `Everything you answered so far on ${m.title} is saved. Carry on here: ${link}\n\nAnyone with this link can see and change your answers, so keep it to yourself.`,
+    });
+    await ctx.runMutation(internal.notifications.record, {
+      userId: m.ownerId,
+      formId: m.formId,
+      kind: reminder ? "reminder" : "resume link",
+      to,
+      subject,
+      ...result,
     });
     return null;
   },

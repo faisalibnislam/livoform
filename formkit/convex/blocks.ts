@@ -1,4 +1,5 @@
 import { conditionsOf } from "./model/logicEval";
+import { checkImage } from "./model/uploads";
 import { remember } from "./model/history";
 import { ConvexError, v } from "convex/values";
 import { mutation } from "./_generated/server";
@@ -157,6 +158,7 @@ export const update = mutation({
     }
     if (patch.maxSeconds !== undefined) patch = { ...patch, maxSeconds: voiceLength(patch.maxSeconds) };
     if (patch.videoUrl !== undefined) patch = { ...patch, videoUrl: checkedVideo(patch.videoUrl) ?? "" };
+    if (patch.imageId && patch.imageId !== block.imageId) await checkImage(ctx, patch.imageId);
     if (patch.alt !== undefined) patch = { ...patch, alt: patch.alt.trim().slice(0, 300) };
     if (patch.rows !== undefined) {
       patch = { ...patch, rows: [...new Set(patch.rows.map((r) => r.trim().slice(0, 120)).filter(Boolean))].slice(0, 20) };

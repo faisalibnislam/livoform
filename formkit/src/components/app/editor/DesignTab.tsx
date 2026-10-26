@@ -422,7 +422,8 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <p className="fk-proprow-hint" style={{ margin: 0 }}>
               CSS for the published form only. It cannot reach the rest of the page. Start from the form&rsquo;s own classes:
-              .fk-live-q, .fk-live-q-title, .fk-live-q-help, .fk-live-choice, .fk-live-progress, .fk-live-foot.
+              .fk-live-q, .fk-live-q-title, .fk-live-q-help, .fk-live-choice, .fk-live-progress, .fk-live-foot. Images and
+              fonts load from files you upload here or from Google Fonts.
             </p>
             {cssGate.locked && (
               <span>

@@ -1,5 +1,5 @@
 import { ConvexError, v } from "convex/values";
-import { action, internalAction, internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
+import { action, internalAction, internalMutation, internalQuery, mutation, query, type ActionCtx, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { aiAllowed, requireUser } from "./model/identity";
@@ -9,9 +9,10 @@ import { aiStatus, chargeResponse, refundResponse, usesAiLogic } from "./model/a
 import { currentSpace } from "./model/spaces";
 import { notify } from "./model/inbox";
 import { senderFor } from "./emailDomains";
-import { FROM, notifyDefaults, send } from "./notifications";
+import { FROM, notifyDefaults, sendToRespondent } from "./notifications";
 import { paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 import { generate as askModel, ModelError, parseJson, voice, type Meter } from "./model/gemini";
+import { reportError } from "./model/sentry";
 
 /**
  * Pro: a reply written by AI to every person who answers a form.
@@ -299,12 +300,12 @@ function fromLine(c: Ctx) {
 }
 
 /** Sends a written reply to the person, as plain text or in the branded template. */
-async function email(c: Ctx, subject: string, text: string) {
+async function email(ctx: ActionCtx, c: Ctx, subject: string, text: string) {
   if (!c.email) return { state: "no-address" };
   const signature = c.settings.signature?.trim();
   const body = signature ? `${text}\n\n${signature}` : text;
   if (c.settings.style === "plain") {
-    return await send({ to: [c.email], subject, text: body, from: fromLine(c), replyTo: c.replyTo });
+    return await sendToRespondent(ctx, c.ownerId, { to: [c.email], subject, text: body, from: fromLine(c), replyTo: c.replyTo });
   }
   const brand: Brand = { name: c.brand.name, logoUrl: c.brand.logoUrl, color: safeColor(c.brand.color), badge: c.brand.badge };
   const html = renderShell({
@@ -316,7 +317,7 @@ async function email(c: Ctx, subject: string, text: string) {
       .join(""),
     reason: `Sent by ${c.brand.name} in reply to your answers to ${c.title}. Reply to this email to reach them.`,
   });
-  return await send({ to: [c.email], subject, html, text: body, from: fromLine(c), replyTo: c.replyTo });
+  return await sendToRespondent(ctx, c.ownerId, { to: [c.email], subject, html, text: body, from: fromLine(c), replyTo: c.replyTo });
 }
 
 const subjectFor = (c: Ctx, written: string) =>
@@ -390,7 +391,7 @@ export const generate = internalAction({
         return null;
       }
       if (emails) {
-        const sent = await email(c, subject, out.reply);
+        const sent = await email(ctx, c, subject, out.reply);
         await ctx.runMutation(internal.aiReply.recordEmail, { responseId, state: sent.state });
         await ctx.runMutation(internal.notifications.record, {
           userId: c.ownerId,
@@ -404,7 +405,7 @@ export const generate = internalAction({
       }
     } catch (e) {
       const reason = e instanceof ModelError ? e.message : "The AI could not write a reply.";
-      if (!(e instanceof ModelError)) console.error("AI reply failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "AI reply failed");
       await ctx.runMutation(internal.aiReply.settle, { responseId, ok: false, reason });
       // The confirmation waited for this reply; it goes now instead.
       if (emails) await ctx.runAction(internal.notifications.confirmOnly, { responseId });
@@ -516,7 +517,7 @@ export const resend = action({
     const c: Ctx | null = await ctx.runQuery(internal.aiReply.context, { responseId });
     if (!c?.reply?.text || c.reply.status !== "ready") throw new ConvexError("There’s no reply to send yet.");
     if (!c.email) throw new ConvexError("This response has no email address to send to.");
-    const sent = await email(c, c.reply.subject ?? subjectFor(c, ""), c.reply.text);
+    const sent = await email(ctx, c, c.reply.subject ?? subjectFor(c, ""), c.reply.text);
     await ctx.runMutation(internal.aiReply.recordEmail, { responseId, state: sent.state });
     return { state: sent.state };
   },

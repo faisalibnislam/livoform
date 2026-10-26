@@ -52,6 +52,8 @@ type Security = {
   editAfter: boolean;
   password: boolean;
   passwordSet: boolean;
+  /** Stored the old way: it opens nothing until it is set again. */
+  passwordReset?: boolean;
   spam: boolean;
   rateLimit: boolean;
   requireEmail: boolean;
@@ -83,7 +85,7 @@ const GROUPS: { label: string; items: SectionItem[] }[] = [
   {
     label: "Connect",
     items: [
-      { value: "connections", label: "Connections", hint: "Sheets, Slack, webhooks", icon: <Plug {...ICON} /> },
+      { value: "connections", label: "Connections", hint: "Sheets, Slack, Zapier, webhooks", icon: <Plug {...ICON} /> },
       { value: "payments", label: "Payments", hint: "Take payment with Stripe", icon: <CreditCard {...ICON} /> },
     ],
   },
@@ -744,6 +746,15 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
               }}
             />
           </Row>
+          {security.passwordReset && pw === null && (
+            <div className="fk-note" role="alert" style={{ marginBottom: 12 }}>
+              <TriangleAlert size={16} strokeWidth={1.8} aria-hidden />
+              <span>
+                Formkit now keeps form passwords more securely, so this form’s password needs setting again. Until you do,
+                nobody can open the form.
+              </span>
+            </div>
+          )}
           {(pw !== null || security.password) && (
             <div className="fk-password">
               {security.passwordSet && pw === null ? (

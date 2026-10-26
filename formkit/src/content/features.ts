@@ -34,6 +34,8 @@ export type Story = {
   related: string[];
   faqs: { q: string; a: string }[];
   updated: string;
+  /** A second button beside Start free, for a page about another company's app. */
+  cta?: { label: string; href: string };
 };
 
 const CORE_FEATURE_PAGES: Story[] = [

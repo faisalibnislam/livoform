@@ -8,6 +8,7 @@ import { CREDIT_PACKS, PLANS, compOf, planOf, type CreditPackKey, type Interval,
 import { addCredits } from "./model/aiMeter";
 import { readReport, type BillingReport } from "./adminReports";
 import { canManage, currentSpace, personalSpace, resolveSpace, roleIn, seatsOf, spaceKey, spacePlanId } from "./model/spaces";
+import { reportError } from "./model/sentry";
 
 /**
  * Billing, through Polar (polar.sh) as the merchant of record.
@@ -119,7 +120,7 @@ async function polar<T>(path: string, body?: unknown, method: "GET" | "POST" | "
   });
   const text = await res.text();
   if (!res.ok) {
-    console.error(`Polar ${method} ${path} ${res.status}: ${text.slice(0, 500)}`);
+    await reportError(new Error(`Polar ${method} ${path} ${res.status}: ${text.slice(0, 500)}`), "Polar request failed", { status: String(res.status) });
     if (res.status === 404) throw new ConvexError({ code: "not_found", message: "Polar has no record of that." });
     let detail = "";
     try {
@@ -501,7 +502,7 @@ export const syncSeats = internalAction({
     try {
       await polar(`/v1/subscriptions/${job.subscriptionId}`, { seats: Math.max(1, job.seats) }, "PATCH");
     } catch (e) {
-      console.error(`Seats not updated for ${key}`, e);
+      await reportError(e, "Seats not updated");
     }
     return null;
   },

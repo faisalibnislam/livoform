@@ -13,6 +13,7 @@ const langOf = (x: unknown): Lang => (isLang(x) ? x : "en");
 import { FormRunner, Shell, type Answer, type OpenForm, type SubmitArgs } from "./FormRunner";
 import { sourceLabel, utmOf } from "./source";
 import { FormHelper } from "./FormHelper";
+import { solve } from "./puzzle";
 
 /**
  * The public link. It fetches the form, asks for its password when it has one,
@@ -54,9 +55,14 @@ export function LiveForm({
   /** Somebody coming back to a form; their answers are already here. */
   resume?: { token: string; answers: Record<string, Answer>; editing: boolean };
 }) {
-  const [password, setPassword] = useState<string | undefined>(undefined);
+  // A form with a password: the password is traded for an unlock once
+  // (publicForm.unlock), which this visit then shows when it reads and sends.
+  const [unlockToken, setUnlockToken] = useState<string | undefined>(undefined);
   const [typed, setTyped] = useState("");
-  const data = useQuery(api.publicForm.bySlug, { slug, handle, password });
+  const [lockProblem, setLockProblem] = useState<"wrong" | "reset" | "slow" | null>(null);
+  const [opening, setOpening] = useState(false);
+  const unlock = useMutation(api.publicForm.unlock);
+  const data = useQuery(api.publicForm.bySlug, { slug, handle, unlock: unlockToken });
   const recordView = useMutation(api.publicForm.recordView);
   const uploadUrl = useMutation(api.publicForm.uploadUrl);
   const submit = useMutation(api.publicForm.submit);
@@ -77,11 +83,25 @@ export function LiveForm({
   }, [open, recordView]);
 
   // The spam check: a Turnstile token, traded for a one-time pass as a
-  // finished form is sent. Without one the server asks for the tick box.
+  // finished form is sent. Without one (not set up, blocked, failed) the
+  // browser solves the server's puzzle for the pass instead.
   const verifyHuman = useAction(api.publicForm.verifyHuman);
+  const getPuzzle = useMutation(api.publicForm.puzzle);
+  const solvePuzzle = useMutation(api.publicForm.solvePuzzle);
   const captcha = useRef<string | null>(null);
   const resetCaptcha = useRef<() => void>(() => {});
-  const checking = !!open?.rules.spam && !!TURNSTILE_SITE_KEY;
+  const spam = !!open?.rules.spam;
+  const checking = spam && !!TURNSTILE_SITE_KEY;
+  const passFor = useCallback(async (): Promise<Id<"humanPasses"> | undefined> => {
+    if (!spam || !open) return undefined;
+    if (checking && captcha.current) {
+      const pass = await verifyHuman({ formId: open.formId, token: captcha.current }).catch(() => null);
+      resetCaptcha.current();
+      if (pass) return pass;
+    }
+    const p = await getPuzzle({ formId: open.formId, deviceId: deviceId() });
+    return (await solvePuzzle({ id: p.id, nonce: await solve(p.challenge, p.bits) })) ? p.id : undefined;
+  }, [spam, open, checking, verifyHuman, getPuzzle, solvePuzzle]);
 
   // Embedded on another site: tell the page how tall the form is, so its
   // frame can fit it (embed.js does), and when it has been sent.
@@ -142,16 +162,12 @@ export function LiveForm({
 
   const onSubmit = useCallback(
     async (args: SubmitArgs) => {
-      let pass: Id<"humanPasses"> | undefined;
-      if (checking && !args.partial && captcha.current) {
-        pass = (await verifyHuman({ formId: open!.formId, token: captcha.current }).catch(() => null)) ?? undefined;
-        resetCaptcha.current();
-      }
+      const pass = args.partial ? undefined : await passFor();
       const sent = await submit({
         formId: open!.formId,
         ...args,
         ...(pass ? { pass } : {}),
-        password,
+        unlock: unlockToken,
         resumeToken: resume?.token ?? keptToken(),
         deviceId: deviceId(),
         source: sourceLabel(),
@@ -171,22 +187,18 @@ export function LiveForm({
       return sent;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keptToken reads storage at call time
-    [open, password, resume?.token, submit, verifyHuman, checking, tokenKey],
+    [open, unlockToken, resume?.token, submit, passFor, tokenKey],
   );
 
   // Pay first: the same answers and checks as sending, held while the person pays (payments.start).
   const onPayFirst = useCallback(
     async (args: SubmitArgs & { chosen?: number }) => {
-      let pass: Id<"humanPasses"> | undefined;
-      if (checking && captcha.current) {
-        pass = (await verifyHuman({ formId: open!.formId, token: captcha.current }).catch(() => null)) ?? undefined;
-        resetCaptcha.current();
-      }
+      const pass = await passFor();
       return await payFirst({
         formId: open!.formId,
         ...args,
         ...(pass ? { pass } : {}),
-        password,
+        unlock: unlockToken,
         resumeToken: resume?.token ?? keptToken(),
         deviceId: deviceId(),
         source: sourceLabel(),
@@ -194,7 +206,7 @@ export function LiveForm({
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keptToken reads storage at call time
-    [open, password, resume?.token, payFirst, verifyHuman, checking],
+    [open, unlockToken, resume?.token, payFirst, passFor],
   );
 
   const upload = useCallback(
@@ -268,9 +280,19 @@ export function LiveForm({
       <Shell theme={theme} brand={data.brand} logos={data.logos}>
         <form
           style={{ paddingTop: "6vh", maxWidth: 420 }}
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (typed.trim()) setPassword(typed.trim());
+            if (!typed.trim() || opening) return;
+            setOpening(true);
+            try {
+              const r = await unlock({ slug, handle, password: typed.trim(), deviceId: deviceId() });
+              setLockProblem(r.problem ?? null);
+              if (r.token) setUnlockToken(r.token);
+            } catch {
+              setLockProblem("slow");
+            } finally {
+              setOpening(false);
+            }
           }}
         >
           <span className="fk-live-lock">
@@ -288,9 +310,12 @@ export function LiveForm({
             onChange={(e) => setTyped(e.target.value)}
             style={{ marginTop: 22, borderRadius: Math.min(theme.radius, 24) }}
           />
-          {data.wrong && (
+          {(data.reset || lockProblem) && (
             <div className="fk-live-err" role="alert">
-              {tr(langOf(data.language), "wrongPassword")}
+              {tr(
+                langOf(data.language),
+                data.reset || lockProblem === "reset" ? "passwordReset" : lockProblem === "slow" ? "passwordSlow" : "wrongPassword",
+              )}
             </div>
           )}
           <div className="fk-live-foot">
@@ -324,11 +349,11 @@ export function LiveForm({
         mode="live"
         resume={resume}
         onSubmit={onSubmit}
-        onFollowUp={(blockId, answer) => followUp({ formId: (data as OpenForm).formId, blockId, answer })}
+        onFollowUp={(blockId, answer) => followUp({ formId: (data as OpenForm).formId, blockId, answer, deviceId: deviceId() })}
         onSaveForLater={(data as OpenForm).rules.partials === false ? undefined : saveForLater}
         onPay={checkout}
         onPayFirst={onPayFirst}
-        onThink={(a) => think({ formId: (data as OpenForm).formId, ...a })}
+        onThink={(a) => think({ formId: (data as OpenForm).formId, ...a, deviceId: deviceId() })}
         onStartQuiz={() => startQuiz({ formId: (data as OpenForm).formId, deviceId: deviceId() })}
         onStart={() => void recordView({ formId: data.formId, started: true, source: sourceLabel(), deviceId: deviceId() })}
         upload={upload}

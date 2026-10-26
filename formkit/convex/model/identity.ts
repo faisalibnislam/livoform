@@ -40,6 +40,7 @@ export async function requireUser(ctx: QueryCtx | MutationCtx): Promise<Doc<"use
 /**
  * formkit.app/admin is gated by who you are: staff get the console, a signed-in
  * customer is offered their dashboard, a stranger is sent to the marketing site.
+ * Staff without two-factor on are refused until they turn it on.
  */
 export async function requireStaff(
   ctx: QueryCtx | MutationCtx,
@@ -47,6 +48,11 @@ export async function requireStaff(
 ): Promise<Doc<"users">> {
   const user = await requireUser(ctx);
   if (!user.staffRole) throw new Error("That is staff-only.");
+  // Staff can see every account, so their own needs two-factor on (and,
+  // through requireUser, given in this session) before the console opens.
+  if (!user.twoFactor) {
+    throw new ConvexError({ code: "staff2fa", message: "Turn on two-factor in Settings → Account before using the admin console." });
+  }
   if (permission && user.staffRole !== "owner") {
     const allowed = await staffPermissions(ctx, user);
     if (!allowed.includes(permission)) {

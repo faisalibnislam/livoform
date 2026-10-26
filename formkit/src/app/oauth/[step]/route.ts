@@ -1,3 +1,5 @@
+import { signedIpHeaders } from "@/lib/signedIp";
+
 /**
  * formkit.app/oauth/token, /register and /revoke. The work is done by the
  * Convex deployment's HTTP routes (convex/oauth.ts); this passes requests
@@ -13,7 +15,7 @@ async function pass(request: Request, { params }: { params: Promise<{ step: stri
     method: request.method,
     headers: {
       "Content-Type": request.headers.get("content-type") ?? "application/x-www-form-urlencoded",
-      "x-formkit-ip": (request.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim(),
+      ...(await signedIpHeaders(request)),
     },
     body: request.method === "POST" ? await request.text() : undefined,
     cache: "no-store",

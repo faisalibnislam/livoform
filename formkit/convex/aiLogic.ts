@@ -8,10 +8,12 @@ import { servedForm } from "./model/served";
 import { formFor } from "./model/forms";
 import { hasFeature } from "./model/plans";
 import { canSpend } from "./model/aiMeter";
+import { RULES, allowForm } from "./model/rateLimit";
 import { spaceOfForm } from "./model/spaces";
 import { conditionsOf, VALUELESS } from "./model/logicEval";
 import { CALC_OPS, opsFor } from "./model/logicOps";
 import { generate, ModelError, parseJson, voice } from "./model/gemini";
+import { reportError } from "./model/sentry";
 
 /**
  * AI in a form's logic.
@@ -104,6 +106,14 @@ export const cached = internalQuery({
   },
 });
 
+/** Takes one model call from the form's hourly allowance and the device's; false when either is used up. */
+export const reserve = internalMutation({
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  returns: v.boolean(),
+  handler: async (ctx, { formId, deviceId }) =>
+    allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice),
+});
+
 export const remember = internalMutation({
   args: {
     formId: v.id("forms"),
@@ -159,6 +169,7 @@ export const think = action({
     answers: v.array(v.object({ blockId: v.string(), text: v.string() })),
     checks: v.array(v.string()),
     facts: v.array(v.string()),
+    deviceId: v.optional(v.string()),
   },
   returns: v.object({ judged: v.record(v.string(), v.boolean()), extracted: v.record(v.string(), v.string()) }),
   handler: async (ctx, args): Promise<{ judged: Record<string, boolean>; extracted: Record<string, string> }> => {
@@ -197,6 +208,11 @@ export const think = action({
     }
     const ask = fresh.slice(0, context.left);
     if (!ask.length) return { judged, extracted };
+    // A slot is taken before the model is asked, so a burst of calls cannot
+    // run past the per-form and per-device limits while answers are pending.
+    if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId: args.formId, deviceId: args.deviceId }))) {
+      return { judged, extracted };
+    }
 
     try {
       // Yes/no reads and short facts: the cheaper Flash-Lite does these well.
@@ -253,7 +269,7 @@ export const think = action({
       }
       await ctx.runMutation(internal.aiLogic.remember, { formId: args.formId, rows });
     } catch (e) {
-      if (!(e instanceof ModelError)) console.error("AI logic check failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "AI logic check failed");
     }
     return { judged, extracted };
   },
@@ -640,9 +656,9 @@ export const followUpContext = internalQuery({
  * hour with AI logic, and silent on any failure (the form just carries on).
  */
 export const followUp = action({
-  args: { formId: v.id("forms"), blockId: v.string(), answer: v.string() },
+  args: { formId: v.id("forms"), blockId: v.string(), answer: v.string(), deviceId: v.optional(v.string()) },
   returns: v.union(v.string(), v.null()),
-  handler: async (ctx, { formId, blockId, answer }): Promise<string | null> => {
+  handler: async (ctx, { formId, blockId, answer, deviceId }): Promise<string | null> => {
     const text = answer.trim().slice(0, 2000);
     if (text.length < 2) return null;
     const c: { ownerId: Id<"users">; title: string; question: string; instruction: string } | null = await ctx.runQuery(
@@ -653,6 +669,7 @@ export const followUp = action({
     const key = await sha(`u|${blockId}|${c.instruction}|${text}`);
     const known: Record<string, { yes?: boolean; value?: string }> = await ctx.runQuery(internal.aiLogic.cached, { formId, keys: [key] });
     if (known[key]) return known[key]!.value || null;
+    if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId, deviceId }))) return null;
     try {
       const { text: reply } = await generate({
         tier: "lite",
@@ -678,7 +695,7 @@ export const followUp = action({
       await ctx.runMutation(internal.aiLogic.remember, { formId, rows: [{ key, value: q }] });
       return q || null;
     } catch (e) {
-      if (!(e instanceof ModelError)) console.error("AI follow-up failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "AI follow-up failed");
       return null;
     }
   },

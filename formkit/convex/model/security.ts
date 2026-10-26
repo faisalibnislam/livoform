@@ -32,10 +32,25 @@ export function securityOf(stored: unknown): Security {
   return { ...SECURITY_DEFAULTS, ...((stored ?? {}) as Partial<Security>) };
 }
 
+/**
+ * Form passwords are stored as PBKDF2-SHA256, PBKDF2_ROUNDS rounds, salted:
+ * "pbkdf2$<rounds>$<hex>". Hashes from before this (one round of SHA-256)
+ * no longer open a form; its owner sets the password again.
+ */
+const PBKDF2_ROUNDS = 100_000;
+const PREFIX = "pbkdf2$";
+
+/** A password stored the old, fast way: it opens nothing until the owner sets it again. */
+export function legacyPassword(stored: unknown) {
+  const s = securityOf(stored);
+  return s.password && !!s.passwordHash && !s.passwordHash.startsWith(PREFIX);
+}
+
 /** What the owner's screen may see: never the hash or its salt. */
 export function publicSecurity(stored: unknown) {
   const { passwordHash, passwordSalt, ...rest } = securityOf(stored);
-  return { ...rest, passwordSet: !!passwordHash && !!passwordSalt };
+  const reset = legacyPassword(stored);
+  return { ...rest, passwordSet: !!passwordHash && !!passwordSalt && !reset, passwordReset: reset };
 }
 
 function hex(buf: ArrayBuffer) {
@@ -50,14 +65,28 @@ export function newSalt() {
   return hex(bytes.buffer);
 }
 
-export async function hashPassword(password: string, salt: string) {
-  const data = new TextEncoder().encode(`${salt}:${password}`);
-  return hex(await crypto.subtle.digest("SHA-256", data));
+async function pbkdf2(password: string, salt: string, rounds: number) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: rounds }, key, 256);
+  return hex(bits);
 }
 
+export async function hashPassword(password: string, salt: string) {
+  return `${PREFIX}${PBKDF2_ROUNDS}$${await pbkdf2(password, salt, PBKDF2_ROUNDS)}`;
+}
+
+/** Compares two strings in time that does not depend on where they differ. */
+function same(a: string, b: string) {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+/** Whether the form needs no password, or `attempt` is it. Old-style hashes never match. */
 export async function passwordMatches(stored: unknown, attempt: string | undefined) {
   const s = securityOf(stored);
   if (!s.password || !s.passwordHash || !s.passwordSalt) return true;
-  if (!attempt) return false;
-  return (await hashPassword(attempt, s.passwordSalt)) === s.passwordHash;
+  if (!attempt || legacyPassword(stored)) return false;
+  const [, rounds, want] = s.passwordHash.split("$");
+  return same(await pbkdf2(attempt, s.passwordSalt, Number(rounds)), want ?? "");
 }
