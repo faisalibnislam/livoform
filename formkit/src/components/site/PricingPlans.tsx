@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Building2, Check, ShieldCheck, Sparkles, User } from "lucide-react";
 import { PLANS, type Interval, type PlanId } from "../../../convex/model/plans";
 import { bestSavingPercent, perLine, planPoints, shownPlans } from "@/components/plan/PlanCards";
+import { NoAiBadge } from "@/components/plan/NoAiBadge";
 
 /**
  * The plan cards at the top of /pricing, with the monthly / yearly switch.
@@ -65,7 +66,10 @@ export function PricingPlans({ core = false }: { core?: boolean }) {
                   <Icon size={20} strokeWidth={1.8} aria-hidden />
                 </span>
                 <div>
-                  <h3 className="fk-price-name">{plan.name}</h3>
+                  <h3 className="fk-price-name">
+                    {plan.name}
+                    {id === "core" && <NoAiBadge />}
+                  </h3>
                   <p className="fk-price-for">{FOR[id]}</p>
                 </div>
               </div>

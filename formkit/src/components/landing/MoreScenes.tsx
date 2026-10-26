@@ -7,6 +7,7 @@ import { Glyph } from "@/components/brand/Glyph";
 import { TRUST_POINTS } from "@/content/landing";
 import { PLANS } from "../../../convex/model/plans";
 import { StarField } from "./StarField";
+import { NoAiBadge } from "@/components/plan/NoAiBadge";
 
 /**
  * After the AI band, in ordinary sections that read the same on a phone and a
@@ -108,7 +109,10 @@ function Plans({ core }: { core: boolean }) {
       <div className="fk-plan-teaser" data-count={cards.length}>
         {cards.map((c) => (
           <div key={c.id} className="fk-plan-teaser-card" data-plan={c.id}>
-            <b>{PLANS[c.id].name}</b>
+            <b>
+              {PLANS[c.id].name}
+              {c.id === "core" && <NoAiBadge />}
+            </b>
             <span className="fk-plan-teaser-price">
               {c.price} <em>{c.per}</em>
             </span>

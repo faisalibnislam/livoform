@@ -46,6 +46,7 @@ import { API_RATE } from "@convex/model/apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "@convex/model/mailCaps";
 
 import { AiGlyph, AiIcon } from "@/components/brand/AiIcon";
+import { NoAiBadge } from "@/components/plan/NoAiBadge";
 /** Core is shown once it is on sale; the page is rebuilt every few minutes to notice. */
 export const revalidate = 300;
 
@@ -532,7 +533,10 @@ export default async function PricingPage() {
                       </th>
                       {plans.map((p) => (
                         <th key={p} scope="col" data-plan={p}>
-                          <b>{PLANS[p].name}</b>
+                          <b>
+                            {PLANS[p].name}
+                            {p === "core" && <NoAiBadge />}
+                          </b>
                           <span>{p === "free" ? "$0" : `$${PLANS[p].price.month}${perSeat(p) ? " a seat" : " a month"}`}</span>
                         </th>
                       ))}
