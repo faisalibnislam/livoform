@@ -18,7 +18,7 @@ const ICON: Record<PlanId, typeof User> = { free: User, core: ShieldCheck, pro: 
 
 const FOR: Record<PlanId, string> = {
   free: "For anyone with a question to ask",
-  core: "For your own brand, with no AI at all",
+  core: "For doing it your way, by hand",
   pro: "For freelancers and growing businesses",
   business: "For teams and agencies",
 };

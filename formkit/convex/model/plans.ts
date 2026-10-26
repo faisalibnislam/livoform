@@ -64,7 +64,7 @@ export const PLANS: Record<PlanId, Plan> = {
   },
   core: {
     name: "Core",
-    tagline: "Everything in Pro except AI, for one small price.",
+    tagline: "Every pro tool for your forms, run entirely by you.",
     price: { month: 2, year: 20 },
     ai: { builds: 0, edits: 0, responses: 0, reports: 0 },
     uploadMb: 150,

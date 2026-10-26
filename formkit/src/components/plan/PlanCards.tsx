@@ -26,9 +26,9 @@ const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
     ],
   },
   core: {
-    lead: "Everything in Free, and",
+    // Free's whole form builder (but not its AI), and what Core adds.
+    lead: "The whole form builder, and",
     points: [
-      "No AI at all: nothing you collect is sent to an AI model",
       "Your own domain, like forms.acme.com",
       "No “Powered by Formkit”, emails from your domain",
       "Custom fonts and CSS",
@@ -39,6 +39,7 @@ const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
       "Take payments with your own Stripe",
       "Excel export, where people come from, their devices",
       `Unlimited guests, ${PLANS.core.uploadMb} MB uploads`,
+      "AI-free: Formkit AI is off, so nothing you collect is sent to an AI model",
     ],
   },
   pro: {
