@@ -82,6 +82,7 @@ import type * as model_langs from "../model/langs.js";
 import type * as model_logicCopy from "../model/logicCopy.js";
 import type * as model_logicEval from "../model/logicEval.js";
 import type * as model_logicOps from "../model/logicOps.js";
+import type * as model_mailCaps from "../model/mailCaps.js";
 import type * as model_money from "../model/money.js";
 import type * as model_moreTemplates from "../model/moreTemplates.js";
 import type * as model_oauthProfile from "../model/oauthProfile.js";
@@ -220,6 +221,7 @@ declare const fullApi: ApiFromModules<{
   "model/logicCopy": typeof model_logicCopy;
   "model/logicEval": typeof model_logicEval;
   "model/logicOps": typeof model_logicOps;
+  "model/mailCaps": typeof model_mailCaps;
   "model/money": typeof model_money;
   "model/moreTemplates": typeof model_moreTemplates;
   "model/oauthProfile": typeof model_oauthProfile;

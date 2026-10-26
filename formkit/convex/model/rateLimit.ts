@@ -29,6 +29,8 @@ export const RULES = {
   /** Spam-check puzzles handed out (publicForm.puzzle). */
   puzzlesPerForm: { max: 600, windowMs: MINUTE },
   puzzlesPerDevice: { max: 30, windowMs: HOUR },
+  /** "Save and finish later" links emailed, per form. */
+  resumeMailsPerForm: { max: 100, windowMs: HOUR },
   /** New responses, complete or partial. */
   responsesPerForm: { max: 300, windowMs: MINUTE },
   responsesPerDevice: { max: 20, windowMs: HOUR },

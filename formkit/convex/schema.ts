@@ -731,6 +731,8 @@ export default defineSchema({
     ),
     /** When the person last asked for their link back to finish later (once every two minutes). */
     resumeEmailedAt: v.optional(v.number()),
+    /** The address given to "save and finish later": resume links and reminders only. */
+    resumeEmail: v.optional(v.string()),
     /** When the one reminder to finish went out (forms.remind). */
     remindedAt: v.optional(v.number()),
     /** Who on the team is looking after it. */

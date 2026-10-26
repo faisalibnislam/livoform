@@ -5,7 +5,7 @@ import { owed, takesPayment } from "./payments";
 import { ConvexError, v } from "convex/values";
 import { answerArg, submitArgs, type SubmitArgs } from "./model/submitArgs";
 import { action, internalAction, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
-import { send } from "./notifications";
+import { sendToRespondent } from "./notifications";
 import { renderResumeLink } from "./emails/response";
 import { validateAnswers } from "./model/validate";
 import { servedForm } from "./model/served";
@@ -25,7 +25,7 @@ import { computeAll } from "./model/calc";
 import { accessOf } from "./model/access";
 import { searchTextOf } from "./model/responseSearch";
 import { countChange } from "./model/responseCounts";
-import { RULES, allowForm } from "./model/rateLimit";
+import { RULES, allow, allowForm } from "./model/rateLimit";
 import { contactKeyOf, notePerson } from "./model/contacts";
 import { formUrl, liveDomainOf } from "./model/handles";
 
@@ -597,8 +597,9 @@ export async function store(
     totalCount: blocks.filter((b) => b.type !== "hidden").length,
     answers,
     respondentName: named?.value,
-    // An address given to "save and finish later" stays when no email question was answered.
+    // Only the form's own email question gives the address confirmations go to.
     respondentEmail: mailed?.value?.trim().toLowerCase() || existing?.respondentEmail,
+    resumeEmail: existing?.resumeEmail,
     respondentPhone: phoned?.value?.trim(),
     respondentCompany: firm?.value?.trim(),
     device: args.device,
@@ -1118,7 +1119,12 @@ export const emailResumeLink = mutation({
     if (r.resumeEmailedAt && Date.now() - r.resumeEmailedAt < 2 * 60_000) {
       throw new ConvexError("We have just sent it. Give it a minute, then check your spam folder.");
     }
-    await ctx.db.patch(r._id, { resumeEmailedAt: Date.now(), ...(r.respondentEmail ? {} : { respondentEmail: to }) });
+    if (!(await allow(ctx, `resumeMail:${formId}`, RULES.resumeMailsPerForm))) {
+      throw new ConvexError("This form is sending a lot of links right now. Try again later.");
+    }
+    // Kept apart from respondentEmail: confirmations go only to an answer of
+    // the form's own email question, never to an address given here.
+    await ctx.db.patch(r._id, { resumeEmailedAt: Date.now(), resumeEmail: to });
     await ctx.scheduler.runAfter(0, internal.publicForm.mailResumeLink, { responseId: r._id, to });
     return null;
   },
@@ -1153,10 +1159,11 @@ export const remindPartials = internalMutation({
       let here = 0;
       for (const r of rows) {
         if (here >= 50) break;
-        if (!r.partial || r.remindedAt || !r.resumeToken || !r.respondentEmail) continue;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.respondentEmail)) continue;
+        const to = r.resumeEmail ?? r.respondentEmail;
+        if (!r.partial || r.remindedAt || !r.resumeToken || !to) continue;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) continue;
         await ctx.db.patch(r._id, { remindedAt: now });
-        await ctx.scheduler.runAfter(0, internal.publicForm.mailResumeLink, { responseId: r._id, to: r.respondentEmail, reminder: true });
+        await ctx.scheduler.runAfter(0, internal.publicForm.mailResumeLink, { responseId: r._id, to, reminder: true });
         here++;
       }
       sent += here;
@@ -1171,7 +1178,7 @@ export const resumeMail = internalQuery({
     const r = await ctx.db.get(responseId);
     const form = r && (await ctx.db.get(r.formId));
     if (!r?.resumeToken || !form) return null;
-    return { title: form.title, token: r.resumeToken, brand: await brandOf(ctx, form) };
+    return { title: form.title, token: r.resumeToken, brand: await brandOf(ctx, form), ownerId: form.ownerId, formId: form._id };
   },
 });
 
@@ -1179,16 +1186,30 @@ export const mailResumeLink = internalAction({
   args: { responseId: v.id("responses"), to: v.string(), reminder: v.optional(v.boolean()) },
   returns: v.null(),
   handler: async (ctx, { responseId, to, reminder }) => {
-    const m: { title: string; token: string; brand: { name: string; logoUrl: string | null; color: string | null; badge: boolean } } | null =
-      await ctx.runQuery(internal.publicForm.resumeMail, { responseId });
+    const m: {
+      title: string;
+      token: string;
+      brand: { name: string; logoUrl: string | null; color: string | null; badge: boolean };
+      ownerId: Id<"users">;
+      formId: Id<"forms">;
+    } | null = await ctx.runQuery(internal.publicForm.resumeMail, { responseId });
     if (!m) return null;
     const site = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
     const link = `${site}/r/${m.token}`;
-    await send({
+    const subject = reminder ? `You started ${m.title}` : `Finish ${m.title} when you are ready`;
+    const result = await sendToRespondent(ctx, m.ownerId, {
       to: [to],
-      subject: reminder ? `You started ${m.title}` : `Finish ${m.title} when you are ready`,
+      subject,
       html: renderResumeLink({ title: m.title, link, brand: m.brand, reminder }),
       text: `Everything you answered so far on ${m.title} is saved. Carry on here: ${link}\n\nAnyone with this link can see and change your answers, so keep it to yourself.`,
+    });
+    await ctx.runMutation(internal.notifications.record, {
+      userId: m.ownerId,
+      formId: m.formId,
+      kind: reminder ? "reminder" : "resume link",
+      to,
+      subject,
+      ...result,
     });
     return null;
   },

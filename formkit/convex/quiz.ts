@@ -7,7 +7,7 @@ import { brandOf, formFor } from "./model/forms";
 import { hasFeature, requireFeature } from "./model/plans";
 import { marked, totals } from "./model/quiz";
 import { senderFor } from "./emailDomains";
-import { notifyDefaults, send } from "./notifications";
+import { notifyDefaults, sendToRespondent } from "./notifications";
 import { button, facts, paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 
 /**
@@ -298,7 +298,7 @@ export const emailResult = internalAction({
       reason: `Sent by ${job.brand.name} because you took ${job.title}.`,
     });
     const text = `Your results for ${job.title}: ${job.score} out of ${job.max} (${job.percent}%)${verdict}.\n\nSee them here: ${link}`;
-    const sent = await send({ to: [job.to], subject, html, text, from: job.from, replyTo: job.replyTo });
+    const sent = await sendToRespondent(ctx, job.ownerId, { to: [job.to], subject, html, text, from: job.from, replyTo: job.replyTo });
     if (sent.state === "sent") await ctx.runMutation(internal.quiz.markEmailed, { responseId });
     await ctx.runMutation(internal.notifications.record, {
       userId: job.ownerId,
