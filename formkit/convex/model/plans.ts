@@ -111,7 +111,7 @@ export const FEATURES = {
   // Pro - people
   collaborators: { plan: "pro", label: "Unlimited guests on every form", group: "Teams" },
   // Pro - connections
-  "connect.webhooks": { plan: "pro", label: "Webhooks, to Zapier or your own code", group: "Connections" },
+  "connect.webhooks": { plan: "pro", label: "Webhooks, to your tools or your own code", group: "Connections" },
   "connect.slack": { plan: "pro", label: "Slack, Discord and Microsoft Teams", group: "Connections" },
   "connect.sheets": { plan: "pro", label: "Google Sheets", group: "Connections" },
   "connect.apps": { plan: "pro", label: "Notion, Airtable and HubSpot", group: "Connections" },

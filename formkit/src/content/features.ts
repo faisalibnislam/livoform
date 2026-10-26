@@ -304,7 +304,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     seo: "Connect forms to Sheets, Slack and your CRM",
     meta: "Connect Formkit to Google Sheets, Notion, Airtable, HubSpot, Slack, Discord, Teams and signed webhooks, so every response lands in your tools as it arrives. On Pro.",
     kicker: "Connections",
-    lead: "Post new responses to Slack, Discord or Teams, keep a Google Sheet, Notion database or Airtable table up to date, add contacts to HubSpot, or send them anywhere through a signed webhook (to Zapier or your own code), the moment they arrive.",
+    lead: "Post new responses to Slack, Discord or Teams, keep a Google Sheet, Notion database or Airtable table up to date, add contacts to HubSpot, or send them anywhere through a signed webhook (to an automation tool or your own code), the moment they arrive.",
     icon: "webhook",
     plan: "Pro",
     sections: [
@@ -312,7 +312,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       { title: "Google Sheets", body: "Connect your Google account and Formkit makes a spreadsheet in your Drive with a row for each response, kept up to date. Or use a private link your sheet reads from, with nothing to authorise." },
       { title: "Notion, Airtable and HubSpot", body: "Formkit makes a Notion database or an Airtable table with a column for each question and adds a row for each response. HubSpot gets each respondent as a contact." },
       {
-        title: "Webhooks, to Zapier or your code",
+        title: "Webhooks, to your tools or your code",
         body: "Every response as JSON, signed so you know it came from Formkit, retried if your end is down, with recent deliveries listed so you can see what happened.",
       },
       {
@@ -551,7 +551,7 @@ export const USE_CASES: Story[] = [
     related: ["logic", "ai-replies", "insights"],
     faqs: [
       { q: "Can it book a call?", a: "Send qualified leads to your booking page with a redirect, and quote their answers in the link." },
-      { q: "Does it work with my CRM?", a: "HubSpot connects directly on Pro. Any other CRM works through a signed webhook, which Zapier can pick up." },
+      { q: "Does it work with my CRM?", a: "HubSpot connects directly on Pro. Any other CRM works through a signed webhook, which automation tools can pick up." },
     ],
     updated: "2026-09-30",
   },

@@ -25,7 +25,7 @@ import { statusesOfForm } from "./model/statuses";
 import { EVENTS, publicHttps } from "./connections";
 
 /**
- * The API, version 2: what scripts, Zapier and AI assistants (through the
+ * The API, version 2: what scripts, automation tools and AI assistants (through the
  * MCP server at /api/mcp) use. Every plan; summaries and AI insights on Pro.
  *
  *   GET   /api/v2/forms                       forms:read
@@ -380,7 +380,7 @@ export const write = internalMutation({
     if (route === "hook-add") {
       const form = await ownForm(ctx, ownerId, String(body.formId ?? ""));
       if (!form) return err(404, "No form with that `formId` on this account.");
-      if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to Zapier or a webhook is part of Pro.");
+      if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to a webhook is part of Pro.");
       const url = publicHttps(String(body.url ?? ""));
       if (!url) return err(422, "`url` must be a public https address.");
       const event = String(body.event ?? "response.created");
@@ -394,7 +394,7 @@ export const write = internalMutation({
         formId: form._id,
         ownerId,
         kind: "webhook",
-        label: str(body.label, 60) || "Zapier",
+        label: str(body.label, 60) || "API webhook",
         url,
         secret: `fks_${crypto.randomUUID().replace(/-/g, "")}`,
         events: [event],

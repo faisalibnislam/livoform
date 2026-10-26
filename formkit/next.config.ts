@@ -89,8 +89,14 @@ const headers: NextConfig["headers"] = async () => [
   ...PRIVATE_PAGES.map((source) => ({ source, headers: NO_FRAMING })),
 ];
 
+/** Pages that were removed, sent on to the nearest page still there. */
+const redirects: NextConfig["redirects"] = async () => [
+  // Formkit's Zapier app was withdrawn; webhooks still send responses anywhere.
+  { source: "/integrations/zapier", destination: "/integrations/webhooks", permanent: true },
+];
+
 const nextConfig: NextConfig = preview
-  ? { turbopack: { resolveAlias: previewAliases }, headers }
-  : { headers };
+  ? { turbopack: { resolveAlias: previewAliases }, headers, redirects }
+  : { headers, redirects };
 
 export default nextConfig;

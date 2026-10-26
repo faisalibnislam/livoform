@@ -85,7 +85,7 @@ const GROUPS: { label: string; items: SectionItem[] }[] = [
   {
     label: "Connect",
     items: [
-      { value: "connections", label: "Connections", hint: "Sheets, Slack, Zapier, webhooks", icon: <Plug {...ICON} /> },
+      { value: "connections", label: "Connections", hint: "Sheets, Slack, apps, webhooks", icon: <Plug {...ICON} /> },
       { value: "payments", label: "Payments", hint: "Take payment with Stripe", icon: <CreditCard {...ICON} /> },
     ],
   },

@@ -1423,8 +1423,8 @@ export const QUERIES: Record<string, unknown> = {
     {
       _id: "c1",
       kind: "webhook",
-      label: "Zapier - add to HubSpot",
-      url: "https://hooks.zapier.com/hooks/catch/1234567/abcdef/",
+      label: "Add to CRM",
+      url: "https://hooks.example.com/formkit/abcdef",
       feed: null,
       enabled: true,
       events: ["response.created"],
@@ -1581,7 +1581,7 @@ export const QUERIES: Record<string, unknown> = {
   "admin:tickets": [],
   "helpSignals:summary": {
     missed: [
-      { term: "zapier filter", count: 6, lastAt: Date.now() - 3600e3 },
+      { term: "webhook filter", count: 6, lastAt: Date.now() - 3600e3 },
       { term: "signature", count: 4, lastAt: Date.now() - 7200e3 },
       { term: "white label", count: 2, lastAt: Date.now() - 86400e3 },
     ],
