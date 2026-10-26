@@ -58,7 +58,6 @@ export function TeamPicker({ teams }: { teams: Team[] }) {
               </li>
             ))}
           </ul>
-          <span className="fk-team-plan">{t.plan}</span>
           <Link href={`/use-cases/${t.slug}`} className="fk-pill fk-pill-dark fk-pill-lg">
             See the full story <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
           </Link>

@@ -48,7 +48,6 @@ export function BrandScene({ compact }: SceneProps) {
         <div className="fk-br-url" data-own={domain || undefined}>
           <Lock size={12} strokeWidth={2.2} aria-hidden />
           <span key={url}>{url}</span>
-          {domain && <em>Pro</em>}
         </div>
 
         <div

@@ -36,7 +36,7 @@ export function DomainScene({ compact }: SceneProps) {
 
   return (
     <div ref={ref} className="fk-cd" data-compact={compact || undefined}>
-      <SceneFrame title="Settings · Custom domains" label="Connecting forms.acme.com to Formkit with one DNS record" right={<span className="fk-cd-pro">Pro</span>}>
+      <SceneFrame title="Settings · Custom domains" label="Connecting forms.acme.com to Formkit with one DNS record">
         <div className="fk-cd-body">
           <div className="fk-cd-pane">
             <span className="fk-cd-input" data-live={shown === 0 || undefined}>

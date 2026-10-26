@@ -32,7 +32,6 @@ export function SceneCard({
         </span>
         <b>{story.title}</b>
         <span className="fk-scard-foot">
-          <span className="fk-scard-plan">{story.plan}</span>
           <span className="fk-scard-go">
             Explore <ArrowRight size={14} strokeWidth={2} aria-hidden />
           </span>

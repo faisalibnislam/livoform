@@ -53,7 +53,6 @@ export function FeatureShowcase({ items, base = "features" }: { items: ShowcaseI
       </div>
       <div id="show-panel" role="tabpanel" aria-labelledby={`show-tab-${item.slug}`} className="fk-show-panel" key={item.slug}>
         <div className="fk-show-copy">
-          <span className="fk-show-plan">{item.plan}</span>
           <h2>{item.title}</h2>
           <p>{item.lead}</p>
           <Link href={`/${base}/${item.slug}`} className="fk-pill fk-pill-dark fk-pill-lg">
