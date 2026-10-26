@@ -1,4 +1,4 @@
-const { API, flatten } = require("../lib");
+const { API, BASE_FIELDS, flatten, questionFields, listResponses } = require("../lib");
 
 /**
  * New response: Formkit sends each one to Zapier the moment it is sent
@@ -10,7 +10,9 @@ module.exports = {
   display: { label: "New Response", description: "Triggers when someone sends a response to one of your forms." },
   operation: {
     type: "hook",
-    inputFields: [{ key: "form", label: "Form", required: true, dynamic: "forms.id.title" }],
+    inputFields: [
+      { key: "form", label: "Form", required: true, dynamic: "forms.id.title", helpText: "The form whose new responses start this Zap." },
+    ],
     performSubscribe: async (z, bundle) => {
       const res = await z.request({
         url: `${API}/hooks`,
@@ -25,10 +27,7 @@ module.exports = {
     },
     perform: async (z, bundle) => [flatten(bundle.cleanedRequest)],
     // Real responses, newest first, so a Zap can be tested before anything new arrives.
-    performList: async (z, bundle) => {
-      const res = await z.request({ url: `${API}/forms/${bundle.inputData.form}/responses`, params: { limit: 3, complete: "true" } });
-      return res.json.data.map(flatten);
-    },
+    performList: (z, bundle) => listResponses(z, bundle, "responses", { limit: 3, complete: "true" }),
     sample: {
       id: "j57c0000",
       form_id: "k17a0000",
@@ -36,7 +35,7 @@ module.exports = {
       submitted_at: "2026-10-14T09:30:00.000Z",
       name: "Sam Taylor",
       email: "sam@example.com",
-      budget: "5000",
     },
+    outputFields: [...BASE_FIELDS, questionFields],
   },
 };
