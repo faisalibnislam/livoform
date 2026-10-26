@@ -835,8 +835,10 @@ export const puzzle = mutation({
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     const challenge = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    const id = await ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: challenge, bits: PUZZLE_BITS });
-    return { id, challenge, bits: PUZZLE_BITS };
+    // Tests make it easier (FORMKIT_PUZZLE_BITS), so solving one stays quick on a slow machine.
+    const bits = Math.min(PUZZLE_BITS, Number(process.env.FORMKIT_PUZZLE_BITS) || PUZZLE_BITS);
+    const id = await ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: challenge, bits });
+    return { id, challenge, bits };
   },
 });
 

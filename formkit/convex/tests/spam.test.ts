@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
 import { backend, form, person, type Backend } from "./fixtures.helpers";
 import type { Id } from "../_generated/dataModel";
@@ -11,6 +11,7 @@ async function solvedPass(t: Backend, formId: Id<"forms">) {
   return p.id;
 }
 
+beforeEach(() => vi.stubEnv("FORMKIT_PUZZLE_BITS", "8"));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -32,6 +33,12 @@ async function setup(security: Record<string, unknown> = {}) {
 }
 
 describe("spam check", () => {
+  test("a real puzzle is sixteen bits; tests solve easier ones", async () => {
+    vi.unstubAllEnvs();
+    const { t, formId } = await setup();
+    expect((await t.mutation(api.publicForm.puzzle, { formId })).bits).toBe(16);
+  });
+
   test("a submission with no pass is turned away, whatever it claims", async () => {
     const { send } = await setup();
     await expect(send()).rejects.toThrow(/did not send/);

@@ -12,7 +12,7 @@ test("only paths on this site come back", () => {
     "/\\evil.com",
     "/\\/evil.com",
     "/\t/evil.com",
-    "/%0a/evil.com".replace("%0a", "\n"),
+    "/\n/evil.com",
     "javascript:alert(1)",
     "evil.com",
     "/" + "a".repeat(2001),
