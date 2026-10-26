@@ -357,7 +357,7 @@ export const disableTwoFactor = mutation({
     const user = await requireUser(ctx);
     if (!user.twoFactor) return { ok: true };
     const checked = await guardedSecondFactor(ctx, user, code);
-    if (!checked.ok) return checked;
+    if (!checked.ok) return { ok: false, message: checked.message };
     await ctx.db.patch(user._id, { twoFactor: undefined });
     await securityNotice(ctx, user._id, "Two-factor is off", "Signing in now asks only for your password.");
     return { ok: true };
@@ -411,7 +411,7 @@ export const verifySession = mutation({
       info = (await ctx.db.get(id))!;
     }
     const checked = await guardedSecondFactor(ctx, user, code);
-    if (!checked.ok) return checked;
+    if (!checked.ok) return { ok: false, message: checked.message };
     await ctx.db.patch(info._id, { twoFactorAt: now, failures: 0, lockedUntil: undefined });
     return { ok: true };
   },
