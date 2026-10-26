@@ -219,7 +219,9 @@ export function AdminConsole() {
   const router = useRouter();
   const { signOut } = useAuthActions();
   const me = useQuery(api.admin.who, {});
-  const stats = useQuery(api.admin.overview, {});
+  // Asked only once the console can open: for anyone else the server refuses
+  // it, which would show an error instead of "Not found" or the two-factor step.
+  const stats = useQuery(api.admin.overview, me?.staff?.twoFactor ? {} : "skip");
   const noteSession = useMutation(api.admin.noteSession);
   const search = useSearchParams();
   // The section lives in the address, so a link can land on one - the support
