@@ -182,12 +182,12 @@
 .fk-aib-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  color: var(--blue-300);
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
 }
@@ -262,6 +262,23 @@
 .fk-aib [data-rise]:not([data-in]) {
   opacity: 0;
   transform: translateY(40px);
+}
+/* "Powered by Formkit AI" above each slide's kicker. */
+.fk-aib-powered {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  font-size: 13px;
+  color: #c9d6e4;
+}
+.fk-aib-powered b {
+  font-weight: 600;
+  color: #ffffff;
 }
 .fk-aib-kicker {
   display: block;

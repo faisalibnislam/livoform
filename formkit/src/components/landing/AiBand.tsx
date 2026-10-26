@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { StarField } from "./StarField";
+import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 import dynamic from "next/dynamic";
 import { NearView } from "@/components/site/NearView";
 
@@ -146,7 +147,7 @@ export function AiBand() {
       <div className="fk-aib-glow fk-aib-glow-3" aria-hidden />
       <header className="fk-aib-head" data-rise>
         <span className="fk-aib-badge">
-          <Sparkles size={14} strokeWidth={2} aria-hidden /> AI in Formkit
+          <FormkitAiMark size={20} /> Formkit AI
         </span>
         <h2 id="ai-title">
           AI that builds the form, <span>runs it, and answers for you.</span>
@@ -181,6 +182,10 @@ export function AiBand() {
                 <div key={r.id} className="fk-aib-slide" aria-hidden={pinned && i !== slide ? true : undefined}>
                   <div id={r.id} className="fk-aib-row" data-flip={i % 2 === 1 || undefined}>
                     <div className="fk-aib-copy">
+                      <span className="fk-aib-powered">
+                        <FormkitAiMark size={18} />
+                        <span>Powered by</span> <b>Formkit AI</b>
+                      </span>
                       <span className="fk-aib-kicker">{r.kicker}</span>
                       <h3>{r.title}</h3>
                       <p>{r.body}</p>
