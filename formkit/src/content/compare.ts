@@ -220,7 +220,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Which one has more integrations for free?",
-        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Formkit, Sheets, Slack, Notion, Airtable, HubSpot and webhooks (which Zapier can catch) are on Pro.",
+        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Formkit, Sheets, Slack, Notion, Airtable, HubSpot and webhooks (which automation tools can catch) are on Pro.",
       },
       {
         q: "How do the paid plans compare?",

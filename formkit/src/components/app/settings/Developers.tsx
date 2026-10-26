@@ -9,7 +9,6 @@ import { SCOPES, SCOPE_TEXT, type Scope } from "../../../../convex/model/apiAuth
 import { Button, Checkbox, Field, Input, Modal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { SITE_URL } from "@/lib/site";
-import { ZAPIER_APP_URL } from "@/lib/zapier";
 import { relativeTime } from "../bits";
 import { Panel, errorText } from "./bits";
 
@@ -52,31 +51,13 @@ function KeysPanel() {
       title="API keys"
       lede={
         <>
-          For your own code, Zapier, and AI tools that take a key (Claude Code, Cursor). Each key does only what you tick.{" "}
+          For your own code, automation tools, and AI tools that take a key (Claude Code, Cursor). Each key does only what you tick.{" "}
           <Link href="/api-docs" className="fk-linkbtn" target="_blank">
             How the API works
           </Link>
         </>
       }
     >
-      <p className="fk-proprow-hint" style={{ margin: "0 0 14px" }}>
-        Making one for Zapier?{" "}
-        <button
-          type="button"
-          className="fk-linkbtn"
-          onClick={() => {
-            setName("Zapier");
-            setScopes(new Set<Scope>(["forms:read", "responses:read"]));
-          }}
-        >
-          Fill it in for Zapier
-        </button>
-        , make it, then{" "}
-        <a href={ZAPIER_APP_URL} target="_blank" rel="noreferrer" className="fk-linkbtn">
-          open Formkit on Zapier
-        </a>{" "}
-        and paste it there.
-      </p>
       <Field label="Name" help="What it is for, so you know which to revoke.">
         <Input value={name} placeholder="Claude Code on my laptop" onChange={(e) => setName(e.target.value)} />
       </Field>

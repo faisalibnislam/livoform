@@ -16,7 +16,7 @@ import { forgetRefs, pushToApp } from "./integrations";
  *
  * - Webhook: every complete response is POSTed as JSON to the owner's URL,
  *   signed with a secret (Formkit-Signature: t=<unix>,v1=<hex HMAC-SHA256 of
- *   "<t>.<body>">). Zapier's "Catch Hook" URLs are webhooks too.
+ *   "<t>.<body>">). Automation tools' webhook triggers take these too.
  *   A failed delivery is tried again after a minute, then after ten.
  * - Slack, Discord and Microsoft Teams: a short message in a channel, each
  *   in the shape that app shows well.

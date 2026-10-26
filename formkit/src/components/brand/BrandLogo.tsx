@@ -12,8 +12,7 @@ export type Brand =
   | "webhook"
   | "notion"
   | "airtable"
-  | "hubspot"
-  | "zapier";
+  | "hubspot";
 
 const MARKS: Record<Brand, React.ReactNode> = {
   sheets: (
@@ -83,11 +82,6 @@ const MARKS: Record<Brand, React.ReactNode> = {
       <circle cx="15" cy="4.6" r="1.7" fill="#FF7A59" stroke="none" />
       <circle cx="6.6" cy="21.2" r="1.5" fill="#FF7A59" stroke="none" />
       <circle cx="4.3" cy="7.4" r="2" fill="#FF7A59" stroke="none" />
-    </g>
-  ),
-  zapier: (
-    <g stroke="#FF4F00" strokeWidth="3.4" strokeLinecap="round">
-      <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
     </g>
   ),
 };

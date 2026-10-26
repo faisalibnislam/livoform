@@ -21,7 +21,7 @@ http.route({ pathPrefix: "/sheets/", method: "GET", handler: sheetFeed });
 // Business: the read-only REST API.
 http.route({ pathPrefix: "/api/v1/", method: "GET", handler: restApi });
 http.route({ pathPrefix: "/api/v1/", method: "OPTIONS", handler: restApi });
-// Every plan: the API scripts, Zapier and AI assistants (through /api/mcp) use.
+// Every plan: the API scripts, automation tools and AI assistants (through /api/mcp) use.
 for (const method of ["GET", "POST", "PATCH", "DELETE", "OPTIONS"] as const) {
   http.route({ pathPrefix: "/api/v2/", method, handler: apiV2 });
 }

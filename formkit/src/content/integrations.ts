@@ -1,5 +1,4 @@
 import type { Story } from "./features";
-import { ZAPIER_APP_URL } from "@/lib/zapier";
 
 /**
  * The integration pages (/integrations/<slug>): one for each app a form's
@@ -312,58 +311,13 @@ export const INTEGRATION_PAGES: Story[] = [
     updated: "2026-10-17",
   },
   {
-    slug: "zapier",
-    name: "Zapier",
-    title: "Start a Zap with every response, each answer its own field.",
-    seo: "Formkit Zapier integration: new responses",
-    meta: "Formkit's Zapier app starts a Zap the moment a response arrives, with each question as its own field, and finds responses by email or name. On Pro.",
-    kicker: "Zapier",
-    lead: "Formkit's own Zapier app sends each new response to a Zap the moment it arrives. Pick a form, and every question on it is a field you can use in the steps that follow, before anyone has replied.",
-    icon: "zap",
-    plan: "Pro",
-    cta: { label: "Open Formkit on Zapier", href: ZAPIER_APP_URL },
-    sections: [
-      {
-        title: "New Response",
-        body: "A trigger that fires as each response is sent, with no polling and no delay. It carries who sent it, when, the form and every answer; a file upload arrives as a link to the file.",
-      },
-      {
-        title: "Every question, a field",
-        body: "Zapier reads the form you pick, so each question shows up by its key or its wording, ready to map into a CRM, a spreadsheet or an email. Test trigger brings in the form's latest responses.",
-      },
-      {
-        title: "Find Response",
-        body: "A search that looks up a response to a form by an email address, a name or any word in it, so a later step can pick up what someone said.",
-      },
-      {
-        title: "Your key, your forms",
-        body: "Zapier connects with an API key you make in Settings → Developers, which needs only Read your forms and Read responses. Revoke it there and the Zaps stop.",
-      },
-    ],
-    steps: [
-      "Make an API key in Settings → Developers, with Read your forms and Read responses",
-      "Open Formkit on Zapier and start a Zap with New Response",
-      "Paste the key, pick the form and test the trigger",
-      "Turn the Zap on; it shows up in the form's Connections as Zapier",
-    ],
-    templates: ["contact-form", "lead-qualification", "order-form"],
-    help: ["webhooks", "api"],
-    related: ["webhooks", "hubspot", "google-sheets"],
-    faqs: [
-      { q: "Do I need a paid Zapier plan?", a: "No. Formkit's app works on Zapier's free plan, within its limits on Zaps and tasks. Webhooks by Zapier, the other route, needs a paid plan." },
-      { q: "Which Formkit plan does it need?", a: "Pro, like every connection that sends responses on. Making the API key works on every plan." },
-      { q: "What happens when I turn the Zap off?", a: "Zapier removes its connection from the form, and nothing more is sent." },
-    ],
-    updated: "2026-10-26",
-  },
-  {
     slug: "webhooks",
     name: "Webhooks",
     title: "Every response as signed JSON, to any address you like.",
     seo: "Form webhooks: signed JSON for every response",
     meta: "Formkit form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On Pro.",
     kicker: "Webhooks",
-    lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any service that accepts a webhook, such as Zapier's Catch Hook, though Zapier also has Formkit's own app.",
+    lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any automation tool that accepts a webhook.",
     icon: "webhook",
     plan: "Pro",
     sections: [
@@ -393,9 +347,9 @@ export const INTEGRATION_PAGES: Story[] = [
     ],
     templates: ["bug-report", "webinar-registration", "order-form"],
     help: ["webhooks", "api", "export-responses"],
-    related: ["zapier", "slack", "chatgpt-claude"],
+    related: ["slack", "chatgpt-claude", "google-sheets"],
     faqs: [
-      { q: "Does it work with Zapier?", a: "Yes. Zapier has Formkit's own app, with each question as a field, or paste the address from Zapier's Catch Hook trigger and responses arrive there as they come in." },
+      { q: "Does it work with automation tools?", a: "Yes. Paste the address from any tool's webhook trigger and responses arrive there as they come in." },
       { q: "What addresses can I use?", a: "Any public https:// address. Local and private network addresses are refused." },
       { q: "How do I check the signature?", a: "Work out the HMAC-SHA256 of the timestamp and the body with your secret and compare it with v1. The API page has code for it." },
       { q: "Are partial responses sent?", a: "No. A webhook hears about responses people sent, and the changes, payments and deletions you choose." },
