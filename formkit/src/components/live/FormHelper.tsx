@@ -5,8 +5,9 @@ import { useAction } from "convex/react";
 import { ArrowUp } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Drawer, IconButton, Textarea } from "@/components/ui";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { IconButton, Textarea } from "@/components/ui";
+import { AskPopover } from "@/components/app/ai/AskPopover";
+import { FormkitAiMark, useAiMood } from "@/components/brand/FormkitAiMark";
 
 type Message = { from: "user" | "fk"; text: string };
 
@@ -22,6 +23,7 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
   const [thread, setThread] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const face = useAiMood();
 
   async function send() {
     const question = text.trim();
@@ -30,11 +32,14 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
     setThread((t) => [...t, { from: "user", text: question }]);
     setText("");
     setBusy(true);
+    face.thinking();
     try {
       const reply = await ask({ formId, question, history, deviceId: deviceId() });
       setThread((t) => [...t, { from: "fk", text: reply }]);
+      face.replied();
     } catch {
       setThread((t) => [...t, { from: "fk", text: "That did not go through. The form itself works as usual." }]);
+      face.failed();
     } finally {
       setBusy(false);
     }
@@ -49,26 +54,33 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
 
   return (
     <>
-      {!open && (
-        <button type="button" className="fk-ask-launch" aria-label="Formkit AI: ask about this form" onClick={() => setOpen(true)}>
-          <span className="fk-ask-launch-mark" aria-hidden>
-            <FormkitAiMark size={36} />
-          </span>
-          <span className="fk-ask-launch-label">
-            <strong>Formkit AI</strong>
-            <span>Ask about this form</span>
-          </span>
-        </button>
-      )}
+      <button
+        type="button"
+        className="fk-ask-launch"
+        aria-label="Formkit AI: ask about this form"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="fk-ask-launch-mark" aria-hidden>
+          <FormkitAiMark size={36} mood={face.mood} lively />
+        </span>
+        <span className="fk-ask-launch-label">
+          <strong>Formkit AI</strong>
+          <span>Ask about this form</span>
+        </span>
+      </button>
       {open && (
-        <Drawer
+        <AskPopover
           title="Formkit AI"
           onClose={() => setOpen(false)}
           footer={
             <div className="fk-ask-composer">
               <Textarea
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  face.typing();
+                }}
                 onKeyDown={onKey}
                 placeholder="What would you like to know?"
                 aria-label="Ask Formkit AI about this form"
@@ -115,7 +127,7 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
               )}
             </div>
           </div>
-        </Drawer>
+        </AskPopover>
       )}
     </>
   );

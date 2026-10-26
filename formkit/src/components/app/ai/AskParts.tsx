@@ -238,7 +238,10 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
           autoFocus={autoFocus}
           aria-label="Formkit AI"
           placeholder={placeholder ?? (ask.formId ? "Ask for a change, or describe a new form" : "Describe the form you need")}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            ask.noteTyping();
+          }}
           onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
