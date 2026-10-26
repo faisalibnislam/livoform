@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { callerIp } from "./model/callerIp";
+import { resolvesPublic } from "./model/publicUrl";
 import { action, httpAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
@@ -124,6 +125,7 @@ async function readDocument(clientId: string) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 5000);
   try {
+    if (!(await resolvesPublic(clientId))) return null;
     const res = await fetch(clientId, { headers: { Accept: "application/json" }, redirect: "error", signal: abort.signal });
     if (!res.ok) return null;
     const raw = await res.text();

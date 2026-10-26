@@ -1,3 +1,4 @@
+import { resolvesPublic } from "./publicUrl";
 /**
  * Web Push with nothing but Web Crypto: the VAPID signature that tells the
  * push service who is sending (RFC 8292), and the encryption that keeps the
@@ -106,6 +107,8 @@ export async function sendPush(
   message: unknown,
   vapid: Vapid,
 ): Promise<PushResult> {
+  // The endpoint comes from the browser: it must be a public push service.
+  if (!(await resolvesPublic(sub.endpoint))) return { ok: false, gone: true, status: 0 };
   const body = await encrypt(enc.encode(JSON.stringify(message)), sub);
   const res = await fetch(sub.endpoint, {
     method: "POST",

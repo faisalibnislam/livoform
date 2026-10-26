@@ -90,6 +90,7 @@ import type * as model_oauthProfile from "../model/oauthProfile.js";
 import type * as model_places from "../model/places.js";
 import type * as model_plans from "../model/plans.js";
 import type * as model_providers from "../model/providers.js";
+import type * as model_publicUrl from "../model/publicUrl.js";
 import type * as model_push from "../model/push.js";
 import type * as model_questionTypes from "../model/questionTypes.js";
 import type * as model_quiz from "../model/quiz.js";
@@ -230,6 +231,7 @@ declare const fullApi: ApiFromModules<{
   "model/places": typeof model_places;
   "model/plans": typeof model_plans;
   "model/providers": typeof model_providers;
+  "model/publicUrl": typeof model_publicUrl;
   "model/push": typeof model_push;
   "model/questionTypes": typeof model_questionTypes;
   "model/quiz": typeof model_quiz;
