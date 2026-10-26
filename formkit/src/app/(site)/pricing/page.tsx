@@ -39,8 +39,7 @@ import { PaymentScene } from "@/components/site/scenes/PaymentScene";
 import { ConnectScene } from "@/components/site/scenes/ConnectScene";
 import { JsonLd, breadcrumb, faqPage, softwareApp } from "@/components/site/JsonLd";
 import { SITE_URL } from "@/lib/site";
-import { fetchQuery } from "convex/nextjs";
-import { api } from "@convex/_generated/api";
+import { coreOnSale } from "@/lib/onSale";
 import { priceNote, shownPlans } from "@/components/plan/PlanCards";
 import { CREDIT_COST, FEATURES, PLANS, perSeat, planIncludes, type Feature, type PlanId } from "@convex/model/plans";
 import { API_RATE } from "@convex/model/apiAuth";
@@ -49,14 +48,6 @@ import { PER_ACCOUNT, PER_RECIPIENT } from "@convex/model/mailCaps";
 import { AiGlyph, AiIcon } from "@/components/brand/AiIcon";
 /** Core is shown once it is on sale; the page is rebuilt every few minutes to notice. */
 export const revalidate = 300;
-
-async function coreOnSale() {
-  try {
-    return (await fetchQuery(api.billing.onSale, {})).core;
-  } catch {
-    return false;
-  }
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const core = await coreOnSale();

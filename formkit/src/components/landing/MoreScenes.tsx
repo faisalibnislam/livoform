@@ -15,7 +15,7 @@ import { StarField } from "./StarField";
  * Each section fades its demo in once, when it scrolls into view; with
  * reduced motion everything is simply there.
  */
-export function MoreScenes() {
+export function MoreScenes({ core = false }: { core?: boolean }) {
   const root = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function MoreScenes() {
 
   return (
     <div ref={root}>
-      <Plans />
+      <Plans core={core} />
     </div>
   );
 }
@@ -56,8 +56,8 @@ function Kicker({ children, tone }: { children: string; tone?: "inverse" }) {
   );
 }
 
-/** The plans in brief, and the reasons to trust Formkit with answers. */
-function Plans() {
+/** The plans in brief, and the reasons to trust Formkit with answers. Core shows once it is on sale. */
+function Plans({ core }: { core: boolean }) {
   const cards = [
     {
       id: "free" as const,
@@ -65,11 +65,23 @@ function Plans() {
       per: "forever",
       points: ["Unlimited forms, responses and members", "Logic, themes, partial responses and drop-off", "AI builds 3 forms a month"],
     },
+    ...(core
+      ? [
+          {
+            id: "core" as const,
+            price: `$${PLANS.core.price.month}`,
+            per: "a month",
+            points: ["Your domain, payments and connections", "Quizzes, calculations and several endings", "No AI at all: nothing goes to an AI model"],
+          },
+        ]
+      : []),
     {
       id: "pro" as const,
       price: `$${PLANS.pro.price.month}`,
-      per: "a seat a month",
-      points: ["AI replies, AI logic and insights", "Your domain, payments and connections", "Quizzes, calculations and several endings"],
+      per: "a month",
+      points: core
+        ? ["Everything in Core, and Formkit AI", "AI replies, AI logic and insights", "AI on your live forms and voice answers"]
+        : ["AI replies, AI logic and insights", "Your domain, payments and connections", "Quizzes, calculations and several endings"],
     },
     {
       id: "business" as const,
@@ -89,10 +101,11 @@ function Plans() {
           Free to start. Simple when you grow.
         </h2>
         <p className="fk-lp-lede" style={{ marginInline: "auto" }}>
-          Plans belong to a company and are paid per seat. Yearly is two months free.
+          Plans belong to a company. {core ? "Core and Pro are" : "Pro is"} one price for the whole team; Business is per seat. Yearly is two
+          months free.
         </p>
       </div>
-      <div className="fk-plan-teaser">
+      <div className="fk-plan-teaser" data-count={cards.length}>
         {cards.map((c) => (
           <div key={c.id} className="fk-plan-teaser-card" data-plan={c.id}>
             <b>{PLANS[c.id].name}</b>

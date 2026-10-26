@@ -39,6 +39,15 @@
   max-width: 1040px;
   margin: clamp(32px, 4vw, 48px) auto 0;
 }
+.fk-plan-teaser[data-count="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1180px;
+}
+@media (max-width: 1100px) {
+  .fk-plan-teaser[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .fk-plan-teaser-card {
   display: flex;
   flex-direction: column;
@@ -128,7 +137,8 @@
 }
 
 @media (max-width: 900px) {
-  .fk-plan-teaser {
+  .fk-plan-teaser,
+  .fk-plan-teaser[data-count="4"] {
     grid-template-columns: minmax(0, 1fr);
   }
   .fk-trust {
