@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { checkImage } from "./model/uploads";
 import { mutation, query } from "./_generated/server";
 import { requireUser } from "./model/identity";
 import { requireFeature } from "./model/plans";
@@ -211,6 +212,7 @@ export const setLogo = mutation({
     if (!company || !canManage(await roleIn(ctx, { ownerId: company.ownerId, brand: company._id }, user._id))) {
       throw new Error("Only the company’s owner and admins can change its logos.");
     }
+    if (storageId) await checkImage(ctx, storageId);
     const previous = kind === "square" ? company.markId : company.logoId;
     await ctx.db.patch(companyId, kind === "square" ? { markId: storageId ?? undefined } : { logoId: storageId ?? undefined });
     if (previous && previous !== storageId) await ctx.storage.delete(previous);

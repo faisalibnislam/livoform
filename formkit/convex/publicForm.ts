@@ -26,6 +26,7 @@ import { accessOf } from "./model/access";
 import { searchTextOf } from "./model/responseSearch";
 import { countChange } from "./model/responseCounts";
 import { RULES, allow, allowForm } from "./model/rateLimit";
+import { checkRespondentFile } from "./model/uploads";
 import { contactKeyOf, notePerson } from "./model/contacts";
 import { formUrl, liveDomainOf } from "./model/handles";
 
@@ -80,11 +81,12 @@ async function partialsOn(ctx: QueryCtx, ownerId: Id<"users">) {
 async function checkUploads(
   ctx: MutationCtx,
   form: Doc<"forms">,
-  answers: { blockId: Id<"blocks">; fileId?: Id<"_storage"> }[],
+  answers: { blockId: Id<"blocks">; fileId?: Id<"_storage">; fileName?: string }[],
 ) {
   const capMb = PLANS[await planOfId(ctx, form)].uploadMb;
   for (const a of answers) {
     if (!a.fileId) continue;
+    await checkRespondentFile(ctx, a.fileId, a.fileName);
     const meta = await ctx.db.system.get(a.fileId);
     if (meta && meta.size > capMb * 1024 * 1024) {
       await ctx.storage.delete(a.fileId);

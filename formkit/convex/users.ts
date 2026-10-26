@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { checkImage } from "./model/uploads";
 import { mutation, query } from "./_generated/server";
 import { aiAllowed, currentUser, requireUser, twoFactorPassed } from "./model/identity";
 import { requireFeature } from "./model/plans";
@@ -323,6 +324,7 @@ export const setAvatar = mutation({
   returns: v.null(),
   handler: async (ctx, { storageId }) => {
     const user = await requireUser(ctx);
+    if (storageId) await checkImage(ctx, storageId);
     const previous = user.avatarId;
     await ctx.db.patch(user._id, {
       avatarId: storageId ?? undefined,

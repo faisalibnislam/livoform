@@ -112,6 +112,7 @@ import type * as model_summary from "../model/summary.js";
 import type * as model_team from "../model/team.js";
 import type * as model_themePresets from "../model/themePresets.js";
 import type * as model_totp from "../model/totp.js";
+import type * as model_uploads from "../model/uploads.js";
 import type * as model_validate from "../model/validate.js";
 import type * as model_video from "../model/video.js";
 import type * as model_voice from "../model/voice.js";
@@ -253,6 +254,7 @@ declare const fullApi: ApiFromModules<{
   "model/team": typeof model_team;
   "model/themePresets": typeof model_themePresets;
   "model/totp": typeof model_totp;
+  "model/uploads": typeof model_uploads;
   "model/validate": typeof model_validate;
   "model/video": typeof model_video;
   "model/voice": typeof model_voice;
