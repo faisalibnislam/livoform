@@ -10,6 +10,7 @@ import { CREDIT_COST, hasFeature, requireFeature } from "./model/plans";
 import { canSpend } from "./model/aiMeter";
 import { currentSpace, spaceOfForm } from "./model/spaces";
 import { generate, ModelError, parseJson, voice } from "./model/gemini";
+import { reportError } from "./model/sentry";
 
 /**
  * Business: AI insights on a form's responses - for forms with AI replies,
@@ -360,7 +361,7 @@ export const classify = internalAction({
       const insight = cleanInsight(parseJson(text) ?? undefined);
       await ctx.runMutation(internal.insights.saveInsight, insight ? { responseId, insight } : { responseId, failed: true });
     } catch (e) {
-      if (!(e instanceof ModelError)) console.error("Reading a response failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "Reading a response failed");
       await ctx.runMutation(internal.insights.saveInsight, { responseId, failed: true });
     }
     return null;

@@ -101,6 +101,7 @@ import type * as model_responseSearch from "../model/responseSearch.js";
 import type * as model_scan from "../model/scan.js";
 import type * as model_sealed from "../model/sealed.js";
 import type * as model_security from "../model/security.js";
+import type * as model_sentry from "../model/sentry.js";
 import type * as model_served from "../model/served.js";
 import type * as model_sheet from "../model/sheet.js";
 import type * as model_spaces from "../model/spaces.js";
@@ -243,6 +244,7 @@ declare const fullApi: ApiFromModules<{
   "model/scan": typeof model_scan;
   "model/sealed": typeof model_sealed;
   "model/security": typeof model_security;
+  "model/sentry": typeof model_sentry;
   "model/served": typeof model_served;
   "model/sheet": typeof model_sheet;
   "model/spaces": typeof model_spaces;

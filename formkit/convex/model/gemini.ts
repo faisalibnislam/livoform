@@ -16,6 +16,7 @@ import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { costOf } from "./aiPrices";
+import { reportError } from "./sentry";
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"];
 const LITE = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
@@ -139,7 +140,7 @@ export async function generate({
       }
       // A bad key or a blocked request: another model will say the same.
       const detail = (await response.text()).slice(0, 160);
-      console.error(`Gemini ${model} refused: ${response.status} ${detail}`);
+      await reportError(new Error(`Gemini ${model} refused: ${response.status} ${detail}`), "Gemini refused", { model, status: String(response.status) });
       throw new ModelError("The model refused that request.", "refused");
     }
 
@@ -220,7 +221,7 @@ async function charge(
       usd: costOf(model, input, output, Date.now()),
     });
   } catch (e) {
-    console.error("AI cost not recorded", e);
+    await reportError(e, "AI cost not recorded");
   }
 }
 

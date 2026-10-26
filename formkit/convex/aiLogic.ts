@@ -13,6 +13,7 @@ import { spaceOfForm } from "./model/spaces";
 import { conditionsOf, VALUELESS } from "./model/logicEval";
 import { CALC_OPS, opsFor } from "./model/logicOps";
 import { generate, ModelError, parseJson, voice } from "./model/gemini";
+import { reportError } from "./model/sentry";
 
 /**
  * AI in a form's logic.
@@ -268,7 +269,7 @@ export const think = action({
       }
       await ctx.runMutation(internal.aiLogic.remember, { formId: args.formId, rows });
     } catch (e) {
-      if (!(e instanceof ModelError)) console.error("AI logic check failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "AI logic check failed");
     }
     return { judged, extracted };
   },
@@ -694,7 +695,7 @@ export const followUp = action({
       await ctx.runMutation(internal.aiLogic.remember, { formId, rows: [{ key, value: q }] });
       return q || null;
     } catch (e) {
-      if (!(e instanceof ModelError)) console.error("AI follow-up failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "AI follow-up failed");
       return null;
     }
   },
