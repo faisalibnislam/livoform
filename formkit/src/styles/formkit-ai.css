@@ -415,3 +415,9 @@
 .fk-sa-draft small {
   color: var(--neutral-500, #6b7684);
 }
+
+/* The chat's intro line sits at the top, where the floating close button is:
+   it stops short of the button (32px wide, 10px from the edge). */
+.fk-ask-drawer > .fk-ask-quiet {
+  padding-right: 34px;
+}
