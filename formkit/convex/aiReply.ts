@@ -12,6 +12,7 @@ import { senderFor } from "./emailDomains";
 import { FROM, notifyDefaults, sendToRespondent } from "./notifications";
 import { paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 import { generate as askModel, ModelError, parseJson, voice, type Meter } from "./model/gemini";
+import { reportError } from "./model/sentry";
 
 /**
  * Pro: a reply written by AI to every person who answers a form.
@@ -404,7 +405,7 @@ export const generate = internalAction({
       }
     } catch (e) {
       const reason = e instanceof ModelError ? e.message : "The AI could not write a reply.";
-      if (!(e instanceof ModelError)) console.error("AI reply failed", e);
+      if (!(e instanceof ModelError)) await reportError(e, "AI reply failed");
       await ctx.runMutation(internal.aiReply.settle, { responseId, ok: false, reason });
       // The confirmation waited for this reply; it goes now instead.
       if (emails) await ctx.runAction(internal.notifications.confirmOnly, { responseId });
