@@ -24,7 +24,8 @@
   margin: 0 var(--fk-gutter) var(--fk-gap);
   border-radius: var(--fk-round);
   box-shadow: var(--fk-ring);
-  overflow: hidden;
+  /* clip, not hidden: it rounds the corners without stopping sticky bars inside. */
+  overflow: clip;
 }
 
 /* Pinned (scroll-driven) sections are the exception: the section stays
