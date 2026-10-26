@@ -38,6 +38,7 @@ import { AskDock } from "./ai/AskDock";
 import { AppScrollbar } from "./AppScrollbar";
 import { UpgradeSheet } from "@/components/plan/UpgradeSheet";
 import { PendingImport } from "./PendingImport";
+import { PendingStart } from "./PendingStart";
 import { SupportBanner, SupportView } from "./SupportView";
 import { useToast } from "@/components/ui/Toast";
 import { useEscape, useTipEscape } from "@/components/ui/useEscape";
@@ -799,6 +800,7 @@ function AppFrame({ children }: { children: ReactNode }) {
       {viewer?.ai.allowed && <AskDock />}
       <UpgradeSheet />
       <PendingImport />
+      {viewer?.ai.allowed && <PendingStart />}
       <AppScrollbar />
     </div>
   );
