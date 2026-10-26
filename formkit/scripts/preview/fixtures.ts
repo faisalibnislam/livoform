@@ -1189,6 +1189,10 @@ export const QUERIES: Record<string, unknown> = {
     },
   },
   "mutation:publicForm:submit": () => ({ responseId: "r-preview", resumeToken: "t-preview", pay: false }),
+  // The spam check's puzzle, made trivial: any answer solves it here.
+  "mutation:publicForm:puzzle": () => ({ id: "hp-preview", challenge: "preview", bits: 0 }),
+  "mutation:publicForm:solvePuzzle": () => true,
+  "mutation:publicForm:unlock": () => ({ token: "unlock-preview" }),
   "mutation:publicForm:startQuiz": () => ({ attemptId: "qa1", startedAt: Date.now(), endsAt: Date.now() + 20 * 60_000 }),
   "quiz:summary": {
     count: 64,
