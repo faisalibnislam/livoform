@@ -1,5 +1,6 @@
 import { Analytics } from "@/components/site/Analytics";
 import { SiteSession } from "@/components/site/SiteSession";
+import { SiteAssistant } from "@/components/site/SiteAssistant";
 import "@/styles/site.css";
 
 /**
@@ -11,6 +12,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <SiteSession>
       {children}
+      <SiteAssistant />
       <Analytics />
     </SiteSession>
   );

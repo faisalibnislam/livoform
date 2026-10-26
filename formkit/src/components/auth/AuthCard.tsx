@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { safeNext } from "@/lib/safeNext";
+import { keepStart } from "@/lib/pendingStart";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, KeyRound, Lock, Mail, RotateCcw, User } from "lucide-react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
@@ -93,11 +94,17 @@ export function AuthCard({ initialView }: { initialView: View }) {
     // a path on this site.
     const next = safeNext(params.get("next"));
     if (next) return next;
+    return "/app";
+  }, [params]);
+
+  // A template or a described form asked for on the way in (a template page,
+  // the landing page's box, Formkit AI on the website) is kept in this browser
+  // through sign-up and onboarding, and started in the app (PendingStart).
+  useEffect(() => {
     const template = params.get("template");
     const question = params.get("q");
-    if (template) return `/app?template=${encodeURIComponent(template)}`;
-    if (question) return `/app?q=${encodeURIComponent(question)}`;
-    return "/app";
+    if (template) keepStart({ template });
+    else if (question?.trim()) keepStart({ prompt: question });
   }, [params]);
 
   const run = useCallback(

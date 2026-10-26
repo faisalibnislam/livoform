@@ -35,7 +35,10 @@ export type AiFeature =
   | "logic.write"
   | "insights"
   | "transcribe"
-  | "search";
+  | "search"
+  /** Formkit AI on the marketing site, for visitors (siteAssistant.ts). */
+  | "site.chat"
+  | "site.draft";
 
 /** Who a call is for and why, so its cost lands on the right account. */
 export type Meter = {

@@ -1,5 +1,6 @@
 /* The marketing pages. Imported by app/(site)/layout.tsx and the 404 page;
    globals.css holds what every page shares. */
+@import "./formkit-ai.css";
 @import "./templates.css";
 @import "./story.css";
 @import "./scenes.css";

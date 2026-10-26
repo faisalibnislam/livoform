@@ -1,0 +1,417 @@
+/* Formkit AI's launcher, chat panel and mark: shared by the app (app-bundle.css)
+   and the marketing site (site.css), so the chat looks the same everywhere. */
+/* ---------- Formkit AI (ai/*.tsx, AskFormkit.tsx) ---------- */
+
+.fk-ask-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+.fk-ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fk-ask-chips button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-0);
+  box-shadow: var(--shadow-card);
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--neutral-800);
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+.fk-ask-chips button:hover:not(:disabled) {
+  box-shadow: var(--shadow-lg);
+}
+.fk-ask-chips button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Thread */
+.fk-ask-thread {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fk-ask-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 92%;
+}
+.fk-ask-msg[data-from="user"] {
+  align-self: flex-end;
+}
+.fk-ask-msg > div {
+  min-width: 0;
+}
+.fk-ask-msg p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--neutral-100);
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fk-ask-msg[data-from="user"] p {
+  border-radius: 18px 18px 6px 18px;
+  background: var(--neutral-900);
+  color: var(--neutral-0);
+}
+.fk-ask-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+.fk-ask-msg[data-from="user"] .fk-ask-note {
+  text-align: right;
+}
+@keyframes fk-ask-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.fk-ask-typing {
+  display: inline-flex !important;
+  gap: 5px;
+}
+.fk-ask-typing > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neutral-600);
+  animation: fk-ask-dot 1.2s infinite;
+}
+.fk-ask-typing > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.fk-ask-typing > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Launcher */
+.fk-ask-launch {
+  position: fixed;
+  right: clamp(16px, 3vw, 28px);
+  bottom: clamp(16px, 3vw, 28px);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-900);
+  box-shadow: 0 18px 40px -18px rgba(33, 40, 46, 0.7);
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--neutral-0);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.fk-ask-launch:hover {
+  background: var(--neutral-800);
+  transform: translateY(-1px);
+}
+.fk-ask-launch-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+/* The chat pops out above the launcher. The page stays as it is under it -
+   no scrim, no blur, just a shadow - and it stops 90px short of the top so
+   the floating section rail stays clear. */
+.fk-ask-pop {
+  position: fixed;
+  right: clamp(16px, 3vw, 28px);
+  bottom: calc(clamp(16px, 3vw, 28px) + 68px);
+  z-index: 290;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 32px));
+  height: min(600px, calc(100dvh - 90px - clamp(16px, 3vw, 28px) - 68px));
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--neutral-0, #ffffff);
+  box-shadow:
+    0 28px 60px -22px rgba(15, 23, 32, 0.45),
+    0 0 0 1px var(--neutral-150, #e3e7ea);
+  color: var(--neutral-900, #21282e);
+  transform-origin: bottom right;
+  animation: fk-ask-pop 0.18s var(--ease-soft, ease-out);
+}
+@keyframes fk-ask-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+/* No title bar: just a close button floating in the corner. */
+.fk-ask-pop-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--neutral-100, #f1f3f5);
+  color: var(--neutral-700, #4b545c);
+  cursor: pointer;
+}
+.fk-ask-pop-close:hover {
+  background: var(--neutral-150, #e3e7ea);
+  color: var(--neutral-900, #21282e);
+}
+.fk-ask-pop-close:focus-visible {
+  outline: 2px solid #2d7fd0;
+  outline-offset: 2px;
+}
+.fk-ask-pop-scroll {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.fk-ask-pop-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+}
+/* Room on the right of the first line for the close button. */
+.fk-ask-pop-body > :first-child > :first-child,
+.fk-ask-pop-body > :first-child:not(:has(> *)) {
+  padding-right: 40px;
+}
+/* Back to the newest message, once the reader has scrolled up. */
+.fk-ask-pop-down {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--neutral-900, #21282e);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 32, 0.55);
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: fk-ask-pop 0.16s var(--ease-soft, ease-out);
+}
+.fk-ask-pop-down:hover {
+  background: var(--neutral-800, #3a4148);
+}
+.fk-ask-pop-down:focus-visible {
+  outline: 2px solid #2d7fd0;
+  outline-offset: 2px;
+}
+.fk-ask-pop-foot {
+  padding: 10px 12px 12px;
+  box-shadow: inset 0 1px 0 var(--neutral-150, #e3e7ea);
+}
+@media (max-width: 640px) {
+  .fk-ask-pop {
+    right: 8px;
+    left: 8px;
+    bottom: 80px;
+    width: auto;
+    height: calc(100dvh - 160px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-ask-pop {
+    animation: none;
+  }
+}
+/* Formkit AI's mark, alive on its launcher (FormkitAiMark). Typing: it looks
+   down at what you write. Thinking: its sparkle eyes spin. Replied: a jelly
+   bounce. Done: a grin and a wink. Error: its eyes drop and it shakes. Idle:
+   a blink, a glance or a twinkle now and then. */
+.fk-mark .fk-mark-whole,
+.fk-mark .fk-mark-face,
+.fk-mark .fk-mark-eye,
+.fk-mark .fk-mark-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.fk-mark[data-idle="blink"] .fk-mark-eye { animation: fkm-blink 0.32s ease 1; }
+.fk-mark[data-idle="glance"] .fk-mark-face { animation: fkm-glance 1.3s ease-in-out 1; }
+.fk-mark[data-idle="twinkle"] .fk-mark-eye-l { animation: fkm-twinkle 0.9s ease 1; }
+.fk-mark[data-mood="typing"] .fk-mark-face { transform: translate(-22px, 16px); }
+.fk-mark[data-mood="typing"] .fk-mark-eye { animation: fkm-blink-slow 2.6s ease-in-out infinite; }
+.fk-mark[data-mood="thinking"] .fk-mark-eye-l { animation: fkm-spin 1.4s linear infinite; }
+.fk-mark[data-mood="thinking"] .fk-mark-eye-r { animation: fkm-spin 1.4s linear infinite reverse; }
+.fk-mark[data-mood="replied"] .fk-mark-whole { animation: fkm-jelly 0.8s ease 1; }
+.fk-mark[data-mood="done"] .fk-mark-mouth { transform: scale(1.25, 1.15); }
+.fk-mark[data-mood="done"] .fk-mark-eye-r { transform: scaleY(0.12); }
+.fk-mark[data-mood="error"] .fk-mark-whole { animation: fkm-shake 0.45s ease 1; }
+.fk-mark[data-mood="error"] .fk-mark-eye { transform: translateY(14px) scaleY(0.6); }
+@keyframes fkm-blink { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.1); } }
+@keyframes fkm-blink-slow { 0%, 86%, 100% { transform: scaleY(1); } 92% { transform: scaleY(0.1); } }
+@keyframes fkm-glance { 0%, 100% { transform: translateX(0); } 25%, 45% { transform: translateX(-26px); } 60%, 80% { transform: translateX(22px); } }
+@keyframes fkm-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 45% { transform: scale(1.45) rotate(45deg); } }
+@keyframes fkm-spin { to { transform: rotate(360deg); } }
+@keyframes fkm-jelly { 0% { transform: scale(1); } 30% { transform: scale(1.18, 0.84); } 50% { transform: scale(0.88, 1.12); } 70% { transform: scale(1.06, 0.95); } 100% { transform: scale(1); } }
+@keyframes fkm-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7%); } 40% { transform: translateX(6%); } 60% { transform: translateX(-4%); } 80% { transform: translateX(2%); } }
+@media (prefers-reduced-motion: reduce) {
+  .fk-mark * { animation: none !important; transition: none !important; }
+}
+.fk-ask-launch-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 10px;
+  line-height: 1.2;
+  text-align: left;
+}
+.fk-ask-launch-label strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.fk-ask-launch-label span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+@media (max-width: 640px) {
+  .fk-ask-launch {
+    right: 16px;
+    bottom: 16px;
+  }
+  .fk-ask-launch .fk-ask-launch-label {
+    display: none;
+  }
+}
+
+/* Formkit AI on the marketing site (SiteAssistant.tsx): its own composer,
+   since the app's form controls aren't loaded there, and its answer buttons. */
+.fk-sa-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.fk-sa-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--neutral-50, #f4f6f8);
+  box-shadow: inset 0 0 0 1px var(--neutral-150, #e3e7ec);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--neutral-900, #1b2230);
+  resize: none;
+}
+.fk-sa-composer textarea:focus {
+  outline: 2px solid var(--blue-500, #3a7bd5);
+  outline-offset: 1px;
+}
+.fk-sa-send {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: var(--neutral-900, #1b2230);
+  color: #fff;
+  cursor: pointer;
+}
+.fk-sa-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fk-sa-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.fk-sa-action,
+.fk-sa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: none;
+  border-radius: 999px;
+  background: var(--neutral-100, #eef1f4);
+  color: var(--neutral-900, #1b2230);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fk-sa-action[data-main] {
+  background: var(--neutral-900, #1b2230);
+  color: #fff;
+}
+.fk-sa-link {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--neutral-200, #d8dde3);
+}
+.fk-sa-action:focus-visible,
+.fk-sa-link:focus-visible {
+  outline: 2px solid var(--blue-500, #3a7bd5);
+  outline-offset: 2px;
+}
+.fk-sa-draft {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--neutral-50, #f4f6f8);
+  box-shadow: inset 0 0 0 1px var(--neutral-150, #e3e7ec);
+  font-size: 13.5px;
+}
+.fk-sa-draft ol {
+  margin: 8px 0 10px;
+  padding-left: 18px;
+}
+.fk-sa-draft li {
+  margin: 3px 0;
+}
+.fk-sa-draft small {
+  color: var(--neutral-500, #6b7684);
+}

@@ -8,6 +8,7 @@ import { registerClient, revoke, token } from "./oauth";
 import { callback as integrationCallback } from "./integrations";
 import { http as agentForms } from "./agents";
 import { webhook as stripeWebhook } from "./payments";
+import { http as siteAssistant } from "./siteAssistant";
 
 const http = httpRouter();
 
@@ -15,6 +16,9 @@ auth.addHttpRoutes(http);
 
 // Polar tells Formkit when a subscription starts, changes or ends.
 http.route({ path: "/polar/webhook", method: "POST", handler: polarWebhook });
+
+// Formkit AI on the marketing site, through formkit.app/api/assistant.
+http.route({ path: "/assistant", method: "POST", handler: siteAssistant });
 
 // Google Sheets pulls a form's responses from its private link.
 http.route({ pathPrefix: "/sheets/", method: "GET", handler: sheetFeed });

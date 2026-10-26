@@ -1113,6 +1113,23 @@ export default defineSchema({
     at: v.number(),
   }).index("by_storage", ["storageId"]),
 
+  /** A visitor's chat with Formkit AI on the marketing site (siteAssistant.ts); kept two days. */
+  siteChats: defineTable({
+    token: v.string(),
+    at: v.number(),
+    /** The caller's address as formkit.app's proxy signed it, and the browser's random id. */
+    ip: v.string(),
+    deviceId: v.string(),
+    /** False until the bot check is passed. */
+    solved: v.boolean(),
+    challenge: v.optional(v.string()),
+    bits: v.optional(v.number()),
+    messages: v.number(),
+    drafts: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_at", ["at"]),
+
   humanPasses: defineTable({
     formId: v.id("forms"),
     at: v.number(),
