@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Check, Copy, CreditCard, KeyRound, Link2, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
+import { Check, Copy, CreditCard, ExternalLink, KeyRound, Link2, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Modal, Select, Switch } from "@/components/ui";
@@ -94,29 +94,57 @@ const EVENT_LABEL: Record<string, string> = {
   "response.deleted": "Deleted",
 };
 
-/** What each kind's add dialog says. */
-const ADDING: Record<Exclude<Kind, "sheets">, { title: string; description: string; placeholder: string; name: string }> = {
+/** What each kind's add dialog says: three steps, the app's own page, and the full guide in the help centre. */
+const ADDING: Record<
+  Exclude<Kind, "sheets">,
+  { title: string; description: string; steps: string[]; open?: { label: string; href: string }; guide: string; placeholder: string; name: string }
+> = {
   webhook: {
     title: "Add a webhook",
-    description: "Paste the address that should receive each response. For Zapier, use a “Catch Hook” trigger; for Make, a “Custom webhook”.",
+    description: "Every new response is sent, as JSON, to an address you paste here.",
+    steps: [
+      "In Zapier, start a Zap with Webhooks by Zapier → Catch Hook. In Make, start a scenario with Webhooks → Custom webhook.",
+      "Copy the address it gives you.",
+      "Paste it below and connect, then choose Send a test so Zapier or Make sees a sample response.",
+    ],
+    guide: "webhooks",
     placeholder: "https://hooks.zapier.com/…",
     name: "Zapier: add to CRM",
   },
   slack: {
     title: "Post to Slack",
-    description: "In Slack, add the Incoming Webhooks app to the channel, then paste the address it gives you.",
+    description: "Each new response posts a short message in the channel you pick.",
+    steps: [
+      "On Slack's apps page, choose Create New App → From scratch, then switch on Incoming Webhooks.",
+      "Choose Add New Webhook to Workspace, pick the channel and choose Allow.",
+      "Copy the Webhook URL (it starts https://hooks.slack.com) and paste it below.",
+    ],
+    open: { label: "Open Slack's apps page", href: "https://api.slack.com/apps" },
+    guide: "slack",
     placeholder: "https://hooks.slack.com/services/…",
     name: "#new-leads",
   },
   discord: {
     title: "Post to Discord",
-    description: "In the channel's settings, open Integrations → Webhooks → New Webhook, then copy its address here.",
+    description: "Each new response posts a message in the channel you pick.",
+    steps: [
+      "In Discord, open the channel's settings (the gear) → Integrations → Webhooks.",
+      "Choose New Webhook, name it Formkit, then Copy Webhook URL.",
+      "Paste it below (it starts https://discord.com/api/webhooks).",
+    ],
+    guide: "discord",
     placeholder: "https://discord.com/api/webhooks/…",
     name: "#signups",
   },
   teams: {
     title: "Post to Microsoft Teams",
-    description: "In the channel, open Workflows and pick “Post to a channel when a webhook request is received”. Paste the address it gives you.",
+    description: "Each new response posts a card in the channel you pick.",
+    steps: [
+      "In Teams, open the channel's ••• menu → Workflows.",
+      "Pick “Post to a channel when a webhook request is received”, check the team and channel, and add it.",
+      "Copy the address it shows at the end and paste it below.",
+    ],
+    guide: "microsoft-teams",
     placeholder: "https://….logic.azure.com/workflows/…",
     name: "Sales channel",
   },
@@ -168,7 +196,41 @@ export function ConnectionsSection({
   const [app, setApp] = useState<{ kind: AppKind; provider: string; label: string; accountId: string; places: { id: string; name: string }[] | null; place: string } | null>(null);
   const appsGate = useGate("connect.apps", features);
 
-  async function startApp(kind: AppKind) {
+  /**
+   * Signing in to an app happens in a new tab, so this page and anything on
+   * it stay as they are. The tab lands on a page that says it worked and
+   * closes itself; this page sees the new account arrive and carries on.
+   */
+  const [waiting, setWaiting] = useState<{ kind: AppKind; provider: string; known: string[] } | null>(null);
+  async function signIn(kind: AppKind, provider: string) {
+    // Opened before anything is awaited, so the browser counts it as the click's own tab.
+    const tab = window.open("", "_blank");
+    try {
+      const to = await begin({ provider, returnTo: "/app/connected" });
+      setWaiting({ kind, provider, known: (apps?.accounts ?? []).filter((a) => a.provider === provider).map((a) => a.id) });
+      if (tab) {
+        tab.location.href = to;
+        toast(`Finish signing in on the new tab`, { detail: "This page carries on by itself once you have." });
+      } else window.location.assign(to);
+    } catch (e) {
+      tab?.close();
+      toast(errorText(e, "That could not start."));
+    }
+  }
+  const arrived = waiting ? apps?.accounts.find((a) => a.provider === waiting.provider && !waiting.known.includes(a.id)) : undefined;
+  useEffect(() => {
+    if (!waiting || !arrived) return;
+    // After this render, so the setup dialog opens from a settled page.
+    const t = window.setTimeout(() => {
+      setWaiting(null);
+      void startApp(waiting.kind, arrived.id);
+    }, 0);
+    return () => window.clearTimeout(t);
+    // startApp reads the newest accounts itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrived?.id, waiting]);
+
+  async function startApp(kind: AppKind, accountId?: string) {
     const p = apps?.providers.find((x) => x.kind === kind);
     if (!p) return;
     const gate = kind === "gsheets" ? sheets : appsGate;
@@ -176,13 +238,9 @@ export function ConnectionsSection({
       openUpgrade({ feature: kind === "gsheets" ? "connect.sheets" : "connect.apps" });
       return;
     }
-    const account = apps!.accounts.find((a) => a.provider === p.id);
+    const account = apps!.accounts.find((a) => (accountId ? a.id === accountId : a.provider === p.id));
     if (!account) {
-      try {
-        window.location.assign(await begin({ provider: p.id, returnTo: `${window.location.pathname}${window.location.search}` }));
-      } catch (e) {
-        toast(errorText(e, "That could not start."));
-      }
+      await signIn(kind, p.id);
       return;
     }
     setApp({ kind, provider: p.id, label: p.label, accountId: account.id, places: null, place: "" });
@@ -225,6 +283,9 @@ export function ConnectionsSection({
   }
 
   const hasSheet = rows?.some((r) => r.kind === "sheets");
+  // What this form already sends to the app being set up, so the dialog leads with it.
+  const already = app ? ((rows ?? []).find((c) => c.kind === app.kind && c.place)?.place ?? null) : null;
+  const thing = app?.kind === "gsheets" ? "spreadsheet" : app?.kind === "notion" ? "database" : app?.kind === "airtable" ? "table" : "account";
 
   return (
     <section className="fk-panel">
@@ -460,6 +521,7 @@ export function ConnectionsSection({
         <Modal
           title={ADDING[adding as Exclude<Kind, "sheets">].title}
           description={ADDING[adding as Exclude<Kind, "sheets">].description}
+          icon={<BrandLogo brand={adding as Brand} size={26} />}
           onClose={() => setAdding(null)}
           width={520}
           footer={
@@ -474,6 +536,23 @@ export function ConnectionsSection({
           }
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <ol className="fk-connect-steps">
+              {ADDING[adding as Exclude<Kind, "sheets">].steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p className="fk-connect-links">
+              {ADDING[adding as Exclude<Kind, "sheets">].open && (
+                <a href={ADDING[adding as Exclude<Kind, "sheets">].open!.href} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                  {ADDING[adding as Exclude<Kind, "sheets">].open!.label}
+                  <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
+                </a>
+              )}
+              <a href={`/help/${ADDING[adding as Exclude<Kind, "sheets">].guide}`} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                Full step-by-step guide
+                <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
+              </a>
+            </p>
             <Field label="Address">
               <Input
                 value={url}
@@ -498,6 +577,7 @@ export function ConnectionsSection({
         <Modal
           title={`Send responses to ${app.label}`}
           description={APP_HINT[app.kind]}
+          icon={<BrandLogo brand={APP_BRAND[app.kind]} size={26} />}
           onClose={() => setApp(null)}
           width={520}
           footer={
@@ -505,7 +585,13 @@ export function ConnectionsSection({
               <Button variant="secondary" onClick={() => setApp(null)}>
                 Cancel
               </Button>
+              {already?.url && (
+                <a href={already.url} target="_blank" rel="noreferrer" className="ui-btn" data-variant="primary" data-size="md">
+                  <ExternalLink size={16} strokeWidth={1.8} aria-hidden /> Open the {thing}
+                </a>
+              )}
               <Button
+                variant={already ? "secondary" : "primary"}
                 disabled={busy === "app" || ((app.kind === "notion" || app.kind === "airtable") && !app.place)}
                 onClick={async () => {
                   setBusy("app");
@@ -520,18 +606,50 @@ export function ConnectionsSection({
                   }
                 }}
               >
-                {busy === "app" ? "Setting it up…" : app.kind === "gsheets" ? "Make the spreadsheet" : app.kind === "hubspot" ? "Connect" : "Make it"}
+                {busy === "app"
+                  ? "Setting it up…"
+                  : already && app.kind !== "hubspot"
+                    ? "Make a new one"
+                    : app.kind === "gsheets"
+                      ? "Make the spreadsheet"
+                      : app.kind === "hubspot"
+                        ? "Connect"
+                        : "Make it"}
               </Button>
             </>
           }
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {already && (
+              <div className="fk-domainrow">
+                <p style={{ margin: 0, fontSize: 14 }}>
+                  This form already sends responses to{" "}
+                  {already.url ? (
+                    <a href={already.url} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                      {already.name}
+                    </a>
+                  ) : (
+                    <strong>{already.name}</strong>
+                  )}
+                  .
+                </p>
+                {app.kind !== "hubspot" && (
+                  <p className="fk-proprow-hint" style={{ margin: "4px 0 0" }}>
+                    New responses keep going there. A new one starts another {thing}, which gets new responses too.
+                  </p>
+                )}
+              </div>
+            )}
             <p className="fk-proprow-hint" style={{ margin: 0 }}>
               Signed in as {apps?.accounts.find((a) => a.id === app.accountId)?.label}.{" "}
               <button
                 type="button"
                 className="fk-linkbtn"
-                onClick={async () => window.location.assign(await begin({ provider: app.provider, returnTo: `${window.location.pathname}${window.location.search}` }))}
+                onClick={() => {
+                  const kind = app.kind;
+                  setApp(null);
+                  void signIn(kind, app.provider);
+                }}
               >
                 Use another account
               </button>

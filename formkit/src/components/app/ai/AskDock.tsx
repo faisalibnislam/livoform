@@ -3,19 +3,17 @@
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "convex/react";
-import { Maximize2, Minimize2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
-import { Drawer } from "@/components/ui";
+import { AskPopover } from "./AskPopover";
 import { useAsk } from "./AskProvider";
 import { AskCanvas, AskComposer, AskCredits, AskLimitModal, AskTarget, AskThread } from "./AskParts";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
 /**
- * Formkit AI, floating over every screen: a launcher in the corner that opens
- * the conversation in a side drawer, which widens for building and long
- * answers. It reads the page that is open, and in a form it works on that
- * form. The launcher says what it can do here: the page's own hint, or
- * "Ask anything" away from a form.
+ * Formkit AI, floating over every screen: a launcher in the corner whose chat
+ * pops out above it. It reads the page that is open, and in a form it works
+ * on that form. The launcher says what it can do here: the page's own hint,
+ * or "Ask anything" away from a form.
  */
 export function AskDock() {
   const ask = useAsk();
@@ -26,44 +24,37 @@ export function AskDock() {
   const form = useQuery(api.forms.get, ask.formId && inBuilder ? { formId: ask.formId } : "skip");
   const hint = ask.hint ?? hintFor(pathname, search.get("tab"));
 
-  // ?ai=open (the old Formkit AI page sends people here) opens it wide.
+  // ?ai=open (the old Formkit AI page sends people here) opens it.
   const asked = search.get("ai") === "open";
-  const { setDrawerOpen, setExpanded } = ask;
+  const { setDrawerOpen } = ask;
   useEffect(() => {
     if (!asked) return;
-    setExpanded(true);
     setDrawerOpen(true);
     const q = new URLSearchParams(search.toString());
     q.delete("ai");
     router.replace(q.size ? `${pathname}?${q}` : pathname, { scroll: false });
-  }, [asked, search, pathname, router, setDrawerOpen, setExpanded]);
+  }, [asked, search, pathname, router, setDrawerOpen]);
 
   return (
     <>
-      {!ask.drawerOpen && (
-        <button
-          type="button"
-          className="fk-ask-launch"
-          aria-label={`Formkit AI: ${hint}`}
-          onClick={() => ask.setDrawerOpen(true)}
-        >
-          <span className="fk-ask-launch-mark" aria-hidden>
-            <FormkitAiMark size={36} />
-          </span>
-          <span className="fk-ask-launch-label">
-            <strong>Formkit AI</strong>
-            <span>{hint}</span>
-          </span>
-        </button>
-      )}
+      <button
+        type="button"
+        className="fk-ask-launch"
+        aria-label={`Formkit AI: ${hint}`}
+        aria-expanded={ask.drawerOpen}
+        onClick={() => ask.setDrawerOpen(!ask.drawerOpen)}
+      >
+        <span className="fk-ask-launch-mark" aria-hidden>
+          <FormkitAiMark size={36} mood={ask.mood} lively />
+        </span>
+        <span className="fk-ask-launch-label">
+          <strong>Formkit AI</strong>
+          <span>{hint}</span>
+        </span>
+      </button>
 
       {ask.drawerOpen && (
-        <Drawer
-          title="Formkit AI"
-          wide={ask.expanded}
-          onClose={() => ask.setDrawerOpen(false)}
-          footer={<AskComposer autoFocus />}
-        >
+        <AskPopover title="Formkit AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
           <div className="fk-ask-drawer">
             <div className="fk-ask-drawer-head">
               {inBuilder ? (
@@ -78,17 +69,6 @@ export function AskDock() {
               <button type="button" className="fk-ask-link" onClick={ask.newChat} disabled={ask.busy}>
                 New chat
               </button>
-              <button type="button" className="fk-ask-link" onClick={() => ask.setExpanded(!ask.expanded)}>
-                {ask.expanded ? (
-                  <>
-                    <Minimize2 size={13} strokeWidth={1.8} aria-hidden /> Narrower
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 size={13} strokeWidth={1.8} aria-hidden /> Expand
-                  </>
-                )}
-              </button>
             </div>
             {ask.thread.length === 0 && (
               <p className="fk-ask-quiet" style={{ margin: 0 }}>
@@ -101,7 +81,7 @@ export function AskDock() {
             <AskCanvas inline />
             <AskCredits compact />
           </div>
-        </Drawer>
+        </AskPopover>
       )}
 
       <AskLimitModal />

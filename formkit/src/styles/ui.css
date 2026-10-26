@@ -1065,9 +1065,6 @@ input[type="number"] {
   background: var(--neutral-0);
   box-shadow: var(--shadow-lg);
 }
-.ui-drawer[data-wide] {
-  width: min(880px, 100%);
-}
 
 .ui-toast-action {
   flex: 0 0 auto;
@@ -1132,7 +1129,8 @@ input[type="number"] {
   gap: 12px;
   max-width: min(520px, calc(100vw - 32px));
   padding: 13px 18px;
-  border-radius: var(--radius-pill);
+  /* Rounded, not a pill: a toast often runs to two lines. */
+  border-radius: 18px;
   background: var(--neutral-950);
   color: var(--neutral-0);
   font-size: 14px;

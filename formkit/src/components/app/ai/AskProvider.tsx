@@ -17,6 +17,7 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { aiIntent, aiPlan } from "../../../../convex/model/aiIntent";
 import { useToast } from "@/components/ui/Toast";
+import type { AiMood } from "@/components/brand/FormkitAiMark";
 
 /**
  * Formkit AI's working state: one conversation, in the drawer that floats over
@@ -96,15 +97,16 @@ type Ask = {
   setLimitOpen: (open: boolean) => void;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
-  /** The drawer at reading width, for building and long answers. */
-  expanded: boolean;
-  setExpanded: (wide: boolean) => void;
   /** The launcher's line for the page that is open. */
   hint: string | null;
   /** Pages describe themselves through useAskScreen; this is how it reaches here. */
   register: (id: string, read: () => Screen) => () => void;
   /** Carries out the actions waiting for a Confirm. */
   confirmActions: () => Promise<void>;
+  /** What it is doing, for the launcher's face. */
+  mood: AiMood;
+  /** The chat box says someone is typing. */
+  noteTyping: () => void;
   send: (text: string) => Promise<void>;
   commit: () => Promise<void>;
   discard: () => void;
@@ -155,6 +157,9 @@ function pageText() {
 }
 
 const KEY = "fk.ask.v1.";
+
+/** How long the launcher's face holds a reply, a done or an error before it is idle again. */
+const SETTLE = { replied: 1400, done: 1600, error: 1300 } as const;
 
 function load(userId: string): Saved {
   try {
@@ -214,8 +219,21 @@ export function AskProvider({
   const [attach, setAttach] = useState<Attachment | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const timers = useRef<number[]>([]);
+  // The launcher's face: thinking while a request is out; replied, done or an
+  // error for a moment after; typing while the chat box is being written in.
+  const [mood, setMood] = useState<AiMood>("idle");
+  const moodTimer = useRef<number | null>(null);
+  const signal = useCallback((m: AiMood, holdMs = 0) => {
+    if (moodTimer.current !== null) window.clearTimeout(moodTimer.current);
+    moodTimer.current = null;
+    setMood(m);
+    if (holdMs) moodTimer.current = window.setTimeout(() => setMood("idle"), holdMs);
+  }, []);
+  const busyRef = useRef(false);
+  const noteTyping = useCallback(() => {
+    if (!busyRef.current) signal("typing", 1500);
+  }, [signal]);
   // Pages on screen, newest last; each is read only when a request goes out.
   const screens = useRef(new Map<string, () => Screen>());
   const [hint, setHint] = useState<string | null>(null);
@@ -312,7 +330,8 @@ export function AskProvider({
       const done = await runOne(a);
       if (done) say(done);
     }
-  }, [canvas, runOne, say]);
+    signal("done", SETTLE.done);
+  }, [canvas, runOne, say, signal]);
 
   const send = useCallback(
     async (raw: string) => {
@@ -336,6 +355,8 @@ export function AskProvider({
       ]);
       setAttach(null);
       setBusy(true);
+      busyRef.current = true;
+      signal("thinking");
 
       const steps = aiPlan(intent, sending?.kind === "file" ? sending.label : sending?.kind === "brief" ? "your brief" : undefined);
       setPlan(steps.map((s) => ({ text: s, done: false })));
@@ -371,6 +392,7 @@ export function AskProvider({
         });
         clearTimers();
         setPlan([]);
+        signal(result.kind === "limit" ? "error" : "replied", result.kind === "limit" ? SETTLE.error : SETTLE.replied);
         switch (result.kind) {
           case "chat":
           case "say":
@@ -453,11 +475,13 @@ export function AskProvider({
         setPlan([]);
         const message = e instanceof Error ? e.message.replace(/^[\s\S]*Uncaught Error:\s*/, "").split("\n")[0] : "";
         say(message || "That did not go through. Try again in a moment.", "Nothing spent");
+        signal("error", SETTLE.error);
       } finally {
         setBusy(false);
+        busyRef.current = false;
       }
     },
-    [attach, busy, draft, formId, left, reveal, run, runOne, say, thread, offered],
+    [attach, busy, draft, formId, left, reveal, run, runOne, say, thread, offered, signal],
   );
 
   const commit = useCallback(async () => {
@@ -469,12 +493,14 @@ export function AskProvider({
       // The builder it opens in is the form's own page; away from it, the page is what is asked about.
       setDrawerOpen(false);
       toast("Form created", { detail: `${draft.title}: ${n} ${n === 1 ? "question" : "questions"}` });
+      signal("done", SETTLE.done);
       say(`${draft.title} is in your forms as a draft. Ask me for logic, a theme or a different tone.`);
       router.push(`/app/forms/${id}`);
     } catch (e) {
       toast("Could not create the form", { detail: e instanceof Error ? e.message : undefined, tone: "error" });
+      signal("error", SETTLE.error);
     }
-  }, [commitDraft, draft, router, say, toast]);
+  }, [commitDraft, draft, router, say, toast, signal]);
 
   const discard = useCallback(() => {
     clearTimers();
@@ -491,10 +517,12 @@ export function AskProvider({
       setCanvas({ ...canvas, applied: true });
       say(`Applied to ${changed} ${changed === 1 ? "question" : "questions"}.`);
       toast("Questions rewritten", { detail: canvas.title });
+      signal("done", SETTLE.done);
     } catch (e) {
       toast("Could not apply the rewrite", { detail: e instanceof Error ? e.message : undefined, tone: "error" });
+      signal("error", SETTLE.error);
     }
-  }, [canvas, rewrite, say, toast]);
+  }, [canvas, rewrite, say, toast, signal]);
 
   const newChat = useCallback(() => {
     clearTimers();
@@ -522,18 +550,18 @@ export function AskProvider({
       setLimitOpen,
       drawerOpen,
       setDrawerOpen,
-      expanded,
-      setExpanded,
       hint,
       register,
       confirmActions,
+      mood,
+      noteTyping,
       send,
       commit,
       discard,
       applyRewrite,
       newChat,
     }),
-    [thread, canvas, busy, plan, shown, attach, target, formId, left, limit, limitOpen, drawerOpen, expanded, hint, register, confirmActions, send, commit, discard, applyRewrite, newChat],
+    [thread, canvas, busy, plan, shown, attach, target, formId, left, limit, limitOpen, drawerOpen, hint, register, confirmActions, mood, noteTyping, send, commit, discard, applyRewrite, newChat],
   );
 
   return <AskContext.Provider value={userId ? value : null}>{children}</AskContext.Provider>;

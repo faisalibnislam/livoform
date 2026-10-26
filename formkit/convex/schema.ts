@@ -209,6 +209,12 @@ export default defineSchema({
 
     // Settings → Account → Security.
     signInAlerts: v.optional(v.boolean()), // absent means on
+    /**
+     * Browsers this account has signed in from: random ids each browser
+     * keeps, nothing more. A new session from one of them sends no sign-in
+     * alert; signing a browser out from Settings forgets it.
+     */
+    knownBrowsers: v.optional(v.array(v.string())),
     twoFactor: v.optional(
       v.object({
         secret: v.string(),
@@ -824,6 +830,8 @@ export default defineSchema({
     sessionId: v.id("authSessions"),
     userId: v.id("users"),
     device: v.string(),
+    /** The random id the browser keeps (users.knownBrowsers). */
+    browser: v.optional(v.string()),
     firstSeen: v.number(),
     lastSeen: v.number(),
     twoFactorAt: v.optional(v.number()),

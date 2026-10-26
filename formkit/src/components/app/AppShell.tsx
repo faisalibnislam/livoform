@@ -114,6 +114,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /** The device a session is on, in the words the sessions list uses. */
+/**
+ * A random id this browser keeps (the same one live forms use), so a sign-in
+ * from a browser this account has used before raises no alert. Never personal.
+ */
+function browserId() {
+  try {
+    let id = window.localStorage.getItem("fk.device");
+    if (!id) {
+      id = crypto.randomUUID();
+      window.localStorage.setItem("fk.device", id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+
 function deviceLabel() {
   const ua = navigator.userAgent;
   const browser = /Edg\//.test(ua)
@@ -201,7 +218,7 @@ function AppFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!liveViewer || touched.current) return;
     touched.current = true;
-    void touch({ device: deviceLabel() }).catch(() => {});
+    void touch({ device: deviceLabel(), browser: browserId() }).catch(() => {});
   }, [liveViewer, touch]);
 
   // Invitations sent to this address before the account existed become live
