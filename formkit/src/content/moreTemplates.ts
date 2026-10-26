@@ -258,7 +258,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Short enough to fill in on a phone, with one question that tells you what to cover.",
     who: ["Marketing teams running webinars, live demos and online events."],
     faqs: [
-      { q: "Can registrations go to my email tool?", a: "On Pro, through a signed webhook, which Zapier or Make can pick up." },
+      { q: "Can registrations go to my email tool?", a: "On Pro, through a signed webhook, which Zapier can pick up." },
       { q: "Can I send the joining link automatically?", a: "Yes. The confirmation email can include the link and any details." },
     ],
     features: ["integrations"],
@@ -271,7 +271,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Writers, shops and brands growing a mailing list."],
     faqs: [
       { q: "Can I embed it?", a: "Yes, on any plan, inline or as a popup, or share the link." },
-      { q: "Does it connect to my email tool?", a: "On Pro, through a signed webhook, which Zapier or Make can pick up." },
+      { q: "Does it connect to my email tool?", a: "On Pro, through a signed webhook, which Zapier can pick up." },
     ],
     features: ["integrations", "branding"],
   }),
@@ -330,7 +330,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "The questions an engineer needs to fix a bug on the first try.",
     who: ["Software teams collecting bug reports from customers or testers."],
     faqs: [
-      { q: "Can reports go to our issue tracker?", a: "On Pro, send each report through a signed webhook, which Zapier or Make can pick up." },
+      { q: "Can reports go to our issue tracker?", a: "On Pro, send each report through a signed webhook, which Zapier can pick up." },
       { q: "Can urgent bugs alert us?", a: "Routing sends blockers to a person, and Slack on Pro posts each one to a channel." },
     ],
     features: ["integrations"],

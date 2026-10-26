@@ -29,7 +29,7 @@ const KINDS: { kind: Kind; label: string; icon: React.ReactNode; hint: string; f
     kind: "webhook",
     label: "Webhook",
     icon: <BrandLogo brand="webhook" />,
-    hint: "Every new response, as JSON, to an address of yours. Zapier's and Make's “catch hook” addresses work here too.",
+    hint: "Every new response, as JSON, to an address of yours. Zapier's “Catch Hook” addresses work here too.",
     feature: "connect.webhooks",
   },
   {
@@ -103,9 +103,9 @@ const ADDING: Record<
     title: "Add a webhook",
     description: "Every new response is sent, as JSON, to an address you paste here.",
     steps: [
-      "In Zapier, start a Zap with Webhooks by Zapier → Catch Hook. In Make, start a scenario with Webhooks → Custom webhook.",
+      "In Zapier, start a Zap with Webhooks by Zapier → Catch Hook.",
       "Copy the address it gives you.",
-      "Paste it below and connect, then choose Send a test so Zapier or Make sees a sample response.",
+      "Paste it below and connect, then choose Send a test so Zapier sees a sample response.",
     ],
     guide: "webhooks",
     placeholder: "https://hooks.zapier.com/…",

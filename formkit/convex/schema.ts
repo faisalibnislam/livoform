@@ -1547,9 +1547,9 @@ export default defineSchema({
     .index("by_user", ["userId"]),
 
   /**
-   * Pro: where a form's new responses go - a signed webhook (Zapier and
-   * Make catch these too), a Slack channel, or a Google Sheet that pulls from
-   * a private link.
+   * Pro: where a form's new responses go - a signed webhook (Zapier catches
+   * these too), a Slack channel, or a Google Sheet that pulls from a private
+   * link.
    */
   connections: defineTable({
     formId: v.id("forms"),
@@ -1582,7 +1582,7 @@ export default defineSchema({
     ),
     /** Which events it is sent (model of `EVENTS`); every one when unset. */
     events: v.optional(v.array(v.string())),
-    /** Made through the API (a Zapier or Make subscription), which may also remove it. */
+    /** Made through the API (a Zapier subscription), which may also remove it. */
     viaApi: v.optional(v.boolean()),
     /** Signs each webhook delivery; shown once, when the webhook is made. */
     secret: v.optional(v.string()),

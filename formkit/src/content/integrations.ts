@@ -317,7 +317,7 @@ export const INTEGRATION_PAGES: Story[] = [
     seo: "Form webhooks: signed JSON for every response",
     meta: "Formkit form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On Pro.",
     kicker: "Webhooks",
-    lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any service that accepts a webhook, including Zapier's Catch Hook and Make's Custom webhook.",
+    lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any service that accepts a webhook, including Zapier's Catch Hook.",
     icon: "webhook",
     plan: "Pro",
     sections: [
@@ -349,7 +349,7 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["webhooks", "api", "export-responses"],
     related: ["slack", "google-sheets", "chatgpt-claude"],
     faqs: [
-      { q: "Does it work with Zapier and Make?", a: "Yes. Paste the address from Zapier's Catch Hook trigger or Make's Custom webhook module, and responses arrive there as they come in." },
+      { q: "Does it work with Zapier?", a: "Yes. Paste the address from Zapier's Catch Hook trigger, and responses arrive there as they come in." },
       { q: "What addresses can I use?", a: "Any public https:// address. Local and private network addresses are refused." },
       { q: "How do I check the signature?", a: "Work out the HMAC-SHA256 of the timestamp and the body with your secret and compare it with v1. The API page has code for it." },
       { q: "Are partial responses sent?", a: "No. A webhook hears about responses people sent, and the changes, payments and deletions you choose." },
