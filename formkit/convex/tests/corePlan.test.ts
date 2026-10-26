@@ -5,6 +5,7 @@ import { canSpend, poolOf, spendAi } from "../model/aiMeter";
 import { personalSpace } from "../model/spaces";
 import { PER_ACCOUNT } from "../model/mailCaps";
 import { plansSummary } from "../model/siteKnowledge";
+import { saleKey, seatsFor } from "../billing";
 import { backend, form, person, type Backend } from "./fixtures.helpers";
 
 /**
@@ -113,7 +114,7 @@ describe("selling Core", () => {
     expect(await t.query(api.billing.onSale, {})).toEqual({ core: false });
     await t.run((ctx) => ctx.db.insert("featureFlags", { key: "plan.core", label: "Core", description: "", enabled: true, rollout: 100 }));
     expect(await t.query(api.billing.onSale, {})).toEqual({ core: false });
-    await t.run((ctx) => ctx.db.insert("platform", { key: "polarProducts", value: { core_month_flat: "p1", core_year_flat: "p2" } }));
+    await t.run((ctx) => ctx.db.insert("platform", { key: "polarProducts", value: { core_month_seat: "p1", core_year_seat: "p2" } }));
     expect(await t.query(api.billing.onSale, {})).toEqual({ core: true });
   });
 
@@ -126,26 +127,37 @@ describe("selling Core", () => {
 });
 
 describe("a one-price subscription", () => {
-  test("carries no seats, and Pro's AI does not grow with members", async () => {
+  test("is a seat-based product brought to one seat, and Pro's AI does not grow with members", async () => {
     const t = backend();
     const who = await person(t, "flat@example.com");
     await t.run((ctx) =>
-      ctx.db.insert("platform", { key: "polarProducts", value: { pro_month_flat: "prod_flat", business_month_seat: "prod_seat" } }),
+      ctx.db.insert("platform", { key: "polarProducts", value: { pro_month_seat: "prod_pro", business_month_seat: "prod_biz" } }),
     );
-    await t.run((ctx) => ctx.db.patch(who.userId, { planSeats: 4 }));
-    await t.mutation(internal.billing.applySubscription, {
-      type: "subscription.active",
-      subscriptionId: "sub_1",
-      status: "active",
-      productId: "prod_flat",
-      customerId: "cus_1",
-      externalId: who.userId,
-      cancelAtPeriodEnd: false,
-      seats: 4,
-    });
-    const after = await t.run((ctx) => ctx.db.get(who.userId));
-    expect(after).toMatchObject({ plan: "pro", planSeats: 1 });
+    const apply = (productId: string, seats: number) =>
+      t.mutation(internal.billing.applySubscription, {
+        type: "subscription.updated",
+        subscriptionId: "sub_1",
+        status: "active",
+        productId,
+        customerId: "cus_1",
+        externalId: who.userId,
+        cancelAtPeriodEnd: false,
+        seats,
+      });
+    // A Pro subscription from when Pro was per seat, billed for four.
+    await apply("prod_pro", 4);
+    expect(await t.run((ctx) => ctx.db.get(who.userId))).toMatchObject({ plan: "pro", planSeats: 4 });
+    // Its seats are set to one: Pro's one price.
+    expect(await t.query(internal.billing.seatJob, { key: `me:${who.userId}` })).toMatchObject({ seats: 1, billed: 4 });
     const pool = await t.run(async (ctx) => (await poolOf(ctx, personalSpace(who.userId))).pool);
     expect(pool.builds).toBe(PLANS.pro.ai.builds);
+    // On Business the seats follow the members (one here, the owner).
+    await apply("prod_biz", 1);
+    expect(await t.query(internal.billing.seatJob, { key: `me:${who.userId}` })).toMatchObject({ seats: 1, billed: 1 });
+  });
+
+  test("Core and Pro are sold for one seat, Business for each member", () => {
+    expect([seatsFor("core", 5), seatsFor("pro", 5), seatsFor("business", 5), seatsFor("business", 0)]).toEqual([1, 1, 5, 1]);
+    expect(saleKey("pro", "year")).toBe("pro_year_seat");
   });
 });
