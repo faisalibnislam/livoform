@@ -1,7 +1,7 @@
 import type { StoryBase } from "@/components/site/StoryPage";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Glyph } from "@/components/brand/Glyph";
+import { StoryMark } from "@/components/site/StoryMark";
 import { LazyStoryScene } from "@/components/site/scenes/LazyScene";
 import { NearView } from "@/components/site/NearView";
 import type { Story } from "@/content/features";
@@ -28,7 +28,7 @@ export function SceneCard({
       </span>
       <span className="fk-scard-copy">
         <span className="fk-scard-kicker">
-          <Glyph name={story.icon} size={14} /> {story.name}
+          <StoryMark slug={story.slug} icon={story.icon} size={14} /> {story.name}
         </span>
         <b>{story.title}</b>
         <span className="fk-scard-foot">

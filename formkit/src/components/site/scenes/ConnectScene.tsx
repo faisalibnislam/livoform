@@ -1,16 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Hash, Send, Sheet, UserPlus, Webhook } from "lucide-react";
+import { Check, Send } from "lucide-react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
 /** Each new response travels down the wires to the tools that are switched on. */
 
 const DESTS = [
-  { key: "slack", name: "Slack", where: "#new-leads", done: "Posted to the channel", Icon: Hash },
-  { key: "sheets", name: "Google Sheets", where: "Enquiries sheet", done: "A new row added", Icon: Sheet },
-  { key: "hook", name: "Webhook", where: "api.northstar.studio", done: "200 OK · signed", Icon: Webhook },
-  { key: "zap", name: "HubSpot", where: "Add to CRM", done: "Contact added", Icon: UserPlus },
+  { key: "slack", name: "Slack", where: "#new-leads", done: "Posted to the channel", brand: "slack" },
+  { key: "sheets", name: "Google Sheets", where: "Enquiries sheet", done: "A new row added", brand: "sheets" },
+  { key: "hook", name: "Webhook", where: "api.northstar.studio", done: "200 OK · signed", brand: "webhook" },
+  { key: "zap", name: "HubSpot", where: "Add to CRM", done: "Contact added", brand: "hubspot" },
 ] as const;
 type Key = (typeof DESTS)[number]["key"];
 
@@ -92,7 +93,7 @@ export function ConnectScene({ compact }: SceneProps) {
                 onClick={() => setOn({ ...on, [d.key]: !on[d.key] })}
               >
                 <span className="fk-cn-icon">
-                  <d.Icon size={16} strokeWidth={2} aria-hidden />
+                  <BrandLogo brand={d.brand} size={20} />
                 </span>
                 <span className="fk-cn-name">
                   <b>{d.name}</b>
