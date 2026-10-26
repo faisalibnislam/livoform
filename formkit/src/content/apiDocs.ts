@@ -1,9 +1,8 @@
 import type { LegalSection } from "./legal";
 
-/** formkit.app/api-docs - the Business REST API and webhook signatures. */
 /**
  * formkit.app/api-docs - API v2 (every plan), the MCP server for AI
- * assistants, webhook signatures, and the first, read-only API (Business).
+ * assistants, webhook signatures, and the first, read-only API (v1).
  */
 export const API_DOCS: LegalSection[] = [
   {
@@ -33,7 +32,9 @@ export const API_DOCS: LegalSection[] = [
   {
     id: "limits",
     title: "Rate limits",
-    paras: ["60 requests a minute on Free and 600 on Pro and Business, for each account across all its keys and connected apps. Past that, requests get a 429 until the minute is up."],
+    paras: [
+      "60 requests a minute on Free and 600 on Pro and Business, for each account across all its keys and connected apps. The limit covers v2 and the first API (v1) together. Past it, requests get a 429 with the message \"Too many requests this minute.\" until the minute is up.",
+    ],
   },
   {
     id: "create",
@@ -102,7 +103,7 @@ export const API_DOCS: LegalSection[] = [
     id: "hooks",
     title: "Subscribe to new responses (Pro)",
     paras: [
-      "POST /api/v2/hooks with formId, url (a public https address) and optionally event (response.created, response.updated, response.paid or response.deleted) sends that form's responses to the address as they happen, in the webhook format below. It answers with the subscription's id; DELETE /api/v2/hooks/{id} ends it. Automation tools can subscribe this way. GET /api/v2/me says which account a key belongs to.",
+      "POST /api/v2/hooks with formId, url (a public https address) and optionally event (response.created, response.updated, response.paid or response.deleted) sends that form's responses to the address as they happen, in the webhook format below. The address must be public: not localhost, a private network or a cloud metadata address, and it is checked again before every delivery. It answers with the subscription's id; DELETE /api/v2/hooks/{id} ends it. Automation tools can subscribe this way. GET /api/v2/me says which account a key belongs to.",
     ],
   },
   {
@@ -135,7 +136,7 @@ export const API_DOCS: LegalSection[] = [
       "404: no such endpoint, or nothing with that id on this account.",
       "409: the form is not in a state for that (closing a draft, or publishing on a team that approves first).",
       "422: the spec or change could not be used; the message says which step and why.",
-      "429: too many requests this minute.",
+      "429: too many requests this minute, for the account across v1, v2 and connected apps.",
     ],
     code: ['{ "error": { "status": 422, "message": "ops[1]: no question m9q… on this form." } }'],
   },
@@ -158,10 +159,19 @@ function verify(rawBody, header, secret) {
     ],
   },
   {
+    id: "deliveries",
+    title: "Webhook addresses and deliveries",
+    bullets: [
+      "The address must be public https. Localhost, private networks and cloud metadata addresses are refused, and the address is checked again with a DNS lookup before every delivery. One that no longer points to the public internet is logged as \"Not sent: that address does not point to the public internet.\"",
+      "A failed delivery is tried again after a minute, then after ten.",
+      "The delivery log in Settings → Connections shows each delivery's status code, not what your server replied.",
+    ],
+  },
+  {
     id: "v1",
     title: "The first API (v1)",
     paras: [
-      "The first, read-only API at /api/v1 keeps working for keys on Business: GET /api/v1/forms, /api/v1/forms/{id}, /api/v1/forms/{id}/responses (oldest first, paged with ?after= set to next) and /api/v1/responses/{id}. New code should use v2.",
+      "The first, read-only API at /api/v1 keeps working for any key: GET /api/v1/forms, /api/v1/forms/{id}, /api/v1/forms/{id}/responses (oldest first, paged with ?after= set to next) and /api/v1/responses/{id}. It shares the per-minute rate limit with v2. New code should use v2.",
     ],
   },
 ];

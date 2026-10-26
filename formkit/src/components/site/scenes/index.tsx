@@ -11,6 +11,7 @@ import { PaymentScene } from "./PaymentScene";
 import { ConnectScene } from "./ConnectScene";
 import { BrandScene } from "./BrandScene";
 import { AssistantScene } from "./AssistantScene";
+import { SecurityScene } from "./SecurityScene";
 import { DragScene } from "@/components/landing/DragScene";
 import { VersionsScene } from "@/components/landing/VersionsScene";
 import { DomainScene } from "@/components/landing/DomainScene";
@@ -29,6 +30,7 @@ export const SCENES: Record<string, { Scene: ComponentType<SceneProps>; hint: st
   branding: { Scene: BrandScene, hint: "Try a theme, a font and your own domain" },
   "custom-domains": { Scene: DomainScene, hint: "Watch a domain go from typed in to live" },
   versions: { Scene: VersionsScene, hint: "Watch a version restored and the answers exported" },
+  security: { Scene: SecurityScene, hint: "Switch between a response and a sign-in" },
 };
 
 /** The scene for a feature or use-case page, with what to try under it. */

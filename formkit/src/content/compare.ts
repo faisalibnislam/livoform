@@ -220,7 +220,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Which one has more integrations for free?",
-        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Formkit, Sheets, Slack, Notion, Airtable, HubSpot and webhooks (which automation tools can catch) are on Pro.",
+        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Formkit, Google Sheets, Slack, Discord, Teams, Notion, Airtable, HubSpot and webhooks are on Pro, and any automation tool's webhook trigger can catch those webhooks.",
       },
       {
         q: "How do the paid plans compare?",
@@ -337,7 +337,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can AI read the responses for me?",
-        a: "Yes, on Pro. For forms with AI replies on, Formkit sums up what people said and what they want. See the AI insights page.",
+        a: "Yes, on Pro. Turn on Read every response with AI, or AI replies, and Formkit sums up what people said and what they want. See the AI insights page.",
       },
     ],
   },

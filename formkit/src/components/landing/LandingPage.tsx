@@ -10,6 +10,7 @@ import { LANDING_FAQS } from "@/content/landing";
 import { HeroScene } from "./HeroScene";
 import { LogicSection } from "./LogicSection";
 import { AnalyticsSection } from "./AnalyticsSection";
+import { IntegrationsSection } from "./IntegrationsSection";
 import { LandingFeatures } from "./LandingFeatures";
 import { MobileLanding } from "./MobileLanding";
 import { MoreScenes } from "./MoreScenes";
@@ -19,8 +20,8 @@ import { LandingShell } from "./LandingShell";
 /**
  * The marketing home: the headline in the night sky with form pieces that lean
  * with the pointer, then AI takes the stage
- * (building, deciding, answering), logic, every feature playing, analytics
- * and the plans.
+ * (building, deciding, answering), logic, every feature playing, analytics,
+ * the integrations and the plans.
  *
  * Rendered on the server: only the interactive scenes inside it, and the
  * motion in LandingShell, run in the browser.
@@ -57,6 +58,7 @@ export function LandingPage() {
         <Suspense fallback={null}>
           <AnalyticsSection />
         </Suspense>
+        <IntegrationsSection />
 
         {/* The plans. */}
         <Suspense fallback={null}>

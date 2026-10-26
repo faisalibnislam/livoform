@@ -13,9 +13,9 @@ import { generate, ModelError, parseJson, voice } from "./model/gemini";
 import { reportError } from "./model/sentry";
 
 /**
- * Business: AI insights on a form's responses - for forms with AI replies,
- * whose reply call also reads each response for its sentiment, intent,
- * topics, a lead score and urgency. The overview adds those up; the report
+ * Pro: AI insights on a form's responses. Each response is read for its
+ * sentiment, intent, topics, a lead score and urgency, by the AI reply call
+ * or, without replies, by "Read every response with AI" (aiClassify). The overview adds those up; the report
  * asks the AI to read across them and say what it sees.
  */
 

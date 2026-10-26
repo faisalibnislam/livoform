@@ -27,7 +27,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Only the pages you share",
-        body: "When you connect, Notion asks which pages Formkit may use, and only those are offered. Formkit gets the access it asks for and nothing more.",
+        body: "When you connect, Notion asks which pages Formkit may use, and only those are offered. Formkit gets the access it asks for and nothing more. The sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Formkit.",
       },
       {
         title: "Changed responses update their row",
@@ -35,12 +35,12 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "See every delivery",
-        body: "Each connection lists its recent deliveries and what Notion answered. A delivery that fails is tried again after a minute, then after ten.",
+        body: "Each connection lists its recent deliveries and their status. A delivery that fails is tried again after a minute, then after ten.",
       },
     ],
     steps: [
       "Open a form's Settings → Connections and choose Notion",
-      "Sign in to Notion and share the page the database should go in",
+      "Sign in to Notion in the new tab and share the page the database should go in",
       "Pick that page and select Make it",
       "Send a real response and find it as a new row",
     ],
@@ -53,7 +53,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Does it send partial responses?", a: "No. Only responses people sent arrive in Notion. Partial ones stay in Formkit's inbox." },
       { q: "Which plan do I need?", a: "Pro or Business. Notion, Airtable and HubSpot are part of Pro." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "airtable",
@@ -81,7 +81,7 @@ export const INTEGRATION_PAGES: Story[] = [
     ],
     steps: [
       "Open a form's Settings → Connections and choose Airtable",
-      "Sign in to Airtable and allow Formkit",
+      "Sign in to Airtable in the new tab and allow Formkit",
       "Pick the base to make the table in, then select Make it",
       "Send a response and open the new table",
     ],
@@ -93,7 +93,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "What if I disconnect?", a: "New responses stop going to Airtable. Everything already sent stays in your base." },
       { q: "How many connections can one form have?", a: "Up to ten, of any kind, so a form can go to Airtable and Slack at once." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "hubspot",
@@ -120,12 +120,12 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Narrow access",
-        body: "Formkit asks HubSpot only for access to contacts. Remove the connection from the form at any time; contacts and notes already made stay in HubSpot.",
+        body: "Formkit asks HubSpot only for access to contacts. The sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Formkit. Remove the connection from the form at any time; contacts and notes already made stay in HubSpot.",
       },
     ],
     steps: [
       "Open a form's Settings → Connections and choose HubSpot",
-      "Sign in to HubSpot and allow Formkit",
+      "Sign in to HubSpot in the new tab and allow Formkit",
       "Select Connect",
       "Send a response with an email address and find the contact",
     ],
@@ -137,7 +137,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "What if someone leaves the email blank?", a: "That response is not sent to HubSpot, because there is nothing to match it to. It is still in Formkit." },
       { q: "Can I score leads before they reach HubSpot?", a: "On Pro, AI logic can read a written answer and decide where someone goes, and on forms with AI replies, AI insights give each response a lead score." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "google-sheets",
@@ -153,7 +153,7 @@ export const INTEGRATION_PAGES: Story[] = [
       {
         title: "A spreadsheet Formkit keeps",
         body: "Choose Google Sheets and sign in. Formkit makes a spreadsheet called after the form, with a Responses tab: Submitted, Name, Email, then a column for each question. Each new response is a new row, and a changed response updates its own row.",
-        points: ["Only the files Formkit makes, never the rest of your Drive", "A row the moment a response arrives", "Edits update the same row"],
+        points: ["Only the files Formkit makes, never the rest of your Drive", "A row the moment a response arrives", "Edits update the same row", "The Google sign-in opens in a new tab and closes itself"],
       },
       {
         title: "Or a private link",
@@ -166,6 +166,10 @@ export const INTEGRATION_PAGES: Story[] = [
       {
         title: "Keep the link private",
         body: "Anyone with the link can read the responses. If it gets out, make a new link and the old one stops working at once.",
+      },
+      {
+        title: "First in the export bar",
+        body: "Google Sheets leads the export bar above your responses. It opens the form's synced sheet, or takes you to Connections to set one up.",
       },
     ],
     steps: [
@@ -183,7 +187,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Are partial responses included?", a: "No. Only responses people sent reach the sheet. Partial ones stay in Formkit, where you can filter for them." },
       { q: "Is there a free way?", a: "Export to CSV on any plan and open the file in Google Sheets. The live connections are part of Pro." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "slack",
@@ -211,7 +215,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Try it first",
-        body: "Send a test and an example response appears in the channel. If a delivery fails, Formkit tries again after a minute, then after ten, and shows what Slack answered.",
+        body: "The Slack dialog shows these steps in three, with a link to the full guide. Send a test and an example response appears in the channel. If a delivery fails, Formkit tries again after a minute, then after ten, and shows the status code Slack returned.",
       },
     ],
     steps: [
@@ -228,7 +232,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Can I get emails instead?", a: "Yes, on every plan. Each form can email you for every response, and routing rules send different answers to different people." },
       { q: "Can different answers go to different channels?", a: "Each Slack connection posts every response it is sent. To send different answers to different people, use email routing rules." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "discord",
@@ -251,7 +255,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "New, changed and paid",
-        body: "New responses and payments post by default. Turn on Changed to hear when someone edits what they sent. Send a test before real answers arrive.",
+        body: "New responses and payments post by default. Turn on Changed to hear when someone edits what they sent. The Discord dialog walks through it in three steps, with a link to the full guide. Send a test before real answers arrive.",
       },
     ],
     steps: [
@@ -268,7 +272,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Can a response ping the whole server?", a: "No. Formkit sends every message with mentions turned off." },
       { q: "What if the webhook is deleted in Discord?", a: "Deliveries start failing, and the connection shows it. Make a new webhook and add it again." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "microsoft-teams",
@@ -283,7 +287,7 @@ export const INTEGRATION_PAGES: Story[] = [
     sections: [
       {
         title: "Through Teams Workflows",
-        body: "Open Workflows in the channel and pick “Post to a channel when a webhook request is received”. It gives you an address; Formkit checks it is a Teams workflow address before saving it.",
+        body: "Open Workflows in the channel and pick “Post to a channel when a webhook request is received”. It gives you an address; Formkit checks it is a Teams workflow address before saving it. The Teams dialog shows it in three steps, with a link to the full guide.",
       },
       {
         title: "A card, not a wall of text",
@@ -308,7 +312,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Can people sign in to Formkit with Microsoft?", a: "No. Teams is for posting responses to a channel. You sign in to Formkit with an email and password, Google or a passkey." },
       { q: "Which plan includes Teams?", a: "Pro and Business, with Slack and Discord." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "webhooks",
@@ -336,7 +340,11 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Retries and a log",
-        body: "If your end is down, Formkit tries again after a minute, then after ten. Recent deliveries are listed with what your end answered, and Send again resends one.",
+        body: "If your end is down, Formkit tries again after a minute, then after ten. Recent deliveries are listed with the status code your end returned, not its reply, and Send again resends one.",
+      },
+      {
+        title: "Public addresses only",
+        body: "Webhooks go only to public https addresses. Localhost, private networks and cloud metadata addresses are refused, and the address is checked again before every delivery.",
       },
     ],
     steps: [
@@ -349,12 +357,12 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["webhooks", "api", "export-responses"],
     related: ["slack", "chatgpt-claude", "google-sheets"],
     faqs: [
-      { q: "Does it work with automation tools?", a: "Yes. Paste the address from any tool's webhook trigger and responses arrive there as they come in." },
-      { q: "What addresses can I use?", a: "Any public https:// address. Local and private network addresses are refused." },
+      { q: "Does it work with automation tools?", a: "Yes. Paste the address from any automation tool's webhook trigger (often called a catch hook) and responses arrive there as they come in." },
+      { q: "What addresses can I use?", a: "Any public https:// address. Localhost, private network and cloud metadata addresses are refused, and each address is checked again before every delivery." },
       { q: "How do I check the signature?", a: "Work out the HMAC-SHA256 of the timestamp and the body with your secret and compare it with v1. The API page has code for it." },
       { q: "Are partial responses sent?", a: "No. A webhook hears about responses people sent, and the changes, payments and deletions you choose." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "stripe",

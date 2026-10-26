@@ -66,7 +66,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Anyone with a website. Embed it on your contact page, or share the link from your email signature and social profiles."],
     faqs: [
       { q: "Can messages go to different people?", a: "Yes. Routing rules send each message to the right inbox by the topic someone picks." },
-      { q: "Will I get spam?", a: "Formkit adds a Cloudflare Turnstile check, with a tick box when it can’t run, and limits on floods to every form, on every plan." },
+      { q: "Will I get spam?", a: "Every form has a Cloudflare Turnstile check, usually unseen, with no tick box: when Turnstile can’t run, the browser solves a small puzzle by itself. There are limits on floods too, on every plan." },
     ],
     features: ["branding"],
   }),
@@ -77,7 +77,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "The questions a brand designer asks in the first meeting, answered before it. Clients can upload references and pick the words that fit.",
     who: ["Brand designers and studios who want the discovery conversation to start from answers, not a blank page."],
     faqs: [
-      { q: "Can clients upload moodboards?", a: "Yes, files up to 20 MB on Free and 150 MB on Pro." },
+      { q: "Can clients upload moodboards?", a: "Yes, files up to 20 MB on Free, 150 MB on Pro and 250 MB on Business." },
       { q: "Can I put my own logo on it?", a: "Yes. Add your logo and colours on any plan, and your own domain on Pro." },
     ],
     features: ["branding", "ai-replies"],
@@ -210,7 +210,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Everything you need from a new starter before their first day, in three short pages.",
     who: ["Office managers and HR teams getting laptops, access and welcome packs ready in time."],
     faqs: [
-      { q: "Is the data kept safe?", a: "Responses are stored securely, and on Business you can set retention rules to erase them after a period." },
+      { q: "Is the data kept safe?", a: "Responses are stored in the United States, sign-in can use two-factor or a passkey, and on Business you can set retention rules to erase them after a period." },
       { q: "Can IT get the equipment answers?", a: "Yes. Route notifications to IT, or send them to Slack on Pro." },
     ],
     features: ["integrations"],
@@ -258,7 +258,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Short enough to fill in on a phone, with one question that tells you what to cover.",
     who: ["Marketing teams running webinars, live demos and online events."],
     faqs: [
-      { q: "Can registrations go to my email tool?", a: "On Pro, through a signed webhook, which automation tools can pick up." },
+      { q: "Can registrations go to my email tool?", a: "On Pro, through a signed webhook, which any automation tool's webhook trigger can catch." },
       { q: "Can I send the joining link automatically?", a: "Yes. The confirmation email can include the link and any details." },
     ],
     features: ["integrations"],
@@ -271,7 +271,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Writers, shops and brands growing a mailing list."],
     faqs: [
       { q: "Can I embed it?", a: "Yes, on any plan, inline or as a popup, or share the link." },
-      { q: "Does it connect to my email tool?", a: "On Pro, through a signed webhook, which automation tools can pick up." },
+      { q: "Does it connect to my email tool?", a: "On Pro, through a signed webhook, which any automation tool's webhook trigger can catch." },
     ],
     features: ["integrations", "branding"],
   }),
@@ -330,7 +330,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "The questions an engineer needs to fix a bug on the first try.",
     who: ["Software teams collecting bug reports from customers or testers."],
     faqs: [
-      { q: "Can reports go to our issue tracker?", a: "On Pro, send each report through a signed webhook, which automation tools can pick up." },
+      { q: "Can reports go to our issue tracker?", a: "On Pro, send each report through a signed webhook, which any automation tool's webhook trigger can catch." },
       { q: "Can urgent bugs alert us?", a: "Routing sends blockers to a person, and Slack on Pro posts each one to a channel." },
     ],
     features: ["integrations"],
@@ -354,7 +354,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "A creative brief the client fills in, so the team starts from an agreed goal.",
     who: ["Agencies and in-house creative teams taking briefs from clients or colleagues."],
     faqs: [
-      { q: "Can clients attach guidelines?", a: "Yes, files up to 20 MB on Free and 150 MB on Pro." },
+      { q: "Can clients attach guidelines?", a: "Yes, files up to 20 MB on Free, 150 MB on Pro and 250 MB on Business." },
       { q: "Can I brand it as my agency?", a: "Yes. Your logo and colours on any plan; your domain and no Formkit badge on Pro." },
     ],
     features: ["branding"],

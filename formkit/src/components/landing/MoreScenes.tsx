@@ -123,6 +123,11 @@ function Plans() {
             </span>
             <b>{t.title}</b>
             <p>{t.body}</p>
+            {t.href && (
+              <Link href={t.href} className="fk-trust-link">
+                Learn more <ArrowRight size={14} strokeWidth={2} aria-hidden />
+              </Link>
+            )}
           </div>
         ))}
       </div>

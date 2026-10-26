@@ -2,7 +2,9 @@ import type { Story } from "./features";
 
 /**
  * More feature pages (/features/<slug>): calculations, languages, partial
- * responses and file uploads, in the same shape as FEATURE_PAGES. Every claim
+ * responses, file uploads, Formkit AI, connections, notifications, the inbox,
+ * analytics, teams, imports, sharing, sign-in and security, in the same shape
+ * as FEATURE_PAGES. Every claim
  * here matches the app, the help centre and the pricing page; keep them in
  * step.
  */
@@ -161,7 +163,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Only the types you want",
-        body: "Leave the accepted list blank to take anything, or list extensions such as .pdf .png .docx and the picker filters to those. Mark the question required and the form will not send without a file.",
+        body: "Leave the accepted list blank to take any file, or list extensions such as .pdf .png .docx and the picker filters to those. Web pages and scripts (HTML, SVG, XML, JavaScript and similar) are never accepted, whatever the list says. Mark the question required and the form will not send without a file.",
       },
       {
         title: "Signatures and voice answers",
@@ -188,5 +190,529 @@ export const MORE_FEATURE_PAGES: Story[] = [
       { q: "Can uploads be deleted automatically?", a: "On Business, data retention rules erase responses and the files uploaded with them once they reach an age you choose." },
     ],
     updated: "2026-10-17",
+  },
+  {
+    slug: "formkit-ai",
+    name: "Formkit AI",
+    title: "Formkit AI, on every screen.",
+    seo: "Formkit AI: an assistant on every screen",
+    meta: "Formkit AI sits in the corner of every screen: it reads the page you have open, answers about it, and acts on it once you confirm. In any language, on every plan.",
+    kicker: "Formkit AI",
+    lead: "Formkit AI sits in the corner of every screen in the app. Ask about the page you have open, like these responses or this form's settings, and it answers. Ask it to do something and it does it, waiting for you to confirm anything that changes your data.",
+    icon: "bot",
+    plan: "Every plan · on live forms with Pro",
+    sections: [
+      {
+        title: "It reads what you have open",
+        body: "The launcher shows a hint for the page you are on, like “Ask about these responses” or “Ask or change a setting”. Select it and a small chat opens; Escape closes it. It reads the page, including what is on screen, and answers about that.",
+      },
+      {
+        title: "It acts on the page, when you say",
+        body: "It can only do what the page itself offers. Views, filters, exports and moving between pages happen at once. Anything that changes your data waits for you to press Confirm.",
+        points: [
+          "Inbox: filter, search, open, mark read or unread, set a status, tag, export",
+          "Form settings: open a section, close or reopen, notifications, who can answer, the thank-you screen, the title",
+          "Analytics: the date range, and exports",
+          "Go to any page, or any tab of a form",
+        ],
+      },
+      {
+        title: "Builds with the whole builder",
+        body: "Describe a form and it drafts matrix, ranking and NPS questions, hidden fields, statements, pictures and videos, logic that jumps ahead or to one of several endings, scoring and quizzes. Anything your company's plan doesn't include is left out of the draft.",
+      },
+      {
+        title: "Any language, any of your forms",
+        body: "Write in your own language and it answers in it. It remembers the last 20 messages, can quote plan prices and credit packs, and can answer a question across up to 10 of your forms from their counts and samples, with nothing personal read.",
+      },
+      {
+        title: "On your live forms (Pro)",
+        body: "Switch on Settings → AI → Let people ask Formkit AI and a button appears on the live form. People can ask what a question means or what happens after they send it. It answers from the form's own words, never answers the questions for them, and points them to you for anything else. It is off until you switch it on.",
+        points: ["Each answered question uses one of your responses AI works on", "At most 300 questions an hour per form, and 20 from one device"],
+      },
+    ],
+    steps: [
+      "Select Formkit AI in the corner of any screen",
+      "Ask about what is on the page, or ask it to do something",
+      "Press Confirm on anything that changes your data",
+      "On Pro, switch it on for a live form in Settings → AI",
+    ],
+    templates: ["client-onboarding", "customer-satisfaction-survey", "quiz"],
+    help: ["ai-what", "ai-credits", "ai-access"],
+    related: ["ai-form-builder", "ai-replies", "insights"],
+    faqs: [
+      { q: "What does it cost?", a: "Plain chat is free, and so is reading the page you have open. An action it proposes uses an AI edit, and so does a question across your forms. Building a form uses an AI build." },
+      { q: "Can it change things without asking?", a: "No. Views, filters, exports and moving between pages happen at once, but anything that changes your data waits for you to press Confirm." },
+      { q: "What does it send to Google?", a: "Formkit AI uses Google's Gemini models. It sends your prompt, the form and what is on the page you have open, which can include respondents' names, email addresses, phone numbers and answers." },
+      { q: "Is it on the free plan?", a: "Yes, with the Free plan's AI allowance. Letting people ask it questions on your live forms is part of Pro, and off by default." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "google-sheets",
+    name: "Google Sheets",
+    title: "A Google Sheet that keeps itself up to date.",
+    seo: "Send form responses to Google Sheets",
+    meta: "Connect a Formkit form to Google Sheets: Formkit makes a spreadsheet in your Drive and adds a row for each response, or your sheet reads a private link. On Pro.",
+    kicker: "Google Sheets",
+    lead: "Connect your Google account and Formkit makes a spreadsheet in your Drive, with a column for each question and a row for each response as it arrives. Or skip the sign-in and let a sheet read a private link.",
+    icon: "sheet",
+    plan: "Pro",
+    sections: [
+      {
+        title: "A spreadsheet made for the form",
+        body: "Sign in with Google and select Make the spreadsheet. Each response adds a row, kept up to date. Formkit can only open the files it makes, never the rest of your Drive.",
+      },
+      {
+        title: "Or by a private link",
+        body: "Paste the =IMPORTDATA formula Formkit shows into any cell, and Google refreshes it about once an hour. For every few minutes, use the Apps Script Formkit gives you with a time-driven trigger. Anyone with the link can read the responses, so make a new one if it gets out.",
+      },
+      {
+        title: "First in the export bar",
+        body: "Google Sheets leads the responses export bar. It opens the form's synced sheet, or takes you to Connections to set one up.",
+      },
+      {
+        title: "Signing in stays simple",
+        body: "The Google sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Formkit.",
+      },
+    ],
+    steps: [
+      "Open a form's Settings → Connections and choose Google Sheets",
+      "Sign in with Google in the new tab",
+      "Select Make the spreadsheet",
+      "Send a response and find it as a new row",
+    ],
+    templates: ["event-registration", "customer-feedback", "lead-qualification"],
+    help: ["google-sheets", "export-responses"],
+    related: ["notion-airtable-hubspot", "integrations", "versions"],
+    faqs: [
+      { q: "Can Formkit see my other files?", a: "No. It can only open the spreadsheets it makes." },
+      { q: "Do partial responses go to the sheet?", a: "No. Only responses people sent are added." },
+      { q: "Is it on the free plan?", a: "Google Sheets is part of Pro. CSV, JSON and PDF exports are on every plan." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "notion-airtable-hubspot",
+    name: "Notion, Airtable and HubSpot",
+    title: "Responses straight into Notion, Airtable or HubSpot.",
+    seo: "Send form responses to Notion, Airtable, HubSpot",
+    meta: "Send Formkit responses to a Notion database, an Airtable table or HubSpot contacts. Formkit sets them up, and edited responses update what they made. On Pro.",
+    kicker: "Notion, Airtable and HubSpot",
+    lead: "Sign in once and pick where responses go. Formkit makes a Notion database or an Airtable table for the form, with a column for each question, or adds each person to HubSpot as a contact with a note of their answers.",
+    icon: "database",
+    plan: "Pro",
+    sections: [
+      {
+        title: "Notion and Airtable",
+        body: "Pick a Notion page you shared with Formkit, or an Airtable base. Formkit makes a database or table in it, called after the form, and each response becomes a row. Files and voice recordings arrive as links.",
+      },
+      {
+        title: "HubSpot",
+        body: "Each response with an email address creates that contact, or updates the one with the same email, and adds a note with every answer.",
+      },
+      {
+        title: "Edits update, not copy",
+        body: "If someone changes a response they sent, the row, record or note it made is updated rather than duplicated. Remove the connection whenever you like; what was already sent stays.",
+      },
+      {
+        title: "Sign in without leaving",
+        body: "Each connection card shows the app's logo. The sign-in opens in a new tab that closes itself when it is done, and Formkit asks only for the access it needs.",
+      },
+    ],
+    steps: [
+      "Open a form's Settings → Connections",
+      "Choose Notion, Airtable or HubSpot and sign in",
+      "Pick the page or base, then select Make it",
+      "Send a response and find it in your app",
+    ],
+    templates: ["client-onboarding", "lead-qualification", "project-discovery"],
+    help: ["notion-airtable-hubspot", "read-responses"],
+    related: ["notion", "airtable", "hubspot"],
+    faqs: [
+      { q: "Do partial responses go too?", a: "No. Only responses people sent are delivered." },
+      { q: "Does Airtable's free plan work?", a: "Yes, within Airtable's own limit of 1,000 API calls a month per workspace, about one per response. Past it, Airtable pauses deliveries until the month resets." },
+      { q: "Which plan do I need?", a: "Pro or Business." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "slack-discord-teams",
+    name: "Slack, Discord and Teams",
+    title: "New responses, posted to your team's channel.",
+    seo: "Post form responses to Slack, Discord or Teams",
+    meta: "Post each new Formkit response to a Slack, Discord or Microsoft Teams channel, with three steps to set up and a line of its own for each payment. On Pro.",
+    kicker: "Slack, Discord and Teams",
+    lead: "Paste a channel's webhook address and every new response posts a short message there, so the people who act on it see it first.",
+    icon: "hash",
+    plan: "Pro",
+    sections: [
+      {
+        title: "Three steps",
+        body: "Each dialog shows three steps and links to a full guide: make a webhook in the channel's settings, paste its address into Formkit, and send a test.",
+      },
+      {
+        title: "What arrives",
+        body: "A short message for each response, in the channel you chose, and on Slack a line of its own for each payment.",
+      },
+      {
+        title: "See every delivery",
+        body: "Each connection lists its recent deliveries. A delivery that fails is tried again after a minute, then after ten.",
+      },
+    ],
+    steps: [
+      "Open a form's Settings → Connections",
+      "Choose Slack, Discord or Microsoft Teams",
+      "Paste the channel's webhook address",
+      "Send a test, then wait for real responses",
+    ],
+    templates: ["bug-report", "support-request", "lead-qualification"],
+    help: ["slack", "discord", "microsoft-teams"],
+    related: ["slack", "discord", "microsoft-teams"],
+    faqs: [
+      { q: "Can I post to more than one channel?", a: "Yes. Add a connection for each channel." },
+      { q: "Which plan do I need?", a: "Pro or Business." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "notifications",
+    name: "Notifications",
+    title: "Hear about a response the way you want to.",
+    seo: "Form notifications by email and push",
+    meta: "Formkit notifications: an email for every response, routing by answer, push notifications on your phone, a daily summary, and confirmations for the people who answer.",
+    kicker: "Notifications",
+    lead: "Get an email for each response, send some to a colleague by what they answered, have new responses on your phone, and send the person who answered a confirmation of their own.",
+    icon: "bell",
+    plan: "Every plan",
+    sections: [
+      {
+        title: "An email for every response",
+        body: "Turn on the response alert in a form's Settings → Notifications. Write the subject and body yourself, with the form name, the time and any answer in them.",
+      },
+      {
+        title: "Route by answer",
+        body: "When a question has a particular answer, send the alert to a particular address instead. Rules run top to bottom and the first match wins.",
+      },
+      {
+        title: "Push notifications",
+        body: "Switch on push on each phone and computer you use, for new responses, mentions and approvals. On iPhone and iPad, add Formkit to your Home Screen first. The bell in Formkit gets everything too.",
+      },
+      {
+        title: "A summary, daily or weekly",
+        body: "A daily summary at 8am, and a weekly report every Monday with completion rate and drop-off. On Pro with AI on, the weekly report also says what people said.",
+      },
+      {
+        title: "A confirmation for the person who answered",
+        body: "Email the person who answered, at the address they typed into the form's email question, with a receipt they can keep. Everything Formkit sends is in the form's email log.",
+        points: [
+          "At most 5 emails a day to any one address, from all of Formkit",
+          "200 a day for an account's forms on Free, 2,000 on Pro, 10,000 on Business",
+          "Past a limit the email is skipped and logged, and the response is still saved",
+        ],
+      },
+    ],
+    steps: [
+      "Open a form's Settings → Notifications",
+      "Turn on the response alert, and add routing rules if you need them",
+      "Turn on the confirmation for the person who answered",
+      "Switch on push in your own notification settings",
+    ],
+    templates: ["contact-form", "support-request", "quote-request"],
+    help: ["notify-self", "notify-routing", "push-notifications", "notify-respondent"],
+    related: ["integrations", "partial-responses", "inbox"],
+    faqs: [
+      { q: "Is there a limit on confirmation emails?", a: "Yes. 5 a day to any one address, and 200 a day for an account's forms on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and logged; the response is kept." },
+      { q: "Can confirmations come from my own address?", a: "On Pro, send emails from your own domain." },
+      { q: "Do push notifications work on iPhone?", a: "Yes. Add Formkit to your Home Screen, open it from there, then switch push on." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "inbox",
+    name: "Responses inbox",
+    title: "Every response in one inbox your team can work through.",
+    seo: "Form responses inbox for teams",
+    meta: "Formkit's responses inbox: statuses, tags, assigning, comments with @mentions, saved views, bulk actions and, on Pro, search by meaning.",
+    kicker: "Responses",
+    lead: "Every response lands in the form's inbox, newest first. Open one beside the list, give it a status or to a teammate, talk it over underneath, and filter for what is left.",
+    icon: "inbox",
+    plan: "Every plan · search by meaning on Pro",
+    sections: [
+      {
+        title: "Statuses your way",
+        body: "Every response arrives New and becomes Read when opened. Add your own stages, like Waiting on them or Done, and rename or colour any of them.",
+      },
+      {
+        title: "Work through it together",
+        body: "Assign a response to anyone who can see the form, and they are told. Comment under it and type @ to mention someone. Filter for Assigned to me.",
+      },
+      {
+        title: "Find it again",
+        body: "Search across answers, filter by complete or partial, and save the filters you use as a view. On Pro, search by meaning: describe what you are after, like “wants a refund”, and the responses that mean it come first.",
+      },
+      {
+        title: "Act on many at once",
+        body: "Select rows and set a status, export just those, or delete them. Selecting from the header takes everything that matches the filter.",
+      },
+      {
+        title: "A receipt for them",
+        body: "Every confirmation email has a Keep a copy button that opens what they sent, in your form's look, ready to print or save as a PDF.",
+      },
+    ],
+    steps: ["Open a form's Responses tab", "Select a response to read it beside the list", "Set a status, assign it or comment", "Save the filters you use as a view"],
+    templates: ["support-request", "job-application", "bug-report"],
+    help: ["read-responses", "bulk-actions", "comments-activity", "export-responses"],
+    related: ["insights", "teams", "versions"],
+    faqs: [
+      { q: "Can I add my own statuses?", a: "Yes. Owners and admins can add, rename and colour statuses for the company." },
+      { q: "Is search by meaning private?", a: "Contact details are never sent to be indexed. It is part of Pro, and you switch it on per form." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "analytics",
+    name: "Analytics",
+    title: "How many came, how many finished, and what they said.",
+    seo: "Form analytics: views, completions and drop-off",
+    meta: "Formkit analytics: views, starts, completions, drop-off by question and every question's answers summed up, on every plan. On Pro, where people come from and their devices.",
+    kicker: "Analytics",
+    lead: "Each form's Analytics tab shows how many people opened it, started and finished, which question they leave on, and each question's answers summed up.",
+    icon: "chart-pie",
+    plan: "Every plan · sources and devices on Pro",
+    sections: [
+      {
+        title: "Views to completions",
+        body: "Views, starts, completions and the completion rate, over the dates you choose. Partial responses are left out of the completion count.",
+      },
+      {
+        title: "Where people stop",
+        body: "Question drop-off shows the share of people who leave on each question, so you can see which one costs you answers.",
+      },
+      {
+        title: "Every question summed up",
+        body: "Choices counted, ratings averaged and NPS worked out, question by question.",
+      },
+      {
+        title: "Where they come from (Pro)",
+        body: "On Pro, see where people came from and the devices they used.",
+      },
+    ],
+    steps: ["Publish and share your form", "Open its Analytics tab", "Pick a date range", "Check drop-off for the question people leave on"],
+    templates: ["customer-satisfaction-survey", "nps-survey", "event-feedback"],
+    help: ["partials", "read-responses"],
+    related: ["partial-responses", "insights", "inbox"],
+    faqs: [
+      { q: "Is it on the free plan?", a: "Yes. Views, starts, completions, drop-off and question summaries are on every plan. Sources and devices are on Pro." },
+      { q: "Can I get it by email?", a: "Turn on the weekly report in Settings → Notifications for completion rate and drop-off every Monday." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "teams",
+    name: "Teams and companies",
+    title: "Work on forms together, client by client.",
+    seo: "Form builder for teams: roles, comments, approvals",
+    meta: "Formkit for teams: companies for each client, members and guests with roles, comments, @mentions and, on Business, approvals, shared templates, an audit log and retention.",
+    kicker: "Teams",
+    lead: "Each company has its own forms, members, brand and plan. Members work on every form; guests are invited to one. Comment on questions, see who else is in the form, and on Business, approve before anything goes live.",
+    icon: "users",
+    plan: "Every plan · controls on Business",
+    sections: [
+      {
+        title: "Members and guests",
+        body: "Members belong to the company and see every form, as Admin, Editor or Viewer. Guests are invited to one form as Editor, Commenter or Viewer. Members are free on Free; on paid plans each is a seat. Guests are never a seat: three on each form on Free, as many as you like on Pro.",
+      },
+      {
+        title: "Talk it over",
+        body: "Comment on any question, or under a response with @mentions. See who else is in the form, and read the Activity tab for what changed and when.",
+      },
+      {
+        title: "A company per client",
+        body: "Make as many companies as you like, each with its own forms, logos, link, domain and plan, and switch between them beside the logo.",
+      },
+      {
+        title: "Controls (Business)",
+        body: "Approval before publishing, templates shared with the team, an audit log kept for a year, data retention rules, and sign-in with your company's Google Workspace.",
+      },
+    ],
+    steps: ["Open Settings → Members and invite your team", "Invite a guest to one form from its actions menu", "Leave comments on questions as you review", "On Business, turn on approvals"],
+    templates: ["client-onboarding", "creative-brief", "employee-feedback"],
+    help: ["members-guests", "roles", "comments-activity", "approvals", "audit-retention", "sso"],
+    related: ["inbox", "branding", "passkeys-two-factor"],
+    faqs: [
+      { q: "How are seats counted?", a: "Every member of a company on a paid plan is one seat, you included. Guests invited to one form never count." },
+      { q: "Can clients see each other's forms?", a: "No. Each company is separate, with its own members and forms." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "import-forms",
+    name: "Import a form",
+    title: "Bring a form over from Google Forms, Typeform, Tally or Jotform.",
+    seo: "Import from Google Forms, Typeform, Tally, Jotform",
+    meta: "Import a form into Formkit from Google Forms, Typeform, Tally or Jotform by pasting its link or an exported file. It arrives as a draft. Every plan.",
+    kicker: "Imports",
+    lead: "Paste the link people use to answer your form, or choose an exported file, and it arrives in Formkit as a draft to check and publish. Nothing changes for anyone until you do.",
+    icon: "download",
+    plan: "Every plan",
+    sections: [
+      {
+        title: "By link",
+        body: "Google Forms and Typeform are copied as they are, with no AI and no allowance used. Tally and Jotform are read by the AI from the page, which counts as one AI-built form.",
+      },
+      {
+        title: "Or from a file",
+        body: "JSON from Typeform or Formkit, CSV or text.",
+      },
+      {
+        title: "You see what was left out",
+        body: "Anything that could not be brought over is listed, so you know what to add by hand.",
+      },
+      {
+        title: "From a compare page",
+        body: "Paste your form's link on its compare page, and it waits for you in Formkit after you sign up.",
+      },
+    ],
+    steps: ["Choose Create form, then Import from another tool", "Paste the form's public link, or choose a file", "Check the draft and anything listed as left out", "Publish"],
+    templates: ["contact-form", "customer-feedback", "event-registration"],
+    help: ["create-first-form", "ai-credits"],
+    related: ["ai-form-builder", "builder"],
+    faqs: [
+      { q: "Does importing use my AI allowance?", a: "Not for Google Forms or Typeform. A Tally or Jotform form is read by the AI and counts as one AI-built form." },
+      { q: "Do my old responses come too?", a: "No. The questions come over as a draft; responses stay where they were." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "share-and-embed",
+    name: "Share and embed",
+    title: "A link, an embed or a QR code.",
+    seo: "Share forms by link, embed or QR code",
+    meta: "Share Formkit forms at your own formkit.app link, embed them inline, as a popup or full screen, or print a QR code. Open and close them on a date. Every plan.",
+    kicker: "Sharing",
+    lead: "Every live form has a link of its own, a snippet for your site and a QR code. Open it on a date, close it on another or after a number of answers.",
+    icon: "share-2",
+    plan: "Every plan · your domain on Pro",
+    sections: [
+      {
+        title: "Your own link",
+        body: "formkit.app/your-name, or a name for each company. On Pro, put forms on your own domain.",
+      },
+      {
+        title: "On your site",
+        body: "Inline in the page, as a popup button, or full screen. Published forms embed on any site.",
+      },
+      {
+        title: "On paper and slides",
+        body: "Every live form has a QR code in the Share window, to download as a PNG for posters, table cards and slides.",
+      },
+      {
+        title: "Open and closed when you say",
+        body: "Open a form on a date and time, close it at another or after a number of answers, and show your own closing message.",
+      },
+    ],
+    steps: ["Publish the form", "Open Share", "Copy the link, the embed snippet or the QR code", "Set when it opens and closes in Settings"],
+    templates: ["event-registration", "newsletter-signup", "rsvp"],
+    help: ["share-link", "embed", "qr-code", "claim-handle", "publish-share"],
+    related: ["branding", "custom-domains"],
+    faqs: [
+      { q: "Can I embed on any website?", a: "Yes. Published forms embed anywhere, on every plan." },
+      { q: "My embed shows nothing.", a: "The help article walks through the usual causes." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "passkeys-two-factor",
+    name: "Passkeys and two-factor",
+    title: "Sign in with a passkey, and keep others out.",
+    seo: "Passkeys, two-factor and Google sign-in",
+    meta: "Sign in to Formkit with a passkey, Google or a password, add two-factor with an authenticator app, and get an alert when a new browser signs in. Every plan.",
+    kicker: "Sign-in",
+    lead: "Sign in with Face ID, a fingerprint or your device's PIN, with Google, or with a password. Add two-factor, see where you are signed in, and hear about a sign-in from a browser you haven't used before.",
+    icon: "user-check",
+    plan: "Every plan · company sign-in on Business",
+    sections: [
+      {
+        title: "Passkeys",
+        body: "Add a passkey in Settings → Account, up to ten, one on each device. A passkey checks you as well as the device, so it counts as two-factor. You get an email whenever one is added or removed.",
+      },
+      {
+        title: "Google sign-in",
+        body: "Continue with Google on the sign-in page, on every plan.",
+      },
+      {
+        title: "Two-factor",
+        body: "A six-digit code from an authenticator app on every new sign-in, with recovery codes that each work once. Authenticator secrets are stored encrypted.",
+        points: [
+          "5 wrong codes lock the code step for 5 minutes, then 10, then 20, up to a day",
+          "Counted for the whole account, not one browser",
+          "A security notice in the app on the first lock",
+        ],
+      },
+      {
+        title: "Know where you are signed in",
+        body: "See each session and sign out everywhere. A New sign-in alert, in the app and by email, comes only from a browser your account hasn't used before; signing a browser out forgets it.",
+      },
+      {
+        title: "Your company's Google Workspace (Business)",
+        body: "Verify your email domain and require everyone at it to sign in with Google. Someone removed from your Workspace can no longer get in.",
+      },
+    ],
+    steps: ["Open Settings → Account", "Add a passkey on this device", "Turn on two-factor and keep the recovery codes", "Check your sessions now and then"],
+    templates: ["contact-form", "job-application", "employee-onboarding"],
+    help: ["passkeys", "account-basics", "sso"],
+    related: ["security", "teams"],
+    faqs: [
+      { q: "Does my password still work with a passkey?", a: "Yes. A passkey is another way in." },
+      { q: "What if I lose a device?", a: "Sign in another way, then remove that device's passkey in Settings → Account. If it held your authenticator app, use one of your recovery codes." },
+    ],
+    updated: "2026-10-26",
+  },
+  {
+    slug: "security",
+    name: "Security",
+    title: "Forms, accounts and answers, kept safe.",
+    seo: "Form security: spam checks, limits and passwords",
+    meta: "How Formkit protects forms: a spam check on every submission, rate limits, form passwords, safe uploads, public-only webhooks, limits on emails, and data stored in the United States.",
+    kicker: "Security",
+    lead: "A spam check on every submission, limits on floods and guesses, passwords on forms, safe uploads and webhooks, and limits on email to the people who answer. Most of it works unseen, on every plan.",
+    icon: "shield",
+    plan: "Every plan",
+    sections: [
+      {
+        title: "A spam check with no tick box",
+        body: "Every finished submission on a form with spam protection on needs a one-time pass from Cloudflare Turnstile, usually unseen. When Turnstile can't run, the browser solves a small puzzle by itself in about a second. Finishing a saved partial is checked too. Spam protection is on by default.",
+      },
+      {
+        title: "Limits on floods",
+        body: "A form's rate limit allows one submission a minute from each device. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on Pro and Business.",
+      },
+      {
+        title: "Passwords on forms",
+        body: "Stored with a slow hash. Guesses are limited to 10 per device every 15 minutes and 200 per form an hour. Opening a protected form lasts 12 hours in that browser, and ends when you change the password.",
+      },
+      {
+        title: "Safe uploads and webhooks",
+        body: "People can't upload web pages or scripts, whatever a question accepts. Webhooks go only to public https addresses, checked again before every delivery. Custom CSS stays inside the form and can load only your own uploads and Google Fonts.",
+      },
+      {
+        title: "Email only where it was asked for",
+        body: "Emails to people who answer go only to the address they typed into the form's email question, with daily limits: 5 to any one address, and 200, 2,000 or 10,000 for an account's forms on Free, Pro and Business.",
+      },
+      {
+        title: "Where your data is",
+        body: "Formkit is served over HTTPS only, and its sign-in and app pages can't be framed by other sites. Data is stored in the United States.",
+      },
+    ],
+    steps: ["Keep spam protection on in Settings → Security", "Keep the rate limit on for busy public forms", "Add a password to a form that needs one", "Add two-factor or a passkey to your account"],
+    templates: ["contact-form", "job-application", "support-request"],
+    help: ["spam", "data", "passkeys", "cannot-open"],
+    related: ["passkeys-two-factor", "file-uploads", "integrations"],
+    faqs: [
+      { q: "Is spam protection on every plan?", a: "Yes, and it is on by default." },
+      { q: "Where is my data stored?", a: "In the United States." },
+      { q: "Can I see what Formkit emailed?", a: "Yes. A form's email log lists everything sent, including any email skipped because a daily limit was reached." },
+    ],
+    updated: "2026-10-26",
   },
 ];

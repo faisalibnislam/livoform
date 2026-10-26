@@ -15,6 +15,80 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-10-26",
+    title: "Stronger protection for forms, accounts and the people who answer",
+    tag: "Improved",
+    body: "A security review of the whole product, and everything it found is fixed. Most of it works unseen; a few things you may notice are below.",
+    points: [
+      "The spam check no longer asks anyone to tick a box. When Cloudflare Turnstile can't run, the browser solves a small puzzle by itself instead. Finishing a saved partial is checked too.",
+      "Emails to the people who answer go only to the address in the form's own email question, with daily limits: 5 a day to any one address, and 200 on Free, 2,000 on Pro and 10,000 on Business for an account's forms together.",
+      "Form passwords are stored more securely and wrong guesses are limited. Passwords set before today need setting again: Settings → Security says so.",
+      "Wrong two-factor codes now lock the code step for a while that grows each time, counted for the whole account.",
+      "People answering can't upload web pages or scripts, and logos and pictures must be images under 5 MB.",
+      "Custom CSS stays inside the form, and can load only your own uploaded files and Google Fonts.",
+      "Webhooks go only to public addresses, checked before every delivery.",
+      "The privacy policy, terms and data processing agreement now describe all of this, and say plainly that data is stored in the United States.",
+    ],
+    links: [
+      { label: "Security at Formkit", href: "/security" },
+      { label: "Privacy policy", href: "/privacy" },
+    ],
+  },
+  {
+    date: "2026-10-26",
+    title: "A new icon, and Make and Zapier apps retired",
+    tag: "Improved",
+    body: "Formkit has a new icon and a new picture when you share a link to it. The Make and Zapier apps, which were never published, are gone.",
+    points: [
+      "Webhooks still work with any automation tool: use its webhook trigger (often called a catch hook).",
+      "The new icon is in your browser tab and on your phone's home screen if you add Formkit there.",
+    ],
+    links: [{ label: "Webhooks", href: "/help/webhooks" }],
+  },
+  {
+    date: "2026-10-25",
+    title: "Formkit AI on every screen, and on your live forms",
+    tag: "New",
+    body: "Formkit AI no longer lives in a tab. It sits in the corner of every screen, reads what you have open, and can do things on the page for you.",
+    points: [
+      "Ask about what's in front of you: these responses, this form's settings, these numbers.",
+      "Ask it to do things: filter the inbox, tag a response, close a form after 50 responses. Anything that changes your data waits for you to confirm.",
+      "It writes forms with matrix, ranking and NPS questions, hidden fields, pictures and videos, scoring and calculations, quizzes and several endings.",
+      "Chat in any language and it answers in yours; ask about all your forms at once.",
+      "Pro: let the people answering a form ask Formkit AI what a question means. It answers from your form's own words and never answers for them. Off until you turn it on.",
+      "New sign-in alerts now come only from a browser your account hasn't used before.",
+    ],
+    links: [
+      { label: "What Formkit AI does", href: "/help/ai-what" },
+      { label: "Formkit AI", href: "/features/ai-form-builder" },
+    ],
+  },
+  {
+    date: "2026-10-25",
+    title: "Google Sheets in the export bar, logos on your connections, and a settings menu",
+    tag: "Improved",
+    body: "Connecting a form to the tools you use is clearer, and its settings are easier to find.",
+    points: [
+      "Google Sheets leads the export bar: it opens the form's synced sheet, or sets one up.",
+      "Every connection shows the service's own logo, and Slack, Discord, Teams and webhooks show three steps with a full guide.",
+      "Signing in to Google, Notion, Airtable or HubSpot opens in a new tab that closes itself when it's done.",
+      "A form's settings are a menu down the side: Form, Messages and Connect.",
+      "Published forms say Live everywhere.",
+    ],
+    links: [{ label: "Google Sheets", href: "/help/google-sheets" }],
+  },
+  {
+    date: "2026-10-24",
+    title: "Formkit's own date, time, dropdown, number and colour controls",
+    tag: "Improved",
+    body: "The controls in your forms and in the app are now Formkit's own, the same in every browser.",
+    points: [
+      "Dates and times are typed the way the person answering writes them, and read forgivingly.",
+      "In a dropdown, typing jumps to the matching option, and it all works from the keyboard.",
+      "Connecting Google Sheets, Notion, Airtable or HubSpot no longer signs you out of Formkit.",
+    ],
+  },
+  {
     date: "2026-10-17",
     title: "Sign in with Google, and a Google Sheet that keeps itself up to date",
     tag: "New",
