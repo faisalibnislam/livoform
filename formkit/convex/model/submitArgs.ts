@@ -26,9 +26,9 @@ export const submitArgs = {
   password: v.optional(v.string()),
   /** The field only a script fills in. */
   trap: v.optional(v.string()),
-  /** The person ticked "I am a person" after being asked. */
+  /** No longer read: older pages sent it for the "I am a person" tick box. */
   human: v.optional(v.boolean()),
-  /** A Turnstile check that passed (verifyHuman), spent by this submission. */
+  /** A Turnstile check or solved puzzle (verifyHuman, solvePuzzle), spent by this submission. */
   pass: v.optional(v.id("humanPasses")),
   /** The link's utm_ tags. */
   utm: v.optional(

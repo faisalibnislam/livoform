@@ -190,7 +190,6 @@ export type Submitted = { resumeToken: string; responseId?: Id<"responses">; pay
 
 export type SubmitArgs = {
   partial: boolean;
-  human?: boolean;
   trap?: string;
   durationMs?: number;
   device?: string;
@@ -369,14 +368,12 @@ function FormRunnerInner({
   const [payProblem, setPayProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const [prove, setProve] = useState(false);
   // "Save and finish later": the panel, the address, and how sending it went.
   const [later, setLater] = useState<{ open: boolean; email: string; state: "idle" | "sending" | "sent"; error?: string }>({
     open: false,
     email: "",
     state: "idle",
   });
-  const [human, setHuman] = useState(false);
   const [trap, setTrap] = useState("");
   const openedAt = useRef(0);
   const savedPartial = useRef(false);
@@ -576,10 +573,7 @@ function FormRunnerInner({
     return () => window.clearTimeout(t);
   }, [done, mode, redirectTo]);
 
-  async function send(
-    asHuman = human,
-    over?: { answers?: Record<string, Answer>; ending?: string | null; timedOut?: boolean },
-  ) {
+  async function send(over?: { answers?: Record<string, Answer>; ending?: string | null; timedOut?: boolean }) {
     const sending = over?.answers ?? kept;
     const ending = over && "ending" in over ? over.ending : outcome.ending;
     const choose = payFirst ? data.payment?.choose : null;
@@ -609,7 +603,6 @@ function FormRunnerInner({
         : onSubmit;
       const r = await submit({
         partial: false,
-        human: asHuman || undefined,
         trap: trap || undefined,
         device: describeDevice(),
         durationMs: since(openedAt.current),
@@ -620,7 +613,6 @@ function FormRunnerInner({
           .filter(([id]) => fields.some((f) => f._id === id) || hiddenFields.some((f) => f._id === id))
           .map(([blockId, a]) => ({ blockId: blockId as Id<"blocks">, ...a })),
       });
-      setProve(false);
       const paying = !!(r.pay && r.responseId && onPay && mode === "live");
       setDone({ token: r.resumeToken, responseId: r.responseId, paying, ending });
       toTop();
@@ -630,9 +622,7 @@ function FormRunnerInner({
       if (e instanceof Error && e.message === "leaving") return;
       savedPartial.current = false;
       const data = (e as { data?: unknown }).data;
-      if (data && typeof data === "object" && (data as { code?: string }).code === "prove") {
-        setProve(true);
-      } else if (data && typeof data === "object" && (data as { code?: string }).code === "invalid") {
+      if (data && typeof data === "object" && (data as { code?: string }).code === "invalid") {
         // The server found an answer the form does not allow: point at it.
         const bad = data as { message?: string; blockId?: string | null };
         setFailed(bad.message || tx("checkAgain"));
@@ -747,7 +737,7 @@ function FormRunnerInner({
 
   useEffect(() => {
     timeUp.current = () => {
-      if (!done && !busy) void send(human, { timedOut: true });
+      if (!done && !busy) void send({ timedOut: true });
     };
   });
 
@@ -784,14 +774,14 @@ function FormRunnerInner({
     if (await askFollowUp(current?.fields ?? [])) return;
     const now = await think(current?.fields ?? []);
     const move = nextMove(pagesFor(now.outcome.hidden), page, now.outcome.jumps);
-    if (move.finish !== undefined) return void send(human, { answers: now.answers, ending: endingOf(move.finish) ?? null });
+    if (move.finish !== undefined) return void send({ answers: now.answers, ending: endingOf(move.finish) ?? null });
     if (!lastPage || move.back) {
       setTrail((t) => [...t, page]);
       setPage(move.to);
       toTop();
       return;
     }
-    void send(human, { answers: now.answers, ending: now.outcome.ending });
+    void send({ answers: now.answers, ending: now.outcome.ending });
   }
 
   async function nextStep() {
@@ -806,7 +796,7 @@ function FormRunnerInner({
     if (await askFollowUp([cur])) return;
     const now = await think([cur]);
     const move = nextMove(stepsOf(pagesFor(now.outcome.hidden)), step, now.outcome.jumps);
-    if (move.finish !== undefined) return void send(human, { answers: now.answers, ending: endingOf(move.finish) ?? null });
+    if (move.finish !== undefined) return void send({ answers: now.answers, ending: endingOf(move.finish) ?? null });
     if (!lastStep || move.back) {
       setTrail((t) => [...t, step]);
       setStep(move.to);
@@ -824,7 +814,7 @@ function FormRunnerInner({
       setStep(fields.indexOf(broken));
       return;
     }
-    void send(human, { answers: now.answers, ending: now.outcome.ending });
+    void send({ answers: now.answers, ending: now.outcome.ending });
   }
 
   async function attach(block: Block, file: File) {
@@ -1060,18 +1050,6 @@ function FormRunnerInner({
     />
   );
 
-  const proveBox = prove && (
-    <div className="fk-live-prove">
-      <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
-        <input type="checkbox" checked={human} onChange={(e) => setHuman(e.target.checked)} />
-        <span>{tx("person")}</span>
-      </label>
-      <button type="button" style={button(true)} disabled={!human || busy} onClick={() => send(true)}>
-        {busy ? tx("sending") : tx("send")}
-      </button>
-    </div>
-  );
-
   /* ---------- save and finish later ---------- */
   async function saveForLater() {
     if (!onSaveForLater) return;
@@ -1297,7 +1275,6 @@ function FormRunnerInner({
           {question(cur, true)}
           {lastStep && amountField}
           {failure}
-          {proveBox}
           <div className="fk-live-foot fk-live-sticky" style={{ background: theme.bg }}>
             {step > 0 && (
               <button
@@ -1351,7 +1328,6 @@ function FormRunnerInner({
         {!fields.length && <p className="fk-live-note">{tx("noQuestions")}</p>}
         {lastPage && amountField}
         {failure}
-        {proveBox}
         <div className="fk-live-foot">
           {page > 0 && (
             <button type="button" style={button(false)} onClick={goBack}>

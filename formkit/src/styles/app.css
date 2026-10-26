@@ -3324,20 +3324,6 @@ button.fk-chip {
   display: none;
 }
 
-.fk-live-prove {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 22px;
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: rgba(0, 0, 0, 0.05);
-}
-.fk-live-prove input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-}
 .fk-live-steplabel {
   display: flex;
   align-items: center;

@@ -13,6 +13,7 @@ const langOf = (x: unknown): Lang => (isLang(x) ? x : "en");
 import { FormRunner, Shell, type Answer, type OpenForm, type SubmitArgs } from "./FormRunner";
 import { sourceLabel, utmOf } from "./source";
 import { FormHelper } from "./FormHelper";
+import { solve } from "./puzzle";
 
 /**
  * The public link. It fetches the form, asks for its password when it has one,
@@ -77,11 +78,25 @@ export function LiveForm({
   }, [open, recordView]);
 
   // The spam check: a Turnstile token, traded for a one-time pass as a
-  // finished form is sent. Without one the server asks for the tick box.
+  // finished form is sent. Without one (not set up, blocked, failed) the
+  // browser solves the server's puzzle for the pass instead.
   const verifyHuman = useAction(api.publicForm.verifyHuman);
+  const getPuzzle = useMutation(api.publicForm.puzzle);
+  const solvePuzzle = useMutation(api.publicForm.solvePuzzle);
   const captcha = useRef<string | null>(null);
   const resetCaptcha = useRef<() => void>(() => {});
-  const checking = !!open?.rules.spam && !!TURNSTILE_SITE_KEY;
+  const spam = !!open?.rules.spam;
+  const checking = spam && !!TURNSTILE_SITE_KEY;
+  const passFor = useCallback(async (): Promise<Id<"humanPasses"> | undefined> => {
+    if (!spam || !open) return undefined;
+    if (checking && captcha.current) {
+      const pass = await verifyHuman({ formId: open.formId, token: captcha.current }).catch(() => null);
+      resetCaptcha.current();
+      if (pass) return pass;
+    }
+    const p = await getPuzzle({ formId: open.formId, deviceId: deviceId() });
+    return (await solvePuzzle({ id: p.id, nonce: await solve(p.challenge, p.bits) })) ? p.id : undefined;
+  }, [spam, open, checking, verifyHuman, getPuzzle, solvePuzzle]);
 
   // Embedded on another site: tell the page how tall the form is, so its
   // frame can fit it (embed.js does), and when it has been sent.
@@ -142,11 +157,7 @@ export function LiveForm({
 
   const onSubmit = useCallback(
     async (args: SubmitArgs) => {
-      let pass: Id<"humanPasses"> | undefined;
-      if (checking && !args.partial && captcha.current) {
-        pass = (await verifyHuman({ formId: open!.formId, token: captcha.current }).catch(() => null)) ?? undefined;
-        resetCaptcha.current();
-      }
+      const pass = args.partial ? undefined : await passFor();
       const sent = await submit({
         formId: open!.formId,
         ...args,
@@ -171,17 +182,13 @@ export function LiveForm({
       return sent;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keptToken reads storage at call time
-    [open, password, resume?.token, submit, verifyHuman, checking, tokenKey],
+    [open, password, resume?.token, submit, passFor, tokenKey],
   );
 
   // Pay first: the same answers and checks as sending, held while the person pays (payments.start).
   const onPayFirst = useCallback(
     async (args: SubmitArgs & { chosen?: number }) => {
-      let pass: Id<"humanPasses"> | undefined;
-      if (checking && captcha.current) {
-        pass = (await verifyHuman({ formId: open!.formId, token: captcha.current }).catch(() => null)) ?? undefined;
-        resetCaptcha.current();
-      }
+      const pass = await passFor();
       return await payFirst({
         formId: open!.formId,
         ...args,
@@ -194,7 +201,7 @@ export function LiveForm({
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keptToken reads storage at call time
-    [open, password, resume?.token, payFirst, verifyHuman, checking],
+    [open, password, resume?.token, payFirst, passFor],
   );
 
   const upload = useCallback(

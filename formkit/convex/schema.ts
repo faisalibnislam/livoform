@@ -1095,6 +1095,10 @@ export default defineSchema({
     formId: v.id("forms"),
     at: v.number(),
     used: v.optional(v.boolean()),
+    /** A puzzle handed out (publicForm.puzzle): no pass until it is solved. */
+    puzzle: v.optional(v.string()),
+    bits: v.optional(v.number()),
+    solved: v.optional(v.boolean()),
   }).index("by_at", ["at"]),
 
   validationLog: defineTable({

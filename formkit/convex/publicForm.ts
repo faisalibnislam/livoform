@@ -99,8 +99,6 @@ async function checkUploads(
   }
 }
 const RATE_MS = 60_000;
-/** Faster than this, a whole form was not read by a person. */
-const TOO_FAST_MS = 2_500;
 const CLOSED_NOTE = "This form is closed. Thank you to everyone who answered.";
 
 async function resolve(
@@ -730,6 +728,8 @@ const PASS_MS = 10 * 60_000;
 async function spendPass(ctx: MutationCtx, id: Id<"humanPasses">, formId: Id<"forms">) {
   const pass = await ctx.db.get(id);
   if (!pass || pass.used || pass.formId !== formId || Date.now() - pass.at > PASS_MS) return false;
+  // A puzzle handed out but not yet solved is no pass.
+  if (pass.puzzle && !pass.solved) return false;
   await ctx.db.patch(id, { used: true });
   return true;
 }
@@ -737,7 +737,7 @@ async function spendPass(ctx: MutationCtx, id: Id<"humanPasses">, formId: Id<"fo
 /**
  * Checks a Cloudflare Turnstile token and, when it passes, hands back a
  * one-time pass the submission spends. Null when Turnstile is not set up
- * or the check failed; the form then asks the person to tick a box.
+ * or the check failed; the form then solves a puzzle instead.
  */
 export const verifyHuman = action({
   args: { formId: v.id("forms"), token: v.string() },
@@ -760,6 +760,61 @@ export const verifyHuman = action({
     return await ctx.runMutation(internal.publicForm.issuePass, { formId });
   },
 });
+
+/** Leading zero bits a puzzle's answer needs: about 65,000 tries, a second or so in a browser. */
+export const PUZZLE_BITS = 16;
+
+/**
+ * The fallback when Turnstile cannot run: a small proof-of-work. The server
+ * hands out a random challenge; the browser finds a number whose SHA-256
+ * with it starts with PUZZLE_BITS zero bits (solvePuzzle checks it). Cheap
+ * for one person, costly for a script sending thousands, and limited per
+ * form and device besides.
+ */
+export const puzzle = mutation({
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  returns: v.object({ id: v.id("humanPasses"), challenge: v.string(), bits: v.number() }),
+  handler: async (ctx, { formId, deviceId }) => {
+    const form = await ctx.db.get(formId);
+    if (!form || form.deletedAt || form.status !== "published") throw new ConvexError("That form is not accepting answers.");
+    if (!(await allowForm(ctx, "puzzle", formId, deviceId, RULES.puzzlesPerForm, RULES.puzzlesPerDevice))) {
+      throw new ConvexError("This form is taking a lot of answers right now. Try again in a minute.");
+    }
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const challenge = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    const id = await ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: challenge, bits: PUZZLE_BITS });
+    return { id, challenge, bits: PUZZLE_BITS };
+  },
+});
+
+/** Turns a puzzle into a pass when the answer is right; each puzzle can be tried once. */
+export const solvePuzzle = mutation({
+  args: { id: v.id("humanPasses"), nonce: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { id, nonce }) => {
+    const pass = await ctx.db.get(id);
+    if (!pass?.puzzle || pass.solved || pass.used || Date.now() - pass.at > PASS_MS) return false;
+    const ok = await puzzleSolved(pass.puzzle, nonce.slice(0, 32), pass.bits ?? PUZZLE_BITS);
+    await ctx.db.patch(id, ok ? { solved: true } : { used: true });
+    return ok;
+  },
+});
+
+export async function puzzleSolved(challenge: string, nonce: string, bits: number) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${challenge}:${nonce}`)));
+  let zeros = 0;
+  for (const byte of digest) {
+    if (byte === 0) {
+      zeros += 8;
+      if (zeros >= bits) return true;
+      continue;
+    }
+    zeros += Math.clz32(byte) - 24;
+    break;
+  }
+  return zeros >= bits;
+}
 
 export const issuePass = internalMutation({
   args: { formId: v.id("forms") },
@@ -982,13 +1037,13 @@ export async function vet(
   if (!args.partial) {
     if (s.spam) {
       if (args.trap) throw new ConvexError("That did not send. Try again in a moment.");
-      const fast = (args.durationMs ?? Number.POSITIVE_INFINITY) < TOO_FAST_MS;
-      // With Turnstile set up, a submission either carries a pass from it,
-      // or the person ticks the box (when Turnstile could not run for them).
-      const turnstile = !!process.env.TURNSTILE_SECRET_KEY;
+      // Every finished submission carries a one-time pass: from Turnstile, or
+      // from the puzzle the browser solves when Turnstile cannot run for it.
+      // Finishing a partial is checked like a new one; only changing a
+      // response that was already sent (and proven then) is not.
       const proven = !!args.pass && (await spendPass(ctx, args.pass, form._id));
-      if (!proven && !args.human && !existing && (turnstile || fast)) {
-        throw new ConvexError({ code: "prove", message: "Tick the box to show you are a person." });
+      if (!proven && !(existing && !existing.partial)) {
+        throw new ConvexError({ code: "prove", message: "That did not send. Try again in a moment." });
       }
     }
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { stripeSigned } from "../payments";
-import { backend, form, person, type Backend } from "./fixtures.helpers";
+import { backend, form, person, type Backend, solvedPass } from "./fixtures.helpers";
 
 const SECRET = "whsec_testsecretvalue1234567890";
 
@@ -86,10 +86,10 @@ test("pay first, end to end", async () => {
   ];
 
   // Sending straight away is refused: this form is paid for first.
-  await expect(t.mutation(api.publicForm.submit, { formId, partial: false, human: true, answers })).rejects.toThrow(/payment/);
+  await expect(t.mutation(api.publicForm.submit, { formId, partial: false, pass: await solvedPass(t, formId), answers })).rejects.toThrow(/payment/);
 
   const calls = fakeStripe({ "POST https://api.stripe.com/v1/checkout/sessions": () => ({ id: "cs_1", url: "https://checkout.stripe.com/c/cs_1" }) });
-  const started = await t.action(api.payments.start, { formId, partial: false, human: true, answers });
+  const started = await t.action(api.payments.start, { formId, partial: false, pass: await solvedPass(t, formId), answers });
   expect(started).toMatchObject({ url: "https://checkout.stripe.com/c/cs_1" });
   const holdId = (started as { holdId: Id<"paymentHolds"> }).holdId;
   const body = calls[0]!.body;
@@ -128,9 +128,9 @@ test("pay what you want takes at least the minimum", async () => {
     { blockId: email, value: "pat@example.com" },
     { blockId: seats, value: "1" },
   ];
-  await expect(t.action(api.payments.start, { formId, partial: false, human: true, answers, chosen: 2 })).rejects.toThrow(/least you can pay/);
+  await expect(t.action(api.payments.start, { formId, partial: false, pass: await solvedPass(t, formId), answers, chosen: 2 })).rejects.toThrow(/least you can pay/);
   const calls = fakeStripe({ "POST https://api.stripe.com/v1/checkout/sessions": () => ({ id: "cs_2", url: "https://checkout.stripe.com/c/cs_2" }) });
-  await t.action(api.payments.start, { formId, partial: false, human: true, answers, chosen: 12.5 });
+  await t.action(api.payments.start, { formId, partial: false, pass: await solvedPass(t, formId), answers, chosen: 12.5 });
   expect(calls[0]!.body.get("line_items[0][price_data][unit_amount]")).toBe("1250");
 });
 
@@ -142,8 +142,8 @@ test("coming back to /pay/done asks Stripe, and the job settles or forgets the r
     { blockId: seats, value: "1" },
   ];
   fakeStripe({ "POST https://api.stripe.com/v1/checkout/sessions": (c) => ({ id: c.body.get("client_reference_id") ? `cs_${Math.random()}` : "x", url: "https://checkout.stripe.com/c/x" }) });
-  const a = (await t.action(api.payments.start, { formId, partial: false, human: true, answers })) as { holdId: Id<"paymentHolds"> };
-  const b = (await t.action(api.payments.start, { formId, partial: false, human: true, answers: [{ blockId: email, value: "kim@example.com" }, { blockId: seats, value: "1" }] })) as { holdId: Id<"paymentHolds"> };
+  const a = (await t.action(api.payments.start, { formId, partial: false, pass: await solvedPass(t, formId), answers })) as { holdId: Id<"paymentHolds"> };
+  const b = (await t.action(api.payments.start, { formId, partial: false, pass: await solvedPass(t, formId), answers: [{ blockId: email, value: "kim@example.com" }, { blockId: seats, value: "1" }] })) as { holdId: Id<"paymentHolds"> };
   const sessionOf = async (id: Id<"paymentHolds">) => (await t.run((ctx) => ctx.db.get(id)))!.sessionId!;
   const [sa, sb] = [await sessionOf(a.holdId), await sessionOf(b.holdId)];
 

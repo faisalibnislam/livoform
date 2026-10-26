@@ -94,3 +94,11 @@ export async function member(
     } as never);
   });
 }
+
+/**
+ * A spam-check pass, as a browser holds one after solving the puzzle. Written
+ * straight in so tests stay quick; spam.test.ts solves real ones.
+ */
+export async function solvedPass(t: Backend, formId: Id<"forms">) {
+  return await t.run((ctx) => ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: "test", bits: 16, solved: true }));
+}

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
-import { backend, form, person } from "./fixtures.helpers";
+import { backend, form, person, solvedPass } from "./fixtures.helpers";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -39,6 +39,7 @@ test("the AI asks one follow-up to a vague answer, once per answer, on Pro forms
   const sent = await t.mutation(api.publicForm.submit, {
     formId,
     partial: false,
+    pass: await solvedPass(t, formId),
     answers: [{ blockId: q, value: "it was slow", followUp: { question: "What made it slow?", answer: "The checkout" } }],
   });
   const r = await t.run((ctx) => ctx.db.get(sent.responseId));

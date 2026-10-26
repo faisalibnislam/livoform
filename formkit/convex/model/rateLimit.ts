@@ -26,6 +26,9 @@ export const RULES = {
   /** Upload addresses handed out. */
   uploadsPerForm: { max: 500, windowMs: HOUR },
   uploadsPerDevice: { max: 40, windowMs: HOUR },
+  /** Spam-check puzzles handed out (publicForm.puzzle). */
+  puzzlesPerForm: { max: 600, windowMs: MINUTE },
+  puzzlesPerDevice: { max: 30, windowMs: HOUR },
   /** New responses, complete or partial. */
   responsesPerForm: { max: 300, windowMs: MINUTE },
   responsesPerDevice: { max: 20, windowMs: HOUR },

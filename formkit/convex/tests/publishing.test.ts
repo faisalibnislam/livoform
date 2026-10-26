@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { backend, form, person } from "./fixtures.helpers";
+import { backend, form, person, solvedPass } from "./fixtures.helpers";
 
 /**
  * Respondents get the published version; the builder edits a draft. Edits
@@ -42,7 +42,7 @@ describe("publishing freezes what respondents see", () => {
   test("a submission is checked and stored against the published questions", async () => {
     const { t, owner, formId, q1 } = await setup();
     await owner.as.mutation(api.blocks.update, { blockId: q1, patch: { title: "Changed in the draft" } });
-    await t.mutation(api.publicForm.submit, { formId, partial: false, answers: [{ blockId: q1, value: "Ada" }] });
+    await t.mutation(api.publicForm.submit, { formId, partial: false, pass: await solvedPass(t, formId), answers: [{ blockId: q1, value: "Ada" }] });
     const [r] = await t.run((ctx) => ctx.db.query("responses").collect());
     expect(r!.answers[0]!.question).toBe("Your name");
   });
