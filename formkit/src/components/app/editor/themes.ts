@@ -36,21 +36,51 @@ export type Theme = {
   css?: string;
 };
 
+/** Where custom CSS may load things from: Formkit's own file storage, and Google Fonts. */
+const CSS_URL_OK = [
+  /^https:\/\/[a-z0-9-]+\.convex\.cloud\/api\/storage\//i,
+  /^https:\/\/fonts\.googleapis\.com\//i,
+  /^https:\/\/fonts\.gstatic\.com\//i,
+  /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i,
+];
+
 /**
  * Custom CSS is scoped by nesting it inside the form's own root, and anything
- * that could reach outside the form or run code is taken out.
+ * that could reach outside the form or run code is taken out: a closing brace
+ * with nothing open (which would end the nesting early), escapes (which can
+ * spell out url( and the rest), imports, and url()s to anywhere but Formkit's
+ * own files and Google Fonts.
  */
 export function cleanCss(css: string | null | undefined) {
   if (!css) return "";
-  return css
+  const flat = css
     .slice(0, 20000)
-    .replace(/<\/?style/gi, "")
+    .replace(/\/\*[\s\S]*?(\*\/|$)/g, "")
+    .replace(/\\/g, "")
     .replace(/</g, "")
-    .replace(/@import[^;]*;?/gi, "")
-    .replace(/@charset[^;]*;?/gi, "")
-    .replace(/url\(\s*(['"]?)\s*javascript:[^)]*\)/gi, "none")
+    .replace(/@(import|charset|namespace)[^;{}]*;?/gi, "")
     .replace(/expression\s*\(/gi, "(")
-    .replace(/-moz-binding|behavior\s*:/gi, "");
+    .replace(/-moz-binding|behavior\s*:/gi, "")
+    .replace(/\u0001/g, "")
+    .replace(/url\(\s*(['"]?)([^'")]*)\1\s*\)/gi, (_whole, _q: string, href: string) =>
+      CSS_URL_OK.some((ok) => ok.test(href.trim())) ? `\u0001("${href.trim()}")` : "none",
+    )
+    // A url( that is left is one the pattern above could not read: drop it.
+    .replace(/url\(/gi, "none(")
+    .replace(/\u0001/g, "url");
+  // Braces: one too many closing it ends the form's scope, so those go, and
+  // any left open are closed.
+  let depth = 0;
+  let out = "";
+  for (const ch of flat) {
+    if (ch === "{") depth++;
+    if (ch === "}") {
+      if (depth === 0) continue;
+      depth--;
+    }
+    out += ch;
+  }
+  return out + "}".repeat(depth);
 }
 
 import { INK, THEME_PRESETS } from "../../../../convex/model/themePresets";
