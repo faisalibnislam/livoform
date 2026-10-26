@@ -12,6 +12,7 @@ import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/useP
 import { Row, errorText } from "../settings/bits";
 import { fullTime } from "../bits";
 import { BrandLogo, StripeWordmark, type Brand } from "@/components/brand/BrandLogo";
+import { ZAPIER_APP_URL } from "@/lib/zapier";
 
 type Kind = "webhook" | "slack" | "discord" | "teams" | "sheets";
 type AppKind = "gsheets" | "notion" | "airtable" | "hubspot";
@@ -29,7 +30,7 @@ const KINDS: { kind: Kind; label: string; icon: React.ReactNode; hint: string; f
     kind: "webhook",
     label: "Webhook",
     icon: <BrandLogo brand="webhook" />,
-    hint: "Every new response, as JSON, to an address of yours. Zapier's and Make's “catch hook” addresses work here too.",
+    hint: "Every new response, as JSON, to an address of yours, such as your own code or a Make scenario.",
     feature: "connect.webhooks",
   },
   {
@@ -103,13 +104,13 @@ const ADDING: Record<
     title: "Add a webhook",
     description: "Every new response is sent, as JSON, to an address you paste here.",
     steps: [
-      "In Zapier, start a Zap with Webhooks by Zapier → Catch Hook. In Make, start a scenario with Webhooks → Custom webhook.",
+      "In Make, start a scenario with Webhooks → Custom webhook. Your own code needs an https address that takes a POST.",
       "Copy the address it gives you.",
-      "Paste it below and connect, then choose Send a test so Zapier or Make sees a sample response.",
+      "Paste it below and connect, then choose Send a test so Make sees a sample response.",
     ],
     guide: "webhooks",
-    placeholder: "https://hooks.zapier.com/…",
-    name: "Zapier: add to CRM",
+    placeholder: "https://hook.eu1.make.com/…",
+    name: "Make: add to CRM",
   },
   slack: {
     title: "Post to Slack",
@@ -150,6 +151,14 @@ const ADDING: Record<
   },
 };
 
+/** Zapier has Formkit's own app: it connects with an API key and adds its webhook itself. */
+const ZAPIER_STEPS = [
+  "In Settings → Developers, make an API key for Zapier. It needs Read your forms and Read responses.",
+  "Open Formkit on Zapier and start a Zap with Formkit → New Response.",
+  "Paste the key when Zapier asks, pick this form and test the trigger. Each question is a field of its own.",
+  "Turn the Zap on. It shows up below as Zapier.",
+];
+
 const SCRIPT = (feed: string) => `function refreshFormkit() {
   var res = UrlFetchApp.fetch("${feed}.json");
   var data = JSON.parse(res.getContentText());
@@ -183,6 +192,7 @@ export function ConnectionsSection({
   const gates = { webhook: hooks, slack, discord: slack, teams: slack, sheets };
 
   const [adding, setAdding] = useState<Kind | null>(null);
+  const [zapier, setZapier] = useState(false);
   const [url, setUrl] = useState("");
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -293,6 +303,20 @@ export function ConnectionsSection({
       <p className="fk-panel-lede">Send each new response somewhere else the moment it arrives.</p>
 
       <div className="fk-connect-kinds">
+        <button
+          type="button"
+          className="fk-connect-kind"
+          onClick={() => (hooks.locked ? openUpgrade({ feature: "connect.webhooks" }) : setZapier(true))}
+        >
+          <span className="fk-connect-icon"><BrandLogo brand="zapier" /></span>
+          <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
+              Zapier
+              {hooks.locked && <ProChip />}
+            </span>
+            <span className="fk-proprow-hint">Formkit&apos;s own Zapier app: each new response starts a Zap, with every question as a field.</span>
+          </span>
+        </button>
         {KINDS.filter((k) => k.kind !== "sheets" || !hasSheet).map((k) => (
           <button key={k.kind} type="button" className="fk-connect-kind" onClick={() => start(k.kind)}>
             <span className="fk-connect-icon">{k.icon}</span>
@@ -333,6 +357,7 @@ export function ConnectionsSection({
 
       {(rows ?? []).map((c) => {
         const meta =
+          (c.kind === "webhook" && c.url?.startsWith("https://hooks.zapier.com/") ? { ...KINDS[0]!, label: "Zapier", icon: <BrandLogo brand="zapier" /> } : undefined) ??
           KINDS.find((k) => k.kind === c.kind) ??
           ({ kind: c.kind, label: apps?.providers.find((p) => p.kind === c.kind)?.label ?? "App", icon: c.kind in APP_BRAND ? <BrandLogo brand={APP_BRAND[c.kind as AppKind]} /> : <Link2 size={17} strokeWidth={1.8} aria-hidden />, hint: "", feature: "connect.sheets" } as (typeof KINDS)[number]);
         return (
@@ -569,6 +594,44 @@ export function ConnectionsSection({
                 onChange={(e) => setLabel(e.target.value)}
               />
             </Field>
+          </div>
+        </Modal>
+      )}
+
+      {zapier && (
+        <Modal
+          title="Send responses to Zapier"
+          description="Formkit's app on Zapier starts a Zap with each new response to this form."
+          icon={<BrandLogo brand="zapier" size={26} />}
+          onClose={() => setZapier(false)}
+          width={520}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setZapier(false)}>
+                Close
+              </Button>
+              <a href={ZAPIER_APP_URL} target="_blank" rel="noreferrer" className="ui-btn" data-variant="primary" data-size="md">
+                <ExternalLink size={16} strokeWidth={1.8} aria-hidden /> Open Formkit on Zapier
+              </a>
+            </>
+          }
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <ol className="fk-connect-steps">
+              {ZAPIER_STEPS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p className="fk-connect-links">
+              <a href="/app/settings?tab=developers" target="_blank" rel="noreferrer" className="fk-linkbtn">
+                Make an API key
+                <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
+              </a>
+              <a href="/help/webhooks#with-formkit-s-zapier-app" target="_blank" rel="noreferrer" className="fk-linkbtn">
+                Full step-by-step guide
+                <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
+              </a>
+            </p>
           </div>
         </Modal>
       )}

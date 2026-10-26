@@ -103,6 +103,11 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
                 <Link href="/signup" className="fk-pill fk-pill-light fk-pill-lg">
                   Start free <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
                 </Link>
+                {story.cta && (
+                  <a href={story.cta.href} target="_blank" rel="noreferrer" className="fk-pill fk-story-cta2 fk-pill-lg">
+                    {story.cta.label}
+                  </a>
+                )}
                 <span className="fk-story-plan">{story.plan}</span>
               </div>
             </div>
