@@ -55,9 +55,14 @@ export function LiveForm({
   /** Somebody coming back to a form; their answers are already here. */
   resume?: { token: string; answers: Record<string, Answer>; editing: boolean };
 }) {
-  const [password, setPassword] = useState<string | undefined>(undefined);
+  // A form with a password: the password is traded for an unlock once
+  // (publicForm.unlock), which this visit then shows when it reads and sends.
+  const [unlockToken, setUnlockToken] = useState<string | undefined>(undefined);
   const [typed, setTyped] = useState("");
-  const data = useQuery(api.publicForm.bySlug, { slug, handle, password });
+  const [lockProblem, setLockProblem] = useState<"wrong" | "reset" | "slow" | null>(null);
+  const [opening, setOpening] = useState(false);
+  const unlock = useMutation(api.publicForm.unlock);
+  const data = useQuery(api.publicForm.bySlug, { slug, handle, unlock: unlockToken });
   const recordView = useMutation(api.publicForm.recordView);
   const uploadUrl = useMutation(api.publicForm.uploadUrl);
   const submit = useMutation(api.publicForm.submit);
@@ -162,7 +167,7 @@ export function LiveForm({
         formId: open!.formId,
         ...args,
         ...(pass ? { pass } : {}),
-        password,
+        unlock: unlockToken,
         resumeToken: resume?.token ?? keptToken(),
         deviceId: deviceId(),
         source: sourceLabel(),
@@ -182,7 +187,7 @@ export function LiveForm({
       return sent;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keptToken reads storage at call time
-    [open, password, resume?.token, submit, passFor, tokenKey],
+    [open, unlockToken, resume?.token, submit, passFor, tokenKey],
   );
 
   // Pay first: the same answers and checks as sending, held while the person pays (payments.start).
@@ -193,7 +198,7 @@ export function LiveForm({
         formId: open!.formId,
         ...args,
         ...(pass ? { pass } : {}),
-        password,
+        unlock: unlockToken,
         resumeToken: resume?.token ?? keptToken(),
         deviceId: deviceId(),
         source: sourceLabel(),
@@ -201,7 +206,7 @@ export function LiveForm({
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keptToken reads storage at call time
-    [open, password, resume?.token, payFirst, passFor],
+    [open, unlockToken, resume?.token, payFirst, passFor],
   );
 
   const upload = useCallback(
@@ -275,9 +280,19 @@ export function LiveForm({
       <Shell theme={theme} brand={data.brand} logos={data.logos}>
         <form
           style={{ paddingTop: "6vh", maxWidth: 420 }}
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (typed.trim()) setPassword(typed.trim());
+            if (!typed.trim() || opening) return;
+            setOpening(true);
+            try {
+              const r = await unlock({ slug, handle, password: typed.trim(), deviceId: deviceId() });
+              setLockProblem(r.problem ?? null);
+              if (r.token) setUnlockToken(r.token);
+            } catch {
+              setLockProblem("slow");
+            } finally {
+              setOpening(false);
+            }
           }}
         >
           <span className="fk-live-lock">
@@ -295,9 +310,12 @@ export function LiveForm({
             onChange={(e) => setTyped(e.target.value)}
             style={{ marginTop: 22, borderRadius: Math.min(theme.radius, 24) }}
           />
-          {data.wrong && (
+          {(data.reset || lockProblem) && (
             <div className="fk-live-err" role="alert">
-              {tr(langOf(data.language), "wrongPassword")}
+              {tr(
+                langOf(data.language),
+                data.reset || lockProblem === "reset" ? "passwordReset" : lockProblem === "slow" ? "passwordSlow" : "wrongPassword",
+              )}
             </div>
           )}
           <div className="fk-live-foot">

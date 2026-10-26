@@ -18,7 +18,7 @@ import { markAll, marked } from "./model/quiz";
 import { Doc, Id } from "./_generated/dataModel";
 import { QueryCtx } from "./_generated/server";
 import { brandOf, formFor, shouldAutoClose, themeLogos } from "./model/forms";
-import { passwordMatches, securityOf } from "./model/security";
+import { legacyPassword, passwordMatches, securityOf } from "./model/security";
 import { flagOn } from "./model/flags";
 import { PLANS, hasFeature, planOfId } from "./model/plans";
 import { computeAll } from "./model/calc";
@@ -334,9 +334,57 @@ export const linkState = query({
   },
 });
 
+/** How long opening a password-protected form lasts, before it is asked for again. */
+const UNLOCK_MS = 12 * 60 * 60_000;
+
+/**
+ * Whether this visit may see and answer the form: it has no password, or the
+ * visit holds an unlock from `unlock` made since the password was last set.
+ */
+async function unlocked(ctx: QueryCtx, form: Doc<"forms">, token: string | undefined) {
+  const s = securityOf(form.security);
+  if (!s.password || !s.passwordHash || !s.passwordSalt) return true;
+  if (!token || legacyPassword(form.security)) return false;
+  const row = await ctx.db
+    .query("formUnlocks")
+    .withIndex("by_token", (q) => q.eq("token", token))
+    .unique();
+  return !!row && row.formId === form._id && row.salt === s.passwordSalt && Date.now() - row.at < UNLOCK_MS;
+}
+
+/**
+ * Trades a form's password for an unlock this visit keeps. Guesses are
+ * limited per device and per form; the check itself is slow by design
+ * (model/security.ts), and a password stored the old way opens nothing.
+ */
+export const unlock = mutation({
+  args: { slug: v.string(), handle: v.optional(v.string()), password: v.string(), deviceId: v.optional(v.string()) },
+  returns: v.object({ token: v.optional(v.string()), problem: v.optional(v.union(v.literal("wrong"), v.literal("reset"), v.literal("slow"))) }),
+  handler: async (ctx, { slug, handle, password, deviceId }) => {
+    const form = await resolve(ctx, slug, handle);
+    if (!form) return { problem: "wrong" as const };
+    const s = securityOf(form.security);
+    if (legacyPassword(form.security)) return { problem: "reset" as const };
+    if (!(await allowForm(ctx, "unlock", form._id, deviceId, RULES.unlocksPerForm, RULES.unlocksPerDevice))) {
+      return { problem: "slow" as const };
+    }
+    if (!s.passwordSalt || !(await passwordMatches(form.security, password.slice(0, 200)))) return { problem: "wrong" as const };
+    const token = crypto.randomUUID();
+    await ctx.db.insert("formUnlocks", { formId: form._id, token, salt: s.passwordSalt, at: Date.now() });
+    return { token };
+  },
+});
+
 export const bySlug = query({
-  args: { slug: v.string(), handle: v.optional(v.string()), password: v.optional(v.string()) },
-  handler: async (ctx, { slug, handle, password }) => {
+  args: {
+    slug: v.string(),
+    handle: v.optional(v.string()),
+    /** No longer read: older pages sent the password itself. */
+    password: v.optional(v.string()),
+    /** From `unlock`, for a form with a password. */
+    unlock: v.optional(v.string()),
+  },
+  handler: async (ctx, { slug, handle, unlock: token }) => {
     const form = await resolve(ctx, slug, handle);
     if (!form) return null;
     // Scheduled to open: the link says when, rather than that it is unavailable.
@@ -367,14 +415,15 @@ export const bySlug = query({
       };
     }
 
-    if (!(await passwordMatches(form.security, password))) {
+    if (!(await unlocked(ctx, form, token))) {
       return {
         state: "locked" as const,
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
         theme: form.theme ?? null,
-        wrong: !!password,
+        /** The password was stored the old way: only the owner setting it again opens the form. */
+        reset: legacyPassword(form.security),
         language: form.language ?? "en",
       };
     }
@@ -827,6 +876,11 @@ export const prunePasses = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
+    const stale = await ctx.db
+      .query("formUnlocks")
+      .withIndex("by_at", (q) => q.lt("at", Date.now() - UNLOCK_MS))
+      .take(1000);
+    for (const u of stale) await ctx.db.delete(u._id);
     const old = await ctx.db
       .query("humanPasses")
       .withIndex("by_at", (q) => q.lt("at", Date.now() - 3_600_000))
@@ -1000,7 +1054,7 @@ export async function vet(
   if (!form || form.deletedAt) throw new ConvexError("That form is no longer available.");
   if (form.status !== "published") throw new ConvexError("That form is not accepting answers.");
   if (shouldAutoClose(form, Date.now())) throw new ConvexError("That form has closed.");
-  if (!(await passwordMatches(form.security, args.password))) {
+  if (!(await unlocked(ctx, form, args.unlock))) {
     throw new ConvexError("This form needs its password.");
   }
 

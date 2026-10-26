@@ -1093,6 +1093,17 @@ export default defineSchema({
    * issued by an action (mutations cannot call Cloudflare) and spent by the
    * submission it was issued for. Old ones are swept hourly.
    */
+  /** A visit that gave a form's password (publicForm.unlock); ends when the password changes. */
+  formUnlocks: defineTable({
+    formId: v.id("forms"),
+    token: v.string(),
+    /** The password's salt when it was opened: a new password, a new salt. */
+    salt: v.string(),
+    at: v.number(),
+  })
+    .index("by_token", ["token"])
+    .index("by_at", ["at"]),
+
   humanPasses: defineTable({
     formId: v.id("forms"),
     at: v.number(),

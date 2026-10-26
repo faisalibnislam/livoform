@@ -31,6 +31,9 @@ export const RULES = {
   puzzlesPerDevice: { max: 30, windowMs: HOUR },
   /** "Save and finish later" links emailed, per form. */
   resumeMailsPerForm: { max: 100, windowMs: HOUR },
+  /** Password guesses on a protected form (publicForm.unlock). */
+  unlocksPerForm: { max: 200, windowMs: HOUR },
+  unlocksPerDevice: { max: 10, windowMs: 15 * MINUTE },
   /** New responses, complete or partial. */
   responsesPerForm: { max: 300, windowMs: MINUTE },
   responsesPerDevice: { max: 20, windowMs: HOUR },

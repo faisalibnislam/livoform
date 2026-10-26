@@ -23,7 +23,10 @@ export const submitArgs = {
   durationMs: v.optional(v.number()),
   resumeToken: v.optional(v.string()),
   deviceId: v.optional(v.string()),
+  /** No longer read: older pages sent the password itself. */
   password: v.optional(v.string()),
+  /** From publicForm.unlock, for a form with a password. */
+  unlock: v.optional(v.string()),
   /** The field only a script fills in. */
   trap: v.optional(v.string()),
   /** No longer read: older pages sent it for the "I am a person" tick box. */
