@@ -186,7 +186,7 @@ export function SiteAssistant() {
         >
           <div className="fk-ask-drawer">
             {TURNSTILE_SITE_KEY && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
-            <p className="fk-ask-quiet" style={{ margin: 0 }}>
+            <p className="fk-ask-quiet" style={{ margin: "0 0 10px" }}>
               Ask about features, plans and prices, how Formkit compares, or describe a form and I&rsquo;ll draft it.
             </p>
             {thread.length === 0 && (

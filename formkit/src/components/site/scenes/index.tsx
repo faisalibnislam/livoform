@@ -12,6 +12,14 @@ import { ConnectScene } from "./ConnectScene";
 import { BrandScene } from "./BrandScene";
 import { AssistantScene } from "./AssistantScene";
 import { SecurityScene } from "./SecurityScene";
+import { NotionScene } from "./integrations/NotionScene";
+import { AirtableScene } from "./integrations/AirtableScene";
+import { HubSpotScene } from "./integrations/HubSpotScene";
+import { SheetsScene } from "./integrations/SheetsScene";
+import { SlackScene } from "./integrations/SlackScene";
+import { DiscordScene } from "./integrations/DiscordScene";
+import { TeamsScene } from "./integrations/TeamsScene";
+import { WebhookScene } from "./integrations/WebhookScene";
 import { DragScene } from "@/components/landing/DragScene";
 import { VersionsScene } from "@/components/landing/VersionsScene";
 import { DomainScene } from "@/components/landing/DomainScene";
@@ -31,6 +39,15 @@ export const SCENES: Record<string, { Scene: ComponentType<SceneProps>; hint: st
   "custom-domains": { Scene: DomainScene, hint: "Watch a domain go from typed in to live" },
   versions: { Scene: VersionsScene, hint: "Watch a version restored and the answers exported" },
   security: { Scene: SecurityScene, hint: "Switch between a response and a sign-in" },
+  // Each integration in that tool's own look.
+  "notion": { Scene: NotionScene, hint: "Send a test and watch the row fill in" },
+  "airtable": { Scene: AirtableScene, hint: "Send a test and watch the record arrive" },
+  "hubspot": { Scene: HubSpotScene, hint: "Send a test and watch the contact appear" },
+  "google-sheets": { Scene: SheetsScene, hint: "Send a test and watch the row typed in" },
+  "slack": { Scene: SlackScene, hint: "Send a test and watch it post" },
+  "discord": { Scene: DiscordScene, hint: "Send a test and watch it post" },
+  "microsoft-teams": { Scene: TeamsScene, hint: "Send a test and watch the card arrive" },
+  "webhooks": { Scene: WebhookScene, hint: "Send a test and watch the request go" },
 };
 
 /** The scene for a feature or use-case page, with what to try under it. */

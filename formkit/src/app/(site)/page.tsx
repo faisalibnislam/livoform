@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/LandingPage";
+import { coreOnSale } from "@/lib/onSale";
 import { JsonLd, faqPage, organization, softwareApp } from "@/components/site/JsonLd";
 import { LANDING_FAQS } from "@/content/landing";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
@@ -30,7 +31,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+/** The plans in brief show Core once it is on sale; checked every few minutes. */
+export const revalidate = 300;
+
+export default async function Home() {
+  const core = await coreOnSale();
   return (
     <>
       <JsonLd
@@ -43,7 +48,7 @@ export default function Home() {
           ],
         }}
       />
-      <LandingPage />
+      <LandingPage core={core} />
     </>
   );
 }

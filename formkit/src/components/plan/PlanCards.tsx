@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { PLANS, perSeat, type Interval, type PlanId } from "../../../convex/model/plans";
+import { NoAiBadge } from "./NoAiBadge";
 
 /**
  * The plans side by side. Presentational only - no hooks - so the marketing
@@ -163,6 +164,7 @@ export function PlanCards({
             <header className="fk-plan-head">
               <div className="fk-plan-name">
                 {plan.name}
+                {id === "core" && <NoAiBadge />}
                 {current === id && <span className="fk-plan-tag">Your plan</span>}
                 {current !== id && highlight === id && <span className="fk-plan-tag" data-tone="accent">Recommended</span>}
               </div>

@@ -24,7 +24,7 @@ export function GET() {
   const lines = [
     "# Formkit",
     "",
-    `> Formkit is an online form builder. Build a form by describing it to the AI or with a drag-and-drop builder, add conditional and AI logic, take payments, and have AI write a personal reply to every response. Free for unlimited forms, responses and members; Pro is $${pro.price.month} a seat a month and Business $${business.price.month}.`,
+    `> Formkit is an online form builder. Build a form by describing it to the AI or with a drag-and-drop builder, add conditional and AI logic, take payments, and have AI write a personal reply to every response. Free for unlimited forms, responses and members; Pro is $${pro.price.month} a month for the whole company and Business $${business.price.month} a seat a month.`,
     "",
     `Formkit AI sits in the corner of every screen in the app: it reads the page you have open, answers about it, and acts on it (views, filters, exports and moving between pages at once; anything that changes data waits for Confirm). It chats in any language, can answer questions across your forms, and builds forms with matrix, ranking and NPS questions, hidden fields, content blocks, logic that jumps ahead or to one of several endings, scoring and quizzes. It uses Google's Gemini models.`,
     "",

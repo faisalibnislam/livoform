@@ -25,6 +25,14 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   "ai-assistants": dynamic(() => import("./AssistantScene").then((m) => m.AssistantScene), { ssr: false }),
   versions: dynamic(() => import("@/components/landing/VersionsScene").then((m) => m.VersionsScene), { ssr: false }),
   security: dynamic(() => import("./SecurityScene").then((m) => m.SecurityScene), { ssr: false }),
+  "notion": dynamic(() => import("./integrations/NotionScene").then((m) => m.NotionScene), { ssr: false }),
+  "airtable": dynamic(() => import("./integrations/AirtableScene").then((m) => m.AirtableScene), { ssr: false }),
+  "hubspot": dynamic(() => import("./integrations/HubSpotScene").then((m) => m.HubSpotScene), { ssr: false }),
+  "google-sheets": dynamic(() => import("./integrations/SheetsScene").then((m) => m.SheetsScene), { ssr: false }),
+  "slack": dynamic(() => import("./integrations/SlackScene").then((m) => m.SlackScene), { ssr: false }),
+  "discord": dynamic(() => import("./integrations/DiscordScene").then((m) => m.DiscordScene), { ssr: false }),
+  "microsoft-teams": dynamic(() => import("./integrations/TeamsScene").then((m) => m.TeamsScene), { ssr: false }),
+  "webhooks": dynamic(() => import("./integrations/WebhookScene").then((m) => m.WebhookScene), { ssr: false }),
 };
 
 export function LazyStoryScene({ slug, compact }: { slug: string; compact?: boolean }) {

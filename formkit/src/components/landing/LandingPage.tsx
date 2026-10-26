@@ -26,7 +26,7 @@ import { LandingShell } from "./LandingShell";
  * Rendered on the server: only the interactive scenes inside it, and the
  * motion in LandingShell, run in the browser.
  */
-export function LandingPage() {
+export function LandingPage({ core = false }: { core?: boolean }) {
   return (
     <LandingShell>
       <a className="fk-skip" href="#content">
@@ -62,7 +62,7 @@ export function LandingPage() {
 
         {/* The plans. */}
         <Suspense fallback={null}>
-          <MoreScenes />
+          <MoreScenes core={core} />
         </Suspense>
 
         <section id="compare" className="fk-lp-compare">
