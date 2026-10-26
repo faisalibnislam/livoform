@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
-import { backend, person } from "./fixtures.helpers";
+import { backend, person, makeStaff } from "./fixtures.helpers";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -44,7 +44,7 @@ test("a staff answer is emailed in full, with the link back", async () => {
   const sent = fakeResend();
   const me = await person(t, "maya@studionine.co");
   const staff = await person(t, "staff@formkit.app");
-  await t.run((ctx) => ctx.db.patch(staff.userId, { staffRole: "owner" } as never));
+  await makeStaff(t, staff);
   const ticketId = await me.as.mutation(api.support.open, { subject: "Payments", body: "Not showing as paid" });
 
   await staff.as.mutation(api.admin.replyToTicket, { ticketId, body: "Fixed: the webhook was missing. Try again now." });

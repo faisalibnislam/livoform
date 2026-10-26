@@ -65,3 +65,13 @@ test("production will not store a secret unencrypted", async () => {
   vi.stubEnv("SITE_URL", "http://localhost:3000");
   await expect(seal("sk_test_x")).resolves.toBe("sk_test_x");
 });
+
+test("staff without two-factor are kept out of the console until they turn it on", async () => {
+  const t = backend();
+  const staff = await person(t, "staff@example.com");
+  await t.run((ctx) => ctx.db.patch(staff.userId, { staffRole: "owner" }));
+  expect(await staff.as.query(api.admin.who, {})).toMatchObject({ staff: { twoFactor: false } });
+  await expect(staff.as.query(api.admin.overview, {})).rejects.toThrow(/two-factor/);
+  await withTwoFactor(t, staff);
+  await expect(staff.as.query(api.admin.overview, {})).resolves.toBeTruthy();
+});

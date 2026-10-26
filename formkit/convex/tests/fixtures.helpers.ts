@@ -102,3 +102,18 @@ export async function member(
 export async function solvedPass(t: Backend, formId: Id<"forms">) {
   return await t.run((ctx) => ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: "test", bits: 16, solved: true }));
 }
+
+/** Makes someone staff, with two-factor on and given in their session, as the console requires. */
+export async function makeStaff(t: Backend, who: { userId: Id<"users">; sessionId: Id<"authSessions"> }, role = "owner") {
+  await t.run(async (ctx) => {
+    await ctx.db.patch(who.userId, { staffRole: role, twoFactor: { secret: "x", enabledAt: Date.now(), recovery: [] } } as never);
+    await ctx.db.insert("sessionInfo", {
+      sessionId: who.sessionId,
+      userId: who.userId,
+      device: "Test",
+      firstSeen: Date.now(),
+      lastSeen: Date.now(),
+      twoFactorAt: Date.now(),
+    } as never);
+  });
+}
