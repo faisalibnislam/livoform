@@ -13,6 +13,11 @@
  */
 
 import { MORE_ORDER, MORE_TEMPLATES } from "./moreTemplates";
+import { HEALTH_TEMPLATES } from "./templates/health";
+import { TRADES_TEMPLATES } from "./templates/trades";
+import { LEGAL_TEMPLATES } from "./templates/legal";
+import { TECH_TEMPLATES } from "./templates/tech";
+import { EXTRA_TEMPLATES } from "./templates/extra";
 
 type Field = {
   kind: "field";
@@ -24,11 +29,98 @@ type Field = {
   options?: string[];
   scaleMin?: number;
   scaleMax?: number;
+  scaleLabels?: { start?: string; end?: string };
+  /** A 0 to 10 scale read as Net Promoter Score. */
+  nps?: boolean;
+  allowOther?: boolean;
   accept?: string[];
   maxSeconds?: number;
+  /** Matrix questions: the statements down the side. */
+  rows?: string[];
+  /** What formulas, links and later questions call it. */
+  key?: string;
+  /** Points for each option, in the options' order, for calculations. */
+  scores?: number[];
+  /** Quiz: the right answer or answers, and what the question is worth. */
+  answerKey?: string[];
+  marks?: number;
+  /** How many people can pick each option; 0 is no limit. */
+  limits?: number[];
+  validation?: { min?: number; max?: number; minPicks?: number; maxPicks?: number };
 };
 type PageBreak = { kind: "pagebreak"; pageName: string };
 export type TemplateBlock = Field | PageBreak;
+
+/**
+ * What a rule reads. `q` names a question by its key, or else its exact
+ * title. An `ai` condition asks the AI a yes-or-no question about an answer
+ * (Pro), and takes `fallback` until the AI has answered.
+ */
+export type TemplateWhen =
+  | { q: string; op: string; value?: string; value2?: string }
+  | { calc: string; op: string; value: string; value2?: string }
+  | { ai: string; q: string; op?: "yes" | "no"; fallback?: boolean };
+
+/**
+ * A logic rule, written against the template's own questions. `target` names
+ * a question (key or title) or, for a jump, a page by its name. A jump with
+ * `ending: "default"` and no target sends the form there and then.
+ */
+export type TemplateRule = {
+  name: string;
+  when: TemplateWhen[];
+  join?: "and" | "or";
+  action: "show" | "hide" | "require" | "jump" | "ending" | "hide-options";
+  target?: string;
+  ending?: string;
+  options?: string[];
+};
+
+/**
+ * Everything a template sets up besides its questions, in the shapes the form
+ * itself stores (convex/schema.ts). Applied by `applyTemplate` when a form is
+ * made from it; what the owner's plan does not include arrives switched off.
+ */
+export type TemplateExtras = {
+  logic?: TemplateRule[];
+  /** Other endings a rule can send people to. */
+  endings?: { id: string; name: string; title: string; message: string }[];
+  /** Named formulas over question keys and other calculations. */
+  calc?: { name: string; formula: string }[];
+  quiz?: {
+    timeLimit?: number;
+    passMark?: number;
+    shuffleQuestions?: boolean;
+    shuffleOptions?: boolean;
+    oneAttempt?: boolean;
+    results?: "instant" | "later";
+    showAnswers?: boolean;
+    emailResults?: boolean;
+  };
+  payment?: {
+    currency: string;
+    /** A fixed amount in minor units (cents)… */
+    amount?: number;
+    /** …or one of the calculations, in major units… */
+    fromCalc?: string;
+    /** …or what the person chooses, in minor units. */
+    choose?: { minimum: number; suggested?: number };
+    label?: string;
+    /** How many: one, a number question's answer (`q`), or picked at checkout. */
+    quantity?: { from: "one" | "question" | "checkout"; q?: string; max?: number };
+    promoCodes?: boolean;
+  };
+  /** A reply written by AI for each person (Pro). */
+  aiReply?: {
+    prompt: string;
+    delivery?: "form" | "email" | "both";
+    subject?: string;
+    knowledge?: string;
+    review?: "auto" | "unsure" | "always";
+  };
+  /** AI reads each response for sentiment, topics and urgency (Pro). */
+  aiClassify?: boolean;
+};
 
 const page = (pageName: string): PageBreak => ({ kind: "pagebreak", pageName });
 
@@ -39,10 +131,10 @@ const f = (type: string, title: string, extra: Partial<Field> = {}): Field => ({
   ...extra,
 });
 
-export type BuiltinTemplate = {
+export type BuiltinTemplate = TemplateExtras & {
   slug: string;
   name: string;
-  /** Business, Agency, Marketing, HR, Events or Personal. */
+  /** The library's filter: one of SaveTemplateDialog's TEMPLATE_TOPICS. */
   topic: string;
   /** A lucide icon name, and the tint behind it, for the library's tiles. */
   icon: string;
@@ -554,7 +646,10 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
   },
 ];
 
-BUILTIN_TEMPLATES.push(...MORE_TEMPLATES);
+/** By industry: health, trades, legal and finance, tech, and more for the thinner groups. */
+const BY_INDUSTRY = [...HEALTH_TEMPLATES, ...TRADES_TEMPLATES, ...LEGAL_TEMPLATES, ...TECH_TEMPLATES, ...EXTRA_TEMPLATES];
+
+BUILTIN_TEMPLATES.push(...MORE_TEMPLATES, ...BY_INDUSTRY);
 
 /** The order the library shows them in. */
 const ORDER = [
@@ -572,6 +667,7 @@ const ORDER = [
   "support-request",
   "order-form",
   ...MORE_ORDER,
+  ...BY_INDUSTRY.map((t) => t.slug),
 ];
 BUILTIN_TEMPLATES.sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
 

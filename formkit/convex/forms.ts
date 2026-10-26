@@ -24,7 +24,8 @@ import {
   recount,
   ownersOf,
 } from "./model/forms";
-import { builtinTemplate } from "./model/builtinTemplates";
+import { builtinTemplate, type BuiltinTemplate } from "./model/builtinTemplates";
+import { applyTemplate } from "./model/templateSetup";
 import { closedReason, nameOf, tellFormTeam } from "./model/inbox";
 import { formkitUrl, formUrl } from "./model/handles";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
@@ -361,10 +362,15 @@ export const create = mutation({
       ids.push(await ctx.db.insert("blocks", { ...storedBlock(block), formId, order: i }));
     }
 
-    // Logic travels by position, and is re-pointed at the new questions.
-    const rules = ((template && "rules" in template ? template.rules : undefined) ?? []) as PortableRule[];
-    for (const [i, r] of rules.entries()) {
-      await ctx.db.insert("logicRules", fromPortable(r, ids, formId, i));
+    // A saved template's logic travels by position, and is re-pointed at the
+    // new questions. A built-in one sets up its logic, scoring, payment and AI.
+    if (template && !saved) {
+      await applyTemplate(ctx, formId, template as BuiltinTemplate, ids, space);
+    } else {
+      const rules = ((template && "rules" in template ? template.rules : undefined) ?? []) as PortableRule[];
+      for (const [i, r] of rules.entries()) {
+        await ctx.db.insert("logicRules", fromPortable(r, ids, formId, i));
+      }
     }
 
     await recount(ctx, formId);

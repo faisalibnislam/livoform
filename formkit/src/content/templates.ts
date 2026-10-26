@@ -7,7 +7,10 @@
  * task in the build.
  */
 
+import { builtinTemplate } from "../../convex/model/builtinTemplates";
+import { templateSetsUp } from "../../convex/model/templateKit";
 import { MORE_TEMPLATES } from "./moreTemplates";
+import { INDUSTRY_TEMPLATES } from "./templateCopy";
 
 export type TemplateQuestion = {
   /** The question as the respondent reads it. */
@@ -26,7 +29,10 @@ export type FormTemplate = {
   icon: string;
   time: string;
   pages: string;
+  /** Whether the form it builds comes with logic rules. */
   logic: boolean;
+  /** What else it sets up: "Logic", "Quiz marking", "Payment", "AI replies"… */
+  sets?: string[];
   blurb: string;
   /** The meta description for this template's own page. */
   meta: string;
@@ -311,10 +317,16 @@ export const TEMPLATES: FormTemplate[] = [
   },
 ];
 
-TEMPLATES.push(...MORE_TEMPLATES);
+// The first six say what they set up by hand; the app's definition is what counts.
+for (const t of TEMPLATES) {
+  const b = builtinTemplate(t.slug);
+  if (b) Object.assign(t, { logic: !!b.logic?.length, sets: templateSetsUp(b) });
+}
+
+TEMPLATES.push(...MORE_TEMPLATES, ...INDUSTRY_TEMPLATES);
 
 /** The groups /templates lists them under, in order. */
-export const TEMPLATE_CATEGORIES = ["Business", "Agency", "Sales", "Marketing", "Feedback", "HR", "Events", "Education", "Nonprofit", "Real estate", "Hospitality", "Wellness", "Personal"];
+export const TEMPLATE_CATEGORIES = ["Business", "Agency", "Sales", "Marketing", "Feedback", "HR", "Events", "Education", "Nonprofit", "Real estate", "Hospitality", "Health and wellness", "Home services", "Legal and finance", "Tech and e-commerce", "Personal"];
 
 /** "Contact form template", not "Contact form form template". */
 export function templateTitle(t: { name: string }) {
