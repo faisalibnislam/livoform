@@ -254,7 +254,7 @@ export const usersPage = query({
     status: v.optional(v.union(v.literal("all"), v.literal("active"), v.literal("suspended"), v.literal("staff"))),
     ai: v.optional(v.union(v.literal("all"), v.literal("on"), v.literal("off"))),
     plan: v.optional(
-      v.union(v.literal("all"), v.literal("free"), v.literal("pro"), v.literal("business"), v.literal("paying"), v.literal("comped")),
+      v.union(v.literal("all"), v.literal("free"), v.literal("core"), v.literal("pro"), v.literal("business"), v.literal("paying"), v.literal("comped")),
     ),
     cursor: v.optional(v.union(v.string(), v.null())),
   },
@@ -275,7 +275,7 @@ export const usersPage = query({
       if (status === "staff" && !u.staffRole) return null;
       if (plan === "comped" && !compOf(u)) return null;
       if (plan === "paying" && (planOf(u) === "free" || compOf(u))) return null;
-      if ((plan === "free" || plan === "pro" || plan === "business") && planOf(u) !== plan) return null;
+      if ((plan === "free" || plan === "core" || plan === "pro" || plan === "business") && planOf(u) !== plan) return null;
       if (ai !== "all" && (await aiOff(u)) !== (ai === "off")) return null;
       return u;
     };

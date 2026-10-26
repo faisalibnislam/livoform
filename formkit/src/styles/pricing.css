@@ -112,6 +112,14 @@
   margin-top: clamp(22px, 3vw, 34px);
   text-align: left;
 }
+.fk-price-cards[data-count="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1180px) {
+  .fk-price-cards[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .fk-price-card {
   position: relative;
   display: flex;
@@ -197,6 +205,13 @@
   font-weight: 300;
   letter-spacing: -0.04em;
   line-height: 1;
+}
+.fk-price-cards[data-count="4"] .fk-price-big {
+  font-size: clamp(38px, 3.4vw, 50px);
+}
+.fk-price-cards[data-count="4"] .fk-price-amount {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 .fk-price-was {
   font-size: 20px;
@@ -527,6 +542,10 @@
   align-items: center;
   padding: 16px 22px;
 }
+.fk-price-allow-head[data-count="4"],
+.fk-price-allow-row[data-count="4"] {
+  grid-template-columns: minmax(150px, 1.3fr) repeat(4, minmax(0, 1fr));
+}
 .fk-price-allow-head {
   background: var(--neutral-50);
   font-size: 13px;
@@ -813,7 +832,8 @@
   }
 }
 @media (max-width: 860px) {
-  .fk-price-cards {
+  .fk-price-cards,
+  .fk-price-cards[data-count="4"] {
     grid-template-columns: minmax(0, 1fr);
     max-width: 460px;
     margin-left: auto;
@@ -834,7 +854,9 @@
     padding: 0 14px;
   }
   .fk-price-allow-head,
-  .fk-price-allow-row {
+  .fk-price-allow-row,
+  .fk-price-allow-head[data-count="4"],
+  .fk-price-allow-row[data-count="4"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     padding: 14px 16px;
@@ -1079,6 +1101,12 @@
 }
 .fk-calc-ai-head svg {
   color: var(--blue-300);
+}
+.fk-calc-noai {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
 }
 .fk-calc-ai-row {
   display: grid;
@@ -1443,4 +1471,10 @@ a.fk-price-spot:hover {
   font-weight: 500;
   vertical-align: 2px;
   white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .fk-price-allow-head[data-count="4"],
+  .fk-price-allow-row[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

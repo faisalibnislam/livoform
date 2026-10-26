@@ -37,7 +37,7 @@ export const FLOATIES = [
 export const LANDING_FAQS = [
   {
     q: "Is Formkit free?",
-    a: "Yes. Unlimited forms, responses and members, free for as long as you like, with AI for 3 new forms and 10 edits a month. Pro is $6 a seat a month and Business $19, paid for each company on its own.",
+    a: "Yes. Unlimited forms, responses and members, free for as long as you like, with AI for 3 new forms and 10 edits a month. Pro is $6 a month for the whole company, and Business $19 a seat a month, paid for each company on its own.",
   },
   {
     q: "What can the AI do?",
@@ -45,7 +45,7 @@ export const LANDING_FAQS = [
   },
   {
     q: "What happens when the AI allowance runs out?",
-    a: "Each seat adds to one monthly pool the company shares. Past it, AI credits keep things going, from $5 for 100, and they last a year. Nothing stops working without you knowing.",
+    a: "The allowance is one monthly pool the company shares, and on Business each seat adds to it. Past it, AI credits keep things going, from $5 for 100, and they last a year. Nothing stops working without you knowing.",
   },
   {
     q: "Does it do conditional logic?",
@@ -61,7 +61,7 @@ export const LANDING_FAQS = [
   },
   {
     q: "Can my team work on forms together?",
-    a: "Each company has members who work on every form, as Admin, Editor or Viewer. Members are free on Free; on paid plans each is a seat. Guests invited to one form are always free.",
+    a: "Each company has members who work on every form, as Admin, Editor or Viewer. Members are free on Free and Pro; on Business each is a seat. Guests invited to one form are always free.",
   },
   {
     q: "What about people who do not finish?",

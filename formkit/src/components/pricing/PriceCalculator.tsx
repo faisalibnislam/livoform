@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Users } from "lucide-react";
-import { PLANS, type Interval } from "../../../convex/model/plans";
+import { PLANS, perSeat, type Interval } from "../../../convex/model/plans";
 import { Chips } from "@/components/site/scenes/shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
 /**
- * What a company would pay, and how much AI its seats add up to. Every figure
- * comes from convex/model/plans.ts, so it can never disagree with checkout.
+ * What a company would pay, and how much AI it gets. Core and Pro are one
+ * price whatever the size; Business adds a seat, and its AI, per member.
+ * Every figure comes from convex/model/plans.ts, so it can never disagree
+ * with checkout.
  */
 
-type Paid = "pro" | "business";
+type Paid = "core" | "pro" | "business";
 
 const AI_ROWS = [
   { key: "builds", label: "New forms built by AI" },
@@ -57,15 +59,17 @@ function Num({ value, format }: { value: number; format?: (n: number) => string 
   return <>{format ? format(v) : Math.round(v).toLocaleString("en-US")}</>;
 }
 
-export function PriceCalculator() {
+export function PriceCalculator({ core = false }: { core?: boolean }) {
   const [seats, setSeats] = useState(3);
   const [plan, setPlan] = useState<Paid>("pro");
   const [interval, setInterval] = useState<Interval>("year");
   const p = PLANS[plan];
-  const perSeatMonth = interval === "year" ? p.price.year / 12 : p.price.month;
-  const monthly = seats * perSeatMonth;
-  const billed = interval === "year" ? seats * p.price.year : seats * p.price.month;
-  const saved = interval === "year" ? seats * (p.price.month * 12 - p.price.year) : 0;
+  // Seats count only on Business; the others are one price for the company.
+  const units = perSeat(plan) ? seats : 1;
+  const unitMonth = interval === "year" ? p.price.year / 12 : p.price.month;
+  const monthly = units * unitMonth;
+  const billed = interval === "year" ? units * p.price.year : units * p.price.month;
+  const saved = interval === "year" ? units * (p.price.month * 12 - p.price.year) : 0;
   const max = PLANS.business.ai;
 
   return (
@@ -100,8 +104,9 @@ export function PriceCalculator() {
             value={plan}
             onChange={setPlan}
             options={[
+              ...(core ? [{ value: "core" as const, label: `Core · $${PLANS.core.price.month}` }] : []),
               { value: "pro", label: `Pro · $${PLANS.pro.price.month}` },
-              { value: "business", label: `Business · $${PLANS.business.price.month}` },
+              { value: "business", label: `Business · $${PLANS.business.price.month} a seat` },
             ]}
           />
         </div>
@@ -118,28 +123,34 @@ export function PriceCalculator() {
           />
         </div>
         <div className="fk-calc-seat">
-          <span className="fk-calc-label">One {p.name} seat, each month</span>
+          <span className="fk-calc-label">{perSeat(plan) ? `One ${p.name} seat, each month` : `${p.name} for the whole company, each month`}</span>
           <ul>
             <li>
-              <b>{money(Math.round(perSeatMonth * 100) / 100)}</b>
+              <b>{money(Math.round(unitMonth * 100) / 100)}</b>
               <span>{interval === "year" ? "billed yearly" : "billed monthly"}</span>
             </li>
-            <li>
-              <b>{p.ai.builds}</b>
-              <span>AI builds</span>
-            </li>
-            <li>
-              <b>{p.ai.edits}</b>
-              <span>AI edits</span>
-            </li>
-            <li>
-              <b>{p.ai.responses}</b>
-              <span>AI responses</span>
-            </li>
+            {plan !== "core" && (
+              <>
+                <li>
+                  <b>{p.ai.builds}</b>
+                  <span>AI builds</span>
+                </li>
+                <li>
+                  <b>{p.ai.edits}</b>
+                  <span>AI edits</span>
+                </li>
+                <li>
+                  <b>{p.ai.responses}</b>
+                  <span>AI responses</span>
+                </li>
+              </>
+            )}
           </ul>
         </div>
         <p className="fk-calc-note">
-          Guests invited to a single form are free and never a seat. On Free, members are free too.
+          {perSeat(plan)
+            ? "Guests invited to a single form are free and never a seat. On Free, members are free too."
+            : `${p.name} costs the same for 1 person or 50: members and guests are never charged.`}
         </p>
       </div>
 
@@ -171,8 +182,11 @@ export function PriceCalculator() {
           <span className="fk-calc-ai-head">
             <AiIcon size={15} strokeWidth={2} aria-hidden /> The company&rsquo;s AI each month, shared by everyone
           </span>
-          {AI_ROWS.map((r) => {
-            const v = seats * p.ai[r.key];
+          {plan === "core" && (
+            <p className="fk-calc-noai">No AI on Core: nothing the company collects is sent to an AI model.</p>
+          )}
+          {plan !== "core" && AI_ROWS.map((r) => {
+            const v = units * p.ai[r.key];
             const cap = 50 * max[r.key];
             return (
               <div key={r.key} className="fk-calc-ai-row">

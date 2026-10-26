@@ -26,7 +26,7 @@ const FEATURE: Record<string, string> = {
   "logic.write": "AI logic: writing rules",
   insights: "AI insights reports",
 };
-const PLAN_NAME = { free: "Free", pro: "Pro", business: "Business" } as const;
+const PLAN_NAME = { free: "Free", core: "Core", pro: "Pro", business: "Business" } as const;
 const SERIES = "#2a78d6";
 
 /** Dollars, showing cents down to a tenth of a cent so small costs are not rounded to nothing. */

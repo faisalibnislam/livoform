@@ -25,7 +25,7 @@ import { CursorPager, useCursorPages } from "./CursorPager";
  */
 type Status = "all" | "active" | "suspended" | "staff";
 type Ai = "all" | "on" | "off";
-type PlanFilter = "all" | "free" | "pro" | "business" | "paying" | "comped";
+type PlanFilter = "all" | "free" | "core" | "pro" | "business" | "paying" | "comped";
 
 export function AdminUsers({ permissions }: { permissions: string[] }) {
   const router = useRouter();
@@ -527,8 +527,8 @@ function UserPanel({
 }
 
 /** Free, Pro or Business - with how it is paid, or that staff gave it. */
-function PlanBadge({ plan }: { plan: { id: "free" | "pro" | "business"; comp: string | null; interval: string | null; status: string | null } }) {
-  const name = plan.id === "free" ? "Free" : plan.id === "pro" ? "Pro" : "Business";
+function PlanBadge({ plan }: { plan: { id: "free" | "core" | "pro" | "business"; comp: string | null; interval: string | null; status: string | null } }) {
+  const name = { free: "Free", core: "Core", pro: "Pro", business: "Business" }[plan.id];
   const how = plan.id === "free" ? null : plan.comp ? "given" : plan.interval === "year" ? "yearly" : "monthly";
   return (
     <span className="fk-planbadge" data-plan={plan.id} title={plan.status ? `Polar: ${plan.status}` : undefined}>

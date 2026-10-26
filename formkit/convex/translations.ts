@@ -4,7 +4,8 @@ import type { QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { formFor } from "./model/forms";
-import { requireFeature } from "./model/plans";
+import { requireFeature, spaceHasAi } from "./model/plans";
+import { spaceOfForm } from "./model/spaces";
 import { LANG_ENGLISH_NAMES, isLang, type Lang } from "./model/langs";
 import { generate, ModelError, parseJson } from "./model/gemini";
 import { flagOn } from "./model/flags";
@@ -110,6 +111,7 @@ export const translateContext = internalQuery({
     await requireFeature(ctx, form, "forms.languages");
     if (!isLang(lang)) throw new ConvexError("Formkit does not offer forms in that language yet.");
     if (!(await flagOn(ctx, "ai.translate", form.ownerId))) throw new ConvexError("AI translation is paused for now. You can still write the translation yourself.");
+    if (!(await spaceHasAi(ctx, spaceOfForm(form)))) throw new ConvexError("Core has no AI, so translations are written by hand.");
     return { title: form.title, from: (isLang(form.language) ? form.language : "en") as Lang, source: await sourceOf(ctx, form) };
   },
 });
@@ -161,10 +163,11 @@ export const translate = action({
   args: { formId: v.id("forms"), lang: v.string() },
   returns: v.null(),
   handler: async (ctx, { formId, lang }) => {
+    // Asked first, so a Core company gets its own reason rather than "AI is off".
+    const c = await ctx.runQuery(internal.translations.translateContext, { formId, lang });
     const seat = await ctx.runQuery(internal.ai.context, { formId });
     if (!seat.allowed || !seat.live) throw new ConvexError("AI is off for now, so it cannot translate. You can still write the translation yourself.");
     if (!seat.canEdit) throw new ConvexError("Translating uses an AI edit, and this month's are used up.");
-    const c = await ctx.runQuery(internal.translations.translateContext, { formId, lang });
     const to = LANG_ENGLISH_NAMES[lang as Lang];
     let raw: string;
     try {

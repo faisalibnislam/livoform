@@ -19,7 +19,7 @@ import { readReport, type CompaniesReport } from "./adminReports";
 
 const DAY = 86_400_000;
 
-const planArg = v.union(v.literal("pro"), v.literal("business"));
+const planArg = v.union(v.literal("core"), v.literal("pro"), v.literal("business"));
 
 const PAGE = 25;
 /** Accounts and companies read for one page at most; past it the pager carries on from there. */
@@ -44,6 +44,7 @@ type Candidate = {
 const planFilter = v.union(
   v.literal("all"),
   v.literal("free"),
+  v.literal("core"),
   v.literal("pro"),
   v.literal("business"),
   v.literal("paid"),

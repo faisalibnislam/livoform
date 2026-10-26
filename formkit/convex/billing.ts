@@ -4,7 +4,8 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { platformValue, requireStaff, requireUser, setPlatformValue, writeAudit } from "./model/identity";
 import { giveComp, endComp } from "./model/grants";
-import { CREDIT_PACKS, PLANS, compOf, planOf, type CreditPackKey, type Interval, type PlanId } from "./model/plans";
+import { CREDIT_PACKS, PLANS, compOf, perSeat, planHasAi, planOf, type CreditPackKey, type Interval, type PlanId } from "./model/plans";
+import { flagOn } from "./model/flags";
 import { addCredits } from "./model/aiMeter";
 import { readReport, type BillingReport } from "./adminReports";
 import { canManage, currentSpace, personalSpace, resolveSpace, roleIn, seatsOf, spaceKey, spacePlanId } from "./model/spaces";
@@ -13,8 +14,10 @@ import { reportError } from "./model/sentry";
 /**
  * Billing, through Polar (polar.sh) as the merchant of record.
  *
- * Plans belong to companies and are paid per seat: Pro and Business, each
- * monthly and yearly, as seat-based products, plus three packs of AI credits.
+ * Plans belong to companies. Core and Pro are one price for the company
+ * (fixed-price products); Business is paid per seat (seat-based products).
+ * Each comes monthly and yearly, plus three packs of AI credits. Core is on
+ * sale only while the "plan.core" flag is on and its products exist.
  * Their ids are kept in the `platform` table (Admin → Billing creates them).
  * The older fixed-price products stay listed so subscriptions bought on them
  * keep being recognised.
@@ -32,14 +35,18 @@ import { reportError } from "./model/sentry";
 const SITE = process.env.SITE_URL ?? "https://formkit.app";
 
 type PlanKey = `${Exclude<PlanId, "free">}_${Interval}`;
+type SaleKey = `${PlanKey}_seat` | `${PlanKey}_flat`;
 /**
- * `${PlanKey}_seat_<n>` are copies of a seat product. Polar refuses a second
+ * `${PlanKey}_flat` and `${PlanKey}_seat` are what each plan is sold on now;
+ * a bare `${PlanKey}` is an older fixed-price product, and Pro's `_seat` ones
+ * are from before Pro was one price per company.
+ * `${SaleKey}_<n>` are copies of a product. Polar refuses a second
  * live subscription to the same product for one customer, even with multiple
  * subscriptions allowed, so a person paying for several companies on the same
  * plan has each on its own copy (see `productFor`).
  */
 type Products = Partial<
-  Record<PlanKey | `${PlanKey}_seat` | `${PlanKey}_seat_${number}` | "replies_100" | CreditPackKey, string>
+  Record<PlanKey | SaleKey | `${SaleKey}_${number}` | "replies_100" | CreditPackKey, string>
 >;
 
 /** The plan and interval a product id stands for, seat-based or older. */
@@ -50,27 +57,33 @@ function planOfProduct(products: Products, productId: string) {
   return { plan, interval, seated: key.includes("_seat") };
 }
 
-/** What Polar is sent to make a seat product: the same for every copy. */
-function seatProductBody(plan: Exclude<PlanId, "free">, interval: Interval) {
+/** The product a plan is sold on now: per seat for Business, one price for the others. */
+export function saleKey(plan: Exclude<PlanId, "free">, interval: Interval): SaleKey {
+  return `${plan}_${interval}_${perSeat(plan) ? "seat" : "flat"}`;
+}
+
+/** What Polar is sent to make a plan's product: the same for every copy. */
+function productBody(plan: Exclude<PlanId, "free">, interval: Interval) {
+  const cents = PLANS[plan].price[interval] * 100;
+  const every = interval === "month" ? "monthly" : "yearly";
   return {
-    name: `Formkit ${PLANS[plan].name} (${interval === "month" ? "monthly" : "yearly"}, per seat)`,
+    name: `Formkit ${PLANS[plan].name} (${every}${perSeat(plan) ? ", per seat" : ""})`,
     description: PLANS[plan].tagline,
     recurring_interval: interval,
     prices: [
-      {
-        amount_type: "seat_based",
-        price_currency: "usd",
-        seat_tiers: {
-          seat_tier_type: "volume",
-          tiers: [{ min_seats: 1, max_seats: null, price_per_seat: PLANS[plan].price[interval] * 100 }],
-        },
-      },
+      perSeat(plan)
+        ? {
+            amount_type: "seat_based",
+            price_currency: "usd",
+            seat_tiers: { seat_tier_type: "volume", tiers: [{ min_seats: 1, max_seats: null, price_per_seat: cents }] },
+          }
+        : { amount_type: "fixed", price_currency: "usd", price_amount: cents },
     ],
   };
 }
 
 /**
- * The seat product to put a subscription on: the plan's product, or the first
+ * The product to put a subscription on: the plan's product, or the first
  * copy of it this customer has no other live subscription to. A copy is made
  * in Polar the first time one is needed.
  */
@@ -81,14 +94,14 @@ async function productFor(
   interval: Interval,
   taken: Set<string>,
 ): Promise<{ id: string; key: string }> {
-  const base = `${plan}_${interval}_seat` as const;
+  const base = saleKey(plan, interval);
   if (!products[base]) throw new ConvexError("That plan is not on sale yet. Try again soon.");
   for (let n = 1; n <= 50; n++) {
     const key = (n === 1 ? base : `${base}_${n}`) as keyof Products;
     const id = products[key];
     if (id && !taken.has(id)) return { id, key };
     if (!id) {
-      const made = await polar<{ id: string }>("/v1/products/", seatProductBody(plan, interval));
+      const made = await polar<{ id: string }>("/v1/products/", productBody(plan, interval));
       await ctx.runMutation(internal.billing.addProduct, { key, id: made.id });
       return { id: made.id, key: `${key} (new)` };
     }
@@ -176,6 +189,7 @@ export const me = internalQuery({
       seats: await seatsOf(ctx, space),
       customer: user.polarCustomerId ?? null,
       products,
+      coreOn: await flagOn(ctx, "plan.core", null),
     };
   },
 });
@@ -197,18 +211,19 @@ type Me = {
   seats: number;
   customer: string | null;
   products: Products;
+  coreOn: boolean;
 };
 
 /**
  * Moves the company being worked in to a plan. A company already paying
  * changes plan (or monthly and yearly) on its subscription, in place: Polar
- * works out the difference. Otherwise Polar's checkout opens, for as many
- * seats as it has members. Polar is asked first, so a payment whose webhook
+ * works out the difference. Otherwise Polar's checkout opens: for Business,
+ * for as many seats as it has members. Polar is asked first, so a payment whose webhook
  * never arrived is found rather than paid twice.
  */
 export const checkout = action({
   args: {
-    plan: v.union(v.literal("pro"), v.literal("business")),
+    plan: v.union(v.literal("core"), v.literal("pro"), v.literal("business")),
     interval: v.union(v.literal("month"), v.literal("year")),
   },
   returns: v.object({ url: v.optional(v.string()), changed: v.optional(v.string()) }),
@@ -216,7 +231,9 @@ export const checkout = action({
     let me: Me = await ctx.runQuery(internal.billing.me, {});
     if (!me.manage) throw new ConvexError("Only the company’s owner and admins can change its plan.");
     if (me.comped) throw new ConvexError("This company has a plan from Formkit. Ask support to change it.");
-    if (!me.products[`${plan}_${interval}_seat`]) throw new ConvexError("That plan is not on sale yet. Try again soon.");
+    if (!me.products[saleKey(plan, interval)]) throw new ConvexError("That plan is not on sale yet. Try again soon.");
+    // Core is sold only while its flag is on; a company already on it can still switch monthly and yearly.
+    if (plan === "core" && !me.coreOn && me.current?.plan !== "core") throw new ConvexError("That plan is not on sale yet. Try again soon.");
 
     // What the payer already has running in Polar, brought up to date first.
     const wasLive = me.live;
@@ -266,7 +283,7 @@ export const checkout = action({
     });
     const res = await polar<{ url: string }>("/v1/checkouts/", {
       products: [product.id],
-      seats: Math.max(1, me.seats),
+      ...(perSeat(plan) ? { seats: Math.max(1, me.seats) } : {}),
       external_customer_id: me._id,
       ...(me.email ? { customer_email: me.email } : {}),
       ...(me.name ? { customer_name: me.name } : {}),
@@ -274,6 +291,21 @@ export const checkout = action({
       metadata: { userId: me._id, space: me.space, plan, interval },
     });
     return { url: res.url };
+  },
+});
+
+/**
+ * Which plans are on sale, for the pricing page and Settings → Plan: Core
+ * once its flag is on and both its products exist. Public, and says nothing
+ * else.
+ */
+export const onSale = query({
+  args: {},
+  returns: v.object({ core: v.boolean() }),
+  handler: async (ctx) => {
+    const products = (await platformValue<Products>(ctx, "polarProducts")) ?? {};
+    const ready = !!products.core_month_flat && !!products.core_year_flat;
+    return { core: ready && (await flagOn(ctx, "plan.core", null)) };
   },
 });
 
@@ -435,6 +467,7 @@ export const buyCredits = action({
   returns: v.object({ url: v.string() }),
   handler: async (ctx, { pack }): Promise<{ url: string }> => {
     const me: Me = await ctx.runQuery(internal.billing.me, {});
+    if (!planHasAi(me.plan)) throw new ConvexError("Core has no AI, so it has no use for AI credits.");
     const product = me.products[pack];
     if (!product) throw new ConvexError("AI credits are not on sale yet. Try again soon.");
     const res = await polar<{ url: string }>("/v1/checkouts/", {
@@ -483,6 +516,8 @@ export const seatJob = internalQuery({
     if (!space) return null;
     const holder = space.brand === "me" ? await ctx.db.get(space.ownerId) : await ctx.db.get(space.brand);
     if (!holder?.polarSubscriptionId || compOf(holder)) return null;
+    // Only Business follows its members; Core and Pro are one price.
+    if (!perSeat(planOf(holder))) return null;
     // Only per-seat subscriptions follow members; an older fixed-price one does not.
     if (space.brand === "me" && !(holder as Doc<"users">).spaceBilling) return null;
     return { subscriptionId: holder.polarSubscriptionId, seats: await seatsOf(ctx, space), billed: holder.planSeats ?? null };
@@ -660,7 +695,7 @@ type PolarOrder = {
   metadata?: Record<string, unknown>;
 };
 
-/** A plan's monthly value in dollars: per seat, a yearly price spread over twelve months. */
+/** A plan's monthly value in dollars: a yearly price spread over twelve months, per seat on Business. */
 function monthlyValue(plan: PlanId, interval: Interval | undefined, paying: boolean, seats = 1) {
   if (!paying || plan === "free") return 0;
   const p = PLANS[plan].price;
@@ -786,7 +821,8 @@ export const applySubscription = internalMutation({
     }
     const revoked = a.type === "subscription.revoked" || a.status === "revoked";
     const was = planOf(holder);
-    const seats = a.seats ?? holder.planSeats ?? 1;
+    // A one-price plan has no seats, whatever the subscription it replaced had.
+    const seats = known?.seated ? (a.seats ?? holder.planSeats ?? 1) : 1;
     const patch = {
       plan: revoked ? ("free" as const) : plan,
       planInterval: interval,
@@ -838,7 +874,7 @@ export const applySubscription = internalMutation({
       holder.planSeats ?? 1,
     );
     const mrr = monthlyValue(revoked ? "free" : plan, interval, paidAfter && !a.cancelAtPeriodEnd, seats);
-    const rank = { free: 0, pro: 1, business: 2 } as const;
+    const rank = { free: 0, core: 1, pro: 2, business: 3 } as const;
     const prevPlan = (holder.plan ?? "free") as PlanId;
     const nextPlan: PlanId = revoked ? "free" : plan;
     const kind:
@@ -983,8 +1019,9 @@ export const adminStatus = query({
       products: (await platformValue<Products>(ctx, "polarProducts")) ?? {},
       lastEvent: await platformValue<{ type: string; at: number; matched: boolean }>(ctx, "polarLastEvent"),
       counts: report
-        ? { pro: report.data.pro, business: report.data.business, comped: report.data.comped, paying: report.data.paying }
+        ? { core: report.data.core ?? 0, pro: report.data.pro, business: report.data.business, comped: report.data.comped, paying: report.data.paying }
         : null,
+      coreOn: await flagOn(ctx, "plan.core", null),
       mrr: report?.data.mrr ?? null,
       asOf: report?.at ?? null,
     };
@@ -1001,8 +1038,9 @@ export const staffCheck = internalQuery({
 });
 
 /**
- * Creates whichever products Polar doesn't have yet - the four per-seat plans
- * and the three packs of AI credits - at the listed prices, and remembers their
+ * Creates whichever products Polar doesn't have yet - Core and Pro at one
+ * price, Business per seat, each monthly and yearly, and the three packs of
+ * AI credits - at the listed prices, and remembers their
  * ids. Ones already made are left alone: a new copy would change its id, and
  * people already paying for the old one would no longer be recognised.
  */
@@ -1013,11 +1051,11 @@ export const createProducts = action({
     const have: Products = await ctx.runQuery(internal.billing.staffCheck, {});
     const next: Products = { ...have };
     const made: string[] = [];
-    for (const plan of ["pro", "business"] as const) {
+    for (const plan of ["core", "pro", "business"] as const) {
       for (const interval of ["month", "year"] as const) {
-        const key = `${plan}_${interval}_seat` as const;
+        const key = saleKey(plan, interval);
         if (have[key]) continue;
-        const res = await polar<{ id: string }>("/v1/products/", seatProductBody(plan, interval));
+        const res = await polar<{ id: string }>("/v1/products/", productBody(plan, interval));
         next[key] = res.id;
         made.push(key);
       }
@@ -1047,9 +1085,102 @@ export const storeProducts = internalMutation({
   },
 });
 
+/** One page of companies paying for Pro, for moving them off per-seat Pro. */
+export const proHolders = internalQuery({
+  args: { table: v.union(v.literal("users"), v.literal("companies")), cursor: v.union(v.string(), v.null()) },
+  handler: async (ctx, { table, cursor }) => {
+    await requireStaff(ctx, "billing");
+    const page = await ctx.db.query(table).paginate({ cursor, numItems: 500 });
+    const subs = page.page
+      .filter((h) => h.plan === "pro" && h.polarSubscriptionId && !compOf(h))
+      .map((h) => ({ subscriptionId: h.polarSubscriptionId!, space: table === "users" ? `me:${h._id}` : String(h._id) }));
+    return { subs, cursor: page.isDone ? null : page.continueCursor };
+  },
+});
+
+/**
+ * Admin: moves every Pro subscription still paid per seat onto Pro's one
+ * price, now. Polar prorates: anyone who paid for several seats gets the
+ * difference back as credit on their next bill. With `dryRun` nothing changes
+ * and the answer says what would. Run it once Pro's one-price products exist.
+ */
+export const moveProToOnePrice = action({
+  args: { dryRun: v.boolean() },
+  returns: v.object({ moved: v.number(), skipped: v.number(), failed: v.number(), notes: v.array(v.string()) }),
+  handler: async (ctx, { dryRun }): Promise<{ moved: number; skipped: number; failed: number; notes: string[] }> => {
+    const products: Products = await ctx.runQuery(internal.billing.staffCheck, {});
+    if (!products.pro_month_flat || !products.pro_year_flat) {
+      throw new ConvexError("Pro's one-price products do not exist yet. Create products first.");
+    }
+    const subs: { subscriptionId: string; space: string }[] = [];
+    for (const table of ["users", "companies"] as const) {
+      let cursor: string | null = null;
+      do {
+        const page: { subs: typeof subs; cursor: string | null } = await ctx.runQuery(internal.billing.proHolders, { table, cursor });
+        subs.push(...page.subs);
+        cursor = page.cursor;
+      } while (cursor);
+    }
+    let moved = 0;
+    let skipped = 0;
+    let failed = 0;
+    const notes: string[] = [];
+    const live = new Set(["active", "trialing", "past_due"]);
+    for (const { subscriptionId, space } of subs) {
+      try {
+        const sub = await polar<PolarSubscription>(`/v1/subscriptions/${subscriptionId}`, undefined, "GET");
+        const known = planOfProduct(products, sub.product_id ?? sub.product?.id ?? "");
+        if (!live.has(sub.status) || known?.plan !== "pro" || !known.seated) {
+          skipped += 1;
+          continue;
+        }
+        // The payer's other subscriptions, so a second Pro company goes on a copy.
+        const customer = sub.customer_id ?? sub.customer?.id ?? "";
+        const others = await polar<{ items: PolarSubscription[] }>(
+          `/v1/subscriptions/?customer_id=${encodeURIComponent(customer)}&limit=100`,
+          undefined,
+          "GET",
+        );
+        const taken = new Set(
+          others.items.filter((x) => x.id !== subscriptionId && live.has(x.status)).map((x) => x.product_id ?? x.product?.id ?? ""),
+        );
+        if (dryRun) {
+          notes.push(`Would move ${space} (${sub.seats ?? 1} seats, ${known.interval}ly).`);
+          moved += 1;
+          continue;
+        }
+        const product = await productFor(ctx, products, "pro", known.interval, taken);
+        const updated = await polar<PolarSubscription>(
+          `/v1/subscriptions/${subscriptionId}`,
+          { product_id: product.id, proration_behavior: "prorate" },
+          "PATCH",
+        );
+        await applyPolar(ctx, "moved to Pro's one price", updated, space);
+        moved += 1;
+      } catch (e) {
+        failed += 1;
+        const msg = e instanceof ConvexError ? String(typeof e.data === "string" ? e.data : (e.data as { message?: string })?.message) : String(e);
+        notes.push(`Could not move ${space} (${subscriptionId}): ${msg}`);
+      }
+    }
+    if (!dryRun) {
+      await ctx.runMutation(internal.billing.logEvent, {
+        type: "pro one price",
+        ok: failed === 0,
+        note: `Moved ${moved} Pro subscriptions to one price; ${skipped} needed nothing; ${failed} failed.`,
+      });
+    }
+    return { moved, skipped, failed, notes: notes.slice(0, 50) };
+  },
+});
+
 /** Product ids pasted by hand, for products made in Polar's dashboard. */
 export const saveProducts = mutation({
   args: {
+    core_month_flat: v.optional(v.string()),
+    core_year_flat: v.optional(v.string()),
+    pro_month_flat: v.optional(v.string()),
+    pro_year_flat: v.optional(v.string()),
     pro_month_seat: v.optional(v.string()),
     pro_year_seat: v.optional(v.string()),
     business_month_seat: v.optional(v.string()),
@@ -1074,7 +1205,7 @@ export const saveProducts = mutation({
     );
     // Copies made for people with several companies on one plan are kept.
     const have = (await platformValue<Products>(ctx, "polarProducts")) ?? {};
-    const copies = Object.fromEntries(Object.entries(have).filter(([k]) => /_seat_\d+$/.test(k)));
+    const copies = Object.fromEntries(Object.entries(have).filter(([k]) => /_(seat|flat)_\d+$/.test(k)));
     await setPlatformValue(ctx, "polarProducts", { ...copies, ...clean });
     await writeAudit(ctx, staff, "Updated Polar products");
     return null;
@@ -1087,7 +1218,7 @@ export const saveProducts = mutation({
  * end date and a note; both go through model/grants.ts.
  */
 export const compPlan = mutation({
-  args: { userId: v.id("users"), plan: v.union(v.literal("pro"), v.literal("business"), v.null()) },
+  args: { userId: v.id("users"), plan: v.union(v.literal("core"), v.literal("pro"), v.literal("business"), v.null()) },
   returns: v.null(),
   handler: async (ctx, { userId, plan }) => {
     const staff = await requireStaff(ctx, "billing");

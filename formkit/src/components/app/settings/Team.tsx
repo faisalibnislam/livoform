@@ -19,7 +19,7 @@ const ROLES = [
   { value: "viewer", label: "Viewer", hint: "Reads every form and its responses" },
 ];
 
-const PLAN_WORD = { free: "Free", pro: "Pro", business: "Business" } as const;
+const PLAN_WORD = { free: "Free", core: "Core", pro: "Pro", business: "Business" } as const;
 
 /** Settings → Members: everyone in the company being worked in. */
 export function TeamSection() {

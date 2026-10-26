@@ -32,7 +32,7 @@ import { AiIcon } from "@/components/brand/AiIcon";
  */
 
 type Kind = "all" | "company" | "me";
-type PlanFilter = "all" | "free" | "pro" | "business" | "paid" | "given" | "ending" | "inherited";
+type PlanFilter = "all" | "free" | "core" | "pro" | "business" | "paid" | "given" | "ending" | "inherited";
 type Sort = "newest" | "name" | "seats";
 type Source = "paid" | "given" | "inherited" | "free";
 
@@ -600,7 +600,7 @@ function GiveModal({ company: c, onClose }: { company: Detail; onClose: () => vo
   const toast = useToast();
   const give = useMutation(api.adminCompanies.give);
   const changing = c.source === "given" && !!c.comp;
-  const [plan, setPlan] = useState<"pro" | "business">(c.comp?.plan ?? "business");
+  const [plan, setPlan] = useState<"core" | "pro" | "business">(c.comp?.plan ?? "business");
   const [length, setLength] = useState(changing ? (c.comp?.endsAt ? "date" : "forever") : "12");
   const [on, setOn] = useState(() => {
     const at = c.comp?.endsAt ?? monthsFrom(Date.now(), 12);

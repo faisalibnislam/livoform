@@ -136,7 +136,7 @@ export default defineSchema({
 
     // The plan (see model/plans.ts). Written by the Polar webhook; `planComp`
     // is a plan staff gave by hand, which wins over billing.
-    plan: v.optional(v.union(v.literal("free"), v.literal("pro"), v.literal("business"))),
+    plan: v.optional(v.union(v.literal("free"), v.literal("core"), v.literal("pro"), v.literal("business"))),
     planInterval: v.optional(v.union(v.literal("month"), v.literal("year"))),
     planStatus: v.optional(v.string()), // active, trialing, past_due, canceled…
     /** The end of the period paid for; a cancelled plan runs until then. */
@@ -144,7 +144,7 @@ export default defineSchema({
     planCancelAtPeriodEnd: v.optional(v.boolean()),
     /** When the period paid for ends: the next renewal, or the last day of a cancelled plan. */
     planPeriodEnd: v.optional(v.number()),
-    planComp: v.optional(v.union(v.literal("pro"), v.literal("business"))),
+    planComp: v.optional(v.union(v.literal("core"), v.literal("pro"), v.literal("business"))),
     /** A free plan staff gave: when it lapses (none is for good), why, who and when. */
     compEndsAt: v.optional(v.number()),
     compNote: v.optional(v.string()),
@@ -306,14 +306,14 @@ export default defineSchema({
     badge: v.optional(v.boolean()),
 
     // The company's own plan, billed per seat (see model/spaces.ts).
-    plan: v.optional(v.union(v.literal("free"), v.literal("pro"), v.literal("business"))),
+    plan: v.optional(v.union(v.literal("free"), v.literal("core"), v.literal("pro"), v.literal("business"))),
     planInterval: v.optional(v.union(v.literal("month"), v.literal("year"))),
     planStatus: v.optional(v.string()),
     planEndsAt: v.optional(v.number()),
     planCancelAtPeriodEnd: v.optional(v.boolean()),
     /** When the period paid for ends: the next renewal, or the last day of a cancelled plan. */
     planPeriodEnd: v.optional(v.number()),
-    planComp: v.optional(v.union(v.literal("pro"), v.literal("business"))),
+    planComp: v.optional(v.union(v.literal("core"), v.literal("pro"), v.literal("business"))),
     /** A free plan staff gave: when it lapses (none is for good), why, who and when. */
     compEndsAt: v.optional(v.number()),
     compNote: v.optional(v.string()),
@@ -1288,7 +1288,7 @@ export default defineSchema({
     space: v.string(),
     ownerId: v.id("users"),
     what: v.union(v.literal("gave"), v.literal("changed"), v.literal("ended"), v.literal("expired"), v.literal("credits")),
-    plan: v.optional(v.union(v.literal("pro"), v.literal("business"))),
+    plan: v.optional(v.union(v.literal("core"), v.literal("pro"), v.literal("business"))),
     endsAt: v.optional(v.number()),
     credits: v.optional(v.number()),
     note: v.optional(v.string()),
@@ -1353,9 +1353,9 @@ export default defineSchema({
       v.literal("past_due"),
       v.literal("ended"),
     ),
-    plan: v.union(v.literal("free"), v.literal("pro"), v.literal("business")),
+    plan: v.union(v.literal("free"), v.literal("core"), v.literal("pro"), v.literal("business")),
     interval: v.optional(v.union(v.literal("month"), v.literal("year"))),
-    prevPlan: v.optional(v.union(v.literal("free"), v.literal("pro"), v.literal("business"))),
+    prevPlan: v.optional(v.union(v.literal("free"), v.literal("core"), v.literal("pro"), v.literal("business"))),
     mrr: v.number(),
     prevMrr: v.number(),
   })
@@ -1372,7 +1372,7 @@ export default defineSchema({
     amount: v.number(),
     currency: v.string(),
     reason: v.optional(v.string()),
-    plan: v.optional(v.union(v.literal("pro"), v.literal("business"))),
+    plan: v.optional(v.union(v.literal("core"), v.literal("pro"), v.literal("business"))),
     interval: v.optional(v.union(v.literal("month"), v.literal("year"))),
   })
     .index("by_at", ["at"])

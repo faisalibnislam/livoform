@@ -104,6 +104,13 @@ export const FLAGS = [
     defaultOn: true,
   },
   {
+    key: "plan.core",
+    label: "Sell the Core plan",
+    description:
+      "Core ($2 a month, no AI) on the pricing page, in Settings → Plan and at checkout, once its Polar products exist (Admin → Billing). Off, it is hidden and cannot be bought; companies already on it keep it.",
+    defaultOn: false,
+  },
+  {
     key: "exports.xlsx",
     label: "Excel export",
     description: "Responses, contacts and analytics download as .xlsx as well as CSV.",

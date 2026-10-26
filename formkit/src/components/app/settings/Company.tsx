@@ -114,7 +114,7 @@ function AllCompanies() {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   if (!data) return null;
-  const PLAN = { free: "Free", pro: "Pro", business: "Business" } as const;
+  const PLAN = { free: "Free", core: "Core", pro: "Pro", business: "Business" } as const;
 
   return (
     <Panel

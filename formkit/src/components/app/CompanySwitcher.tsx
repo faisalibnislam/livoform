@@ -18,7 +18,7 @@ import { errorText } from "./settings/bits";
  * own forms, members and plan. Switching is remembered on the account.
  */
 
-const PLAN_WORD = { free: "Free", pro: "Pro", business: "Business" } as const;
+const PLAN_WORD = { free: "Free", core: "Core", pro: "Pro", business: "Business" } as const;
 const ROLE_WORD = { owner: "Owner", admin: "Admin", editor: "Editor", viewer: "Viewer" } as const;
 
 export function CompanySwitcher() {

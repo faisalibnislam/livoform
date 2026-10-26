@@ -46,8 +46,21 @@ export function organization(siteUrl: string) {
   };
 }
 
-/** Formkit as an app, with its plans: Free, and Pro and Business per seat. */
+/** Formkit as an app, with its plans: Free, Pro for the whole company, and Business per seat. */
 export function softwareApp(siteUrl: string) {
+  const perCompany = (name: string, monthly: number) => ({
+    "@type": "Offer",
+    name,
+    price: String(monthly),
+    priceCurrency: "USD",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: String(monthly),
+      priceCurrency: "USD",
+      referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitText: "company per month" },
+    },
+    url: `${siteUrl}/pricing`,
+  });
   const perSeat = (name: string, monthly: number) => ({
     "@type": "Offer",
     name,
@@ -71,7 +84,7 @@ export function softwareApp(siteUrl: string) {
       "Online form builder: build forms with AI, conditional and AI logic, quizzes, payments, AI replies to every response, analytics and exports. Free to start.",
     offers: [
       { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD", url: `${siteUrl}/pricing` },
-      perSeat("Pro", 6),
+      perCompany("Pro", 6),
       perSeat("Business", 19),
     ],
     featureList: [

@@ -10,8 +10,10 @@ import { useToast } from "@/components/ui/Toast";
 import { errorText } from "@/components/app/settings/bits";
 
 const KEYS = [
-  ["pro_month_seat", "Pro, monthly, $6 a seat"],
-  ["pro_year_seat", "Pro, yearly, $60 a seat"],
+  ["core_month_flat", "Core, monthly, $2"],
+  ["core_year_flat", "Core, yearly, $20"],
+  ["pro_month_flat", "Pro, monthly, $6"],
+  ["pro_year_flat", "Pro, yearly, $60"],
   ["business_month_seat", "Business, monthly, $19 a seat"],
   ["business_year_seat", "Business, yearly, $190 a seat"],
   ["credits_100", "AI credits, 100 for $5"],
@@ -19,8 +21,10 @@ const KEYS = [
   ["credits_1050", "AI credits, 1,050 for $50"],
 ] as const;
 
-/** The fixed-price products from before seats, kept so their subscribers are still recognised. */
+/** Products no longer sold, kept so their subscribers are still recognised. */
 const OLDER = [
+  ["pro_month_seat", "Pro, monthly, $6 a seat (before one price)"],
+  ["pro_year_seat", "Pro, yearly, $60 a seat (before one price)"],
   ["pro_month", "Pro, monthly (before seats)"],
   ["pro_year", "Pro, yearly (before seats)"],
   ["business_month", "Business, monthly (before seats)"],
@@ -29,8 +33,8 @@ const OLDER = [
 ] as const;
 
 /**
- * Billing: whether Polar is connected, who is paying, and the products: four
- * seat-based plans and three packs of AI credits.
+ * Billing: whether Polar is connected, who is paying, and the products: Core
+ * and Pro at one price, Business per seat, and three packs of AI credits.
  * The secrets live in the Convex deployment's environment; this page only
  * says whether they are there.
  */
@@ -51,7 +55,7 @@ export function AdminBilling() {
       <div className="fk-grid" data-cols="stats-sm">
         <StatCard label="Paying accounts" value={status?.counts ? status.counts.paying.toLocaleString() : "-"} />
         <StatCard label="Monthly revenue" value={status?.mrr != null ? `$${status.mrr.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "-"} caption={status?.asOf ? `Yearly plans counted by the month · counted ${relativeTime(status.asOf)}` : "Yearly plans counted by the month"} />
-        <StatCard label="On Pro" value={status?.counts ? status.counts.pro.toLocaleString() : "-"} />
+        <StatCard label="On Pro" value={status?.counts ? status.counts.pro.toLocaleString() : "-"} caption={status?.counts?.core ? `and ${status.counts.core} on Core` : undefined} />
         <StatCard label="On Business" value={status?.counts ? status.counts.business.toLocaleString() : "-"} caption={status?.counts?.comped ? `${status.counts.comped} given free` : undefined} />
       </div>
 
@@ -80,8 +84,8 @@ export function AdminBilling() {
             Add the secret Polar shows in Convex as <code className="fk-admin-code">POLAR_WEBHOOK_SECRET</code>
           </Step>
           <Step done={KEYS.every(([k]) => products[k])} title="3. The products">
-            Once the token is in, “Create them in Polar” below makes any that are missing (the four seat-based plans
-            and three packs of AI credits) at the listed prices. Ones already made are kept. Or paste the ids of products you
+            Once the token is in, “Create them in Polar” below makes any that are missing (Core and Pro at one
+            price, Business per seat, and three packs of AI credits) at the listed prices. Ones already made are kept. Or paste the ids of products you
             made in Polar yourself.
           </Step>
         </div>
@@ -95,7 +99,11 @@ export function AdminBilling() {
 
       <section className="fk-panel">
         <h3>Products</h3>
-        <p className="fk-panel-lede">A monthly and a yearly product for each paid plan, priced per seat, and the credit packs.</p>
+        <p className="fk-panel-lede">
+          A monthly and a yearly product for each paid plan (Business per seat, the others one price for the company),
+          and the credit packs. Core is sold once both its products are here and the “Sell the Core plan” flag is on
+          ({status?.coreOn ? "it is on" : "it is off"}).
+        </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
           {KEYS.map(([k, label]) => (
             <Field key={k} label={label}>
@@ -170,9 +178,65 @@ export function AdminBilling() {
         </div>
       </section>
 
+      <MoveProPanel ready={!!products.pro_month_flat && !!products.pro_year_flat} />
       <PolarOrg />
       <PolarLog />
     </>
+  );
+}
+
+/**
+ * Moving Pro subscriptions still paid per seat onto Pro's one price, once:
+ * look first, then move. Polar prorates; anyone who paid for several seats
+ * gets the difference back as credit.
+ */
+function MoveProPanel({ ready }: { ready: boolean }) {
+  const toast = useToast();
+  const move = useAction(api.billing.moveProToOnePrice);
+  const [busy, setBusy] = useState<"look" | "move" | null>(null);
+  const [result, setResult] = useState<{ moved: number; skipped: number; failed: number; notes: string[]; dryRun: boolean } | null>(null);
+  const run = async (dryRun: boolean) => {
+    setBusy(dryRun ? "look" : "move");
+    try {
+      setResult({ ...(await move({ dryRun })), dryRun });
+    } catch (e) {
+      toast(errorText(e, "Polar could not be asked."));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <section className="fk-panel">
+      <h3>Pro, from per seat to one price</h3>
+      <p className="fk-panel-lede">
+        Moves every Pro subscription still paid per seat onto Pro&rsquo;s one price, now. Polar prorates, so anyone who
+        paid for several seats gets the difference back as credit on their next bill. Look first to see who would move.
+      </p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Button variant="secondary" size="sm" disabled={!ready || busy !== null} onClick={() => void run(true)}>
+          {busy === "look" ? "Looking…" : "Look first"}
+        </Button>
+        <Button size="sm" disabled={!ready || busy !== null || !result?.dryRun || result.moved === 0} onClick={() => void run(false)}>
+          {busy === "move" ? "Moving…" : result?.dryRun ? `Move ${result.moved}` : "Move them"}
+        </Button>
+      </div>
+      {!ready && <p className="fk-admin-quiet" style={{ margin: "12px 0 0" }}>Create Pro&rsquo;s one-price products first.</p>}
+      {result && (
+        <div style={{ marginTop: 12 }}>
+          <p className="fk-admin-quiet" style={{ margin: 0 }}>
+            {result.dryRun ? `${result.moved} would move` : `${result.moved} moved`}, {result.skipped} need nothing
+            {result.failed ? `, ${result.failed} failed` : ""}.
+          </p>
+          {result.notes.length > 0 && (
+            <ul className="fk-admin-quiet" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+              {result.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 

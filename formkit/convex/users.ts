@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { checkImage } from "./model/uploads";
 import { mutation, query } from "./_generated/server";
 import { aiAllowed, currentUser, requireUser, twoFactorPassed } from "./model/identity";
-import { requireFeature } from "./model/plans";
+import { planHasAi, requireFeature } from "./model/plans";
 import { aiStatus } from "./model/aiMeter";
 import { currentSpace, personalSpace, roleIn, spaceIdentity, spaceKey, spacePlan } from "./model/spaces";
 import { keepFiles } from "./model/keptFiles";
@@ -106,10 +106,11 @@ export const viewer = query({
           .collect()
       : [];
 
-    const allowed = await aiAllowed(ctx, user._id);
     const space = await currentSpace(ctx, user);
     const who = await spaceIdentity(ctx, space);
     const ai = await aiStatus(ctx, space);
+    // Off on Core, so the launcher and every AI control are hidden there.
+    const allowed = (await aiAllowed(ctx, user._id)) && planHasAi(ai.plan);
 
     return {
       _id: user._id,

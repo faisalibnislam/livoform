@@ -16,7 +16,7 @@ import { aiStatus, spendAi } from "./model/aiMeter";
 import { currentSpace, spaceForms, spaceOfForm } from "./model/spaces";
 import { CREDIT_COST, CREDIT_PACKS, PLANS } from "./model/plans";
 import { formFor, recount } from "./model/forms";
-import { hasFeature } from "./model/plans";
+import { hasFeature, spaceHasAi } from "./model/plans";
 import { logActivity } from "./model/access";
 import { draftAllowed, fieldBlock, insertDraftForm, keeps, presetTheme } from "./model/draftForm";
 import { opLabel } from "./model/logicOps";
@@ -176,11 +176,12 @@ export const context = internalQuery({
   args: { formId: v.optional(v.id("forms")), riffId: v.optional(v.id("forms")) },
   handler: async (ctx, { formId, riffId }) => {
     const user = await requireUser(ctx);
-    const allowed = await aiAllowed(ctx, user._id);
     const doc = formId ? await formFor(ctx, formId, "read") : null;
     // Work on a form is paid for by the form's company; a new form, by the
     // company the person is working in.
     const space = doc ? spaceOfForm(doc) : await currentSpace(ctx, user);
+    // Core has no AI: nothing of its companies' goes to the model.
+    const allowed = (await aiAllowed(ctx, user._id)) && (await spaceHasAi(ctx, space));
     const status = await aiStatus(ctx, space);
     const form = doc ? await snapshot(ctx, doc) : null;
     const riff = riffId ? await snapshot(ctx, await formFor(ctx, riffId, "read")) : null;
@@ -428,7 +429,9 @@ export const commit = mutation({
   returns: v.id("forms"),
   handler: async (ctx, { draft: raw }) => {
     const user = await requireUser(ctx);
-    if (!(await aiAllowed(ctx, user._id))) throw new Error("Formkit AI is not on for this account.");
+    if (!(await aiAllowed(ctx, user._id)) || !(await spaceHasAi(ctx, await currentSpace(ctx, user)))) {
+      throw new Error("Formkit AI is not on for this account.");
+    }
     // The draft came back through the browser, so it is checked again here.
     const checked = toDraft(parseJson<RawDraft>(draftAsJson(raw as Draft)));
     if (!checked) throw new Error("That draft could not be read. Ask for it again.");

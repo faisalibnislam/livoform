@@ -39,29 +39,45 @@ import { PaymentScene } from "@/components/site/scenes/PaymentScene";
 import { ConnectScene } from "@/components/site/scenes/ConnectScene";
 import { JsonLd, breadcrumb, faqPage, softwareApp } from "@/components/site/JsonLd";
 import { SITE_URL } from "@/lib/site";
-import { PER_SEAT_NOTE } from "@/components/plan/PlanCards";
-import { CREDIT_COST, FEATURES, PLANS, type Feature, type PlanId } from "@convex/model/plans";
+import { fetchQuery } from "convex/nextjs";
+import { api } from "@convex/_generated/api";
+import { priceNote, shownPlans } from "@/components/plan/PlanCards";
+import { CREDIT_COST, FEATURES, PLANS, perSeat, planIncludes, type Feature, type PlanId } from "@convex/model/plans";
 import { API_RATE } from "@convex/model/apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "@convex/model/mailCaps";
 
 import { AiGlyph, AiIcon } from "@/components/brand/AiIcon";
-const TITLE = "Pricing: Free, Pro and Business";
-const DESCRIPTION =
-  "Free for unlimited forms, responses and members. Pro is $6 a seat a month for your own domain and AI on responses; Business is $19 with team controls.";
+/** Core is shown once it is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/pricing` },
-  openGraph: {
-    type: "website",
-    siteName: "Formkit",
-    url: `${SITE_URL}/pricing`,
+async function coreOnSale() {
+  try {
+    return (await fetchQuery(api.billing.onSale, {})).core;
+  } catch {
+    return false;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const core = await coreOnSale();
+  const TITLE = core ? "Pricing: Free, Core, Pro and Business" : "Pricing: Free, Pro and Business";
+  const DESCRIPTION = `Free for unlimited forms, responses and members.${
+    core ? ` Core is $${PLANS.core.price.month} a month for your own brand with no AI.` : ""
+  } Pro is $${PLANS.pro.price.month} a month for the whole company, with your own domain and AI on responses; Business is $${PLANS.business.price.month} a seat with team controls.`;
+  return {
     title: TITLE,
     description: DESCRIPTION,
-  },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+    alternates: { canonical: `${SITE_URL}/pricing` },
+    openGraph: {
+      type: "website",
+      siteName: "Formkit",
+      url: `${SITE_URL}/pricing`,
+      title: TITLE,
+      description: DESCRIPTION,
+    },
+    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  };
+}
 
 /** What every plan has, Free included. */
 const EVERYONE: { icon: typeof Check; title: string; line: string; soon?: boolean }[] = [
@@ -87,15 +103,15 @@ const SOON_ROWS: { group: string; label: string; pro: boolean }[] = [];
 const ALLOWANCES: { label: string; note?: string; value: (p: PlanId) => number | null; show: (p: PlanId) => string }[] = [
   {
     label: "New forms built by AI",
-    note: "A month, per seat on paid plans",
+    note: "A month, per seat on Business",
     value: (p) => PLANS[p].ai.builds,
-    show: (p) => String(PLANS[p].ai.builds),
+    show: (p) => (PLANS[p].ai.builds ? String(PLANS[p].ai.builds) : "None"),
   },
   {
     label: "AI edits to questions, logic and themes",
-    note: "A month, per seat on paid plans",
+    note: "A month, per seat on Business",
     value: (p) => PLANS[p].ai.edits,
-    show: (p) => String(PLANS[p].ai.edits),
+    show: (p) => (PLANS[p].ai.edits ? String(PLANS[p].ai.edits) : "None"),
   },
   {
     label: "Responses AI works on",
@@ -105,7 +121,7 @@ const ALLOWANCES: { label: string; note?: string; value: (p: PlanId) => number |
   },
   {
     label: "AI insights reports",
-    note: "A month, per seat on paid plans",
+    note: "A month, per seat on Business",
     value: (p) => PLANS[p].ai.reports,
     show: (p) => (PLANS[p].ai.reports ? String(PLANS[p].ai.reports) : "None"),
   },
@@ -139,9 +155,30 @@ const ALLOWANCES: { label: string; note?: string; value: (p: PlanId) => number |
 function barFor(row: (typeof ALLOWANCES)[number], p: PlanId) {
   const v = row.value(p);
   if (v === null) return 100;
-  const finite = (["free", "pro", "business"] as const).map((x) => row.value(x)).filter((x): x is number => x !== null);
-  const max = Math.max(...finite, 1) * (finite.length < 3 ? 1.25 : 1);
-  return Math.max(8, Math.round((v / max) * 100));
+  const all = (["free", "core", "pro", "business"] as const).map((x) => row.value(x));
+  const finite = all.filter((x): x is number => x !== null);
+  const max = Math.max(...finite, 1) * (finite.length < all.length ? 1.25 : 1);
+  return v === 0 ? 0 : Math.max(8, Math.round((v / max) * 100));
+}
+
+function faqs(core: boolean) {
+  const b = PLANS.business;
+  return [
+    ...FAQS.slice(0, 2),
+    {
+      q: "Is Pro priced per seat?",
+      a: `No. ${core ? `Core is $${PLANS.core.price.month} a month and ` : ""}Pro is $${PLANS.pro.price.month} a month for the whole company, however many members it has. Only Business is per seat: every member is one, you included, at $${b.price.month} a month each, so a company of three on Business pays $${b.price.month * 3}. Its seats follow your members. Guests invited to a single form are free on every plan.`,
+    },
+    ...(core
+      ? [
+          {
+            q: "What is Core?",
+            a: `Everything in Pro except AI, for $${PLANS.core.price.month} a month or $${PLANS.core.price.year} a year: your own domain, no “Powered by Formkit”, payments, webhooks and every connection, calculations, quizzes and Excel export. Core has no AI at all, not even the AI form building Free includes, so nothing your company collects is ever sent to an AI model. Move to Pro whenever you want Formkit AI.`,
+          },
+        ]
+      : []),
+    ...FAQS.slice(2),
+  ];
 }
 
 const FAQS = [
@@ -154,10 +191,6 @@ const FAQS = [
     a: "A workspace with its own forms, responses, brand, members and plan. Everyone starts with a personal company, and you can make as many more as you like, one for each business or client. Each company is upgraded on its own, so a paid plan for one does not touch the others.",
   },
   {
-    q: "How does per seat pricing work?",
-    a: "Every member of a company is one seat, you included. Pro is $6 a seat a month and Business $19, so a company of three on Pro pays $18 a month. Seats follow your members: add someone and the next bill adds a seat, remove them and it drops. Guests invited to a single form are free and never count as a seat.",
-  },
-  {
     q: "What does Pro add?",
     a: "Looking like your own brand (a custom domain, no “Powered by Formkit”, emails from your domain, your fonts and CSS), webhooks, Slack, Discord, Teams, Google Sheets, Notion, Airtable, HubSpot, payments, calculations and several endings, quizzes, unlimited guests on every form, and AI on your responses: replies written for each person, logic that reads answers, insights reports, and Formkit AI answering people’s questions on your live forms.",
   },
@@ -167,7 +200,7 @@ const FAQS = [
   },
   {
     q: "How do the AI allowances work?",
-    a: "Each seat adds its allowance to one pool the whole company shares, and the pool refills on the first of every month. A Pro company of three gets 150 AI form builds, 75 AI edits, 60 responses AI works on and 9 insights reports a month, used by whoever needs them. Free has 3 builds and 10 edits a month for the company, however many members it has.",
+    a: `The allowance belongs to the company and is shared by everyone in it, refilling on the first of every month. On Free and Pro it is the same however many members you have: Pro gets ${PLANS.pro.ai.builds} AI form builds, ${PLANS.pro.ai.edits} AI edits, ${PLANS.pro.ai.responses} responses AI works on and ${PLANS.pro.ai.reports} insights reports a month. On Business each seat adds its allowance, so a company of three gets ${PLANS.business.ai.builds * 3} builds, ${PLANS.business.ai.edits * 3} edits, ${PLANS.business.ai.responses * 3} responses and ${PLANS.business.ai.reports * 3} reports. Free has ${PLANS.free.ai.builds} builds and ${PLANS.free.ai.edits} edits a month.`,
   },
   {
     q: "What happens when the AI allowance runs out?",
@@ -175,7 +208,7 @@ const FAQS = [
   },
   {
     q: "Can I switch between monthly and yearly?",
-    a: "Yes. Yearly is two months free: Pro is $60 a seat a year instead of $72, Business $190 instead of $228. Change it from Settings → Plan whenever you like.",
+    a: `Yes. Yearly is two months free: Pro is $${PLANS.pro.price.year} a year instead of $${PLANS.pro.price.month * 12}, Business $${PLANS.business.price.year} a seat instead of $${PLANS.business.price.month * 12}. Change it from Settings → Plan whenever you like.`,
   },
   {
     q: "Can I cancel any time?",
@@ -222,7 +255,10 @@ function No() {
   );
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const core = await coreOnSale();
+  const plans = shownPlans(core);
+  const FAQ = faqs(core);
   return (
     <>
       <JsonLd
@@ -234,7 +270,7 @@ export default function PricingPage() {
               { name: "Formkit", url: `${SITE_URL}/` },
               { name: "Pricing", url: `${SITE_URL}/pricing` },
             ]),
-            faqPage(FAQS.map((f) => ({ q: f.q, a: f.a }))),
+            faqPage(FAQ.map((f) => ({ q: f.q, a: f.a }))),
           ],
         }}
       />
@@ -250,8 +286,9 @@ export default function PricingPage() {
               <span>Simple when you grow.</span>
             </h1>
             <p className="fk-price-sub">
-              Unlimited forms, responses and members on Free, for as long as you like. Pro puts your own brand, tools
-              and AI on it; Business adds the controls a team needs. Paid plans are per seat, company by company.
+              Unlimited forms, responses and members on Free, for as long as you like.{" "}
+              {core ? "Core puts your own brand and tools on it with no AI at all; Pro adds AI. " : "Pro puts your own brand, tools and AI on it. "}
+              Business adds the controls a team needs, per seat. Every plan is company by company.
             </p>
             <ul className="fk-price-trust">
               <li>
@@ -264,7 +301,7 @@ export default function PricingPage() {
                 <Check size={14} strokeWidth={2.4} aria-hidden /> Nothing deleted on a downgrade
               </li>
             </ul>
-            <PricingPlans />
+            <PricingPlans core={core} />
           </div>
         </section>
 
@@ -276,11 +313,11 @@ export default function PricingPage() {
                 <span className="fk-price-kicker">Your bill</span>
                 <h2 className="fk-price-h2">What will you pay?</h2>
                 <p className="fk-price-lede">
-                  Move the slider to the size of your team. Each seat adds its own AI allowance to one pool the whole
-                  company shares.
+                  Move the slider to the size of your team. {core ? "Core and Pro cost" : "Pro costs"} the same at any size;
+                  on Business each seat adds its price, and its AI allowance to one pool the company shares.
                 </p>
               </div>
-              <PriceCalculator />
+              <PriceCalculator core={core} />
             </section>
 
             {/* Every plan */}
@@ -313,10 +350,10 @@ export default function PricingPage() {
                 <span className="fk-price-kicker" data-tone="inverse">
                   <AiIcon size={13} strokeWidth={2} aria-hidden /> AI, included
                 </span>
-                <h2 className="fk-price-h2">Every plan builds with AI. Pro puts it to work on every answer.</h2>
+                <h2 className="fk-price-h2">Free builds with AI. Pro puts it to work on every answer.</h2>
                 <p className="fk-price-lede">
-                  No add-on to buy and nothing to set up. The allowance comes with the plan, grows with every seat,
-                  and credits cover the busy months.
+                  No add-on to buy and nothing to set up. The allowance comes with the plan, grows with every Business
+                  seat, and credits cover the busy months.{core ? " Core leaves AI out entirely." : ""}
                 </p>
               </div>
               <div className="fk-price-ai-cards">
@@ -324,11 +361,11 @@ export default function PricingPage() {
                   <div className="fk-price-ai-scene" aria-hidden>
                     <AiBuildScene compact />
                   </div>
-                  <span className="fk-price-ai-plan">Every plan</span>
+                  <span className="fk-price-ai-plan">{core ? "Every plan but Core" : "Every plan"}</span>
                   <h3>Build and edit forms by asking</h3>
                   <p>
                     {PLANS.free.ai.builds} builds and {PLANS.free.ai.edits} edits a month on Free.{" "}
-                    {PLANS.pro.ai.builds} and {PLANS.pro.ai.edits} per Pro seat, {PLANS.business.ai.builds} and{" "}
+                    {PLANS.pro.ai.builds} and {PLANS.pro.ai.edits} on Pro, {PLANS.business.ai.builds} and{" "}
                     {PLANS.business.ai.edits} per Business seat.
                   </p>
                   <Link href="/features/ai-form-builder">
@@ -344,7 +381,7 @@ export default function PricingPage() {
                   </span>
                   <h3>A reply to every response, and AI logic</h3>
                   <p>
-                    {PLANS.pro.ai.responses} responses AI works on per Pro seat, {PLANS.business.ai.responses} per
+                    {PLANS.pro.ai.responses} responses AI works on with Pro, {PLANS.business.ai.responses} per
                     Business seat, each month.
                   </p>
                   <Link href="/features/ai-replies">
@@ -360,7 +397,7 @@ export default function PricingPage() {
                   </span>
                   <h3>Insights across your responses</h3>
                   <p>
-                    {PLANS.pro.ai.reports} reports per Pro seat, {PLANS.business.ai.reports} per Business seat, each
+                    {PLANS.pro.ai.reports} reports with Pro, {PLANS.business.ai.reports} per Business seat, each
                     month.
                   </p>
                   <Link href="/features/insights">
@@ -373,7 +410,7 @@ export default function PricingPage() {
             {/* Pro */}
             <section className="fk-price-section" data-rise>
               <div className="fk-price-section-head">
-                <span className="fk-price-kicker">Pro</span>
+                <span className="fk-price-kicker">{core ? "Core and Pro" : "Pro"}</span>
                 <h2 className="fk-price-h2">Look like you, and plug into everything.</h2>
               </div>
               <div className="fk-price-spots">
@@ -445,24 +482,24 @@ export default function PricingPage() {
               <div className="fk-price-section-head">
                 <span className="fk-price-kicker">Allowances</span>
                 <h2 className="fk-price-h2">How far each plan goes.</h2>
-                <p className="fk-price-lede">{PER_SEAT_NOTE}</p>
+                <p className="fk-price-lede">{priceNote(core)}</p>
               </div>
               <div className="fk-price-allow">
-                <div className="fk-price-allow-head">
+                <div className="fk-price-allow-head" data-count={plans.length}>
                   <span />
-                  {(["free", "pro", "business"] as const).map((p) => (
+                  {plans.map((p) => (
                     <span key={p} data-plan={p}>
                       {PLANS[p].name}
                     </span>
                   ))}
                 </div>
                 {ALLOWANCES.map((row) => (
-                  <div key={row.label} className="fk-price-allow-row">
+                  <div key={row.label} className="fk-price-allow-row" data-count={plans.length}>
                     <span className="fk-price-allow-label">
                       {row.label}
                       {row.note && <small>{row.note}</small>}
                     </span>
-                    {(["free", "pro", "business"] as const).map((p) => (
+                    {plans.map((p) => (
                       <span key={p} className="fk-price-allow-cell" data-plan={p}>
                         <span className="fk-price-allow-val">{row.show(p)}</span>
                         <span className="fk-price-allow-bar">
@@ -481,7 +518,8 @@ export default function PricingPage() {
                   <p>
                     Credits are used only after the month’s allowance is gone, and last 12 months. A form build is{" "}
                     {CREDIT_COST.builds} credits, an edit {CREDIT_COST.edits}, a response AI works on {CREDIT_COST.responses}{" "}
-                    and an insights report {CREDIT_COST.reports}. Free companies can use them for builds and edits.
+                    and an insights report {CREDIT_COST.reports}. Free companies can use them for builds and edits
+                    {core ? "; Core has no AI, so no credits" : ""}.
                   </p>
                 </div>
                 <CreditPicker />
@@ -501,17 +539,17 @@ export default function PricingPage() {
                       <th scope="col">
                         <span className="sr-only">Feature</span>
                       </th>
-                      {(["free", "pro", "business"] as const).map((p) => (
+                      {plans.map((p) => (
                         <th key={p} scope="col" data-plan={p}>
                           <b>{PLANS[p].name}</b>
-                          <span>{p === "free" ? "$0" : `$${PLANS[p].price.month} a seat`}</span>
+                          <span>{p === "free" ? "$0" : `$${PLANS[p].price.month}${perSeat(p) ? " a seat" : " a month"}`}</span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     <tr className="fk-cmp-group">
-                      <th scope="colgroup" colSpan={4}>
+                      <th scope="colgroup" colSpan={plans.length + 1}>
                         <span className="fk-cmp-group-label">
                           <Inbox size={15} strokeWidth={1.8} aria-hidden /> On every plan
                         </span>
@@ -520,19 +558,15 @@ export default function PricingPage() {
                     {EVERYONE.map((row) => (
                       <tr key={row.title}>
                         <th scope="row">{row.title}</th>
-                        <td>
-                          <Yes />
-                        </td>
-                        <td>
-                          <Yes />
-                        </td>
-                        <td>
-                          <Yes />
-                        </td>
+                        {plans.map((p) => (
+                          <td key={p}>
+                            <Yes />
+                          </td>
+                        ))}
                       </tr>
                     ))}
                     {groups.map((g) => (
-                      <GroupRows key={g} group={g} />
+                      <GroupRows key={g} group={g} plans={plans} />
                     ))}
                   </tbody>
                 </table>
@@ -546,7 +580,7 @@ export default function PricingPage() {
                 <h2 className="fk-price-h2">About pricing.</h2>
               </div>
               <div className="fk-price-faq">
-                {FAQS.map((f) => (
+                {FAQ.map((f) => (
                   <details key={f.q} className="fk-price-q">
                     <summary>{f.q}</summary>
                     <p>{f.a}</p>
@@ -577,13 +611,13 @@ export default function PricingPage() {
   );
 }
 
-function GroupRows({ group }: { group: string }) {
+function GroupRows({ group, plans }: { group: string; plans: PlanId[] }) {
   const rows = (Object.keys(FEATURES) as Feature[]).filter((f) => FEATURES[f].group === group);
   const Icon = GROUP_ICON[group] ?? Check;
   return (
     <>
       <tr className="fk-cmp-group">
-        <th scope="colgroup" colSpan={4}>
+        <th scope="colgroup" colSpan={plans.length + 1}>
           <span className="fk-cmp-group-label">
             <Icon size={15} strokeWidth={1.8} aria-hidden /> {group}
           </span>
@@ -595,13 +629,9 @@ function GroupRows({ group }: { group: string }) {
             {FEATURES[f].label}
             {SOON.has(f) && <span className="fk-soon">Coming soon</span>}
           </th>
-          <td>
-            <No />
-          </td>
-          <td>{FEATURES[f].plan === "pro" ? <Yes /> : <No />}</td>
-          <td>
-            <Yes />
-          </td>
+          {plans.map((p) => (
+            <td key={p}>{planIncludes(p, f) ? <Yes /> : <No />}</td>
+          ))}
         </tr>
       ))}
       {SOON_ROWS.filter((r) => r.group === group).map((r) => (
@@ -610,13 +640,9 @@ function GroupRows({ group }: { group: string }) {
             {r.label}
             <span className="fk-soon">Coming soon</span>
           </th>
-          <td>
-            <No />
-          </td>
-          <td>{r.pro ? <Yes /> : <No />}</td>
-          <td>
-            <Yes />
-          </td>
+          {plans.map((p) => (
+            <td key={p}>{p === "business" || (p === "pro" && r.pro) ? <Yes /> : <No />}</td>
+          ))}
         </tr>
       ))}
     </>
