@@ -5,6 +5,7 @@ import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/s
 
 import { AiIcon } from "@/components/brand/AiIcon";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { Face } from "@/components/brand/Face";
 /**
  * "Forms that think", as one window: a written answer comes in, the AI reads
  * it and marks what matters, decides whether this is a good fit, and sends
@@ -167,7 +168,7 @@ export function ThinkScene() {
                   next(i);
                 }}
               >
-                {x.id}
+                <Face name={x.name} />
               </button>
             ))}
           </span>
@@ -176,7 +177,9 @@ export function ThinkScene() {
         <div className="fk-tk-body">
           <div className="fk-tk-answer" data-reading={shown === 1 || undefined} key={p.id}>
             <span className="fk-tk-who">
-              <span className="fk-tk-av">{p.id}</span>
+              <span className="fk-tk-av">
+                <Face name={p.name} />
+              </span>
               <b>{p.name}</b>
               <small>Tell us about the project</small>
             </span>

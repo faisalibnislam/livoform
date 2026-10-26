@@ -1418,7 +1418,9 @@
 /* "Made for your team" on the home page: a light-blue panel whose cards
    scroll sideways, with arrows and a link to every use case. */
 .fk-teams-panel {
-  padding: 28px;
+  --teams-pad: 28px;
+  padding: var(--teams-pad);
+  overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--blue-50);
   min-width: 0;
@@ -1467,11 +1469,13 @@
   grid-template-columns: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding: 0 4px;
+  /* The row runs to the panel's edges, so cards scroll out of sight there,
+     while the first one still lines up with the heading. */
+  scroll-padding: 0 var(--teams-pad);
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 6px 4px 10px;
-  margin: -6px -4px -10px;
+  padding: 6px var(--teams-pad) 10px;
+  margin: -6px calc(-1 * var(--teams-pad)) -10px;
 }
 .fk-teams-row::-webkit-scrollbar {
   display: none;
@@ -1486,7 +1490,8 @@
 }
 @media (max-width: 600px) {
   .fk-teams-panel {
-    padding: 20px 16px;
+    --teams-pad: 16px;
+    padding: 20px var(--teams-pad);
     border-radius: var(--radius-lg);
   }
   .fk-teams.fk-teams-row {

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Check, CreditCard, Lock, Minus, Plus, RotateCcw } from "lucide-react";
 import { SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
+import { Face } from "@/components/brand/Face";
 
 /**
  * A booking form works out the total, checkout takes the card, and only then
@@ -151,7 +152,7 @@ export function PaymentScene({ compact }: SceneProps) {
             ) : (
             <div className="fk-py-resp">
               <span className="fk-rp-av" aria-hidden>
-                AK
+                <Face name="Alex Kim" />
               </span>
               <span>
                 <b>Alex Kim</b>

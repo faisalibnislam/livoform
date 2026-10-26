@@ -5,6 +5,7 @@ import { Mail, } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
+import { Face } from "@/components/brand/Face";
 /**
  * A response arrives, the AI reads it, and a reply is written from the
  * owner's instructions. Change the instructions and the reply changes.
@@ -77,7 +78,7 @@ export function ReplyScene({ compact }: SceneProps) {
       <div className="fk-rp">
         <div className="fk-rp-in">
           <span className="fk-rp-av" aria-hidden>
-            PS
+            <Face name={RESPONSE.name} />
           </span>
           <div>
             <b>

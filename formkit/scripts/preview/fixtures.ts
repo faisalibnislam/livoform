@@ -6,6 +6,7 @@
  */
 
 import { CREDIT_COST, CREDIT_PACKS, PLANS, planSummary } from "../../convex/model/plans";
+import { facePhoto } from "../../src/lib/people";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -380,7 +381,7 @@ export const VIEWER = {
   _id: "u1",
   name: "Maya Ortiz",
   email: "maya@studionine.co",
-  image: null,
+  image: facePhoto("Maya Ortiz"),
   handle: "maya",
   timezone: "Europe/London",
   role: "Independent designer",
@@ -764,8 +765,8 @@ export const QUERIES: Record<string, unknown> = {
   "integrations:available": { providers: [], accounts: [] },
   "oauth:connectedApps": [{ clientId: "c1", name: "Claude", scopes: ["Read your forms", "Read responses"], since: now - 3 * DAY, lastUsedAt: now - 60 * 60 * 1000 }],
   "comments:mentionable": [
-    { _id: "u2", name: "Ravi Menon", email: "ravi@studionine.co", color: "#4b9d6e" },
-    { _id: "u4", name: "Ben Carter", email: "ben@northstar.co", color: "#c4614f" },
+    { _id: "u2", name: "Ravi Menon", email: "ravi@studionine.co", color: "#4b9d6e", image: facePhoto("Ravi Menon") },
+    { _id: "u4", name: "Ben Carter", email: "ben@northstar.co", color: "#c4614f", image: facePhoto("Ben Carter") },
   ],
   "inbox:list": {
     unread: 4,
@@ -773,11 +774,11 @@ export const QUERIES: Record<string, unknown> = {
       { _id: "a1", title: "Conversational forms are out of beta", body: "One question at a time, for everyone. Existing forms are untouched until you switch them over.", at: now - 3 * DAY, read: false },
     ],
     items: [
-      { _id: "i1", kind: "invited", title: "Ben Carter added you to Northstar Partner Intake", body: "As an Editor. You can edit its questions and read its responses.", href: "/app/forms/f9", action: "Open the form", icon: "user-plus", at: now - 20 * 60 * 1000, read: false, actor: { name: "Ben Carter", image: null, color: "#c4614f" } },
-      { _id: "i2", kind: "mention", title: "Ravi Menon mentioned you on “Budget range” in Client Onboarding", body: "@Maya Ortiz should we add a “not sure yet” option here?", href: "/app/forms/f1?open=comments", action: "Open the comment", icon: "at-sign", at: now - 2 * HOUR, read: false, actor: { name: "Ravi Menon", image: null, color: "#4b9d6e" } },
+      { _id: "i1", kind: "invited", title: "Ben Carter added you to Northstar Partner Intake", body: "As an Editor. You can edit its questions and read its responses.", href: "/app/forms/f9", action: "Open the form", icon: "user-plus", at: now - 20 * 60 * 1000, read: false, actor: { name: "Ben Carter", image: facePhoto("Ben Carter"), color: "#c4614f" } },
+      { _id: "i2", kind: "mention", title: "Ravi Menon mentioned you on “Budget range” in Client Onboarding", body: "@Maya Ortiz should we add a “not sure yet” option here?", href: "/app/forms/f1?open=comments", action: "Open the comment", icon: "at-sign", at: now - 2 * HOUR, read: false, actor: { name: "Ravi Menon", image: facePhoto("Ravi Menon"), color: "#4b9d6e" } },
       { _id: "i3", kind: "response", title: "3 new responses to Client Onboarding", body: "The latest from John Smith.", href: "/app/forms/f1?tab=responses", action: "View responses", icon: "inbox", at: now - 2 * HOUR - 5 * 60 * 1000, read: false, actor: null },
       { _id: "i4", kind: "closed", title: "Customer Feedback closed itself", body: "It reached its limit of 400 responses.", href: "/app/forms/f3", action: "Open the form", icon: "lock", at: now - 27 * HOUR, read: true, actor: null },
-      { _id: "i5", kind: "joined", title: "Ravi Menon joined Website Project Questionnaire", body: "As an Editor, from your invitation.", href: "/app/forms/f2?open=share", action: "See who has access", icon: "user-check", at: now - 3 * DAY, read: true, actor: { name: "Ravi Menon", image: null, color: "#4b9d6e" } },
+      { _id: "i5", kind: "joined", title: "Ravi Menon joined Website Project Questionnaire", body: "As an Editor, from your invitation.", href: "/app/forms/f2?open=share", action: "See who has access", icon: "user-check", at: now - 3 * DAY, read: true, actor: { name: "Ravi Menon", image: facePhoto("Ravi Menon"), color: "#4b9d6e" } },
       { _id: "i6", kind: "security", title: "New sign-in: Safari on iPhone", body: "If this was not you, change your password and sign out everywhere.", href: "/app/settings", action: "Review security", icon: "shield", at: now - 4 * DAY, read: true, actor: null },
     ],
   },
@@ -792,11 +793,11 @@ export const QUERIES: Record<string, unknown> = {
   },
   "collaborators:people": {
     people: [
-      { key: "u2", name: "Ravi Menon", email: "ravi@studionine.co", color: "#4b9d6e", role: "editor", forms: [
+      { key: "u2", name: "Ravi Menon", email: "ravi@studionine.co", color: "#4b9d6e", image: facePhoto("Ravi Menon"), role: "editor", forms: [
         { collaboratorId: "c1", formId: "f1", title: "Client Onboarding", role: "editor", status: "active" },
         { collaboratorId: "c2", formId: "f2", title: "Website Project Questionnaire", role: "editor", status: "active" },
       ] },
-      { key: "u4", name: "Ben Carter", email: "ben@northstar.co", color: "#c4614f", role: "mixed", forms: [
+      { key: "u4", name: "Ben Carter", email: "ben@northstar.co", color: "#c4614f", image: facePhoto("Ben Carter"), role: "mixed", forms: [
         { collaboratorId: "c3", formId: "f1", title: "Client Onboarding", role: "commenter", status: "active" },
         { collaboratorId: "c4", formId: "f3", title: "Customer Feedback", role: "viewer", status: "active" },
       ] },

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BadgeCheck, Check, Undo2 } from "lucide-react";
+import { Face } from "@/components/brand/Face";
 
 /** Business: someone asks to publish, an admin approves. Try both buttons. */
 const TEAM = [
@@ -20,10 +21,10 @@ export function ApproveDemo() {
           <b>Team</b>
           <span>{TEAM.length} seats</span>
         </div>
-        {TEAM.map(([i, n, r, c]) => (
+        {TEAM.map(([, n, r, c]) => (
           <div key={n} className="fk-biz-row">
             <span className="fk-biz-face" style={{ background: c }}>
-              {i}
+              <Face name={n} />
             </span>
             <span className="fk-biz-name">{n}</span>
             <span className="fk-biz-role">{r}</span>
