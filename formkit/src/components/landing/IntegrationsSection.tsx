@@ -9,21 +9,21 @@ import { BrandLogo, StripeWordmark } from "@/components/brand/BrandLogo";
  * sideways and pauses on hover. Static, so it renders on the server.
  */
 
-type Tool = { name: string; href: string; mark: ReactNode; plan: "Pro" | "Every plan" };
+type Tool = { name: string; href: string; mark: ReactNode };
 
 const TOOLS: Tool[] = [
-  { name: "Google Sheets", href: "/integrations/google-sheets", mark: <BrandLogo brand="sheets" size={26} />, plan: "Pro" },
-  { name: "Slack", href: "/integrations/slack", mark: <BrandLogo brand="slack" size={26} />, plan: "Pro" },
-  { name: "Notion", href: "/integrations/notion", mark: <BrandLogo brand="notion" size={26} />, plan: "Pro" },
-  { name: "Stripe", href: "/integrations/stripe", mark: <StripeWordmark height={22} />, plan: "Pro" },
-  { name: "Airtable", href: "/integrations/airtable", mark: <BrandLogo brand="airtable" size={26} />, plan: "Pro" },
-  { name: "Discord", href: "/integrations/discord", mark: <BrandLogo brand="discord" size={26} />, plan: "Pro" },
-  { name: "HubSpot", href: "/integrations/hubspot", mark: <BrandLogo brand="hubspot" size={26} />, plan: "Pro" },
-  { name: "Claude", href: "/integrations/chatgpt-claude", mark: <BrandLogo brand="claude" size={24} />, plan: "Every plan" },
-  { name: "Microsoft Teams", href: "/integrations/microsoft-teams", mark: <BrandLogo brand="teams" size={26} />, plan: "Pro" },
-  { name: "ChatGPT", href: "/integrations/chatgpt-claude", mark: <BrandLogo brand="chatgpt" size={24} />, plan: "Every plan" },
-  { name: "Webhooks", href: "/integrations/webhooks", mark: <BrandLogo brand="webhook" size={26} />, plan: "Pro" },
-  { name: "The API", href: "/api-docs", mark: <Code size={24} strokeWidth={1.8} aria-hidden />, plan: "Every plan" },
+  { name: "Google Sheets", href: "/integrations/google-sheets", mark: <BrandLogo brand="sheets" size={26} /> },
+  { name: "Slack", href: "/integrations/slack", mark: <BrandLogo brand="slack" size={26} /> },
+  { name: "Notion", href: "/integrations/notion", mark: <BrandLogo brand="notion" size={26} /> },
+  { name: "Stripe", href: "/integrations/stripe", mark: <StripeWordmark height={22} /> },
+  { name: "Airtable", href: "/integrations/airtable", mark: <BrandLogo brand="airtable" size={26} /> },
+  { name: "Discord", href: "/integrations/discord", mark: <BrandLogo brand="discord" size={26} /> },
+  { name: "HubSpot", href: "/integrations/hubspot", mark: <BrandLogo brand="hubspot" size={26} /> },
+  { name: "Claude", href: "/integrations/chatgpt-claude", mark: <BrandLogo brand="claude" size={24} /> },
+  { name: "Microsoft Teams", href: "/integrations/microsoft-teams", mark: <BrandLogo brand="teams" size={26} /> },
+  { name: "ChatGPT", href: "/integrations/chatgpt-claude", mark: <BrandLogo brand="chatgpt" size={24} /> },
+  { name: "Webhooks", href: "/integrations/webhooks", mark: <BrandLogo brand="webhook" size={26} /> },
+  { name: "The API", href: "/api-docs", mark: <Code size={24} strokeWidth={1.8} aria-hidden /> },
 ];
 
 function Row({ copy }: { copy?: boolean }) {
@@ -37,7 +37,6 @@ function Row({ copy }: { copy?: boolean }) {
             </span>
             <span className="fk-ig-name">
               <b>{t.name}</b>
-              <small>{t.plan}</small>
             </span>
           </Link>
         </li>
