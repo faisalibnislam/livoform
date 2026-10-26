@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { safeNext } from "@/lib/safeNext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { ArrowRight, KeyRound, Lock, Mail, RotateCcw, User } from "lucide-react";
@@ -90,8 +91,8 @@ export function AuthCard({ initialView }: { initialView: View }) {
   const landing = useCallback(() => {
     // Where the person was going before they were asked to sign in - only ever
     // a path on this site.
-    const next = params.get("next");
-    if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+    const next = safeNext(params.get("next"));
+    if (next) return next;
     const template = params.get("template");
     const question = params.get("q");
     if (template) return `/app?template=${encodeURIComponent(template)}`;

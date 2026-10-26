@@ -4,6 +4,9 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import { sha256Hex } from "./model/apiKeys";
+import { API_RATE } from "./model/apiAuth";
+import { allow } from "./model/rateLimit";
+import { planOfId } from "./model/plans";
 import { formUrl } from "./model/handles";
 
 /**
@@ -46,12 +49,18 @@ export const keyOwner = internalQuery({
   },
 });
 
-export const touchKey = internalMutation({
-  args: { keyId: v.id("apiKeys") },
-  returns: v.null(),
-  handler: async (ctx, { keyId }) => {
-    if (await ctx.db.get(keyId)) await ctx.db.patch(keyId, { lastUsedAt: Date.now() });
-    return null;
+/**
+ * Counts a request against the account's per-minute allowance, shared with
+ * API v2 and connected apps (model/apiAuth.ts), and notes the key was used.
+ */
+export const admit = internalMutation({
+  args: { keyId: v.id("apiKeys"), ownerId: v.id("users"), lastUsedAt: v.number() },
+  returns: v.boolean(),
+  handler: async (ctx, { keyId, ownerId, lastUsedAt }) => {
+    const plan = await planOfId(ctx, ownerId);
+    if (!(await allow(ctx, `api:${ownerId}`, API_RATE[plan === "free" ? "free" : "paid"]))) return false;
+    if (Date.now() - lastUsedAt > 60_000 && (await ctx.db.get(keyId))) await ctx.db.patch(keyId, { lastUsedAt: Date.now() });
+    return true;
   },
 });
 
@@ -210,7 +219,8 @@ export const handle = httpAction(async (ctx, req) => {
   const key: { keyId: Id<"apiKeys">; ownerId: Id<"users">; allowed: boolean; lastUsedAt: number } | null =
     await ctx.runQuery(internal.restApi.keyOwner, { hash: await sha256Hex(token) });
   if (!key) return fail(401, "That API key is not valid. It may have been revoked.");
-  if (Date.now() - key.lastUsedAt > 60_000) await ctx.runMutation(internal.restApi.touchKey, { keyId: key.keyId });
+  const admitted: boolean = await ctx.runMutation(internal.restApi.admit, { keyId: key.keyId, ownerId: key.ownerId, lastUsedAt: key.lastUsedAt });
+  if (!admitted) return fail(429, "Too many requests this minute. Wait a little and try again.");
 
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/v1\/?/, "").split("/").filter(Boolean);

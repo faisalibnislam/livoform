@@ -93,11 +93,16 @@ export const viewer = query({
   handler: async (ctx) => {
     const user = await currentUser(ctx);
     if (!user) return null;
+    // Before this session gives its two-factor code it learns only what the
+    // code screen needs: no companies.
+    const passed = await twoFactorPassed(ctx, user);
 
-    const companies = await ctx.db
-      .query("companies")
-      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
-      .collect();
+    const companies = passed
+      ? await ctx.db
+          .query("companies")
+          .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+          .collect()
+      : [];
 
     const allowed = await aiAllowed(ctx, user._id);
     const space = await currentSpace(ctx, user);
@@ -116,7 +121,7 @@ export const viewer = query({
       role: user.role ?? null,
       skyPref: user.skyPref ?? "sync",
       appTheme: user.appTheme ?? "light",
-      twoFactorNeeded: !(await twoFactorPassed(ctx, user)),
+      twoFactorNeeded: !passed,
       onboarded: user.onboardedAt !== undefined,
       deactivated: user.deactivatedAt !== undefined,
       /** Suspended by staff, as against deleted by the person themselves. */

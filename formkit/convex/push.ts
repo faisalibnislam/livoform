@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
-import { currentUser, requireUser } from "./model/identity";
+import { currentUser, requireUser, twoFactorPassed } from "./model/identity";
 import { deviceName, queuePush } from "./model/push";
 import { flagOn } from "./model/flags";
 
@@ -14,7 +14,9 @@ export const config = query({
   handler: async (ctx) => {
     const me = await currentUser(ctx);
     const publicKey = process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY ? process.env.VAPID_PUBLIC_KEY : null;
-    if (!me || !publicKey || !(await flagOn(ctx, "notify.push", me._id))) return { publicKey: null, prefs: null, devices: [] };
+    if (!me || !publicKey || !(await twoFactorPassed(ctx, me)) || !(await flagOn(ctx, "notify.push", me._id))) {
+      return { publicKey: null, prefs: null, devices: [] };
+    }
     const devices = await ctx.db
       .query("pushSubscriptions")
       .withIndex("by_user", (q) => q.eq("userId", me._id))
