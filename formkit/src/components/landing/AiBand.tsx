@@ -182,6 +182,10 @@ export function AiBand() {
                 <div key={r.id} className="fk-aib-slide" aria-hidden={pinned && i !== slide ? true : undefined}>
                   <div id={r.id} className="fk-aib-row" data-flip={i % 2 === 1 || undefined}>
                     <div className="fk-aib-copy">
+                      <span className="fk-aib-powered">
+                        <FormkitAiMark size={18} />
+                        <span>Powered by</span> <b>Formkit AI</b>
+                      </span>
                       <span className="fk-aib-kicker">{r.kicker}</span>
                       <h3>{r.title}</h3>
                       <p>{r.body}</p>
