@@ -40,7 +40,7 @@ export function AskDock() {
       <button
         type="button"
         className="fk-ask-launch"
-        aria-label={`Formkit AI: ${hint}`}
+        aria-label={`Formkit AI ${hint}`}
         aria-expanded={ask.drawerOpen}
         onClick={() => ask.setDrawerOpen(!ask.drawerOpen)}
       >
@@ -49,6 +49,7 @@ export function AskDock() {
         </span>
         <span className="fk-ask-launch-label">
           <strong>Formkit AI</strong>
+{" "}
           <span>{hint}</span>
         </span>
       </button>

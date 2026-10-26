@@ -57,7 +57,7 @@ export function AdminAsk({ section }: { section: string }) {
       <button
         type="button"
         className="fk-ask-launch"
-        aria-label="Formkit AI: ask about this page"
+        aria-label="Formkit AI Ask about this page"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -66,6 +66,7 @@ export function AdminAsk({ section }: { section: string }) {
         </span>
         <span className="fk-ask-launch-label">
           <strong>Formkit AI</strong>
+{" "}
           <span>Ask about this page</span>
         </span>
       </button>

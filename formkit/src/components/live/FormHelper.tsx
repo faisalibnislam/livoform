@@ -57,7 +57,7 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
       <button
         type="button"
         className="fk-ask-launch"
-        aria-label="Formkit AI: ask about this form"
+        aria-label="Formkit AI Ask about this form"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -66,6 +66,7 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
         </span>
         <span className="fk-ask-launch-label">
           <strong>Formkit AI</strong>
+{" "}
           <span>Ask about this form</span>
         </span>
       </button>
