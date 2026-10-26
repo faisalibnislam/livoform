@@ -1981,3 +1981,137 @@
     height: 100%;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Integrations (components/landing/IntegrationsSection.tsx): the tools a
+   response can go to, grouped, each with its own mark.
+   ------------------------------------------------------------------------- */
+.fk-ig {
+  padding: clamp(64px, 8vw, 120px) clamp(20px, 6vw, 96px);
+  background: #ffffff;
+}
+.fk-ig-head {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.fk-ig-head .fk-lp-h2 {
+  max-width: 20ch;
+}
+.fk-ig-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 20px;
+  max-width: 1240px;
+  margin: clamp(32px, 4vw, 48px) auto 0;
+}
+.fk-ig-group-title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--neutral-600);
+}
+.fk-ig-tools {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-ig-tool {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--neutral-25, #fafbfc);
+  box-shadow: inset 0 0 0 1px var(--neutral-150);
+  color: var(--neutral-900);
+  text-decoration: none;
+  transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.fk-ig-tool:hover {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--blue-300), 0 6px 18px rgba(16, 40, 64, 0.08);
+  transform: translateY(-1px);
+}
+.fk-ig-tool:focus-visible {
+  outline: 2px solid var(--blue-600);
+  outline-offset: 2px;
+}
+.fk-ig-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--neutral-150);
+  color: var(--neutral-800);
+}
+.fk-ig-mark[data-wide] {
+  width: 72px;
+}
+.fk-ig-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fk-ig-name b {
+  font-size: 14.5px;
+}
+.fk-ig-name small {
+  font-size: 12.5px;
+  color: var(--neutral-500);
+}
+.fk-ig-cta {
+  max-width: 1240px;
+  margin: clamp(28px, 4vw, 40px) auto 0;
+}
+
+@media (max-width: 1000px) {
+  .fk-ig-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .fk-ig {
+    padding: 56px 20px;
+  }
+  .fk-ig-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .fk-ig-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fk-ig-tool {
+    gap: 10px;
+    padding: 10px;
+  }
+  .fk-ig-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .fk-ig-mark[data-wide] {
+    width: 56px;
+  }
+  .fk-ig-name b {
+    font-size: 13.5px;
+  }
+}
+
+.fk-trust-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue-300);
+  text-decoration: none;
+}
+.fk-trust-link:hover {
+  text-decoration: underline;
+}

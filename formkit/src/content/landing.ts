@@ -41,7 +41,7 @@ export const LANDING_FAQS = [
   },
   {
     q: "What can the AI do?",
-    a: "Build a form from a sentence (or, on Pro, a brief or a document); edit questions, logic and themes when you ask; decide where someone goes next from what they wrote; write a personal reply to every response; and report on what your responses say.",
+    a: "Formkit AI sits in the corner of every screen. It builds a form from a sentence (or, on Pro, a brief or a document), edits questions, logic and themes when you ask, answers about the page you have open and acts on it once you confirm, in any language. On Pro it also decides where someone goes next from what they wrote, writes a personal reply to every response, reports on what your responses say, and can answer people's questions on your live forms.",
   },
   {
     q: "What happens when the AI allowance runs out?",
@@ -74,9 +74,14 @@ export const LANDING_FAQS = [
 ];
 
 /** Things people want to know before they trust a form builder with their answers. */
-export const TRUST_POINTS = [
+export const TRUST_POINTS: { icon: string; title: string; body: string; href?: string }[] = [
   { icon: "receipt", title: "Billing by Polar", body: "Polar is the merchant of record: they take the card, add the tax and send the receipt." },
   { icon: "credit-card", title: "Your money, your Stripe", body: "Payments go straight to your own Stripe account. Formkit never holds them and takes no cut." },
   { icon: "check", title: "Cancel in one click", body: "Turn off auto-renew and the plan runs to the end of what you paid for. No survey, no call." },
-  { icon: "shield", title: "Spam kept out", body: "A Cloudflare Turnstile check, with a tick box when it can’t run, and limits on floods, on every form, on every plan." },
+  {
+    icon: "shield",
+    title: "Security built in",
+    body: "A spam check with no tick box and limits on floods on every form, two-factor and passkeys for your account, and data stored in the United States.",
+    href: "/security",
+  },
 ];

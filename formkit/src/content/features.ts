@@ -60,20 +60,30 @@ const CORE_FEATURE_PAGES: Story[] = [
         points: ["Reword questions and options", "Add or reorder pages", "Write logic rules from a sentence", "Suggest a theme from a brand description"],
       },
       {
+        title: "More of the builder",
+        body: "Formkit AI can draft matrix, ranking and NPS (0 to 10) questions, hidden fields with a key, and content blocks: statements, image captions and YouTube or Vimeo videos. It writes logic that jumps ahead or to one of several endings, scoring with points and calculations, and quizzes with right answers and a pass mark. Anything your company's plan doesn't include is left out of the draft.",
+      },
+      {
+        title: "On every screen, about what is open",
+        body: "Formkit AI sits in the corner of every screen in the app. It reads the page you have open, including what is on screen, and answers about it. It can also act on that page: views, filters, exports and moving between pages happen at once, and anything that changes your data waits for you to press Confirm.",
+        points: ["Filter, search and tag responses in the inbox", "Change a form's settings, like closing it or its notifications", "Set the date range on analytics, or export", "Answer questions across up to 10 of your forms", "Chat in any language"],
+      },
+      {
         title: "It drafts, you decide",
         body: "Everything the AI makes is an ordinary draft. Nothing is published until you publish it, and every question can be edited by hand like any other.",
       },
     ],
-    steps: ["Open Formkit AI from the top bar", "Describe the form (or, on Pro, paste a brief)", "Review the draft on the canvas", "Ask for changes, then publish"],
+    steps: ["Open Formkit AI from the corner of any screen", "Describe the form (or, on Pro, paste a brief)", "Review the draft on the canvas", "Ask for changes, then publish"],
     templates: ["client-onboarding", "quote-request", "creative-brief"],
     help: ["ai-what", "ai-credits", "ai-access"],
     related: ["logic", "ai-replies"],
     faqs: [
       { q: "How many forms can the AI build?", a: "3 a month on Free. On Pro each seat adds 50 a month and on Business 200, shared across the company. Past that, AI credits keep it going, from $5 for 100." },
-      { q: "Does talking to it cost anything?", a: "No. Asking it questions about Formkit never counts. Building a form counts as a build, and changing one counts as an edit." },
-      { q: "Which AI does it use?", a: "Google's Gemini models, through Google's API." },
+      { q: "Does talking to it cost anything?", a: "Plain chat is free, and so is asking about the page you have open. Building a form counts as a build, and changing one counts as an edit. An action it proposes on a page uses an AI edit, and so does a question across your forms." },
+      { q: "Can people answering my form ask it things?", a: "On Pro, if you switch on Settings → AI → Let people ask Formkit AI. It is off by default. People can ask what a question means or what happens after they send it, and it answers from your form's own words. It never answers the questions for them. Each question it answers uses one of your responses AI works on." },
+      { q: "Which AI does it use?", a: "Google's Gemini models, through Google's API. It sends Google your prompt, the form and what is on the page you have open, which can include respondents' answers and details." },
     ],
-    updated: "2026-09-30",
+    updated: "2026-10-26",
   },
   {
     slug: "builder",
@@ -88,8 +98,12 @@ const CORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Fields for everything a form asks",
-        body: "Contact fields that check the format as people type, short and long text, choices, ratings and scales, numbers, dates, addresses, file uploads and voice recordings.",
-        points: ["Name, email, phone, company, website", "Dropdown, single and multiple choice, yes/no", "Rating and numbered scale", "Date, time, address and file upload", "Voice recording, from 15 seconds to 5 minutes"],
+        body: "Contact fields that check the format as people type, short and long text, choices, ratings and scales, numbers, dates, addresses, file uploads, signatures and voice recordings. Add statements, pictures and YouTube or Vimeo videos between questions.",
+        points: ["Name, email, phone, company, website", "Dropdown, single and multiple choice, yes/no, ranking", "Rating, opinion scale, NPS and matrix", "Date, time, address, file upload and signature", "Voice recording, from 15 seconds to 5 minutes"],
+      },
+      {
+        title: "Controls that work the same everywhere",
+        body: "Date, time, dropdown, number and colour controls are Formkit's own, in your forms and in the app, so they look and behave the same in every browser. Dates and times are typed the way the person answering writes them, and in a dropdown, typing jumps to the matching option.",
       },
       {
         title: "Answers people can say out loud",
@@ -106,7 +120,11 @@ const CORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Pages, not a wall of questions",
-        body: "Add a page break and everything below it becomes the next page, with a progress bar for the people filling it in. Drag pages around whole from the page list.",
+        body: "Add a page break and everything below it becomes the next page, with a progress bar for the people filling it in. Drag pages around whole from the page list. Or switch the form to conversational, one question at a time.",
+      },
+      {
+        title: "A check before you publish",
+        body: "The publish dialog checks the form for what costs answers, like repeated wording or a choice with one option, with an AI read of your wording. In the builder, press ? for the keyboard shortcuts.",
       },
     ],
     steps: ["Create a form, or start from a template", "Drag fields from the library onto the canvas", "Reorder by the grip and add page breaks", "Pick a theme, then publish"],
@@ -119,7 +137,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       { q: "Can I undo a change?", a: "Yes. Undo and redo cover your last 40 changes to questions, options, pages and logic, with ⌘Z and ⇧⌘Z too. A deleted question comes back with its rules." },
       { q: "Can people work on a form together?", a: "Yes. Members of your company can edit it, and you can invite guests to one form: three on Free, as many as you like on Pro." },
     ],
-    updated: "2026-10-01",
+    updated: "2026-10-26",
   },
   {
     slug: "logic",
@@ -143,7 +161,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "AI decides (Pro)",
-        body: "Describe the decision in words, “is this a good fit for us?”, and the AI reads the person's answer and picks the path. It can also pull facts out of a written answer, like a budget or a company size, and use them in later rules and calculations.",
+        body: "Describe the decision in words, “is this a good fit for us?”, and the AI reads the person's answer and picks the path. It can also pull facts out of a written answer, like a budget or a company size, and use them in later rules and calculations. When a written answer is vague, it can ask one follow-up question, which people can always skip.",
       },
       {
         title: "Calculations, endings and more (Pro)",
@@ -257,7 +275,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     related: ["ai-replies", "integrations"],
     faqs: [
       { q: "How many reports can I run?", a: "3 a month per Pro seat and 10 per Business seat, shared across the company. Credits cover more, 3 credits a report." },
-      { q: "Does it work on any form?", a: "Insights appear on forms with AI replies turned on: each response is read as its reply is written." },
+      { q: "Does it work on any form?", a: "Yes, on Pro. Turn on Read every response with AI in a form's AI insights, or turn on AI replies, which read each response as the reply is written." },
     ],
     updated: "2026-09-30",
   },
@@ -313,15 +331,15 @@ const CORE_FEATURE_PAGES: Story[] = [
       { title: "Notion, Airtable and HubSpot", body: "Formkit makes a Notion database or an Airtable table with a column for each question and adds a row for each response. HubSpot gets each respondent as a contact." },
       {
         title: "Webhooks, to your tools or your code",
-        body: "Every response as JSON, signed so you know it came from Formkit, retried if your end is down, with recent deliveries listed so you can see what happened.",
+        body: "Every response as JSON, signed so you know it came from Formkit, retried if your end is down, with recent deliveries and their status codes listed so you can see what happened. The address must be public and https, and Formkit checks it again before every delivery. Any automation tool's webhook trigger can catch them.",
       },
       {
         title: "The API and AI assistants",
         body: "On every plan: build, publish and read forms from your own code, or ask Claude, ChatGPT or Cursor to do it for you. Nothing can be deleted that way, and drafts stay drafts until you say.",
       },
       {
-        title: "Notion, Airtable and HubSpot",
-        body: "Sign in once and pick where responses go: each becomes a row in a Notion database or an Airtable table that Formkit makes for the form, or a HubSpot contact with a note of the answers. Changed responses update what they made.",
+        title: "Set up in a minute",
+        body: "Each connection card shows the service's logo. Slack, Discord, Teams and webhooks each take three steps, with a link to a full guide. Google Sheets, Notion, Airtable and HubSpot sign in in a new tab, which closes itself when you are done.",
       },
     ],
     templates: ["bug-report", "webinar-registration", "lead-qualification"],
@@ -329,9 +347,9 @@ const CORE_FEATURE_PAGES: Story[] = [
     related: ["google-sheets", "notion", "hubspot", "ai-assistants"],
     faqs: [
       { q: "Can I test a connection?", a: "Yes. Send a test delivery before real answers arrive." },
-      { q: "What if my endpoint is down?", a: "Formkit tries again after a minute, then after ten, and shows what your end answered." },
+      { q: "What if my endpoint is down?", a: "Formkit tries again after a minute, then after ten, and shows the status code your end returned." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
   {
     slug: "ai-assistants",
@@ -551,7 +569,7 @@ export const USE_CASES: Story[] = [
     related: ["logic", "ai-replies", "insights"],
     faqs: [
       { q: "Can it book a call?", a: "Send qualified leads to your booking page with a redirect, and quote their answers in the link." },
-      { q: "Does it work with my CRM?", a: "HubSpot connects directly on Pro. Any other CRM works through a signed webhook, which automation tools can pick up." },
+      { q: "Does it work with my CRM?", a: "HubSpot connects directly on Pro. Any other CRM works through a signed webhook, which any automation tool's webhook trigger can pick up." },
     ],
     updated: "2026-09-30",
   },

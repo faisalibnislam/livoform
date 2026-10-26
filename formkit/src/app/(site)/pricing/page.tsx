@@ -42,6 +42,8 @@ import { JsonLd, breadcrumb, faqPage, softwareApp } from "@/components/site/Json
 import { SITE_URL } from "@/lib/site";
 import { PER_SEAT_NOTE } from "@/components/plan/PlanCards";
 import { CREDIT_COST, FEATURES, PLANS, type Feature, type PlanId } from "@convex/model/plans";
+import { API_RATE } from "@convex/model/apiAuth";
+import { PER_ACCOUNT, PER_RECIPIENT } from "@convex/model/mailCaps";
 
 const TITLE = "Pricing: Free, Pro and Business";
 const DESCRIPTION =
@@ -73,7 +75,7 @@ const EVERYONE: { icon: typeof Check; title: string; line: string; soon?: boolea
   { icon: BarChart3, title: "Analytics and drop-off", line: "Views, completions and where people stop." },
   { icon: FileDown, title: "Partial responses and exports", line: "Half-finished answers kept; CSV, JSON and PDFs any time." },
   { icon: KeyRound, title: "Passkeys and two-factor", line: "Sign in with Face ID or a fingerprint." },
-  { icon: ShieldCheck, title: "Spam protection", line: "A quiet check, plus limits on floods." },
+  { icon: ShieldCheck, title: "Spam protection", line: "A Turnstile check with no tick box, plus limits on floods." },
   { icon: Smartphone, title: "Push notifications", line: "New responses, mentions and approvals on your phone." },
 ];
 
@@ -107,7 +109,19 @@ const ALLOWANCES: { label: string; note?: string; value: (p: PlanId) => number |
     value: (p) => PLANS[p].ai.reports,
     show: (p) => (PLANS[p].ai.reports ? String(PLANS[p].ai.reports) : "None"),
   },
-  { label: "Largest upload", value: (p) => PLANS[p].uploadMb, show: (p) => `${PLANS[p].uploadMb} MB` },
+  { label: "Largest upload", note: "Each file a respondent sends", value: (p) => PLANS[p].uploadMb, show: (p) => `${PLANS[p].uploadMb} MB` },
+  {
+    label: "Emails to respondents",
+    note: `A day, for an account’s forms together; at most ${PER_RECIPIENT.max} a day to any one address`,
+    value: (p) => PER_ACCOUNT[p].max,
+    show: (p) => PER_ACCOUNT[p].max.toLocaleString("en-GB"),
+  },
+  {
+    label: "API requests",
+    note: "A minute, across all your keys and apps",
+    value: (p) => API_RATE[p === "free" ? "free" : "paid"].max,
+    show: (p) => String(API_RATE[p === "free" ? "free" : "paid"].max),
+  },
   {
     label: "Guests on a form",
     note: "Besides the company’s members",
@@ -145,7 +159,7 @@ const FAQS = [
   },
   {
     q: "What does Pro add?",
-    a: "Looking like your own brand (a custom domain, no “Powered by Formkit”, emails from your domain, your fonts and CSS), webhooks, Slack, Google Sheets, Notion, Airtable, HubSpot, payments, calculations and several endings, quizzes, unlimited guests on every form, and AI on your responses: replies written for each person, logic that reads answers, and insights reports.",
+    a: "Looking like your own brand (a custom domain, no “Powered by Formkit”, emails from your domain, your fonts and CSS), webhooks, Slack, Discord, Teams, Google Sheets, Notion, Airtable, HubSpot, payments, calculations and several endings, quizzes, unlimited guests on every form, and AI on your responses: replies written for each person, logic that reads answers, insights reports, and Formkit AI answering people’s questions on your live forms.",
   },
   {
     q: "Who is Business for?",
@@ -416,7 +430,7 @@ export default function PricingPage() {
                     <ScrollText size={16} strokeWidth={1.8} aria-hidden /> Audit log and data retention
                   </li>
                   <li>
-                    <KeyRound size={16} strokeWidth={1.8} aria-hidden /> API and company sign-in
+                    <KeyRound size={16} strokeWidth={1.8} aria-hidden /> Sign-in with your company’s Google Workspace
                   </li>
                 </ul>
                 <Link href="/app/settings?tab=plan&upgrade=business&interval=year" className="fk-pill fk-pill-lg fk-pill-light">

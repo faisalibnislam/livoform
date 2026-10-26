@@ -24,6 +24,7 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   "custom-domains": dynamic(() => import("@/components/landing/DomainScene").then((m) => m.DomainScene), { ssr: false }),
   "ai-assistants": dynamic(() => import("./AssistantScene").then((m) => m.AssistantScene), { ssr: false }),
   versions: dynamic(() => import("@/components/landing/VersionsScene").then((m) => m.VersionsScene), { ssr: false }),
+  security: dynamic(() => import("./SecurityScene").then((m) => m.SecurityScene), { ssr: false }),
 };
 
 export function LazyStoryScene({ slug, compact }: { slug: string; compact?: boolean }) {

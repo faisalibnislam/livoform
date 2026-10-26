@@ -154,7 +154,7 @@ export const GUIDE_PAGES: Story[] = [
       },
       {
         title: "A spreadsheet Formkit keeps (Pro)",
-        body: "In a form's Settings → Connections, choose Google Sheets and sign in with Google. Formkit makes a spreadsheet in your Drive with Submitted, Name, Email and a column for each question, adds a row as each response arrives, and updates that row if the person changes their answers. It can only reach the files it makes.",
+        body: "In a form's Settings → Connections, choose Google Sheets and sign in with Google. Formkit makes a spreadsheet in your Drive with Submitted, Name, Email and a column for each question, adds a row as each response arrives, and updates that row if the person changes their answers. It can only reach the files it makes. The Google sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Formkit. Afterwards, Google Sheets leads the export bar above your responses and opens the sheet.",
       },
       {
         title: "A sheet that reads a private link (Pro)",
@@ -177,7 +177,7 @@ export const GUIDE_PAGES: Story[] = [
     ],
     steps: [
       "Open a form's Settings → Connections",
-      "Choose Google Sheets and sign in with Google",
+      "Choose Google Sheets and sign in with Google in the new tab",
       "Select Make the spreadsheet",
       "Send a response from the live form and open the spreadsheet",
       "Or choose Google Sheets, by link, and paste the =IMPORTDATA formula into a cell",
@@ -192,7 +192,7 @@ export const GUIDE_PAGES: Story[] = [
       { q: "Can one form go to Sheets and Slack?", a: "Yes. A form can have up to ten connections of any kind." },
       { q: "What happens if the plan ends?", a: "Nothing more is sent and the link stops answering. What is already in your spreadsheet stays where it is." },
     ],
-    updated: "2026-10-17",
+    updated: "2026-10-26",
   },
 ];
 

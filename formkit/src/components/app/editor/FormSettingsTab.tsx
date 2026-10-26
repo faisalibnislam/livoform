@@ -462,10 +462,10 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                   {form.status === "closed"
                     ? "Closed"
                     : scheduled
-                      ? "Open, closing is scheduled"
+                      ? "Live, closing is scheduled"
                       : form.status === "draft"
-                        ? "A draft, not collecting yet"
-                        : "Open and collecting"}
+                        ? "A draft, not live yet"
+                        : "Live"}
                 </span>
                 <span className="fk-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
                   {form.status === "closed"
@@ -739,7 +739,8 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                   return;
                 }
                 setPw(null);
-                if (security.passwordSet) {
+                // A password stored the old way counts too: switching it off reopens the form.
+                if (security.passwordSet || security.passwordReset) {
                   await tracked(setPassword({ formId }));
                   toast("Password removed", { detail: "Anyone with the link can open the form" });
                 }
@@ -973,15 +974,18 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                     <span className="fk-row-title">{e.subject}</span>
                     <span className="fk-row-meta">
                       {e.kind} · to {e.to} · {fullTime(e.at)}
-                      {e.state === "failed" && e.detail ? ` · ${e.detail}` : ""}
+                      {(e.state === "failed" || e.state === "skipped") && e.detail ? ` · ${e.detail}` : ""}
                     </span>
                   </span>
                   <span className="fk-row-side">
                     <span
                       className="fk-chip"
-                      style={{ background: e.state === "sent" ? "var(--green-100)" : "var(--red-100)" }}
+                      style={{
+                        background:
+                          e.state === "sent" ? "var(--green-100)" : e.state === "skipped" ? "var(--yellow-100)" : "var(--red-100)",
+                      }}
                     >
-                      {e.state === "sent" ? "Sent" : "Failed"}
+                      {e.state === "sent" ? "Sent" : e.state === "skipped" ? "Skipped" : "Failed"}
                     </span>
                   </span>
                 </div>

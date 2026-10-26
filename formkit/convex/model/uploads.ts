@@ -38,7 +38,7 @@ export async function checkImage(ctx: MutationCtx, storageId: Id<"_storage">) {
   const meta = await ctx.db.system.get(storageId);
   if (!meta) throw new ConvexError("That picture did not upload. Try again.");
   if (!IMAGE_TYPES.has((meta.contentType ?? "").toLowerCase().split(";")[0]!.trim())) {
-    throw new ConvexError("Use a PNG, JPEG, WebP, GIF or SVG picture.");
+    throw new ConvexError("Use a PNG, JPEG, WebP, GIF, AVIF or SVG picture.");
   }
   if (meta.size > IMAGE_MB * 1024 * 1024) {
     throw new ConvexError(`That picture is over ${IMAGE_MB} MB. Try a smaller one.`);

@@ -15,11 +15,11 @@ export type LegalSection = {
   code?: string[];
 };
 
-export const LEGAL_UPDATED = "28 September 2026";
-/** The privacy policy alone moved on with push, connected services and passkeys. */
-export const PRIVACY_UPDATED = "25 October 2026";
-/** The data processing agreement moved on with the AI subprocessor wording. */
-export const DPA_UPDATED = "25 October 2026";
+export const LEGAL_UPDATED = "26 October 2026";
+/** The privacy policy moved on with the security work: spam check, email limits, retention, where data lives. */
+export const PRIVACY_UPDATED = "26 October 2026";
+/** The data processing agreement moved on with the security measures and where data lives. */
+export const DPA_UPDATED = "26 October 2026";
 
 export const PRIVACY: LegalSection[] = [
   {
@@ -36,7 +36,7 @@ export const PRIVACY: LegalSection[] = [
     paras: ["Four things, and nothing else:"],
     bullets: [
       "Your account. A name, an email address, how you sign in (a hashed password, a passkey's public key, or your Google account if you sign in with Google), and a company name if you choose to add one. A company is optional and most people never add one.",
-      "Your forms and their answers. Questions, themes, settings, every response, and any file somebody uploads (up to 20 MB per file on Free, more on paid plans).",
+      "Your forms and their answers. Questions, themes, settings, every response, and any file somebody uploads (up to 20 MB per file on Free, more on paid plans). Web pages and scripts (HTML, SVG, XML and JavaScript files) cannot be uploaded to a form.",
       "Technical records. Sign-in times, the pages you opened in the app, the browser and rough location (city level) a request came from, and errors. We keep these to work out what broke and to spot someone attacking the service.",
       "What you set up and send us. If you turn on push notifications, the address your browser gives us to reach that device. If you connect a service such as Google Sheets or Notion, the token it issues, stored encrypted. If you write to support, even without an account, your name, email address and message.",
     ],
@@ -66,6 +66,8 @@ export const PRIVACY: LegalSection[] = [
       "Apps you connect, such as an AI assistant you allow to use your Formkit, can read and change what you let them on the consent screen, and nothing else. What they do with it is between you and them. You can disconnect any of them in Settings → Developers.",
       "Services you connect to a form, such as Slack, Google Sheets, Notion, Airtable, HubSpot or your own Stripe account, receive the responses you send them, and what they do with them is between you and them. The keys and sign-in tokens Formkit keeps for them are stored encrypted.",
       "If you turn on push notifications, each one reaches your device through your browser's push service (run by Apple, Google, Microsoft or Mozilla). It is encrypted on the way, so that service cannot read it.",
+      "Before Formkit sends anything to a webhook, an app's sign-in document or a push service, it looks up the address's name with Cloudflare's DNS service, to make sure it points to the public internet. Cloudflare sees the name being looked up, nothing else.",
+      "When something goes wrong, the error is reported to Sentry, from the website and from Formkit's back end. Reports carry the error and where it happened, with links stripped of tokens and email addresses masked; never answers or account details.",
       "Formkit staff can reach your account for support: to answer a ticket, look into a report, or investigate abuse. When they do, it is logged, and a support view is read-only: staff can see what you see and change nothing.",
     ],
   },
@@ -74,7 +76,9 @@ export const PRIVACY: LegalSection[] = [
     title: "How long we keep it",
     bullets: [
       "Responses stay until you delete them. Deleting a form moves it to Deleted, where it sits for 60 days before it goes for good.",
-      "Close your account and everything (forms, responses, uploads) is removed within 30 days. Backups age out within 90.",
+      "Close your account and everything (forms, responses, uploads) is removed within 30 days.",
+      "A file uploaded to a form, profile or theme that never ends up attached to anything (a form left before it was sent, a picture picked and then cancelled) can be removed after 7 days.",
+      "Opening a password-protected form lasts 12 hours in that browser, and ends as soon as the owner changes the password.",
       "Technical records are kept for 12 months, then deleted.",
     ],
   },
@@ -90,12 +94,32 @@ export const PRIVACY: LegalSection[] = [
     ],
   },
   {
+    id: "emails-to-respondents",
+    title: "Emails to the people who answer",
+    paras: [
+      "A form can send the person who answered a confirmation, an AI-written reply or their quiz results. These go only to the address typed into the form's own email question, never to an address taken from anywhere else. An address left for “save and finish later” is used only for that link and one reminder.",
+      "To stop forms being used to send mail to strangers, there are daily limits: no address receives more than 5 of these emails a day from all of Formkit, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and noted in the form's email log; the response itself is always kept.",
+    ],
+  },
+  {
+    id: "how-we-protect-it",
+    title: "How we protect it",
+    bullets: [
+      "Everything travels over HTTPS, and browsers are told to use nothing else.",
+      "Passwords are never stored in readable form. Form passwords are stored with a deliberately slow hash, and wrong guesses are limited.",
+      "Two-factor sign-in with an authenticator app, or a passkey, is available on every account. Wrong codes lock the code step for a while that grows with each lock, and you are told when it happens.",
+      "Keys and tokens Formkit holds for you (your Stripe key, connected services, your authenticator secret) are encrypted with a key kept apart from the database.",
+      "Every Formkit staff account must use two-factor, and staff access to an account is logged.",
+      "Public forms, sign-in and the API are rate-limited, and a firewall limits how fast any one address can send requests.",
+    ],
+  },
+  {
     id: "cookies",
     title: "Cookies",
     paras: [
       "Inside the app, Formkit sets a few cookies of its own: two keep you signed in, one remembers your time zone so dates show in your local time, and signing in with Google sets a short-lived one for that step.",
       "Your published forms set no cookies. To stop duplicate and automated submissions, a form keeps a random device code in the respondent's browser storage. It identifies a browser, not a person, and it is never shared or used for advertising. On Pro, a form also records where each response came from (the link, a QR code or the referring site) and what kind of device sent it, for the form's own analytics.",
-      "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising.",
+      "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising. When Turnstile cannot run (it is blocked, or the browser is old), the respondent's browser solves a small puzzle from Formkit instead, which takes about a second and sends nothing about them anywhere.",
       "On our public pages (the homepage, templates, help and the rest of formkit.app outside the app), we use Google Analytics to count visits and see which pages people find useful, but only if you say yes. Until you do, it is not loaded at all: no script, no cookie, nothing sent to Google. If you accept, it sets a few cookies whose names begin with _ga, which last up to two years. Google's advertising features are switched off.",
       "Your answer is remembered in your browser, not in a cookie. To change it, use Cookie settings at the foot of any public page; withdrawing removes the Google Analytics cookies.",
     ],
@@ -104,7 +128,7 @@ export const PRIVACY: LegalSection[] = [
     id: "where-data-lives",
     title: "Where the data lives",
     paras: [
-      "On servers in the United States and the European Union. If you are somewhere else, your data crosses a border to reach us, under the standard contractual clauses our providers sign.",
+      "On servers in the United States. If you are somewhere else, your data crosses a border to reach us, under the standard contractual clauses our providers sign.",
     ],
   },
   {
@@ -140,7 +164,7 @@ export const TERMS: LegalSection[] = [
     id: "your-account",
     title: "Your account",
     paras: [
-      "An account belongs to one person. Keep your password to yourself; anything done from your account is treated as done by you. If you invite collaborators to a form, you are responsible for what they do with it.",
+      "An account belongs to one person. Keep your password to yourself, and turn on two-factor sign-in; anything done from your account is treated as done by you. If you invite collaborators to a form, you are responsible for what they do with it.",
       "You need to be 16 or older to have an account.",
     ],
   },
@@ -152,9 +176,10 @@ export const TERMS: LegalSection[] = [
       "Ask for card numbers, bank details or passwords in a question. A form that takes payment does it through its payment step, where Stripe handles the card, not Formkit.",
       "Send unsolicited email, or use a form as the landing page for a spam campaign.",
       "Impersonate somebody else, or run a form designed to trick people into handing over credentials.",
-      "Upload malware, or use a form to distribute it.",
+      "Upload malware, or use a form to distribute it. Web pages and scripts cannot be uploaded to a form at all.",
       "Collect data about people where you have no lawful reason to, or where you have hidden what you are doing with it.",
-      "Hammer the service with scripts, or work around a rate limit.",
+      "Hammer the service with scripts, or work around a rate limit, a spam check or the daily limits on email to respondents.",
+      "Use a form to send email to people who did not fill it in. Emails to respondents go only to the address in the form's own email question, and are limited each day (see the privacy policy).",
     ],
   },
   {
@@ -268,9 +293,15 @@ export const DPA: LegalSection[] = [
     id: "security",
     title: "Security measures",
     bullets: [
-      "Data is encrypted in transit (TLS) and at rest by our hosting providers.",
-      "Passwords are never stored in readable form; API keys are kept only as hashes.",
-      "Access to production systems is limited to the people who run Formkit.",
+      "Data is encrypted in transit (TLS, with HSTS) and at rest by our hosting providers.",
+      "Secrets Formkit holds for you (Stripe keys, tokens for connected services, two-factor secrets) are additionally encrypted with AES-256-GCM, under a key kept apart from the database.",
+      "Account passwords are never stored in readable form; form passwords use a slow, salted hash (PBKDF2) and limited guesses; API keys are kept only as hashes.",
+      "Two-factor sign-in (authenticator app or passkey) is available to every account, with lockouts that grow after repeated wrong codes. Every Formkit staff account must use it.",
+      "Access to production systems is limited to the people who run Formkit, and staff access to a customer account is read-only in the product and logged.",
+      "Public forms, sign-in and the API are rate-limited, a web application firewall limits request rates per address, and form submissions pass a spam check.",
+      "Outgoing requests to addresses you give (webhooks and similar) go only to the public internet, checked by a DNS lookup before each one, and what the other server replies is not stored.",
+      "Emails to respondents go only to the form's own email question, under daily limits per address and per account.",
+      "Uploads that are web pages or scripts are refused; errors are reported with tokens and email addresses removed; dependencies are checked for known vulnerabilities and the code for committed secrets on every change.",
       "Business accounts get an audit log of who did what, automatic deletion after a period you choose, and sign-in with your company’s Google Workspace.",
     ],
   },
@@ -282,8 +313,8 @@ export const DPA: LegalSection[] = [
       "Convex: database, file storage and back-end hosting.",
       "Vercel: hosting for the website and the forms.",
       "Resend: delivery of the emails Formkit sends.",
-      "Cloudflare (Turnstile): the spam check on forms with spam protection on. It sees the respondent's browser and connection, never their answers.",
-      "Sentry: reports of errors anywhere on Formkit, published forms included, with links stripped of tokens and without answers or account details.",
+      "Cloudflare: the Turnstile spam check on forms with spam protection on, which sees the respondent's browser and connection, never their answers; and DNS lookups of the addresses Formkit sends webhooks and similar requests to, which see only the name looked up.",
+      "Sentry: reports of errors anywhere on Formkit (the website, published forms and the back end), with links stripped of tokens, email addresses masked, and without answers or account details.",
       "Polar: billing for Formkit plans (your account details only, never your responses).",
       "Google (Gemini): the AI features. It receives your prompts, the form and the page you have open when you use Formkit AI, including any respondents' names, emails, phone numbers and answers that page shows; responses without names, emails or phone numbers when you ask it to read them; the questions people ask on a live form with Formkit AI turned on, with the form's own text; each response to a form with AI replies, AI logic or AI insights turned on; voice recordings on questions set to be written out; and, for forms with search by meaning on, each response's answers without contact details. It may not use the data to train its models.",
     ],
@@ -316,14 +347,14 @@ export const DPA: LegalSection[] = [
     id: "transfers",
     title: "International transfers",
     paras: [
-      "Data is stored in the United States and the European Union. Where data leaves the EEA, the UK or Switzerland, transfers rely on the standard contractual clauses our providers have signed.",
+      "Data is stored in the United States. Where data leaves the EEA, the UK or Switzerland, transfers rely on the standard contractual clauses our providers have signed.",
     ],
   },
   {
     id: "deletion",
     title: "Deletion at the end",
     paras: [
-      "You can export and delete your data at any time. When you close your account, everything (forms, responses, uploads) is removed within 30 days, and backups age out within 90.",
+      "You can export and delete your data at any time. When you close your account, everything (forms, responses, uploads) is removed within 30 days.",
     ],
   },
   {
@@ -337,3 +368,87 @@ export const DPA: LegalSection[] = [
 
 export const DPA_FOOT =
   "Where this agreement and the terms of service disagree about personal data, this agreement wins. Questions go to hello@formkit.app.";
+
+/** /security: how Formkit protects accounts, forms and responses, for anyone deciding whether to trust it. */
+export const SECURITY_UPDATED = "26 October 2026";
+
+export const SECURITY: LegalSection[] = [
+  {
+    id: "overview",
+    title: "The short version",
+    paras: [
+      "Your forms and the answers in them are yours, and keeping them safe is part of the product, not an add-on. This page says what Formkit does to protect them, in plain words. What it says is how Formkit works today; when that changes, this page changes with it.",
+    ],
+  },
+  {
+    id: "accounts",
+    title: "Your account",
+    bullets: [
+      "Sign in with a password, Google, or a passkey (Face ID, a fingerprint or your device's PIN).",
+      "Two-factor sign-in with an authenticator app is available on every plan, with recovery codes that each work once. A passkey counts as two-factor on its own.",
+      "Wrong two-factor codes lock the code step for 5 minutes, then longer each time, up to a day. It counts across all your browsers, and you are told the first time it happens.",
+      "Passwords are never stored in readable form, and the secret behind your authenticator app is encrypted.",
+      "You get an email and an in-app notice when your account is signed in from a browser it hasn't used before, and you can sign out every other session from Settings.",
+      "On Business, require sign-in with your company's Google Workspace for everyone at your domain.",
+    ],
+  },
+  {
+    id: "forms",
+    title: "Your forms",
+    bullets: [
+      "Every form is served over HTTPS, and browsers are told to use nothing else.",
+      "A spam check on every form (on by default) stops automated submissions: Cloudflare Turnstile, usually unseen, or a small puzzle the browser solves by itself when Turnstile can't run. Nobody is asked to tick a box.",
+      "Forms, uploads and submissions are rate-limited per form and per device, and a firewall limits how fast any one address can send requests.",
+      "A form can have a password. It is stored with a deliberately slow hash, wrong guesses are limited, and changing it closes the form to everyone who opened it before.",
+      "People answering can't upload web pages or scripts, whatever the question accepts.",
+      "Your own CSS stays inside your form and can load only your own files and Google Fonts.",
+    ],
+  },
+  {
+    id: "email",
+    title: "Email to the people who answer",
+    paras: [
+      "A form's confirmations, AI replies and quiz results go only to the address typed into the form's own email question, so a form can't be used to send mail to strangers. No address receives more than 5 such emails a day from all of Formkit, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Every email sent, and every one skipped, is in the form's email log.",
+    ],
+  },
+  {
+    id: "data",
+    title: "Your data",
+    bullets: [
+      "Everything is encrypted in transit and at rest. Keys and tokens Formkit holds for you (your Stripe key, sign-ins to Google Sheets, Notion, Airtable and HubSpot) are encrypted again with a key kept apart from the database.",
+      "API keys are stored only as hashes and can do only what you ticked when you made them. Apps you connect see only what you allowed on the consent screen.",
+      "Webhooks are signed so you can check they came from Formkit, and they go only to public addresses, checked before every delivery.",
+      "Data is stored in the United States, with Convex and Vercel. The full list of companies that help run Formkit is in the data processing agreement.",
+      "Formkit doesn't sell data, show advertising, or train AI on your responses. Formkit AI sends Google's Gemini models only what a request needs, as the privacy policy describes.",
+      "Delete a response, a form or your account whenever you like. On Business, set responses to delete themselves after a period you choose.",
+    ],
+  },
+  {
+    id: "staff",
+    title: "Formkit staff",
+    bullets: [
+      "Only the people who run Formkit can reach production systems, and every staff account must use two-factor.",
+      "Staff look at an account only to answer a ticket, look into a report or investigate abuse. That view is read-only and every visit is logged.",
+      "Business accounts get an audit log of who did what in their own company.",
+    ],
+  },
+  {
+    id: "engineering",
+    title: "How Formkit is built",
+    bullets: [
+      "Every change is checked before it ships: typechecks, more than 200 automated tests, browser tests, a scan for keys or tokens committed by mistake, and a check of every package the app ships against known vulnerabilities.",
+      "Dependencies are watched, and updates for known vulnerabilities are proposed automatically.",
+      "Errors are reported so they can be fixed, with tokens removed from links and email addresses masked; answers are never included.",
+    ],
+  },
+  {
+    id: "report",
+    title: "Found a problem?",
+    paras: [
+      "If you think you've found a security problem in Formkit, write to hello@formkit.app with “Security” in the subject, what you found and how to see it. Please give us a chance to fix it before telling anyone else. We answer within five working days, and we'll tell you when it's fixed.",
+    ],
+  },
+];
+
+export const SECURITY_FOOT =
+  "For the legal detail, read the privacy policy and the data processing agreement. Questions go to hello@formkit.app.";

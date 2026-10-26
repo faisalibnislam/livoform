@@ -84,7 +84,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "What file types can clients upload?",
-        a: "Anything you allow. The question can list accepted extensions, and each file can be up to 20 MB (150 MB on Pro).",
+        a: "Anything you allow, except web pages and scripts, which are never accepted. The question can list accepted extensions, and each file can be up to 20 MB (150 MB on Pro, 250 MB on Business).",
       },
       {
         q: "Can the response go to a specific person?",
@@ -132,7 +132,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I ask for the current site analytics?",
-        a: "Add a file upload question. Up to 20 MB per file on Free, 150 MB on Pro, and you can restrict it to the formats you want.",
+        a: "Add a file upload question. Up to 20 MB per file on Free, 150 MB on Pro and 250 MB on Business, and you can restrict it to the formats you want.",
       },
       {
         q: "Does it work for a redesign as well as a new build?",
@@ -301,7 +301,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I summarise the responses?",
-        a: "Formkit AI can summarise a batch of responses. That costs nothing. Only creating a new form spends a credit.",
+        a: "Open the responses and ask Formkit AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. On Pro, AI insights write a report across all of them.",
       },
       {
         q: "What if somebody abandons it halfway?",

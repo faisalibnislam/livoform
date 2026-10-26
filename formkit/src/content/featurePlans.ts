@@ -1,4 +1,6 @@
 import { FEATURES, PLANS } from "../../convex/model/plans";
+import { API_RATE } from "../../convex/model/apiAuth";
+import { PER_ACCOUNT, PER_RECIPIENT } from "../../convex/model/mailCaps";
 
 /**
  * Which plan includes what, for each feature page. The paid rows are the
@@ -18,11 +20,14 @@ export type PlanLadder = {
 const { free, pro, business } = PLANS;
 const label = (k: FeatureKey) => FEATURES[k].label;
 const seat = "a seat each month";
+/** The daily cap on emails to the people who answer, for an account's forms together. */
+const mails = (p: keyof typeof PER_ACCOUNT) => `${PER_ACCOUNT[p].max.toLocaleString("en-GB")} emails to respondents a day`;
+const oneAddress = `At most ${PER_RECIPIENT.max} a day to any one address`;
 
 const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; business: (FeatureKey | string)[] }> = {
   "ai-form-builder": {
     free: [`${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`, "Build from a sentence", "Change anything by asking"],
-    pro: [`${pro.ai.builds} builds and ${pro.ai.edits} edits, ${seat}`, "ai.brief"],
+    pro: [`${pro.ai.builds} builds and ${pro.ai.edits} edits, ${seat}`, "ai.brief", "forms.helper"],
     business: [`${business.ai.builds} builds and ${business.ai.edits} edits, ${seat}`, "templates.shared"],
   },
   logic: {
@@ -51,13 +56,13 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
     business: [],
   },
   integrations: {
-    free: ["CSV, JSON and PDF export", "The API", "AI assistants: Claude, ChatGPT and Cursor"],
-    pro: ["connect.webhooks", "connect.slack", "connect.sheets", "connect.apps", "exports.xlsx", "exports.copy", "Summaries and AI insights through the API"],
+    free: ["CSV, JSON and PDF export", `The API, ${API_RATE.free.max} requests a minute`, "AI assistants: Claude, ChatGPT and Cursor"],
+    pro: ["connect.webhooks", "connect.slack", "connect.sheets", "connect.apps", "exports.xlsx", "exports.copy", "Summaries and AI insights through the API", `${API_RATE.paid.max} API requests a minute`],
     business: [],
   },
   "ai-assistants": {
-    free: ["Claude, ChatGPT and Cursor, through the API", "Forms and responses shown in the chat", "Forms AI agents can fill in"],
-    pro: ["Summaries and AI insights through the API"],
+    free: ["Claude, ChatGPT and Cursor, through the API", "Forms and responses shown in the chat", "Forms AI agents can fill in", `${API_RATE.free.max} API requests a minute`],
+    pro: ["Summaries and AI insights through the API", `${API_RATE.paid.max} API requests a minute`],
     business: [],
   },
   builder: {
@@ -79,6 +84,71 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
     free: ["Ten ready-made themes", "Your colours and logo", "formkit.app/your-name, or a link per company", "Embed on any site"],
     pro: ["domains", "brand.badge", "design.fonts", "design.css", "email.domain"],
     business: ["templates.shared"],
+  },
+  "formkit-ai": {
+    free: ["Formkit AI on every screen", "Reads and acts on the page you have open", "Any language", `${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`],
+    pro: ["forms.helper", `${pro.ai.builds} builds, ${pro.ai.edits} edits and ${pro.ai.responses} responses AI works on, ${seat}`],
+    business: [`${business.ai.builds} builds, ${business.ai.edits} edits and ${business.ai.responses} responses AI works on, ${seat}`],
+  },
+  "google-sheets": {
+    free: ["CSV, JSON and PDF export"],
+    pro: ["connect.sheets", "exports.xlsx"],
+    business: [],
+  },
+  "notion-airtable-hubspot": {
+    free: [],
+    pro: ["connect.apps"],
+    business: [],
+  },
+  "slack-discord-teams": {
+    free: [],
+    pro: ["connect.slack", "connect.webhooks"],
+    business: [],
+  },
+  notifications: {
+    free: ["An email for every response", "Routing by answer", "Push notifications", "Confirmations to respondents", mails("free"), oneAddress],
+    pro: [mails("pro"), "email.domain", "exports.copy", "forms.reminders"],
+    business: [mails("business")],
+  },
+  inbox: {
+    free: ["Statuses, tags and assigning", "Comments and @mentions", "Saved views and bulk actions", "CSV, JSON and PDF export"],
+    pro: ["Search by meaning", "exports.xlsx", "exports.copy"],
+    business: [],
+  },
+  analytics: {
+    free: ["Views, starts and completions", "Drop-off by question", "Every question summed up", "A weekly report"],
+    pro: ["analytics.full", "ai.insights"],
+    business: [],
+  },
+  teams: {
+    free: ["Unlimited members, free", `${free.collaborators} guests on each form`, "Comments, @mentions and activity"],
+    pro: ["collaborators"],
+    business: ["approvals", "templates.shared", "audit", "retention", "sso"],
+  },
+  "import-forms": {
+    free: ["Google Forms and Typeform, with no AI used", "Tally and Jotform, read by AI", "From an exported file"],
+    pro: [],
+    business: [],
+  },
+  "share-and-embed": {
+    free: ["formkit.app/your-name", "Embed on any site", "QR codes", "Open and close on a date"],
+    pro: ["domains", "brand.badge"],
+    business: [],
+  },
+  "passkeys-two-factor": {
+    free: ["Passkeys and Google sign-in", "Two-factor with an authenticator app", "New sign-in alerts and your sessions"],
+    pro: [],
+    business: ["sso"],
+  },
+  security: {
+    free: ["Spam check and rate limits", "Passwords on forms", "Safe uploads and webhooks", mails("free"), `${API_RATE.free.max} API requests a minute`],
+    pro: [mails("pro"), `${API_RATE.paid.max} API requests a minute`],
+    business: [mails("business"), "audit", "retention", "sso"],
+  },
+  "file-uploads": {
+    free: [`${free.uploadMb} MB a file`, "Signatures and voice recordings"],
+    pro: [`${pro.uploadMb} MB a file`, "ai.transcribe"],
+    business: [`${business.uploadMb} MB a file`, "retention"],
   },
 };
 

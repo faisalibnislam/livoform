@@ -36,6 +36,7 @@ export const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = 
       "Take payments with your own Stripe",
       "Excel export, where people come from, their devices",
       `AI replies, AI logic and insights on ${PLANS.pro.ai.responses} responses a month`,
+      "Formkit AI answers people’s questions on your live forms",
       `AI builds ${PLANS.pro.ai.builds} forms and makes ${PLANS.pro.ai.edits} edits a month`,
       `Unlimited guests, ${PLANS.pro.uploadMb} MB uploads`,
     ],
