@@ -32,11 +32,25 @@ import {
   Rocket,
   Star,
   Users,
+  ScanSearch,
+  Download,
+  Gift,
+  Building2,
+  CalendarClock,
+  UserCheck,
+  PenLine,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
 /** A template's mark, by the icon name the catalogue gives it. */
 const ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  "scan-search": ScanSearch,
+  "download": Download,
+  "gift": Gift,
+  "building-2": Building2,
+  "calendar-clock": CalendarClock,
+  "user-check": UserCheck,
+  "pen-line": PenLine,
   mail: Mail,
   briefcase: Briefcase,
   "layout-template": LayoutTemplate,

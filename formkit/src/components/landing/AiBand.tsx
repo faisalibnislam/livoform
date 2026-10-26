@@ -227,11 +227,6 @@ export function AiBand() {
           </div>
         </div>
       </div>
-
-      <p className="fk-aib-foot" data-rise>
-        AI runs on Google&rsquo;s Gemini models. Chatting with Formkit AI about Formkit never counts against your
-        allowance. <Link href="/pricing">See what each plan includes</Link>
-      </p>
     </section>
   );
 }

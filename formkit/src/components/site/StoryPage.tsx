@@ -68,7 +68,7 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
               { name: story.name, url },
             ]),
             article({ headline: story.title, description: story.meta, url, updated: story.updated }),
-            ...(base === "guides" && story.steps
+            ...((base === "guides" || base === "use-cases") && story.steps
               ? [
                   {
                     "@type": "HowTo",

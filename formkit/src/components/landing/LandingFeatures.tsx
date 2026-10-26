@@ -1,9 +1,7 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Glyph } from "@/components/brand/Glyph";
 import { SceneCard } from "@/components/site/SceneCard";
 import { Reveal } from "@/components/site/Reveal";
-import { FEATURE_PAGES, USE_CASES } from "@/content/features";
+import { FEATURE_PAGES } from "@/content/features";
+import { TeamCarousel } from "./TeamCarousel";
 
 /**
  * Everything on /features, on the home page too: each feature as a card
@@ -51,23 +49,7 @@ export function LandingFeatures() {
           </div>
         </div>
 
-        <section className="fk-story-block" data-rise aria-labelledby="lf-teams">
-          <h2 id="lf-teams" className="fk-story-h2">
-            Made for your team
-          </h2>
-          <div className="fk-teams">
-            {USE_CASES.map((u) => (
-              <Link key={u.slug} href={`/use-cases/${u.slug}`} className="fk-team">
-                <span className="fk-tpl-tile">
-                  <Glyph name={u.icon} size={20} />
-                </span>
-                <b>{u.name}</b>
-                <span>{u.kicker}</span>
-                <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
-              </Link>
-            ))}
-          </div>
-        </section>
+        <TeamCarousel />
       </Reveal>
     </section>
   );
