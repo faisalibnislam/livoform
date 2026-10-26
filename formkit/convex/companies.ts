@@ -5,6 +5,7 @@ import { requireUser } from "./model/identity";
 import { requireFeature } from "./model/plans";
 import { canManage, currentSpace, roleIn, spaceForms } from "./model/spaces";
 import { claimHandle, releaseHandle } from "./model/handles";
+import { keepFiles } from "./model/keptFiles";
 
 /**
  * Companies are optional and plural. A person is the account; a company is
@@ -213,6 +214,7 @@ export const setLogo = mutation({
       throw new Error("Only the company’s owner and admins can change its logos.");
     }
     if (storageId) await checkImage(ctx, storageId);
+    await keepFiles(ctx, [storageId], "logo");
     const previous = kind === "square" ? company.markId : company.logoId;
     await ctx.db.patch(companyId, kind === "square" ? { markId: storageId ?? undefined } : { logoId: storageId ?? undefined });
     if (previous && previous !== storageId) await ctx.storage.delete(previous);

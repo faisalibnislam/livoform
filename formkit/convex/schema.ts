@@ -1106,6 +1106,13 @@ export default defineSchema({
     .index("by_token", ["token"])
     .index("by_at", ["at"]),
 
+  /** Uploaded files something keeps (model/keptFiles.ts); uploads never kept are swept (files.ts). */
+  keptFiles: defineTable({
+    storageId: v.id("_storage"),
+    kind: v.string(),
+    at: v.number(),
+  }).index("by_storage", ["storageId"]),
+
   humanPasses: defineTable({
     formId: v.id("forms"),
     at: v.number(),
