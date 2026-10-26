@@ -1,6 +1,7 @@
 # Weekly pull requests for out-of-date packages and GitHub Actions. Minor and
 # patch updates come grouped in one PR, so they are quick to review; security
-# fixes come as soon as they are published.
+# fixes come as soon as they are published. Major versions of npm packages are
+# skipped: they break things and are done by hand, as a planned upgrade.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -12,6 +13,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
