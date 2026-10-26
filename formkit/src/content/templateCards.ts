@@ -15,6 +15,7 @@ export function templateCard(t: FormTemplate): BrowserTemplate {
     count: t.questions.length,
     time: t.time,
     logic: t.logic,
+    sets: t.sets ?? (t.logic ? ["Logic"] : []),
     accent: p?.accent ?? "var(--blue-200)",
     welcome: p?.welcome.title ?? t.name,
     first: (p?.questions ?? []).slice(0, 3).map((q) => ({ title: q.title, type: q.type, options: q.options })),

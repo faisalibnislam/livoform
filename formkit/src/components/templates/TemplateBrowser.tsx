@@ -22,6 +22,8 @@ export type BrowserTemplate = {
   count: number;
   time: string;
   logic: boolean;
+  /** What the form it builds sets up besides its questions: "Logic", "Payment"… */
+  sets: string[];
   accent: string;
   welcome: string;
   first: { title: string; type: string; options?: string[] }[];
@@ -221,7 +223,7 @@ export function TemplateCard({ t }: { t: BrowserTemplate }) {
         <span className="fk-tb-blurb">{t.blurb}</span>
         <span className="fk-tb-meta">
           {t.count} questions · {t.time}
-          {t.logic && " · Logic"}
+          {t.sets.slice(0, 2).map((s) => ` · ${s}`).join("")}
         </span>
       </span>
     </Link>

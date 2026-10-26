@@ -23,14 +23,31 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     welcome: { title: "How did we do?", message: "Five questions, under two minutes.", button: "Start" },
     thanks: { title: "Thank you", message: "We read every answer, and it shapes what we do next." },
     blocks: [
-      f("scale", "How satisfied are you with us overall?", { scaleMin: 1, scaleMax: 5, required: true }),
+      f("scale", "How satisfied are you with us overall?", { key: "satisfaction", scaleMin: 1, scaleMax: 5, required: true }),
       f("multi-choice", "What went well?", {
+        key: "went_well",
         options: ["Speed", "Quality", "Communication", "Price", "The people", "Something else"],
       }),
-      f("long-text", "What should we do better?"),
-      f("yes-no", "Can we follow up with you about your answers?"),
-      f("email", "Your email", { help: "Only if you said yes above" }),
+      f("long-text", "What should we do better?", { key: "do_better" }),
+      f("yes-no", "Can we follow up with you about your answers?", { key: "follow_up" }),
+      f("email", "Your email", { key: "email" }),
     ],
+    logic: [
+      { name: "Ask what to fix when someone is unhappy", when: [{ q: "satisfaction", op: "at-most", value: "2" }], action: "require", target: "do_better" },
+      { name: "Ask for an email only from those happy to hear back", when: [{ q: "follow_up", op: "is", value: "Yes" }], action: "show", target: "email" },
+      { name: "An email is needed to follow up", when: [{ q: "follow_up", op: "is", value: "Yes" }], action: "require", target: "email" },
+    ],
+    aiReply: {
+      prompt:
+        "Write to the customer from [your business name], replying to the survey they have sent.\n" +
+        "Thank them, then answer what they actually said: if they scored us 1 or 2, apologise plainly for what went wrong and say who will be in touch; if 4 or 5, thank them for what they liked by name.\n" +
+        "Do not promise refunds or changes the team has not agreed.\n" +
+        "Under 120 words, warm and plain, signed from the team.",
+      delivery: "email",
+      subject: "Thank you for your answers",
+      review: "always",
+    },
+    aiClassify: true,
   },
   {
     slug: "nps-survey",
@@ -40,19 +57,43 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--blue-200)",
     blurb: "Net Promoter Score in two questions, plus the reason behind the number.",
     audience: "Product and customer teams",
-    welcome: { title: "One quick question", message: "Two questions, thirty seconds." },
+    welcome: { title: "One quick question", message: "One score and a few short follow-ups, under a minute." },
     thanks: { title: "Thank you", message: "Your answer goes straight to the team." },
     blocks: [
       f("scale", "How likely are you to recommend us to a friend or colleague?", {
+        key: "score",
         scaleMin: 0,
         scaleMax: 10,
+        nps: true,
         required: true,
       }),
-      f("long-text", "What is the main reason for your score?"),
+      f("long-text", "What is the main reason for your score?", { key: "reason" }),
+      f("long-text", "What would it take for us to earn a higher score?", { key: "improve" }),
+      f("yes-no", "Would you be happy to leave us a short review?", { key: "review" }),
       f("single-choice", "How long have you been a customer?", {
+        key: "tenure",
         options: ["Less than 3 months", "3 to 12 months", "1 to 3 years", "More than 3 years"],
       }),
+      f("email", "Your email, if you would like a reply", { key: "email" }),
     ],
+    logic: [
+      { name: "Ask detractors what would change their score", when: [{ q: "score", op: "at-most", value: "6" }], action: "show", target: "improve" },
+      { name: "Ask promoters for a review", when: [{ q: "score", op: "at-least", value: "9" }], action: "show", target: "review" },
+    ],
+    // 1 for a promoter (9 or 10), 0 for a passive (7 or 8), -1 for a detractor (0 to 6).
+    // The average across responses, times 100, is the NPS.
+    calc: [{ name: "nps_group", formula: "min(max(score - 8, 0), 1) - min(max(7 - score, 0), 1)" }],
+    aiReply: {
+      prompt:
+        "Reply from [your business name] to a customer who has given us a score out of 10.\n" +
+        "For 0 to 6: thank them, acknowledge the reason they gave without arguing with it, and offer a short call with someone from the team.\n" +
+        "For 7 or 8: thank them and ask, in one line, what would make it a 10.\n" +
+        "For 9 or 10: thank them warmly and, if they said yes to a review, say a link is on its way.\n" +
+        "Under 100 words, plain and friendly. Never offer discounts.",
+      delivery: "both",
+      subject: "Thank you for your score",
+    },
+    aiClassify: true,
   },
   {
     slug: "event-feedback",
@@ -65,15 +106,21 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     welcome: { title: "How was the event?", message: "Six questions, about two minutes." },
     thanks: { title: "Thank you for coming", message: "Your feedback shapes the next one." },
     blocks: [
-      f("scale", "Overall, how would you rate the event?", { scaleMin: 1, scaleMax: 5, required: true }),
+      f("scale", "Overall, how would you rate the event?", { key: "overall", scaleMin: 1, scaleMax: 5, required: true }),
       f("single-choice", "Which session was most useful?", {
+        key: "best_session",
         options: ["The opening keynote", "The workshops", "The panel", "Meeting people", "None stood out"],
       }),
-      f("scale", "How was the venue?", { scaleMin: 1, scaleMax: 5 }),
-      f("yes-no", "Would you come again?"),
-      f("long-text", "What should we change next time?"),
-      f("email", "Email, if you would like to hear about the next one"),
+      f("scale", "How was the venue?", { key: "venue", scaleMin: 1, scaleMax: 5 }),
+      f("yes-no", "Would you come again?", { key: "come_again" }),
+      f("long-text", "What should we change next time?", { key: "change" }),
+      f("email", "Email, if you would like to hear about the next one", { key: "email" }),
     ],
+    logic: [
+      { name: "Ask what went wrong when the day fell short", when: [{ q: "overall", op: "at-most", value: "2" }], action: "require", target: "change" },
+      { name: "Offer news of the next one only to those who would come again", when: [{ q: "come_again", op: "is", value: "Yes" }], action: "show", target: "email" },
+    ],
+    aiClassify: true,
   },
   {
     slug: "employee-feedback",
@@ -85,21 +132,27 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     audience: "HR and team leads",
     welcome: {
       title: "How is work going?",
-      message: "Seven questions. Answers are read by HR and shared only as totals.",
+      message: "Seven or eight questions. Answers are read by HR and shared only as totals.",
       button: "Start",
     },
     thanks: { title: "Thank you", message: "We share what we learn, and what we will do about it, within a month." },
     blocks: [
-      f("scale", "How happy are you at work right now?", { scaleMin: 1, scaleMax: 5, required: true }),
-      f("scale", "How manageable is your workload?", { scaleMin: 1, scaleMax: 5 }),
-      f("scale", "How supported do you feel by your manager?", { scaleMin: 1, scaleMax: 5 }),
-      f("yes-no", "Can you see how you could grow here?"),
-      f("long-text", "What is one thing we should keep doing?"),
-      f("long-text", "What is one thing we should change?"),
+      f("scale", "How happy are you at work right now?", { key: "happiness", scaleMin: 1, scaleMax: 5, required: true }),
+      f("scale", "How manageable is your workload?", { key: "workload", scaleMin: 1, scaleMax: 5 }),
+      f("scale", "How supported do you feel by your manager?", { key: "support", scaleMin: 1, scaleMax: 5 }),
+      f("yes-no", "Can you see how you could grow here?", { key: "growth" }),
+      f("long-text", "What would help you grow?", { key: "help_grow" }),
+      f("long-text", "What is one thing we should keep doing?", { key: "keep" }),
+      f("long-text", "What is one thing we should change?", { key: "change" }),
       f("dropdown", "Which team are you in?", {
+        key: "team",
         options: ["Product", "Engineering", "Design", "Sales", "Operations", "Other"],
       }),
     ],
+    logic: [
+      { name: "Ask what would help only those who cannot see a way to grow", when: [{ q: "growth", op: "is", value: "No" }], action: "show", target: "help_grow" },
+    ],
+    aiClassify: true,
   },
   {
     slug: "exit-interview",
@@ -109,21 +162,33 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--neutral-150)",
     blurb: "Why people leave, asked kindly, so the next person stays longer.",
     audience: "HR teams",
-    welcome: { title: "Before you go", message: "Eight questions. Honest answers help the people who stay." },
+    welcome: { title: "Before you go", message: "About eight questions. Honest answers help the people who stay." },
     thanks: { title: "Thank you, and good luck", message: "We are grateful for your time here." },
     blocks: [
       f("name", "Your name"),
       f("dropdown", "What is the main reason you are leaving?", {
+        key: "reason",
         required: true,
         options: ["A new opportunity", "Pay", "Growth", "Management", "Workload", "Relocation", "Personal reasons", "Other"],
       }),
-      f("scale", "How would you rate your time here overall?", { scaleMin: 1, scaleMax: 5 }),
-      f("long-text", "What did we do well?"),
-      f("long-text", "What could we have done to keep you?"),
-      f("yes-no", "Would you recommend working here to a friend?"),
-      f("yes-no", "Would you consider coming back one day?"),
-      f("long-text", "Anything else you would like us to know?"),
+      f("scale", "How would you rate your time here overall?", { key: "overall", scaleMin: 1, scaleMax: 5 }),
+      f("long-text", "What did we do well?", { key: "did_well" }),
+      f("long-text", "What could we have done to keep you?", { key: "keep_you" }),
+      f("yes-no", "Would you recommend working here to a friend?", { key: "recommend" }),
+      f("yes-no", "Would you consider coming back one day?", { key: "come_back" }),
+      f("email", "A personal email, so we can stay in touch", { key: "email", help: "Optional. We will only use it to tell you about roles." }),
+      f("long-text", "Anything else you would like us to know?", { key: "anything_else" }),
     ],
+    logic: [
+      {
+        name: "Skip what could have kept them when the reason was a move or personal",
+        when: [{ q: "reason", op: "any-of", value: "Relocation|Personal reasons" }],
+        action: "hide",
+        target: "keep_you",
+      },
+      { name: "Ask for a way to stay in touch only from those who might come back", when: [{ q: "come_back", op: "is", value: "Yes" }], action: "show", target: "email" },
+    ],
+    aiClassify: true,
   },
   {
     slug: "employee-onboarding",
@@ -143,8 +208,12 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("address", "Home address", { required: true }),
       f("date", "Date of birth"),
       page("Your setup"),
-      f("single-choice", "Which laptop would you like?", { options: ["Mac", "Windows", "No preference"] }),
-      f("single-choice", "Where will you mostly work?", { options: ["In the office", "At home", "A mix"] }),
+      f("single-choice", "Which laptop would you like?", { key: "laptop", options: ["Mac", "Windows", "No preference"] }),
+      f("single-choice", "Where will you mostly work?", { key: "work_place", options: ["In the office", "At home", "A mix"] }),
+      f("multi-choice", "What do you need for working at home?", {
+        key: "home_kit",
+        options: ["A monitor", "A keyboard and mouse", "A headset", "A desk chair", "Nothing, I am set up"],
+      }),
       f("short-text", "T-shirt size, for the welcome pack"),
       page("Just in case"),
       f("name", "Emergency contact", { required: true }),
@@ -152,6 +221,14 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("long-text", "Anything we should know to make work easier for you?", {
         help: "Access needs, dietary needs, anything at all",
       }),
+    ],
+    logic: [
+      {
+        name: "Ask about a home setup only for people who will work from home",
+        when: [{ q: "work_place", op: "any-of", value: "At home|A mix" }],
+        action: "show",
+        target: "home_kit",
+      },
     ],
   },
   {
@@ -168,13 +245,23 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("name", "Your name", { required: true }),
       f("email", "Your work email", { required: true }),
       f("single-choice", "Type of leave", {
+        key: "leave_type",
         required: true,
         options: ["Holiday", "Sick leave", "Parental leave", "Unpaid leave", "Other"],
       }),
-      f("date", "First day off", { required: true }),
-      f("date", "Last day off", { required: true }),
-      f("short-text", "Who is covering for you?"),
-      f("long-text", "Anything your manager should know?"),
+      f("date", "First day off", { key: "first_day", required: true }),
+      f("date", "Last day off", { key: "last_day", required: true }),
+      f("short-text", "Who is covering for you?", { key: "cover" }),
+      f("long-text", "Anything your manager should know?", { key: "note" }),
+    ],
+    logic: [
+      { name: "No cover to arrange for sick leave", when: [{ q: "leave_type", op: "is", value: "Sick leave" }], action: "hide", target: "cover" },
+      {
+        name: "Unpaid and other leave need a note",
+        when: [{ q: "leave_type", op: "any-of", value: "Unpaid leave|Other" }],
+        action: "require",
+        target: "note",
+      },
     ],
   },
   {
@@ -185,21 +272,30 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--red-200)",
     blurb: "Who can help, when, and doing what.",
     audience: "Charities, clubs and events",
-    welcome: { title: "Thank you for helping", message: "Seven questions, about two minutes." },
-    thanks: { title: "You are on the list", message: "We will be in touch with your shifts a week before." },
+    welcome: { title: "Thank you for helping", message: "Eight questions, about two minutes." },
+    thanks: { title: "You are on the list", message: "We will be in touch with the details a week before." },
     blocks: [
       f("name", "Full name", { required: true }),
       f("email", "Email", { required: true }),
       f("phone", "Phone number"),
+      f("yes-no", "Can you take on shifts in person?", { key: "shifts", required: true }),
       f("multi-choice", "When can you help?", {
+        key: "when",
         required: true,
         options: ["Weekday mornings", "Weekday afternoons", "Evenings", "Weekends"],
       }),
       f("multi-choice", "What would you like to do?", {
+        key: "roles",
         options: ["Welcome and registration", "Setting up", "Food and drink", "Clearing up", "Anything that helps"],
       }),
       f("yes-no", "Have you volunteered with us before?"),
-      f("long-text", "Anything we should know?", { help: "Access needs, skills, or times you cannot do" }),
+      f("long-text", "Anything we should know?", {
+        help: "Access needs, skills, or other ways you could help, from home for example",
+      }),
+    ],
+    logic: [
+      { name: "Ask about shift times only from those who can do shifts", when: [{ q: "shifts", op: "is", value: "Yes" }], action: "show", target: "when" },
+      { name: "Ask about shift roles only from those who can do shifts", when: [{ q: "shifts", op: "is", value: "Yes" }], action: "show", target: "roles" },
     ],
   },
   {
@@ -210,16 +306,22 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--blue-200)",
     blurb: "Places, experience level and payment for a paid workshop.",
     audience: "Trainers, studios and teachers",
-    welcome: { title: "Book your place", message: "Five questions, then payment if the workshop is paid." },
+    welcome: { title: "Book your place", message: "Six questions, then payment if the workshop is paid." },
     thanks: { title: "Your place is booked", message: "The joining details are on their way to your inbox." },
     blocks: [
       f("name", "Full name", { required: true }),
       f("email", "Email", { required: true }),
-      f("dropdown", "Which date?", { required: true, options: ["Saturday 12 October", "Saturday 9 November", "Saturday 7 December"] }),
-      f("single-choice", "Your experience level", { options: ["Complete beginner", "Some experience", "Confident"] }),
-      f("number", "How many places?", { required: true }),
-      f("long-text", "What do you hope to get out of it?"),
+      f("dropdown", "Which date?", { key: "date", required: true, options: ["Saturday 12 October", "Saturday 9 November", "Saturday 7 December"] }),
+      f("single-choice", "Your experience level", { key: "level", options: ["Complete beginner", "Some experience", "Confident"] }),
+      f("number", "How many places?", { key: "places", required: true, validation: { min: 1, max: 6 } }),
+      f("long-text", "Who else is coming?", { key: "guests", help: "Their names, so we can welcome them on the day" }),
+      f("long-text", "What do you hope to get out of it?", { key: "hopes" }),
     ],
+    logic: [
+      { name: "Ask for the other names when booking more than one place", when: [{ q: "places", op: "at-least", value: "2" }], action: "show", target: "guests" },
+    ],
+    // $45 a place, charged for the number of places booked.
+    payment: { currency: "usd", amount: 4500, label: "Workshop place", quantity: { from: "question", q: "places", max: 6 } },
   },
   {
     slug: "webinar-registration",
@@ -272,10 +374,20 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("name", "Name"),
       f("company", "Company"),
       f("single-choice", "How soon would you use it?", {
+        key: "how_soon",
         options: ["Straight away", "In the next few months", "Just curious"],
       }),
-      f("long-text", "What problem would it solve for you?"),
+      f("long-text", "What problem would it solve for you?", { key: "problem" }),
     ],
+    logic: [
+      {
+        name: "People ready to start now tell us the problem",
+        when: [{ q: "how_soon", op: "is", value: "Straight away" }],
+        action: "require",
+        target: "problem",
+      },
+    ],
+    aiClassify: true,
   },
   {
     slug: "testimonial-request",
@@ -285,18 +397,37 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--neutral-150)",
     blurb: "Collect quotes from happy clients, with permission to use them.",
     audience: "Freelancers, agencies and shops",
-    welcome: { title: "Would you say a few words?", message: "Five questions, two minutes. Thank you." },
+    welcome: { title: "Would you say a few words?", message: "Six questions, two minutes. Thank you." },
     thanks: { title: "Thank you so much", message: "We will send you the finished quote before it goes live." },
     blocks: [
       f("name", "Your name", { required: true }),
-      f("short-text", "Your role and company"),
-      f("long-text", "What was it like working with us?", { required: true }),
-      f("file", "A photo of you, if you would like one shown", { accept: [".jpg", ".jpeg", ".png"] }),
+      f("email", "Your email, so we can send you the finished quote", { required: true }),
+      f("short-text", "Your role and company", { key: "role" }),
+      f("long-text", "What was it like working with us?", { key: "words", required: true }),
       f("single-choice", "Can we use your words on our website?", {
+        key: "permission",
         required: true,
         options: ["Yes, with my name", "Yes, without my name", "No, just for you"],
       }),
+      f("file", "A photo of you, if you would like one shown", { key: "photo", accept: [".jpg", ".jpeg", ".png"] }),
     ],
+    logic: [
+      {
+        name: "Ask for a photo only when the quote carries their name",
+        when: [{ q: "permission", op: "is", value: "Yes, with my name" }],
+        action: "show",
+        target: "photo",
+      },
+    ],
+    aiReply: {
+      prompt:
+        "Write a short thank-you from [your name or business name] to a client who has sent a testimonial.\n" +
+        "Mention one specific thing they said, in your own words, and say how you will use it: on the website with their name, without it, or only for the team, as they chose.\n" +
+        "Say you will send the finished quote before it goes live.\n" +
+        "Under 100 words, warm and personal, no sales pitch.",
+      delivery: "both",
+      subject: "Thank you for your kind words",
+    },
   },
   {
     slug: "quote-request",
@@ -306,20 +437,41 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--mint-200)",
     blurb: "What someone needs, and enough detail to price it the first time.",
     audience: "Service businesses",
-    welcome: { title: "Get a quote", message: "Seven questions. We reply with a price, not a sales call." },
+    welcome: { title: "Get a quote", message: "Seven or eight questions. We reply with a price, not a sales call." },
     thanks: { title: "Request received", message: "We will send your quote within one working day." },
     blocks: [
       f("name", "Your name", { required: true }),
-      f("email", "Email", { required: true }),
-      f("phone", "Phone number"),
+      f("email", "Email", { key: "email", required: true }),
+      f("yes-no", "Would you rather we called to talk it through?", { key: "call_back" }),
+      f("phone", "Phone number", { key: "phone" }),
       f("multi-choice", "What do you need?", {
+        key: "services",
         required: true,
         options: ["Design", "Build", "Maintenance", "Consulting", "Something else"],
+        // A starting price for each, in dollars: change these to your own.
+        scores: [1500, 3000, 500, 1000, 0],
       }),
-      f("long-text", "Tell us about the job", { required: true }),
-      f("dropdown", "Budget", { options: ["Under $1,000", "$1,000 to $5,000", "$5,000 to $20,000", "Over $20,000"] }),
-      f("date", "When do you need it by?"),
+      f("long-text", "Tell us about the job", { key: "job", required: true }),
+      f("dropdown", "Budget", { key: "budget", options: ["Under $1,000", "$1,000 to $5,000", "$5,000 to $20,000", "Over $20,000"] }),
+      f("date", "When do you need it by?", { key: "deadline" }),
     ],
+    logic: [
+      { name: "Ask for a number only from those who want a call", when: [{ q: "call_back", op: "is", value: "Yes" }], action: "show", target: "phone" },
+      { name: "A call needs a number", when: [{ q: "call_back", op: "is", value: "Yes" }], action: "require", target: "phone" },
+    ],
+    // The starting prices of everything picked, added up, as a first estimate for the team.
+    calc: [{ name: "estimate", formula: "services" }],
+    aiReply: {
+      prompt:
+        "Reply from [your business name] to someone who has asked for a quote.\n" +
+        "Thank them, sum up the job in one line so they know it was read, and give a rough starting figure only from the price list below, saying the full quote follows within one working day.\n" +
+        "If anything needed to price it is missing, ask for it in one question. If they asked for a call, say we will ring them.\n" +
+        "Under 150 words, plain and helpful, no sales talk.",
+      delivery: "email",
+      subject: "Your quote request",
+      knowledge: "Price list: [your services and starting prices]. Typical turnaround: [your lead times].",
+      review: "always",
+    },
   },
   {
     slug: "booking-request",
@@ -329,17 +481,39 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--blue-200)",
     blurb: "A service, a preferred time and the details to confirm it.",
     audience: "Salons, clinics, coaches and consultants",
-    welcome: { title: "Book an appointment", message: "Six questions. We confirm by email." },
+    welcome: { title: "Book an appointment", message: "Seven questions. We confirm by email." },
     thanks: { title: "Request received", message: "We will confirm your time by email, usually within a few hours." },
     blocks: [
       f("name", "Full name", { required: true }),
-      f("email", "Email", { required: true }),
+      f("email", "Email", { key: "email", required: true }),
       f("phone", "Phone number", { required: true }),
-      f("dropdown", "Which service?", { required: true, options: ["Consultation", "Standard session", "Extended session", "Follow-up"] }),
-      f("date", "Preferred date", { required: true }),
-      f("single-choice", "Preferred time", { options: ["Morning", "Afternoon", "Evening"] }),
-      f("long-text", "Anything we should know beforehand?"),
+      f("dropdown", "Which service?", {
+        key: "service",
+        required: true,
+        options: ["Consultation", "Standard session", "Extended session", "Follow-up"],
+      }),
+      f("date", "When was your last appointment?", { key: "last_visit" }),
+      f("date", "Preferred date", { key: "date", required: true }),
+      f("single-choice", "Preferred time", { key: "time", options: ["Morning", "Afternoon", "Evening"] }),
+      f("long-text", "Anything we should know beforehand?", {
+        key: "notes",
+        help: "Access needs or practical details. Anything personal can wait for the appointment.",
+      }),
     ],
+    logic: [
+      { name: "Ask about the last visit only for a follow-up", when: [{ q: "service", op: "is", value: "Follow-up" }], action: "show", target: "last_visit" },
+    ],
+    // A $20 deposit, taken off the price on the day.
+    payment: { currency: "usd", amount: 2000, label: "Booking deposit" },
+    aiReply: {
+      prompt:
+        "Write a booking acknowledgement from [your business name] to someone who has asked for an appointment.\n" +
+        "Repeat the service, the preferred date and the time of day they chose, and say we will confirm the exact time by email within a few hours.\n" +
+        "If they paid a deposit, say it comes off the price on the day. Say how to change or cancel: [your cancellation policy].\n" +
+        "Under 120 words, friendly and clear. Do not confirm a time yourself.",
+      delivery: "both",
+      subject: "Your appointment request",
+    },
   },
   {
     slug: "bug-report",
@@ -357,11 +531,17 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("long-text", "Steps to make it happen again", { required: true, placeholder: "1. Go to…\n2. Click…\n3. See…" }),
       f("long-text", "What did you expect to happen?"),
       f("single-choice", "How bad is it?", {
+        key: "severity",
         options: ["It blocks my work", "It is annoying", "It is cosmetic"],
       }),
+      f("long-text", "Have you found a way round it for now?", { key: "workaround" }),
       f("dropdown", "Browser or device", { options: ["Chrome", "Safari", "Firefox", "Edge", "iPhone", "Android", "Other"] }),
       f("file", "Screenshot or recording"),
     ],
+    logic: [
+      { name: "Ask blocked people about a workaround", when: [{ q: "severity", op: "is", value: "It blocks my work" }], action: "show", target: "workaround" },
+    ],
+    aiClassify: true,
   },
   {
     slug: "partnership-inquiry",
@@ -371,18 +551,49 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--yellow-200)",
     blurb: "Who they are, what they propose, and whether it is worth a call.",
     audience: "Founders and partnership teams",
-    welcome: { title: "Let's work together", message: "Six questions, about three minutes." },
+    welcome: { title: "Let's work together", message: "Six or seven questions, about three minutes." },
     thanks: { title: "Thank you", message: "We read every proposal and reply within a week." },
     blocks: [
       f("name", "Your name", { required: true }),
-      f("email", "Work email", { required: true }),
-      f("company", "Company", { required: true }),
+      f("email", "Work email", { key: "email", required: true }),
+      f("company", "Company", { key: "company", required: true }),
       f("url", "Website"),
       f("single-choice", "What kind of partnership?", {
+        key: "kind",
         options: ["Reseller", "Integration", "Co-marketing", "Affiliate", "Something else"],
       }),
-      f("long-text", "What do you have in mind?", { required: true }),
+      f("url", "A link to your API or developer docs", { key: "api_docs" }),
+      f("short-text", "Where would you promote us?", { key: "channels", help: "Your site, newsletter or channels, and roughly how many people they reach" }),
+      f("long-text", "What do you have in mind?", { key: "proposal", required: true }),
     ],
+    endings: [
+      {
+        id: "shortlist",
+        name: "A specific proposal",
+        title: "Thank you, this looks promising",
+        message: "Someone from the partnerships team will reply within two working days.",
+      },
+    ],
+    logic: [
+      { name: "Ask for API docs only for an integration", when: [{ q: "kind", op: "is", value: "Integration" }], action: "show", target: "api_docs" },
+      { name: "Ask affiliates where they would promote us", when: [{ q: "kind", op: "is", value: "Affiliate" }], action: "show", target: "channels" },
+      {
+        name: "Specific proposals get a faster reply",
+        when: [{ ai: "Does this proposal describe a specific way of working together, rather than a general pitch?", q: "proposal", fallback: false }],
+        action: "ending",
+        ending: "shortlist",
+      },
+    ],
+    aiReply: {
+      prompt:
+        "Acknowledge a partnership proposal on behalf of the partnerships team at [your business name].\n" +
+        "Thank them by name, sum up what they proposed in one sentence, and say when they will hear back: within two working days if the idea is specific, otherwise within a week.\n" +
+        "Ask one question if something obvious is missing, such as who the audience is. Do not agree to anything or quote terms.\n" +
+        "Under 120 words, friendly and businesslike.",
+      delivery: "email",
+      subject: "Your partnership proposal",
+    },
+    aiClassify: true,
   },
   {
     slug: "creative-brief",
@@ -404,9 +615,18 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("multi-choice", "Tone", { options: ["Warm", "Playful", "Confident", "Serious", "Premium", "Plain-spoken"] }),
       f("file", "Brand guidelines or references"),
       page("Practicalities"),
-      f("multi-choice", "Deliverables", { options: ["Social posts", "Video", "Print", "Web pages", "Email", "Other"] }),
+      f("multi-choice", "Deliverables", { key: "deliverables", options: ["Social posts", "Video", "Print", "Web pages", "Email", "Other"] }),
+      f("short-text", "What are the other deliverables?", { key: "other_deliverables" }),
       f("date", "Deadline", { required: true }),
       f("dropdown", "Budget", { options: ["Under $5,000", "$5,000 to $20,000", "$20,000 to $50,000", "Over $50,000"] }),
+    ],
+    logic: [
+      {
+        name: "Ask what the other deliverables are",
+        when: [{ q: "deliverables", op: "is", value: "Other" }],
+        action: "show",
+        target: "other_deliverables",
+      },
     ],
   },
   {
@@ -420,13 +640,19 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     welcome: { title: "How did the project go?", message: "Six questions, about three minutes." },
     thanks: { title: "Thank you", message: "It was a pleasure working with you." },
     blocks: [
-      f("scale", "How happy are you with the result?", { scaleMin: 1, scaleMax: 5, required: true }),
-      f("scale", "How was working with us day to day?", { scaleMin: 1, scaleMax: 5 }),
-      f("long-text", "What stood out?"),
-      f("long-text", "What could we have done better?"),
-      f("yes-no", "Would you work with us again?"),
-      f("yes-no", "Can we quote you on our website?"),
+      f("scale", "How happy are you with the result?", { key: "result", scaleMin: 1, scaleMax: 5, required: true }),
+      f("scale", "How was working with us day to day?", { key: "process", scaleMin: 1, scaleMax: 5 }),
+      f("long-text", "What stood out?", { key: "stood_out" }),
+      f("long-text", "What could we have done better?", { key: "better" }),
+      f("yes-no", "Would you work with us again?", { key: "again" }),
+      f("yes-no", "Can we quote you on our website?", { key: "quote_ok" }),
+      f("short-text", "Your name and role, as they should appear with the quote", { key: "credit" }),
     ],
+    logic: [
+      { name: "Ask what to improve when the result fell short", when: [{ q: "result", op: "at-most", value: "2" }], action: "require", target: "better" },
+      { name: "Ask how to credit the quote only when they agreed to one", when: [{ q: "quote_ok", op: "is", value: "Yes" }], action: "show", target: "credit" },
+    ],
+    aiClassify: true,
   },
   {
     slug: "photography-booking",
@@ -436,20 +662,32 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--neutral-150)",
     blurb: "Shoot type, date, location and the shots that matter.",
     audience: "Photographers and videographers",
-    welcome: { title: "Book a shoot", message: "Seven questions. I will reply with availability and a quote." },
+    welcome: { title: "Book a shoot", message: "Seven or eight questions. I will reply with availability and a quote." },
     thanks: { title: "Thank you", message: "I will be in touch within two days to confirm." },
     blocks: [
       f("name", "Your name", { required: true }),
       f("email", "Email", { required: true }),
       f("single-choice", "What kind of shoot?", {
+        key: "shoot_type",
         required: true,
         options: ["Wedding", "Portrait", "Family", "Event", "Product", "Brand"],
       }),
-      f("date", "Date of the shoot", { required: true }),
-      f("short-text", "Location"),
-      f("number", "How many hours, roughly?"),
-      f("long-text", "Any shots you really want?"),
+      f("date", "Date of the shoot", { key: "date", required: true }),
+      f("short-text", "Location", { key: "location" }),
+      f("number", "How many hours, roughly?", { key: "hours" }),
+      f("number", "Roughly how many guests?", { key: "guests" }),
+      f("long-text", "Any shots you really want?", { key: "shots" }),
     ],
+    logic: [
+      {
+        name: "Ask about guest numbers only for weddings and events",
+        when: [{ q: "shoot_type", op: "any-of", value: "Wedding|Event" }],
+        action: "show",
+        target: "guests",
+      },
+    ],
+    // A $100 deposit to hold the date, taken off the final invoice.
+    payment: { currency: "usd", amount: 10000, label: "Deposit to hold the date" },
   },
   {
     slug: "quiz",
@@ -457,19 +695,20 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     topic: "Education",
     icon: "clipboard-check",
     accent: "var(--blue-200)",
-    blurb: "A short marked quiz. Turn on quiz mode to add answers, a timer and a pass mark.",
+    blurb: "A short marked quiz with a pass mark, and the score and right answers shown at the end.",
     audience: "Teachers, trainers and HR",
-    welcome: { title: "Knowledge check", message: "Six questions. Take your time and do your best.", button: "Begin" },
-    thanks: { title: "Thanks for taking the quiz", message: "Your results are on their way." },
+    welcome: { title: "Knowledge check", message: "Four marked questions and one to think about. Take your time.", button: "Begin" },
+    thanks: { title: "Thanks for taking the quiz", message: "Your score and the right answers are below." },
     blocks: [
       f("name", "Your name", { required: true }),
       f("email", "Your email", { required: true }),
-      f("single-choice", "Which of these is a primary colour?", { required: true, options: ["Green", "Blue", "Purple", "Orange"] }),
-      f("single-choice", "How many sides does a hexagon have?", { required: true, options: ["Five", "Six", "Seven", "Eight"] }),
-      f("multi-choice", "Which of these are mammals?", { required: true, options: ["Whale", "Shark", "Bat", "Penguin"] }),
-      f("short-text", "What is the capital of France?", { required: true }),
-      f("long-text", "In a sentence, why do leaves change colour in autumn?"),
+      f("single-choice", "Which of these is a primary colour?", { required: true, options: ["Green", "Blue", "Purple", "Orange"], answerKey: ["Blue"], marks: 1 }),
+      f("single-choice", "How many sides does a hexagon have?", { required: true, options: ["Five", "Six", "Seven", "Eight"], answerKey: ["Six"], marks: 1 }),
+      f("multi-choice", "Which of these are mammals?", { required: true, options: ["Whale", "Shark", "Bat", "Penguin"], answerKey: ["Whale", "Bat"], marks: 2, help: "Pick every one that is." }),
+      f("short-text", "What is the capital of France?", { required: true, answerKey: ["Paris"], marks: 1 }),
+      f("long-text", "In a sentence, why do leaves change colour in autumn?", { help: "Not marked. Your teacher reads it." }),
     ],
+    quiz: { passMark: 60, results: "instant", showAnswers: true, shuffleOptions: true },
   },
   {
     slug: "course-evaluation",
@@ -483,13 +722,22 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     thanks: { title: "Thank you", message: "Your answers help us improve the course for the next group." },
     blocks: [
       f("dropdown", "Which course did you take?", { required: true, options: ["Course A", "Course B", "Course C"] }),
-      f("scale", "Overall, how would you rate the course?", { scaleMin: 1, scaleMax: 5, required: true }),
+      f("scale", "Overall, how would you rate the course?", { scaleMin: 1, scaleMax: 5, required: true, key: "overall" }),
       f("scale", "How clear was the teaching?", { scaleMin: 1, scaleMax: 5 }),
       f("single-choice", "How was the pace?", { options: ["Too slow", "About right", "Too fast"] }),
       f("long-text", "What was the most useful part?"),
-      f("long-text", "What would you change?"),
+      f("long-text", "What would you change?", { key: "change" }),
       f("yes-no", "Would you recommend this course?"),
     ],
+    logic: [
+      {
+        name: "Low ratings say what to change",
+        when: [{ q: "overall", op: "at-most", value: "2" }],
+        action: "require",
+        target: "change",
+      },
+    ],
+    aiClassify: true,
   },
   {
     slug: "course-registration",
@@ -497,7 +745,7 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     topic: "Education",
     icon: "graduation-cap",
     accent: "var(--yellow-200)",
-    blurb: "Student details, course choice and anything the teacher should know.",
+    blurb: "Student details, course level and schedule, with a guardian asked for under-18s and the fee worked out by level.",
     audience: "Schools, academies and tutors",
     welcome: { title: "Register for a course", message: "Two short pages, about three minutes." },
     thanks: { title: "You are registered", message: "We will email your timetable and joining details." },
@@ -506,12 +754,25 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("name", "Student's full name", { required: true }),
       f("email", "Email", { required: true }),
       f("phone", "Phone number"),
-      f("date", "Date of birth"),
+      f("yes-no", "Is the student under 18?", { key: "under_18" }),
+      f("name", "Parent or guardian's name", { key: "guardian" }),
       page("The course"),
-      f("dropdown", "Which course?", { required: true, options: ["Beginners", "Intermediate", "Advanced"] }),
+      f("dropdown", "Which course?", {
+        required: true,
+        key: "course",
+        options: ["Beginners", "Intermediate", "Advanced"],
+        scores: [120, 150, 180],
+        limits: [12, 12, 12],
+      }),
       f("single-choice", "Preferred schedule", { options: ["Weekday mornings", "Weekday evenings", "Weekends"] }),
       f("long-text", "Anything the teacher should know?", { help: "Learning needs, previous experience" }),
     ],
+    logic: [
+      { name: "Ask for a guardian for under-18s", when: [{ q: "under_18", op: "is", value: "Yes" }], action: "show", target: "guardian" },
+      { name: "A guardian is needed for under-18s", when: [{ q: "under_18", op: "is", value: "Yes" }], action: "require", target: "guardian" },
+    ],
+    calc: [{ name: "fee", formula: "course" }],
+    payment: { currency: "usd", fromCalc: "fee", label: "Course fee" },
   },
   {
     slug: "course-application",
@@ -538,6 +799,7 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("long-text", "Why do you want to join?", { required: true }),
       f("file", "CV or supporting document", { accept: [".pdf", ".doc", ".docx"] }),
     ],
+    aiClassify: true,
   },
   // For the use cases added in October 2026: nonprofits, support, product,
   // marketing, coaching, real estate, hospitality and wellness.
@@ -554,11 +816,20 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     blocks: [
       f("name", "Your name", { required: true }),
       f("email", "Your email, for the receipt", { required: true }),
-      f("single-choice", "Is this gift in someone's name?", { options: ["No", "In honour of someone", "In memory of someone"] }),
-      f("short-text", "Their name", { help: "Only if you chose one above" }),
+      f("single-choice", "Is this gift in someone's name?", { key: "dedication", options: ["No", "In honour of someone", "In memory of someone"] }),
+      f("short-text", "Their name", { key: "dedicated_to" }),
       f("yes-no", "Can we tell you how your gift is used?"),
       f("long-text", "A message for the team", { help: "Optional" }),
     ],
+    logic: [
+      {
+        name: "Ask whose name only for a dedicated gift",
+        when: [{ q: "dedication", op: "any-of", value: "In honour of someone|In memory of someone" }],
+        action: "show",
+        target: "dedicated_to",
+      },
+    ],
+    payment: { currency: "usd", choose: { minimum: 500, suggested: 2500 }, label: "Your gift" },
   },
   {
     slug: "supporter-survey",
@@ -574,10 +845,19 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("multi-choice", "How do you support us?", { options: ["Donating", "Volunteering", "Coming to events", "Spreading the word", "Something else"] }),
       f("single-choice", "How did you first hear about us?", { options: ["A friend or family", "Social media", "An event", "The news", "Searching online", "Something else"] }),
       f("long-text", "Why does our work matter to you?"),
-      f("multi-choice", "What would you like to hear about?", { options: ["Our impact", "Events", "Volunteering", "Ways to give", "Nothing, thanks"] }),
-      f("scale", "How likely are you to recommend us to a friend?", { scaleMin: 0, scaleMax: 10 }),
-      f("email", "Your email, if you'd like updates", { help: "Optional" }),
+      f("multi-choice", "What would you like to hear about?", { key: "topics", options: ["Our impact", "Events", "Volunteering", "Ways to give", "Nothing, thanks"] }),
+      f("scale", "How likely are you to recommend us to a friend?", { scaleMin: 0, scaleMax: 10, nps: true }),
+      f("email", "Your email, if you'd like updates", { key: "email", help: "Optional" }),
     ],
+    logic: [
+      {
+        name: "No email question for people who want nothing",
+        when: [{ q: "topics", op: "any-of", value: "Nothing, thanks" }],
+        action: "hide",
+        target: "email",
+      },
+    ],
+    aiClassify: true,
   },
   {
     slug: "feature-request",
@@ -592,10 +872,19 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     blocks: [
       f("short-text", "What would you like to be able to do?", { required: true }),
       f("long-text", "What are you trying to get done when you need it?", { required: true }),
-      f("single-choice", "How important is it to you?", { options: ["Nice to have", "Important", "I can't do my work without it"], required: true }),
-      f("long-text", "How do you manage today without it?"),
+      f("single-choice", "How important is it to you?", { key: "importance", options: ["Nice to have", "Important", "I can't do my work without it"], required: true }),
+      f("long-text", "How do you manage today without it?", { key: "workaround" }),
       f("email", "Your email, if we can follow up", { help: "Optional" }),
     ],
+    logic: [
+      {
+        name: "Ask about the workaround when it matters",
+        when: [{ q: "importance", op: "any-of", value: "Important|I can't do my work without it" }],
+        action: "show",
+        target: "workaround",
+      },
+    ],
+    aiClassify: true,
   },
   {
     slug: "ticket-follow-up",
@@ -608,11 +897,25 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     welcome: { title: "How did we do?", message: "Four questions, under a minute." },
     thanks: { title: "Thank you", message: "Your answer goes straight to the support team." },
     blocks: [
-      f("yes-no", "Was your problem solved?", { required: true }),
-      f("rating", "How would you rate the help you got?", { required: true }),
-      f("multi-choice", "What went well?", { options: ["It was quick", "Easy to understand", "Friendly", "Solved first time", "Something else"] }),
-      f("long-text", "What could we have done better?"),
+      f("yes-no", "Was your problem solved?", { required: true, key: "solved" }),
+      f("rating", "How would you rate the help you got?", { required: true, key: "rating" }),
+      f("multi-choice", "What went well?", { key: "went_well", options: ["It was quick", "Easy to understand", "Friendly", "Solved first time", "Something else"] }),
+      f("long-text", "What could we have done better?", { key: "better" }),
     ],
+    logic: [
+      { name: "Skip what went well after a low rating", when: [{ q: "rating", op: "at-most", value: "2" }], action: "hide", target: "went_well" },
+      {
+        name: "Ask what to do better when it wasn't solved or rated low",
+        when: [
+          { q: "solved", op: "is", value: "No" },
+          { q: "rating", op: "at-most", value: "2" },
+        ],
+        join: "or",
+        action: "require",
+        target: "better",
+      },
+    ],
+    aiClassify: true,
   },
   {
     slug: "user-interview-screener",
@@ -628,10 +931,19 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("name", "Your name", { required: true }),
       f("email", "Your email", { required: true }),
       f("single-choice", "Which best describes your role?", { options: ["Founder or owner", "Manager", "Individual contributor", "Student", "Something else"], required: true }),
-      f("single-choice", "How often do you use products like ours?", { options: ["Every day", "Every week", "Every month", "Rarely or never"], required: true }),
+      f("single-choice", "How often do you use products like ours?", { key: "usage", options: ["Every day", "Every week", "Every month", "Rarely or never"], required: true }),
       f("multi-choice", "When could you join a 30-minute video call?", { options: ["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Weekends"] }),
       f("yes-no", "Are you happy for the call to be recorded?"),
     ],
+    logic: [
+      {
+        name: "Rare users finish here",
+        when: [{ q: "usage", op: "is", value: "Rarely or never" }],
+        action: "jump",
+        ending: "default",
+      },
+    ],
+    aiClassify: true,
   },
   {
     slug: "beta-tester-application",
@@ -647,8 +959,16 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("name", "Your name", { required: true }),
       f("email", "Your email", { required: true }),
       f("multi-choice", "Which devices would you test on?", { options: ["iPhone", "Android phone", "Mac", "Windows", "iPad or tablet"], required: true }),
+      f("single-choice", "How much time could you give each week?", { key: "time", options: ["Under an hour", "1 to 3 hours", "More than 3 hours"], required: true }),
       f("long-text", "What would you use it for?", { required: true }),
-      f("single-choice", "How much time could you give each week?", { options: ["Under an hour", "1 to 3 hours", "More than 3 hours"] }),
+    ],
+    logic: [
+      {
+        name: "Under an hour a week finishes here",
+        when: [{ q: "time", op: "is", value: "Under an hour" }],
+        action: "jump",
+        ending: "default",
+      },
     ],
   },
   {
@@ -693,18 +1013,29 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--green-100)",
     blurb: "A new client's goals, background and what success looks like, before the first session.",
     audience: "Coaches and consultants",
-    welcome: { title: "Before we start", message: "Seven questions, about five minutes. There are no wrong answers." },
+    welcome: { title: "Before we start", message: "Eight questions, about five minutes. There are no wrong answers." },
     thanks: { title: "Thank you", message: "I'll read this before our first session." },
     blocks: [
       f("name", "Your name", { required: true }),
       f("email", "Your email", { required: true }),
-      f("long-text", "What would you like to change or achieve?", { required: true }),
+      f("long-text", "What would you like to change or achieve?", {
+        required: true,
+        help: "Work, a project, a habit. Leave out anything about your health; we can talk about that in person if it matters.",
+      }),
       f("long-text", "What have you tried so far?"),
       f("long-text", "What would make our work together a success for you?"),
       page("Practicalities"),
+      f("single-choice", "Which package would you like?", {
+        key: "package",
+        required: true,
+        options: ["A single session", "Four sessions", "Eight sessions"],
+        scores: [150, 560, 1040],
+      }),
       f("multi-choice", "When are you usually free for sessions?", { options: ["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Weekends"] }),
       f("long-text", "Anything else I should know?"),
     ],
+    calc: [{ name: "price", formula: "package" }],
+    payment: { currency: "usd", fromCalc: "price", label: "Coaching package" },
   },
   {
     slug: "session-check-in",
@@ -717,11 +1048,16 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     welcome: { title: "Quick check-in", message: "Five questions, about three minutes." },
     thanks: { title: "Thank you", message: "See you at our next session." },
     blocks: [
-      f("scale", "How has it gone since our last session?", { scaleMin: 1, scaleMax: 5, required: true }),
+      f("scale", "How has it gone since our last session?", { scaleMin: 1, scaleMax: 5, required: true, key: "progress" }),
       f("long-text", "What went well?"),
-      f("long-text", "What got in the way?"),
+      f("long-text", "What got in the way?", { key: "blockers" }),
       f("long-text", "What should we focus on next time?", { required: true }),
-      f("yes-no", "Would you like to move our next session?"),
+      f("yes-no", "Would you like to move our next session?", { key: "move" }),
+      f("short-text", "When would suit you instead?", { key: "new_time", placeholder: "A day and a time" }),
+    ],
+    logic: [
+      { name: "A hard stretch says what got in the way", when: [{ q: "progress", op: "at-most", value: "2" }], action: "require", target: "blockers" },
+      { name: "Ask for a new time only when moving", when: [{ q: "move", op: "is", value: "Yes" }], action: "show", target: "new_time" },
     ],
   },
   {
@@ -732,15 +1068,23 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--blue-100)",
     blurb: "A viewing for a property: which one, when they're free, and whether they're buying or renting.",
     audience: "Estate and letting agents",
-    welcome: { title: "Book a viewing", message: "Six questions, about two minutes." },
+    welcome: { title: "Book a viewing", message: "Seven or eight questions, about two minutes." },
     thanks: { title: "Thank you", message: "We'll confirm a time with you shortly." },
     blocks: [
       f("short-text", "Which property would you like to see?", { help: "The address or reference", required: true }),
       f("name", "Your name", { required: true }),
       f("phone", "Your phone number", { required: true }),
       f("email", "Your email", { required: true }),
-      f("single-choice", "Are you looking to buy or rent?", { options: ["Buy", "Rent"], required: true }),
+      f("single-choice", "Are you looking to buy or rent?", { key: "buy_or_rent", options: ["Buy", "Rent"], required: true }),
+      f("single-choice", "How are you buying?", { key: "buying", options: ["Mortgage agreed in principle", "Cash buyer", "Still arranging it"] }),
+      f("date", "When would you like to move in?", { key: "move_in" }),
+      f("number", "How many people would live there?", { key: "household", validation: { min: 1, max: 12 } }),
       f("multi-choice", "When could you come?", { options: ["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Saturday", "Sunday"] }),
+    ],
+    logic: [
+      { name: "Buyers say how they're buying", when: [{ q: "buy_or_rent", op: "is", value: "Buy" }], action: "show", target: "buying" },
+      { name: "Renters give a move-in date", when: [{ q: "buy_or_rent", op: "is", value: "Rent" }], action: "show", target: "move_in" },
+      { name: "Renters say who would live there", when: [{ q: "buy_or_rent", op: "is", value: "Rent" }], action: "show", target: "household" },
     ],
   },
   {
@@ -760,13 +1104,27 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("phone", "Your phone number", { required: true }),
       f("date", "When would you like to move in?", { required: true }),
       page("Work and references"),
-      f("short-text", "Your employer and role"),
+      f("single-choice", "Which best describes your work?", {
+        key: "work",
+        options: ["Employed", "Self-employed", "Student", "Retired", "Not working at the moment"],
+      }),
+      f("short-text", "Your employer and role", { key: "employer" }),
       f("number", "Your yearly income", { help: "Before tax" }),
-      f("long-text", "Your current landlord's name and contact details"),
+      f("yes-no", "Are you renting at the moment?", { key: "renting" }),
+      f("long-text", "Your current landlord's name and contact details", { key: "landlord" }),
       page("Documents"),
       f("file", "Photo ID", { required: true }),
       f("file", "Proof of income", { help: "Recent payslips or a bank statement" }),
       f("signature", "Sign to confirm the details above are true", { required: true }),
+    ],
+    logic: [
+      {
+        name: "Ask about the job only for people in work",
+        when: [{ q: "work", op: "any-of", value: "Employed|Self-employed" }],
+        action: "show",
+        target: "employer",
+      },
+      { name: "Ask for a landlord reference only from renters", when: [{ q: "renting", op: "is", value: "Yes" }], action: "show", target: "landlord" },
     ],
   },
   {
@@ -777,14 +1135,15 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--yellow-200)",
     blurb: "A table request with the date, time, party size, occasion and any dietary needs.",
     audience: "Restaurants, cafés and bars",
-    welcome: { title: "Book a table", message: "Six questions, under a minute." },
+    welcome: { title: "Book a table", message: "Seven questions, under a minute." },
     thanks: { title: "Request received", message: "We'll confirm your table by email." },
     blocks: [
       f("date", "Which day?", { required: true }),
       f("time", "What time?", { required: true }),
-      f("number", "How many people?", { required: true }),
+      f("number", "How many people?", { required: true, validation: { min: 1, max: 20 } }),
       f("name", "Name for the booking", { required: true }),
       f("phone", "Your phone number", { required: true }),
+      f("email", "Your email, for the confirmation", { required: true }),
       f("long-text", "An occasion, or any dietary needs?", { help: "Optional" }),
     ],
   },
@@ -797,11 +1156,17 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     blurb: "A catering request: the event, the number of guests, the menu and the delivery details.",
     audience: "Restaurants and caterers",
     welcome: { title: "Order catering", message: "Two short pages, about four minutes." },
-    thanks: { title: "Order received", message: "We'll confirm the menu and the price within a day." },
+    thanks: { title: "Order received", message: "We'll confirm the menu and the final price within a day." },
     blocks: [
       f("date", "Date of the event", { required: true }),
-      f("number", "How many guests?", { required: true }),
-      f("multi-choice", "What would you like?", { options: ["Breakfast", "Lunch platters", "Hot buffet", "Canapés", "Desserts", "Drinks"], required: true }),
+      f("number", "How many guests?", { required: true, key: "guests", validation: { min: 10, max: 500 }, help: "At least 10" }),
+      f("multi-choice", "What would you like?", {
+        key: "menu",
+        options: ["Breakfast", "Lunch platters", "Hot buffet", "Canapés", "Desserts", "Drinks"],
+        scores: [12, 15, 22, 18, 6, 4],
+        required: true,
+        help: "Prices are per guest.",
+      }),
       f("multi-choice", "Any dietary needs?", { options: ["Vegetarian", "Vegan", "Gluten-free", "Halal", "Nut-free", "None"] }),
       page("Delivery"),
       f("name", "Your name", { required: true }),
@@ -809,6 +1174,12 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("address", "Delivery address", { required: true }),
       f("time", "Delivery time", { required: true }),
     ],
+    calc: [
+      { name: "per_guest", formula: "menu" },
+      { name: "total", formula: "guests * per_guest" },
+      { name: "deposit", formula: "round(total * 0.25)" },
+    ],
+    payment: { currency: "usd", fromCalc: "deposit", label: "25% deposit" },
   },
   {
     slug: "class-booking",
@@ -818,15 +1189,24 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
     accent: "var(--green-100)",
     blurb: "A place in a class or workshop: which one, which time and how much experience they have.",
     audience: "Gyms, yoga and dance studios",
-    welcome: { title: "Book a class", message: "Five questions, under a minute." },
+    welcome: { title: "Book a class", message: "Five or six questions, under a minute." },
     thanks: { title: "You're booked", message: "A confirmation is on its way to your email." },
     blocks: [
       f("dropdown", "Which class?", { options: ["Yoga", "Pilates", "HIIT", "Spin", "Strength"], required: true }),
-      f("single-choice", "Which time?", { options: ["Monday 7am", "Wednesday 6pm", "Friday 12pm", "Saturday 9am"], required: true }),
-      f("single-choice", "Your experience", { options: ["New to it", "Some experience", "Experienced"] }),
+      f("single-choice", "Which time?", {
+        options: ["Monday 7am", "Wednesday 6pm", "Friday 12pm", "Saturday 9am"],
+        limits: [12, 12, 12, 12],
+        required: true,
+      }),
+      f("single-choice", "Your experience", { key: "experience", options: ["New to it", "Some experience", "Experienced"] }),
+      f("yes-no", "Would you like to arrive ten minutes early for a quick introduction?", { key: "intro" }),
       f("name", "Your name", { required: true }),
       f("email", "Your email", { required: true }),
     ],
+    logic: [
+      { name: "Offer newcomers an introduction", when: [{ q: "experience", op: "is", value: "New to it" }], action: "show", target: "intro" },
+    ],
+    payment: { currency: "usd", amount: 1500, label: "Class" },
   },
   {
     slug: "new-member-intake",
@@ -843,11 +1223,18 @@ export const MORE_TEMPLATES: BuiltinTemplate[] = [
       f("email", "Your email", { required: true }),
       f("phone", "Your phone number", { required: true }),
       f("multi-choice", "What are your goals?", { options: ["Get fitter", "Get stronger", "Move more freely", "Feel calmer", "Meet people"] }),
-      f("single-choice", "How much experience do you have?", { options: ["New to it", "Some experience", "Experienced"] }),
+      f("single-choice", "How much experience do you have?", { key: "experience", options: ["New to it", "Some experience", "Experienced"] }),
+      f("yes-no", "Would you like a free introduction with an instructor first?", {
+        key: "intro",
+        help: "Anything about your health or injuries, tell your instructor in person rather than here.",
+      }),
       page("Emergency contact and waiver"),
       f("name", "Emergency contact's name", { required: true }),
       f("phone", "Emergency contact's phone", { required: true }),
       f("signature", "Sign to agree to the studio's terms and waiver", { required: true }),
+    ],
+    logic: [
+      { name: "Offer newcomers an introduction", when: [{ q: "experience", op: "is", value: "New to it" }], action: "show", target: "intro" },
     ],
   },
 ];

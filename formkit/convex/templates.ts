@@ -6,10 +6,11 @@ import { mutation, query } from "./_generated/server";
 import { requireUser } from "./model/identity";
 import { formFor, storedBlock } from "./model/forms";
 import { BUILTIN_TEMPLATES } from "./model/builtinTemplates";
+import { templateSetsUp } from "./model/templateKit";
 import { logActivity } from "./model/access";
 
 /**
- * The template library: the thirteen Formkit ships with, plus anything the
+ * The template library: the hundred Formkit ships with, plus anything the
  * person has saved from one of their own forms.
  */
 
@@ -32,6 +33,8 @@ export const list = query({
       pages: t.blocks.filter((b) => b.kind === "pagebreak").length + 1,
       icon: t.icon,
       accent: t.accent,
+      /** What the form it builds sets up besides its questions. */
+      sets: templateSetsUp(t),
       mine: false,
       _id: null,
       keeps: null,
@@ -62,6 +65,7 @@ export const list = query({
         pages: (t.blocks as { kind?: string }[]).filter((b) => b.kind === "pagebreak").length + 1,
         icon: "users",
         accent: "var(--green-100)",
+        sets: [] as string[],
         mine: false,
         _id: null,
         keeps: null,
@@ -80,6 +84,7 @@ export const list = query({
           (t.blocks as { kind?: string }[]).filter((b) => b.kind === "pagebreak").length + 1,
         icon: "bookmark",
         accent: "var(--blue-100)",
+        sets: [] as string[],
         mine: true,
         _id: t._id,
         keeps: [
