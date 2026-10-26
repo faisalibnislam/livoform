@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 
 export default function Image() {
-  return ogImage({ kicker: "Pricing", title: "Free to start. Simple when you grow.", sub: "Unlimited forms and members on Free. Pro from $6 a seat, Business $19, company by company." });
+  return ogImage({ kicker: "Pricing", title: "Free to start. Simple when you grow.", sub: "Unlimited forms and members on Free. Pro is $6 a month for the whole company; Business $19 a seat." });
 }

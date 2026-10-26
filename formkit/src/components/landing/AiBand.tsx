@@ -29,7 +29,7 @@ const ROWS = [
     title: "Describe it. Formkit builds it.",
     body: "Say what you need in a sentence. Formkit AI drafts the questions, pages and logic, then changes anything you ask.",
     points: [
-      "3 AI-built forms a month on Free, 50 a seat on Pro",
+      "3 AI-built forms a month on Free, 50 on Pro",
       "On Pro, build from a brief, a document or an old form",
       "It drafts, you decide: nothing goes live until you publish",
     ],

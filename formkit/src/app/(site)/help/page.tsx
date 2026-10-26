@@ -12,6 +12,7 @@ import { ArrowRight, Check, GitBranch, Link2, Plus, QrCode, } from "lucide-react
 import { SITE_URL } from "@/lib/site";
 
 import { AiIcon } from "@/components/brand/AiIcon";
+import { Face } from "@/components/brand/Face";
 const TITLE = "Help center: guides for building forms";
 const DESCRIPTION = `Guides for building forms, sharing them and reading what comes back. ${HELP_ARTICLES.length} articles across ${HELP_CATEGORIES.length} categories.`;
 
@@ -91,9 +92,11 @@ function StartArt({ kind }: { kind: (typeof START)[number]["art"] }) {
             ["MO", "Maya Okafor", "New"],
             ["DA", "Dele Adeyemi", ""],
             ["JS", "Jonas Sand", ""],
-          ].map(([a, n, t]) => (
+          ].map(([, n, t]) => (
             <span key={n} className="fk-art-row">
-              <i>{a}</i>
+              <i>
+                <Face name={n} />
+              </i>
               {n}
               {t && (
                 <em>

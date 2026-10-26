@@ -134,7 +134,8 @@
   flex-wrap: wrap;
   gap: 4px;
   padding: 3px;
-  border-radius: 999px;
+  /* A rounded rectangle, not a pill: on a phone the chips wrap to two rows. */
+  border-radius: 16px;
   background: var(--neutral-100);
   align-self: flex-start;
 }
