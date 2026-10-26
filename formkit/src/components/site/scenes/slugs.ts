@@ -35,13 +35,11 @@ export const CASE_SCENES: Record<string, string> = {
   "formkit-ai": "ai-form-builder",
   "notion-airtable-hubspot": "integrations",
   "slack-discord-teams": "integrations",
-  notifications: "integrations",
   inbox: "insights",
   analytics: "insights",
   teams: "versions",
   "import-forms": "ai-form-builder",
   "share-and-embed": "branding",
-  "passkeys-two-factor": "security",
   // Guides
   "accept-payments-online-form": "payments",
   "conditional-logic-forms": "logic",

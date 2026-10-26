@@ -2071,7 +2071,8 @@ button.fk-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(14px, 3vw, 30px);
+  /* More below, for the device's shadow. */
+  padding: clamp(14px, 3vw, 30px) clamp(14px, 3vw, 30px) clamp(36px, 6vw, 72px);
   overflow: auto;
 }
 .fk-preview-device {

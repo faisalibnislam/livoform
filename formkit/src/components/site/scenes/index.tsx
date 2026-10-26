@@ -12,6 +12,8 @@ import { ConnectScene } from "./ConnectScene";
 import { BrandScene } from "./BrandScene";
 import { AssistantScene } from "./AssistantScene";
 import { SecurityScene } from "./SecurityScene";
+import { NotifyScene } from "./NotifyScene";
+import { PasskeyScene } from "./PasskeyScene";
 import { NotionScene } from "./integrations/NotionScene";
 import { AirtableScene } from "./integrations/AirtableScene";
 import { HubSpotScene } from "./integrations/HubSpotScene";
@@ -38,7 +40,9 @@ export const SCENES: Record<string, { Scene: ComponentType<SceneProps>; hint: st
   branding: { Scene: BrandScene, hint: "Try a theme, a font and your own domain" },
   "custom-domains": { Scene: DomainScene, hint: "Watch a domain go from typed in to live" },
   versions: { Scene: VersionsScene, hint: "Watch a version restored and the answers exported" },
-  security: { Scene: SecurityScene, hint: "Switch between a response and a sign-in" },
+  security: { Scene: SecurityScene, hint: "Run it again and watch spam and floods stopped" },
+  notifications: { Scene: NotifyScene, hint: "Hear as responses come in, or once a day" },
+  "passkeys-two-factor": { Scene: PasskeyScene, hint: "Sign in with a passkey, or a password and a code" },
   // Each integration in that tool's own look.
   "notion": { Scene: NotionScene, hint: "Send a test and watch the row fill in" },
   "airtable": { Scene: AirtableScene, hint: "Send a test and watch the record arrive" },

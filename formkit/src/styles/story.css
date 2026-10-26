@@ -263,9 +263,10 @@
 
 /* A feature as a card with its scene playing: related features and the
    index bento. */
+/* Two equal columns: every row is a 50/50 pair. */
 .fk-bento {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 .fk-story-related {
@@ -291,13 +292,13 @@
   box-shadow: var(--shadow-lg);
   color: var(--neutral-900);
 }
-.fk-bento .fk-scard[data-wide] {
-  grid-column: span 2;
-}
-.fk-bento .fk-scard[data-full] {
+.fk-bento .fk-scard[data-full],
+.fk-bento > .fk-scard:last-child:nth-child(odd) {
+  /* A card left alone at the end takes the whole row. */
   grid-column: 1 / -1;
 }
-.fk-scard[data-full] .fk-scard-scene > * {
+.fk-scard[data-full] .fk-scard-scene > *,
+.fk-bento > .fk-scard:last-child:nth-child(odd) .fk-scard-scene > * {
   max-width: 820px;
   margin-inline: auto;
 }
@@ -387,7 +388,10 @@
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 2px 6px;
+  /* Room for the chosen tab's shadow and the focus ring, taken back with
+     negative margins so the row sits where it did. */
+  padding: 8px 12px 24px;
+  margin: -6px -10px -18px;
   scrollbar-width: none;
 }
 .fk-show-tabs::-webkit-scrollbar {
@@ -529,15 +533,6 @@
   .fk-show-panel {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .fk-bento .fk-scard[data-wide] {
-    grid-column: auto;
-  }
-  .fk-bento .fk-scard[data-full] {
-    grid-column: 1 / -1;
-  }
 }
 @media (max-width: 640px) {
   .fk-bento {
@@ -546,12 +541,13 @@
   .fk-story-steps::before {
     display: none;
   }
+  /* The sides keep room for the scene's shadow. */
   .fk-scard-scene {
     height: 230px;
-    padding: 16px 16px 0;
+    padding: 16px 22px 0;
   }
   .fk-scard[data-wide] .fk-scard-scene {
-    padding: 16px 16px 0;
+    padding: 16px 22px 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1451,8 +1447,9 @@
   scroll-padding: 0 var(--teams-pad);
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 6px var(--teams-pad) 10px;
-  margin: -6px calc(-1 * var(--teams-pad)) -10px;
+  /* Room above and below for the cards' hover shadow and focus ring. */
+  padding: 12px var(--teams-pad) 24px;
+  margin: -12px calc(-1 * var(--teams-pad)) -24px;
 }
 .fk-teams-row::-webkit-scrollbar {
   display: none;
