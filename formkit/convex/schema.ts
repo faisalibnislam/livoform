@@ -225,6 +225,8 @@ export default defineSchema({
       }),
     ),
     twoFactorPending: v.optional(v.object({ secret: v.string(), at: v.number() })),
+    /** Wrong two-factor codes on this account, and how often it has been locked (security.ts). */
+    twoFactorLock: v.optional(v.object({ failures: v.number(), locks: v.number(), until: v.optional(v.number()) })),
     emailChange: v.optional(
       v.object({ email: v.string(), codeHash: v.string(), expiresAt: v.number(), tries: v.number() }),
     ),

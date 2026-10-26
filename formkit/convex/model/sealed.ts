@@ -7,8 +7,9 @@
  *
  * Sealed values look like `v1:<base64 of iv + ciphertext>`. Anything else is
  * a value stored before this existed, read as it is. Without `SECRETS_KEY`
- * values are kept as they come, so a deployment that has not set it yet
- * keeps working.
+ * values are kept as they come, so a development or preview deployment that
+ * has not set it keeps working; production (SITE_URL formkit.app) refuses to
+ * store a secret unencrypted.
  */
 
 const PREFIX = "v1:";
@@ -35,8 +36,11 @@ async function key(): Promise<CryptoKey | null> {
 
 export const isSealed = (value: string) => value.startsWith(PREFIX);
 
+const production = () => /^https:\/\/(www\.)?formkit\.app\/?$/.test(process.env.SITE_URL ?? "");
+
 export async function seal(plain: string): Promise<string> {
   const k = await key();
+  if (!k && production()) throw new Error("SECRETS_KEY is not set on this deployment, so secrets cannot be stored.");
   if (!k) return plain;
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(plain)));
