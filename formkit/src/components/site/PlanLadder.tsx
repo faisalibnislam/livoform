@@ -17,7 +17,7 @@ export function PlanLadder({ ladder }: { ladder: Ladder }) {
           <div key={c.id} className="fk-ladder-col" data-plan={c.id}>
             <span className="fk-ladder-name">{p.name}</span>
             <span className="fk-ladder-price">
-              <b>{p.price}</b> {c.id === "free" ? "forever" : "a seat a month"}
+              <b>{p.price}</b> {c.id === "free" ? "forever" : c.id === "business" ? "a seat a month" : "a month"}
             </span>
             {c.lead && <span className="fk-ladder-lead">{c.lead}</span>}
             {c.items.length ? (
