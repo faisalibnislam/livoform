@@ -28,6 +28,7 @@ import { builtinTemplate } from "./model/builtinTemplates";
 import { closedReason, nameOf, tellFormTeam } from "./model/inbox";
 import { formkitUrl, formUrl } from "./model/handles";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
+import { keepFiles, themeFiles } from "./model/keptFiles";
 
 const DELETED_WINDOW_DAYS = 60;
 
@@ -408,6 +409,7 @@ export const update = mutation({
  * have its colours changed.
  */
 async function themeAllowed(ctx: MutationCtx, ownerId: Id<"users">, next: unknown, prev: unknown) {
+  await keepFiles(ctx, themeFiles(next), "theme");
   const n = (next ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   const p = (prev ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   if ("customFont" in n && n.customFont && n.customFont.storageId !== p.customFont?.storageId) {

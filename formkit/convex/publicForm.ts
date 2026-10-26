@@ -29,6 +29,7 @@ import { RULES, allow, allowForm } from "./model/rateLimit";
 import { checkRespondentFile } from "./model/uploads";
 import { contactKeyOf, notePerson } from "./model/contacts";
 import { formUrl, liveDomainOf } from "./model/handles";
+import { keepFiles } from "./model/keptFiles";
 
 /**
  * The published form, as a respondent sees it.
@@ -716,6 +717,7 @@ export async function store(
   const responseId = existing
     ? (await ctx.db.replace(existing._id, searchable), existing._id)
     : await ctx.db.insert("responses", searchable);
+  await keepFiles(ctx, answers.map((a) => a.fileId), "response");
   if (attempt && !attempt.responseId) await ctx.db.patch(attempt._id, { responseId });
 
   // The form's running totals move by this one response, rather than being
