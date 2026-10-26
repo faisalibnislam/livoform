@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Glyph } from "@/components/brand/Glyph";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
@@ -31,6 +31,27 @@ export type BrowserTemplate = {
 export function TemplateBrowser({ templates, categories }: { templates: BrowserTemplate[]; categories: string[] }) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<string | null>(null);
+
+  // The category row scrolls sideways: picking one near either end brings the
+  // next ones into view, and the edges fade where there is more to see.
+  const catsRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ before: false, after: false });
+  const measure = useCallback(() => {
+    const el = catsRef.current;
+    if (!el) return;
+    const before = el.scrollLeft > 2;
+    const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setEdges((e) => (e.before === before && e.after === after ? e : { before, after }));
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+  const reveal = (e: MouseEvent<HTMLButtonElement>) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    e.currentTarget.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest", inline: "center" });
+  };
   const q = query.trim().toLowerCase();
 
   const shown = useMemo(
@@ -62,12 +83,37 @@ export function TemplateBrowser({ templates, categories }: { templates: BrowserT
             </button>
           )}
         </label>
-        <div className="fk-tb-cats" role="radiogroup" aria-label="Category">
-          <button type="button" role="radio" aria-checked={!cat} onClick={() => setCat(null)}>
+        <div
+          ref={catsRef}
+          className="fk-tb-cats"
+          role="radiogroup"
+          aria-label="Category"
+          data-more-before={edges.before || undefined}
+          data-more-after={edges.after || undefined}
+          onScroll={measure}
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!cat}
+            onClick={(e) => {
+              setCat(null);
+              reveal(e);
+            }}
+          >
             All <span>{templates.length}</span>
           </button>
           {categories.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={cat === c} onClick={() => setCat(cat === c ? null : c)}>
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={cat === c}
+              onClick={(e) => {
+                setCat(cat === c ? null : c);
+                reveal(e);
+              }}
+            >
               {c} <span>{templates.filter((t) => t.category === c).length}</span>
             </button>
           ))}

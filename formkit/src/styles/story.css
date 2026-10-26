@@ -67,7 +67,8 @@
 }
 .fk-story-lead {
   margin: 16px 0 0;
-  max-width: 56ch;
+  /* Wide enough that a lead of two sentences sits on two lines on a desktop. */
+  max-width: 78ch;
   font-size: 17px;
   line-height: 1.6;
   color: #ffffff;
