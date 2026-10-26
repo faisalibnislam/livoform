@@ -76,6 +76,7 @@ async function endSessions(ctx: MutationCtx, userId: Id<"users">, keep: (Id<"aut
     .withIndex("userId", (q) => q.eq("userId", userId))
     .collect();
   let n = 0;
+  const forget = new Set<string>();
   for (const s of sessions) {
     if (keep.includes(s._id)) continue;
     const tokens = await ctx.db
@@ -84,9 +85,16 @@ async function endSessions(ctx: MutationCtx, userId: Id<"users">, keep: (Id<"aut
       .collect();
     for (const t of tokens) await ctx.db.delete(t._id);
     const info = await infoFor(ctx, s._id);
+    if (info?.browser) forget.add(info.browser);
     if (info) await ctx.db.delete(info._id);
     await ctx.db.delete(s._id);
     n++;
+  }
+  // A browser signed out from here is a stranger again: its next sign-in alerts.
+  if (forget.size) {
+    const user = await ctx.db.get(userId);
+    const known = (user?.knownBrowsers ?? []).filter((b) => !forget.has(b));
+    await ctx.db.patch(userId, { knownBrowsers: known.length ? known : undefined });
   }
   return n;
 }
@@ -133,21 +141,23 @@ export const status = query({
 /**
  * Called by the app shell as it opens: remembers this session's device, and
  * the first time a session is seen for someone who has signed in before,
- * sends a sign-in alert unless they turned those off.
+ * sends a sign-in alert unless they turned those off - or the session is in
+ * a browser this account has signed in from before (users.knownBrowsers).
  */
 export const touch = mutation({
-  args: { device: v.string() },
+  args: { device: v.string(), browser: v.optional(v.string()) },
   returns: v.null(),
-  handler: async (ctx, { device }) => {
+  handler: async (ctx, { device, browser: raw }) => {
     const user = await currentUser(ctx);
+    const browser = raw && /^[A-Za-z0-9-]{8,64}$/.test(raw) ? raw : undefined;
     const sessionId = await getAuthSessionId(ctx);
     if (!user || !sessionId || user.deactivatedAt) return null;
     const now = Date.now();
     const label = device.slice(0, 80) || "A browser";
     const info = await infoFor(ctx, sessionId);
     if (info) {
-      if (now - info.lastSeen > 60_000 || info.device !== label) {
-        await ctx.db.patch(info._id, { lastSeen: now, device: label });
+      if (now - info.lastSeen > 60_000 || info.device !== label || (browser && !info.browser)) {
+        await ctx.db.patch(info._id, { lastSeen: now, device: label, ...(browser ? { browser } : {}) });
       }
       return null;
     }
@@ -159,10 +169,18 @@ export const touch = mutation({
       sessionId,
       userId: user._id,
       device: label,
+      browser,
       firstSeen: now,
       lastSeen: now,
     });
-    if (before && user.signInAlerts !== false) {
+    const known = !!browser && (user.knownBrowsers ?? []).includes(browser);
+    if (browser) {
+      // Most recent first, and only so many: an old one dropping off just alerts once more.
+      await ctx.db.patch(user._id, {
+        knownBrowsers: [browser, ...(user.knownBrowsers ?? []).filter((b) => b !== browser)].slice(0, 20),
+      });
+    }
+    if (before && !known && user.signInAlerts !== false) {
       await securityNotice(
         ctx,
         user._id,
@@ -170,7 +188,7 @@ export const touch = mutation({
         "If this was not you, change your password and sign out everywhere.",
       );
     }
-    if (before && user.signInAlerts !== false && user.email) {
+    if (before && !known && user.signInAlerts !== false && user.email) {
       await ctx.scheduler.runAfter(0, internal.security.sendSignInAlert, {
         userId: user._id,
         to: user.email,
