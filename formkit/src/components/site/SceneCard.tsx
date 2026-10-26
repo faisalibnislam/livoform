@@ -11,16 +11,19 @@ export function SceneCard({
   story,
   base,
   wide,
+  half,
   full,
 }: {
   story: Story;
   base: StoryBase;
   wide?: boolean;
+  /** Half the row, beside another half. */
+  half?: boolean;
   /** Spans the whole row, for a card that would otherwise sit alone at the end. */
   full?: boolean;
 }) {
   return (
-    <Link href={`/${base}/${story.slug}`} className="fk-scard" data-wide={wide || full || undefined} data-full={full || undefined}>
+    <Link href={`/${base}/${story.slug}`} className="fk-scard" data-wide={wide || full || undefined} data-half={half || undefined} data-full={full || undefined}>
       <span className="fk-scard-scene" aria-hidden>
         <NearView>
           <LazyStoryScene slug={story.slug} compact />
