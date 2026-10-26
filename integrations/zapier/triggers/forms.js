@@ -10,5 +10,10 @@ module.exports = {
       const res = await z.request({ url: `${API}/forms` });
       return res.json.data.map((f) => ({ id: f.id, title: f.title }));
     },
+    sample: { id: "k17a0000", title: "Client onboarding" },
+    outputFields: [
+      { key: "id", label: "Form ID" },
+      { key: "title", label: "Title" },
+    ],
   },
 };

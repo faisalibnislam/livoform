@@ -1427,6 +1427,7 @@ export const QUERIES: Record<string, unknown> = {
       url: "https://hooks.zapier.com/hooks/catch/1234567/abcdef/",
       feed: null,
       enabled: true,
+      events: ["response.created"],
       last: { at: now - 3600_000, ok: true, status: 200 },
       recent: [
         { at: now - 3600_000, ok: true, status: 200, attempt: 1, detail: null },
@@ -1441,6 +1442,7 @@ export const QUERIES: Record<string, unknown> = {
       url: null,
       feed: "https://formal-terrier-849.convex.site/sheets/3f9a1c0b7d2e4a5b8c6d9e0f1a2b3c4d5e6f7a8b",
       enabled: true,
+      events: [],
       last: null,
       recent: [],
     },

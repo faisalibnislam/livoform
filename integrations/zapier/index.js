@@ -22,6 +22,8 @@ module.exports = {
   version: require("./package.json").version,
   platformVersion: require("zapier-platform-core").version,
   authentication,
+  // Inputs reach the code as typed; none of them use {{curly}} templates.
+  flags: { cleanInputData: false },
   beforeRequest: [withKey],
   afterResponse: [explain],
   triggers: { [newResponse.key]: newResponse, [forms.key]: forms },
