@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, CornerDownRight, Flag, Map as MapIcon, Play, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CornerDownRight, Flag, Map as MapIcon, Play, RotateCcw, } from "lucide-react";
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../../convex/_generated/api";
 import type { Doc } from "../../../../convex/_generated/dataModel";
@@ -11,6 +11,7 @@ import { computeAll } from "../../../../convex/model/calc";
 import { MAX_ROUNDS, endingOf, nextPage } from "../../../../convex/model/jumps";
 import { MULTI, VALUELESS, opLabel, valueControl } from "./operators";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * The whole of a form's logic at a glance: its pages in order, what each rule
  * does to which question, where people can skip to and where they can end -
@@ -442,7 +443,7 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
         {aiConds.map((c) => (
           <label key={c.id} className="fk-lmap-testq">
             <span>
-              <Sparkles size={13} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", marginRight: 6 }} />
+              <AiIcon size={13} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", marginRight: 6 }} />
               {c.text}
               {c.q ? <em> (about “{title(c.q)}”)</em> : null}
             </span>

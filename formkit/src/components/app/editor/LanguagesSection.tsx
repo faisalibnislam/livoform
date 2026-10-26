@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Languages, Sparkles } from "lucide-react";
+import { Languages, } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { LANGS, type Lang } from "../../../../convex/model/langs";
@@ -15,6 +15,7 @@ import { DraftArea, DraftPill } from "./Draft";
 import { tracked } from "./saveStatus";
 import { errorText } from "../settings/bits";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Settings → General → Languages. The form's own language (every plan): its
  * buttons and messages follow it. On Pro, more languages, each translated by
@@ -87,7 +88,7 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
                 {t ? "Translated" : "Not translated yet, so people see your own words"}
               </span>
               <span style={{ flex: 1 }} />
-              <Button variant="ghost" size="sm" disabled={busy === l} iconLeft={<Sparkles size={15} strokeWidth={1.8} aria-hidden />} onClick={() => void run(l)}>
+              <Button variant="ghost" size="sm" disabled={busy === l} iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />} onClick={() => void run(l)}>
                 {busy === l ? "Translating…" : t ? "Translate again" : "Translate with AI"}
               </Button>
               {t && (

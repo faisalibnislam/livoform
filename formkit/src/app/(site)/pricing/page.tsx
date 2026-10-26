@@ -21,7 +21,6 @@ import {
   ScrollText,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Users,
   Webhook,
 } from "lucide-react";
@@ -45,6 +44,7 @@ import { CREDIT_COST, FEATURES, PLANS, type Feature, type PlanId } from "@convex
 import { API_RATE } from "@convex/model/apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "@convex/model/mailCaps";
 
+import { AiGlyph, AiIcon } from "@/components/brand/AiIcon";
 const TITLE = "Pricing: Free, Pro and Business";
 const DESCRIPTION =
   "Free for unlimited forms, responses and members. Pro is $6 a seat a month for your own domain and AI on responses; Business is $19 with team controls.";
@@ -201,7 +201,7 @@ const GROUP_ICON: Record<string, typeof Check> = {
   "Your brand": Palette,
   Responses: Inbox,
   "Smarter forms": GitBranch,
-  AI: Sparkles,
+  AI: AiGlyph,
   Teams: Users,
   Connections: Webhook,
   Control: ShieldCheck,
@@ -311,7 +311,7 @@ export default function PricingPage() {
               <div className="fk-price-ai-glow" aria-hidden />
               <div className="fk-price-section-head">
                 <span className="fk-price-kicker" data-tone="inverse">
-                  <Sparkles size={13} strokeWidth={2} aria-hidden /> AI, included
+                  <AiIcon size={13} strokeWidth={2} aria-hidden /> AI, included
                 </span>
                 <h2 className="fk-price-h2">Every plan builds with AI. Pro puts it to work on every answer.</h2>
                 <p className="fk-price-lede">
@@ -418,7 +418,7 @@ export default function PricingPage() {
                 </p>
                 <ul className="fk-price-biz-list">
                   <li>
-                    <Sparkles size={16} strokeWidth={1.8} aria-hidden /> Bigger AI allowances on every seat
+                    <AiIcon size={16} strokeWidth={1.8} aria-hidden /> Bigger AI allowances on every seat
                   </li>
                   <li>
                     <BadgeCheck size={16} strokeWidth={1.8} aria-hidden /> Approval before publishing
@@ -476,7 +476,7 @@ export default function PricingPage() {
               <div className="fk-price-credits">
                 <div className="fk-price-credits-copy">
                   <h3>
-                    <Sparkles size={16} strokeWidth={1.8} aria-hidden /> AI credits, for when the month runs out
+                    <AiIcon size={16} strokeWidth={1.8} aria-hidden /> AI credits, for when the month runs out
                   </h3>
                   <p>
                     Credits are used only after the month’s allowance is gone, and last 12 months. A form build is{" "}

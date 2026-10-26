@@ -68,7 +68,6 @@ import {
   Share2,
   Shield,
   SlidersHorizontal,
-  Sparkles,
   Star,
   Timer,
   TriangleAlert,
@@ -80,6 +79,7 @@ import {
   CreditCard,
 } from "lucide-react";
 
+import { AiGlyph } from "./AiIcon";
 /**
  * The Lucide glyphs the marketing site and help centre reference by name.
  *
@@ -158,7 +158,7 @@ const GLYPHS: Record<string, LucideIcon> = {
   shield: Shield,
   "credit-card": CreditCard,
   "sliders-horizontal": SlidersHorizontal,
-  sparkles: Sparkles,
+  sparkles: AiGlyph,
   star: Star,
   timer: Timer,
   "triangle-alert": TriangleAlert,

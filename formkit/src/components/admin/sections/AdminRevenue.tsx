@@ -2,12 +2,13 @@
 
 import { useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, CalendarClock, Sparkles, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, CalendarClock, TrendingUp } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { StatCard } from "@/components/app/ds";
 import { relativeTime } from "@/components/app/bits";
 import { Counted } from "./Counted";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Admin → Plans and revenue. Who is on which plan, what it is worth each
  * month, how that has moved, and where more of it could come from.
@@ -267,7 +268,7 @@ export function AdminRevenue() {
 
       <section className="fk-panel">
         <h3>
-          <Sparkles size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", verticalAlign: -2, marginRight: 8 }} />
+          <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", verticalAlign: -2, marginRight: 8 }} />
           Revenue possibilities
         </h3>
         <p className="fk-panel-lede">

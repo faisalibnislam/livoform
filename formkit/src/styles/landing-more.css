@@ -1997,25 +1997,49 @@
 .fk-ig-head .fk-lp-h2 {
   max-width: 20ch;
 }
-.fk-ig-groups {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 20px;
+.fk-ig-marquee {
   max-width: 1240px;
   margin: clamp(32px, 4vw, 48px) auto 0;
+  overflow: hidden;
+  /* Logos fade in and out at the edges. */
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
-.fk-ig-group-title {
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--neutral-600);
+.fk-ig-track {
+  display: flex;
+  width: max-content;
+  animation: fk-ig-scroll 48s linear infinite;
 }
-.fk-ig-tools {
-  display: grid;
-  gap: 10px;
+.fk-ig-marquee:hover .fk-ig-track,
+.fk-ig-marquee:focus-within .fk-ig-track {
+  animation-play-state: paused;
+}
+@keyframes fk-ig-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.fk-ig-row {
+  display: flex;
+  gap: 12px;
   margin: 0;
-  padding: 0;
+  padding: 4px 12px 4px 0;
   list-style: none;
+}
+.fk-ig-row .fk-ig-tool {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-ig-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .fk-ig-row {
+    flex-wrap: wrap;
+  }
+  .fk-ig-row[aria-hidden] {
+    display: none;
+  }
 }
 .fk-ig-tool {
   display: flex;
@@ -2069,22 +2093,9 @@
   margin: clamp(28px, 4vw, 40px) auto 0;
 }
 
-@media (max-width: 1000px) {
-  .fk-ig-groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 520px) {
   .fk-ig {
     padding: 56px 20px;
-  }
-  .fk-ig-groups {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-  .fk-ig-tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
   .fk-ig-tool {
     gap: 10px;

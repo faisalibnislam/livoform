@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAction, useMutation } from "convex/react";
-import { AlertTriangle, Mail, Pencil, RefreshCw, Send, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { AlertTriangle, Mail, Pencil, RefreshCw, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Input, Textarea } from "@/components/ui";
@@ -12,6 +12,7 @@ import { errorText } from "./settings/bits";
 import { InsightChips } from "./editor/AiReplySection";
 import { fullTime } from "./bits";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 type Reply = {
   status: "pending" | "ready" | "failed" | "skipped";
   subject: string | null;
@@ -82,7 +83,7 @@ export function AiReplyPanel({
       {reply && (
         <div className="fk-resp-ai-block">
           <div className="fk-resp-group-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Sparkles size={14} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
+            <AiIcon size={14} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
             AI reply
             {reply.edited && <span className="fk-insight-chip">edited</span>}
           </div>

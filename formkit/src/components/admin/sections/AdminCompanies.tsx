@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { Gift, Search, Sparkles, UserRound, X } from "lucide-react";
+import { Gift, Search, UserRound, X } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { PLANS, type PlanId } from "../../../../convex/model/plans";
@@ -19,6 +19,7 @@ import { errorText } from "@/components/app/settings/bits";
 import { Counted } from "./Counted";
 import { CursorPager, useCursorPages } from "./CursorPager";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Companies. Every company on Formkit, personal ones included: who owns it,
  * its plan and how it is had, its seats and forms. Open one for its members,
@@ -443,7 +444,7 @@ function CompanyPanel({
               <Button
                 variant="secondary"
                 size="sm"
-                iconLeft={<Sparkles size={15} strokeWidth={1.8} aria-hidden />}
+                iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />}
                 onClick={() => setCrediting(true)}
               >
                 Give credits

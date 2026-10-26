@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { AlertTriangle, Flame, Gauge, MailCheck, Smile, Sparkles, ThumbsUp } from "lucide-react";
+import { AlertTriangle, Flame, Gauge, MailCheck, Smile, ThumbsUp } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Switch } from "@/components/ui";
@@ -14,6 +14,7 @@ import { BarChart, StatCard, TickBars } from "./ds";
 import { errorText } from "./settings/bits";
 import { relativeTime } from "./bits";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Business: what the AI read across a form's responses - for forms with AI
  * replies. How people feel, what they want, which topics come up and how
@@ -94,7 +95,7 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
       <div className="fk-insights-head">
         <div>
           <h2 style={{ display: "flex", alignItems: "center", gap: 10, margin: 0 }}>
-            <Sparkles size={20} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
+            <AiIcon size={20} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
             AI insights
           </h2>
           <p className="fk-panel-lede" style={{ margin: "6px 0 0" }}>
@@ -252,7 +253,7 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
                 <Button
                   variant="secondary"
                   disabled={writing}
-                  iconLeft={<Sparkles size={15} strokeWidth={1.8} aria-hidden />}
+                  iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />}
                   onClick={() => void write()}
                 >
                   {writing ? "Reading…" : data.report ? "Write a new one" : "Write a report"}

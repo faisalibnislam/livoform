@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { RotateCcw, Wand2 } from "lucide-react";
+import { RotateCcw, } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /** A sentence goes in; a form comes out, one question at a time. */
 
 type Draft = {
@@ -141,7 +142,7 @@ export function AiBuildScene({ compact }: SceneProps) {
           <span>
             {phase === "thinking" && !still ? (
               <span className="fk-ai-think">
-                <Wand2 size={13} strokeWidth={2} aria-hidden /> Drafting
+                <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Drafting
                 <i />
                 <i />
                 <i />

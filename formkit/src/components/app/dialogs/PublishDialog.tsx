@@ -1,7 +1,7 @@
 "use client";
 
 import { useAction, useMutation, useQuery } from "convex/react";
-import { BadgeCheck, EyeOff, History, Rocket, Sparkles, Undo2 } from "lucide-react";
+import { BadgeCheck, EyeOff, History, Rocket, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -15,6 +15,7 @@ import { logicChecks } from "../editor/LogicMap";
 import { formChecks, type CheckBlock } from "../editor/formCheck";
 import { errorText } from "../settings/bits";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Publishing, with a quick check first. A live form retitles the dialog, says
  * how many questions have changed since the live version, and swaps its
@@ -330,7 +331,7 @@ export function PublishDialog({
               variant="ghost"
               size="sm"
               disabled={reading}
-              iconLeft={<Sparkles size={15} strokeWidth={1.8} aria-hidden />}
+              iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />}
               onClick={async () => {
                 setReading(true);
                 try {

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { PLANS, type Interval } from "../../../convex/model/plans";
 import { Chips } from "@/components/site/scenes/shared";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * What a company would pay, and how much AI its seats add up to. Every figure
  * comes from convex/model/plans.ts, so it can never disagree with checkout.
@@ -168,7 +169,7 @@ export function PriceCalculator() {
 
         <div className="fk-calc-ai">
           <span className="fk-calc-ai-head">
-            <Sparkles size={15} strokeWidth={2} aria-hidden /> The company&rsquo;s AI each month, shared by everyone
+            <AiIcon size={15} strokeWidth={2} aria-hidden /> The company&rsquo;s AI each month, shared by everyone
           </span>
           {AI_ROWS.map((r) => {
             const v = seats * p.ai[r.key];

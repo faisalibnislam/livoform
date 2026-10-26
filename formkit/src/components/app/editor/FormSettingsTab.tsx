@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Bell, CircleCheck, CreditCard, Eye, GraduationCap, Inbox, KeyRound, Lock, Mail, Plug, Plus, Reply, Send, Settings2, ShieldCheck, Sparkles, Trash2, TriangleAlert, Unlock, Clock } from "lucide-react";
+import { Bell, CircleCheck, CreditCard, Eye, GraduationCap, Inbox, KeyRound, Lock, Mail, Plug, Plus, Reply, Send, Settings2, ShieldCheck, Trash2, TriangleAlert, Unlock, Clock } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, Field, IconButton, Input, Modal, Select, Switch } from "@/components/ui";
@@ -27,6 +27,7 @@ import { useAskScreen } from "../ai/AskProvider";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, useGate } from "@/components/plan/usePlan";
 
+import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * A form's own settings.
  *
@@ -78,7 +79,7 @@ const GROUPS: { label: string; items: SectionItem[] }[] = [
     label: "Messages",
     items: [
       { value: "notifications", label: "Notifications", hint: "Emails to you and them", icon: <Bell {...ICON} /> },
-      { value: "ai", label: "AI", hint: "Replies, and help on the form", icon: <Sparkles {...ICON} /> },
+      { value: "ai", label: "AI", hint: "Replies, and help on the form", icon: <AiIcon {...ICON} /> },
       { value: "emails", label: "Email log", hint: "Everything sent", icon: <Mail {...ICON} /> },
     ],
   },
