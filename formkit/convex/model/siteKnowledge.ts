@@ -4,7 +4,7 @@ import { INTEGRATION_PAGES } from "../../src/content/integrations";
 import { RIVALS } from "../../src/content/compare";
 import { TEMPLATES } from "../../src/content/templates";
 import { SECURITY } from "../../src/content/legal";
-import { CREDIT_PACKS, FEATURES, PLANS, PLAN_ORDER } from "./plans";
+import { CREDIT_PACKS, FEATURES, PLANS, PLAN_ORDER, perSeat } from "./plans";
 import { API_RATE } from "./apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "./mailCaps";
 
@@ -45,19 +45,28 @@ function chunk(title: string, href: string, text: string): Chunk {
   return { title, href, text: body, words: new Set(words(`${title} ${body}`)), titleWords: new Set(words(title)) };
 }
 
-/** The plans, prices and limits, always given to the model. */
-export function plansSummary(): string {
-  const lines = PLAN_ORDER.map((id) => {
+/**
+ * The plans, prices and limits, always given to the model. Core is left out
+ * until it is on sale (billing.onSale); its features are then credited to Pro.
+ */
+export function plansSummary(core = false): string {
+  const plans = PLAN_ORDER.filter((id) => id !== "core" || core);
+  const lines = plans.map((id) => {
     const p = PLANS[id];
-    const price = p.price.month ? `$${p.price.month} a seat a month, or $${p.price.year} a seat a year` : "free, no time limit";
+    const each = perSeat(id) ? " a seat" : " for the whole company, however many members";
+    const price = p.price.month ? `$${p.price.month}${each} a month, or $${p.price.year}${each} a year` : "free, no time limit";
     const features = Object.values(FEATURES)
-      .filter((f) => f.plan === id)
+      .filter((f) => f.plan === id || (!core && id === "pro" && f.plan === "core"))
       .map((f) => f.label)
       .join("; ");
-    return `${p.name}: ${price}. ${p.tagline} AI each month: ${p.ai.builds} AI-built forms, ${p.ai.edits} AI edits, ${p.ai.responses} responses AI works on, ${p.ai.reports} insight reports${id === "free" ? "" : " (per seat, shared by the company)"}. Uploads up to ${p.uploadMb} MB a file. API: ${API_RATE[id === "free" ? "free" : "paid"].max} requests a minute. Emails to respondents: ${PER_ACCOUNT[id].max.toLocaleString("en-US")} a day.${features ? ` Adds: ${features}.` : ""}`;
+    const ai =
+      id === "core"
+        ? "No AI at all: no Formkit AI, no AI on responses, no credits, and nothing the company collects is sent to an AI model."
+        : `AI each month: ${p.ai.builds} AI-built forms, ${p.ai.edits} AI edits, ${p.ai.responses} responses AI works on, ${p.ai.reports} insight reports${perSeat(id) ? " (per seat, shared by the company)" : " (for the company)"}.`;
+    return `${p.name}: ${price}. ${p.tagline} ${ai} Uploads up to ${p.uploadMb} MB a file. API: ${API_RATE[id === "free" ? "free" : "paid"].max} requests a minute. Emails to respondents: ${PER_ACCOUNT[id].max.toLocaleString("en-US")} a day.${features ? ` Adds: ${features}.` : ""}`;
   });
   const packs = CREDIT_PACKS.map((c) => `${c.credits} credits for $${c.price}`).join(", ");
-  return `${lines.join("\n")}\nEach plan includes everything in the plans before it. Extra AI credits: ${packs}. No address gets more than ${PER_RECIPIENT.max} emails a day from Formkit forms. Free has unlimited forms and responses.`;
+  return `${lines.join("\n")}\nEach plan includes everything in the plans before it${core ? ", except that Core has none of Free's AI" : ""}. Extra AI credits: ${packs}. No address gets more than ${PER_RECIPIENT.max} emails a day from Formkit forms. Free has unlimited forms and responses.`;
 }
 
 let cache: Chunk[] | null = null;

@@ -3,14 +3,14 @@ import { Crown, Star } from "lucide-react";
 
 /**
  * The paid plan, worn on the avatar: a small medallion at its lower-right
- * corner (sky for Pro, gold for Business) and a thin ring of the same
+ * corner (sky for Core and Pro, gold for Business) and a thin ring of the same
  * colour around the picture. Free wears nothing.
  */
 
-type Paid = "pro" | "business";
-const isPaid = (plan: string | null | undefined): plan is Paid => plan === "pro" || plan === "business";
+type Paid = "core" | "pro" | "business";
+const isPaid = (plan: string | null | undefined): plan is Paid => plan === "core" || plan === "pro" || plan === "business";
 
-const PLAN_LABEL: Record<Paid, string> = { pro: "Pro", business: "Business" };
+const PLAN_LABEL: Record<Paid, string> = { core: "Core", pro: "Pro", business: "Business" };
 
 export function PlanBadge({ plan, size = 18 }: { plan: string | null | undefined; size?: number }) {
   if (!isPaid(plan)) return null;

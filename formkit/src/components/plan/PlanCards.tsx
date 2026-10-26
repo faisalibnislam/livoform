@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
-import { PLANS, type Interval, type PlanId } from "../../../convex/model/plans";
+import { PLANS, perSeat, type Interval, type PlanId } from "../../../convex/model/plans";
 
 /**
- * The three plans side by side. Presentational only - no hooks - so the
- * marketing site renders it on the server and the app inside its sheets; the
- * caller supplies each card's button.
+ * The plans side by side. Presentational only - no hooks - so the marketing
+ * site renders it on the server and the app inside its sheets; the caller
+ * supplies each card's button. Core shows only while it is on sale
+ * (billing.onSale), or to a company already on it.
  */
 
-export const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
+const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
   free: {
     points: [
       "Unlimited forms, responses and companies",
@@ -21,6 +22,22 @@ export const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = 
       "The API, and AI assistants like Claude and ChatGPT",
       `AI builds ${PLANS.free.ai.builds} forms and makes ${PLANS.free.ai.edits} edits a month`,
       `${PLANS.free.collaborators} guests on each form, ${PLANS.free.uploadMb} MB uploads`,
+    ],
+  },
+  core: {
+    lead: "Everything in Free, and",
+    points: [
+      "No AI at all: nothing you collect is sent to an AI model",
+      "Your own domain, like forms.acme.com",
+      "No “Powered by Formkit”, emails from your domain",
+      "Custom fonts and CSS",
+      "Calculations, hidden fields, answer piping, redirects",
+      "Several endings, hidden options and limited places",
+      "Quizzes and exams with a timer, marking and results",
+      "Webhooks, Slack, Discord, Teams, Sheets, Notion, Airtable and HubSpot",
+      "Take payments with your own Stripe",
+      "Excel export, where people come from, their devices",
+      `Unlimited guests, ${PLANS.core.uploadMb} MB uploads`,
     ],
   },
   pro: {
@@ -56,16 +73,43 @@ export const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = 
   },
 };
 
-/** The AI allowances and uploads repeat per seat: said once under the cards. */
-export const PER_SEAT_NOTE =
-  "Prices and AI allowances are per seat: every member of a company is one. A company’s seats share one AI pool. Past it, AI credits keep things going, from $5 for 100.";
+/** Pro's points next to Core: only what Core does not have. */
+const PRO_OVER_CORE = {
+  lead: "Everything in Core, and Formkit AI",
+  points: [
+    `AI builds ${PLANS.pro.ai.builds} forms and makes ${PLANS.pro.ai.edits} edits a month`,
+    `AI replies, AI logic and insights on ${PLANS.pro.ai.responses} responses a month`,
+    "Formkit AI answers people’s questions on your live forms",
+    "Voice answers written out, searchable and in exports",
+    "Forms translated into other languages by AI",
+    "Forms built from a brief, a document or another form",
+  ],
+};
+
+/** What a plan's card lists; Pro leans on Core when Core is shown beside it. */
+export function planPoints(plan: PlanId, core: boolean) {
+  return plan === "pro" && core ? PRO_OVER_CORE : PLAN_POINTS[plan];
+}
+
+/** The plans to show, Core only when it is on sale or the company is on it. */
+export function shownPlans(core: boolean, current?: PlanId): PlanId[] {
+  return (["free", "core", "pro", "business"] as const).filter((p) => p !== "core" || core || current === "core");
+}
+
+/** How the prices work, said once under the cards. */
+export function priceNote(core: boolean) {
+  return `${core ? "Core and Pro are" : "Pro is"} one price for the whole company, however many members it has. Business is per seat: every member is one, and each adds to the company’s AI allowance. Past it, AI credits keep things going, from $5 for 100.`;
+}
+
+/** "a month", or "a seat a month" on Business. */
+export function perLine(plan: PlanId, interval: Interval) {
+  return `${perSeat(plan) ? "a seat " : ""}a ${interval}`;
+}
 
 function priceLine(plan: PlanId, interval: Interval) {
   const p = PLANS[plan].price;
   if (plan === "free") return { amount: "$0", per: "forever" };
-  return interval === "month"
-    ? { amount: `$${p.month}`, per: "a seat a month" }
-    : { amount: `$${p.year}`, per: "a seat a year" };
+  return { amount: `$${p[interval]}`, per: perLine(plan, interval) };
 }
 
 /** "Save $21" against paying monthly for a year, or null when it is not a saving. */
@@ -77,7 +121,7 @@ function yearlySaving(plan: PlanId) {
 
 export function bestSavingPercent() {
   return Math.max(
-    ...(["pro", "business"] as const).map((p) => {
+    ...(["core", "pro", "business"] as const).map((p) => {
       const price = PLANS[p].price;
       return Math.round(((price.month * 12 - price.year) / (price.month * 12)) * 100);
     }),
@@ -90,21 +134,24 @@ export function PlanCards({
   highlight,
   cta,
   compact = false,
+  core = false,
 }: {
   interval: Interval;
   current?: PlanId;
   highlight?: PlanId;
   cta: (plan: PlanId) => ReactNode;
   compact?: boolean;
+  /** Core is on sale. */
+  core?: boolean;
 }) {
-  const plans: PlanId[] = compact ? ["pro", "business"] : ["free", "pro", "business"];
+  const plans = shownPlans(core, current).filter((p) => !compact || p !== "free");
   return (
     <div className="fk-plans" data-count={plans.length}>
       {plans.map((id) => {
         const plan = PLANS[id];
         const price = priceLine(id, interval);
         const saving = interval === "year" ? yearlySaving(id) : null;
-        const points = PLAN_POINTS[id];
+        const points = planPoints(id, plans.includes("core"));
         return (
           <article
             key={id}
@@ -128,8 +175,8 @@ export function PlanCards({
                 {id === "free"
                   ? "No card needed"
                   : interval === "month"
-                    ? `or $${plan.price.year} a seat a year`
-                    : `$${(plan.price.year / 12).toFixed(2)} a seat a month, billed yearly${
+                    ? `or $${plan.price.year} ${perLine(id, "year")}`
+                    : `$${(plan.price.year / 12).toFixed(2)} ${perLine(id, "month")}, billed yearly${
                         saving && saving / (plan.price.month * 12) >= 0.1 ? `, save $${saving}` : ""
                       }`}
               </div>

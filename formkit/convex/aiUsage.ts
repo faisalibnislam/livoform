@@ -96,7 +96,7 @@ export const summary = query({
       if (u) planOfUser.set(who, planOf(u));
     }
     const report = await readReport<AccountsReport>(ctx, "accounts");
-    const accounts: Record<PlanId, number> = report?.data ?? { free: 0, pro: 0, business: 0 };
+    const accounts: Record<PlanId, number> = report?.data ?? { free: 0, core: 0, pro: 0, business: 0 };
     const plans = (["free", "pro", "business"] as const).map((plan) => {
       const s = zero();
       let using = 0;

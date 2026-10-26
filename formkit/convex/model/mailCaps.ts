@@ -19,6 +19,7 @@ export const PER_RECIPIENT: Rule = { max: 5, windowMs: DAY };
 /** One account's forms together, by plan. */
 export const PER_ACCOUNT: Record<PlanId, Rule> = {
   free: { max: 200, windowMs: DAY },
+  core: { max: 1000, windowMs: DAY },
   pro: { max: 2000, windowMs: DAY },
   business: { max: 10_000, windowMs: DAY },
 };

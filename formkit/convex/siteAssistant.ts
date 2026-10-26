@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { httpAction, internalMutation, internalQuery } from "./_generated/server";
-import { internal } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { generate, ModelError, parseJson, voice } from "./model/gemini";
 import { allow, type Rule } from "./model/rateLimit";
@@ -236,7 +236,8 @@ async function ask(
 ): Promise<SiteReply> {
   const pages = retrieve(`${question} ${history.filter((h) => h.from === "user").slice(-1).map((h) => h.text).join(" ")}`, path, 5);
   const templates = matchTemplates(question, 4);
-  const context = `Plans:\n${plansSummary()}\n\nPages:\n${pages.map((p) => `[${p.title}] (${p.href})\n${p.text}`).join("\n\n")}${
+  const sale = await ctx.runQuery(api.billing.onSale, {});
+  const context = `Plans:\n${plansSummary(sale.core)}\n\nPages:\n${pages.map((p) => `[${p.title}] (${p.href})\n${p.text}`).join("\n\n")}${
     templates.length ? `\n\nTemplates that may fit:\n${templates.map((t) => `${t.line}: slug ${t.slug}, page /templates/${t.slug}`).join("\n")}` : ""
   }\n\nThe visitor is on ${path || "/"}.`;
   const turns = [

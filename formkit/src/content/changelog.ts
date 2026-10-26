@@ -16,6 +16,22 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-10-26",
+    title: "Pro is one price for the whole company",
+    tag: "Plans",
+    body: "Pro is no longer priced per seat. It is $6 a month, or $60 a year, for the whole company, however many members it has. Business stays per seat.",
+    points: [
+      "Business is $19 a seat a month, or $190 a seat a year. Every member is a seat, the owner included.",
+      "On Pro the AI allowance is the company's: 50 form builds, 25 edits, 20 responses AI works on and 3 insights reports a month, shared by everyone.",
+      "Guests invited to a single form are still free on every plan.",
+      "Pro subscriptions that paid per seat have moved to the single price. If you paid for several seats, the difference comes back as credit on your next bill.",
+    ],
+    links: [
+      { label: "Pricing", href: "/pricing" },
+      { label: "How seats are counted on Business", href: "/help/seats" },
+    ],
+  },
+  {
+    date: "2026-10-26",
     title: "Stronger protection for forms, accounts and the people who answer",
     tag: "Improved",
     body: "A security review of the whole product, and everything it found is fixed. Most of it works unseen; a few things you may notice are below.",

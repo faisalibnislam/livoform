@@ -143,7 +143,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I publish under my own domain?",
-        a: "Formkit gives you formkit.app/your-name free. A fully custom domain, like forms.acme.com, is on Formkit Pro from $6 a seat a month; neither product offers one on a free tier.",
+        a: "Formkit gives you formkit.app/your-name free. A fully custom domain, like forms.acme.com, is on Formkit Pro from $6 a month; neither product offers one on a free tier.",
       },
       {
         q: "How many people can work on a form?",
@@ -167,7 +167,7 @@ export const RIVALS: Rival[] = [
       { label: "Publish under your own link", them: n("Shared domain"), us: y("formkit.app/your-name") },
       { label: "People working on a form", them: p("One user on Starter"), us: y("Unlimited members, 3 guests per form") },
       { label: "Take payments", them: y("10 payments a month free"), us: p("Pro, with your own Stripe") },
-      { label: "Price of the first paid plan", them: p("Bronze, $39 a month"), us: y("Pro, $6 a seat a month") },
+      { label: "Price of the first paid plan", them: p("Bronze, $39 a month"), us: y("Pro, $6 a month") },
       { label: "Works in Claude and ChatGPT (MCP)", them: y("All plans, with in-chat views"), us: y("Every plan, with in-chat views") },
       { label: "Sign in with a passkey", them: n("Not offered"), us: y("Every plan") },
       { label: "Responses as JSON", them: p("Through the API"), us: y("A download, or the API") },
@@ -224,7 +224,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "How do the paid plans compare?",
-        a: "Tally Pro is $24 a month. Formkit Pro is $6 a seat a month, so a team of three or fewer pays less on Formkit.",
+        a: "Tally Pro is $24 a month. Formkit Pro is $6 a month for the whole company, however many members it has, so it costs less on Formkit at any size.",
       },
       {
         q: "Does Formkit build forms with AI?",
@@ -246,7 +246,7 @@ export const RIVALS: Rival[] = [
       { label: "People working on a form", them: y("Unlimited seats"), us: y("Unlimited members, 3 guests per form") },
       { label: "Partial responses kept", them: n("Paid plans"), us: y("On every plan") },
       { label: "Publish under your own link", them: n("Shared domain"), us: y("formkit.app/your-name") },
-      { label: "Custom domain", them: p("Business plan, $75 a month"), us: p("Pro, $6 a seat a month") },
+      { label: "Custom domain", them: p("Business plan, $75 a month"), us: p("Pro, $6 a month") },
       { label: "Works in Claude and ChatGPT (MCP)", them: n("Not offered for forms"), us: y("Every plan") },
       { label: "Pay what you want", them: y("Included"), us: p("Pro, with a minimum") },
       { label: "Tax worked out for you", them: n("No automatic VAT"), us: p("Stripe Tax, on Pro") },
@@ -262,7 +262,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I use my own domain?",
-        a: "On Formkit, a domain like forms.acme.com is on Pro from $6 a seat a month. On Fillout, custom domains are on the Business plan.",
+        a: "On Formkit, a domain like forms.acme.com is on Pro from $6 a month. On Fillout, custom domains are on the Business plan.",
       },
       {
         q: "Does Formkit do one question at a time?",
@@ -333,7 +333,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "How do the prices compare?",
-        a: "SurveyMonkey's team plans start at $30 a user a month, billed yearly, with a minimum of three users. Formkit Pro is $6 a seat a month.",
+        a: "SurveyMonkey's team plans start at $30 a user a month, billed yearly, with a minimum of three users. Formkit Pro is $6 a month for the whole company, however many members it has.",
       },
       {
         q: "Can AI read the responses for me?",
@@ -348,13 +348,13 @@ export const RIVALS: Rival[] = [
     line: "A form builder that works like a page editor, with rich layouts, payments and bookings, aimed at small businesses.",
     meta: "Formkit compared with Paperform on the free plan: submission limits, logic, users and building with AI.",
     when: "the form is really a landing page with products or bookings on it and you have a paid plan in the budget.",
-    ourWhen: "you need more than 30 answers a month for free, or a paid plan priced by seat rather than a flat monthly fee.",
+    ourWhen: "you need more than 30 answers a month for free, or a paid plan from $6 a month for the whole company.",
     rows: [
       { label: "Submissions", them: p("30 a month"), us: y("Unlimited") },
       { label: "Conditional logic", them: y("Included"), us: y("Skip, show, hide") },
       { label: "People working on a form", them: y("Unlimited users"), us: y("Unlimited members, 3 guests per form") },
       { label: "Build a form with AI", them: y("AI form creation"), us: y("3 builds and 10 edits a month") },
-      { label: "Price of the first paid plan", them: p("Pro, $49 a month billed yearly"), us: y("Pro, $6 a seat a month") },
+      { label: "Price of the first paid plan", them: p("Pro, $49 a month billed yearly"), us: y("Pro, $6 a month") },
     ],
     faqs: [
       {
@@ -371,7 +371,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I remove the badge?",
-        a: "Neither free plan removes it. On Formkit, Pro removes “Powered by Formkit” from $6 a seat a month.",
+        a: "Neither free plan removes it. On Formkit, Pro removes “Powered by Formkit” from $6 a month.",
       },
     ],
   },

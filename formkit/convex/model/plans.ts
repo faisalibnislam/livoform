@@ -3,21 +3,36 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 /**
- * Free, Pro and Business: what each includes, and the one place that decides
- * whether a company has a feature.
+ * Free, Core, Pro and Business: what each includes, and the one place that
+ * decides whether a company has a feature.
  *
  * Plans belong to companies (model/spaces.ts): every account has its own
  * personal company and can make as many more as it likes, each with its own
- * plan, paid per seat. Free is the whole form builder. Pro is for looking and
- * working like your own brand, with AI on responses. Business adds team
- * controls. A form's features follow its company's plan, whoever is editing.
- * Nothing is ever deleted on a downgrade: features stop, and come back.
+ * plan. Free is the whole form builder. Core is everything in Pro that is not
+ * AI, with no AI at all: nothing of a Core company's is ever sent to an AI
+ * model. Pro adds Formkit AI and AI on responses. Core and Pro are one price
+ * for the company, whatever its size; Business, which adds team controls, is
+ * paid per seat. A form's features follow its company's plan, whoever is
+ * editing. Nothing is ever deleted on a downgrade: features stop, and come back.
  */
 
-export type PlanId = "free" | "pro" | "business";
+export type PlanId = "free" | "core" | "pro" | "business";
 export type Interval = "month" | "year";
 
-export const PLAN_ORDER: PlanId[] = ["free", "pro", "business"];
+export const PLAN_ORDER: PlanId[] = ["free", "core", "pro", "business"];
+
+/** Paid per seat: every member of the company is one. The others are one price per company. */
+export function perSeat(plan: PlanId) {
+  return plan === "business";
+}
+
+/**
+ * Whether a plan has any AI. Core has none: no Formkit AI, no AI on
+ * responses, no credits, and nothing sent to an AI model.
+ */
+export function planHasAi(plan: PlanId) {
+  return plan !== "core";
+}
 
 type Plan = {
   name: string;
@@ -25,8 +40,8 @@ type Plan = {
   /** Per seat, in dollars. */
   price: Record<Interval, number>;
   /**
-   * The monthly AI allowance. On a paid plan each seat adds this much to the
-   * company's shared pool; a Free company has it once, however many members.
+   * The monthly AI allowance, shared by the company. On Business each seat
+   * adds this much to the pool; other plans have it once, however many members.
    */
   ai: { builds: number; edits: number; responses: number; reports: number };
   /** Largest single file a respondent can upload. */
@@ -46,6 +61,15 @@ export const PLANS: Record<PlanId, Plan> = {
     uploadMb: 20,
     historyDays: 30,
     collaborators: 3,
+  },
+  core: {
+    name: "Core",
+    tagline: "Everything in Pro except AI, for one small price.",
+    price: { month: 2, year: 20 },
+    ai: { builds: 0, edits: 0, responses: 0, reports: 0 },
+    uploadMb: 150,
+    historyDays: 365,
+    collaborators: null,
   },
   pro: {
     name: "Pro",
@@ -87,43 +111,46 @@ export type CreditPackKey = (typeof CREDIT_PACKS)[number]["key"];
 /** Bought credits last this long. */
 export const CREDIT_LIFE_MS = 365 * 24 * 60 * 60 * 1000;
 
-/** Every paid feature, the plan that first includes it, and how it is described. */
+/**
+ * Every paid feature, the plan that first includes it, and how it is
+ * described. Everything that is not AI starts at Core; AI starts at Pro.
+ */
 export const FEATURES = {
-  // Pro - presentation
-  "brand.badge": { plan: "pro", label: "Remove “Powered by Formkit”", group: "Your brand" },
-  domains: { plan: "pro", label: "Custom domain", group: "Your brand" },
-  "email.domain": { plan: "pro", label: "Send emails from your own domain", group: "Your brand" },
-  "design.fonts": { plan: "pro", label: "Custom fonts", group: "Your brand" },
-  "design.css": { plan: "pro", label: "Custom CSS", group: "Your brand" },
-  // Pro - responses
-  "analytics.full": { plan: "pro", label: "Where people come from, and their devices", group: "Responses" },
-  "exports.xlsx": { plan: "pro", label: "Excel export", group: "Responses" },
-  "exports.copy": { plan: "pro", label: "Email a copy of every response", group: "Responses" },
+  // Core - presentation
+  "brand.badge": { plan: "core", label: "Remove “Powered by Formkit”", group: "Your brand" },
+  domains: { plan: "core", label: "Custom domain", group: "Your brand" },
+  "email.domain": { plan: "core", label: "Send emails from your own domain", group: "Your brand" },
+  "design.fonts": { plan: "core", label: "Custom fonts", group: "Your brand" },
+  "design.css": { plan: "core", label: "Custom CSS", group: "Your brand" },
+  // Core - responses
+  "analytics.full": { plan: "core", label: "Where people come from, and their devices", group: "Responses" },
+  "exports.xlsx": { plan: "core", label: "Excel export", group: "Responses" },
+  "exports.copy": { plan: "core", label: "Email a copy of every response", group: "Responses" },
   "ai.brief": { plan: "pro", label: "Formkit AI from a brief, document or form", group: "Responses" },
-  // Pro - smarter forms
-  "logic.calc": { plan: "pro", label: "Calculations and scoring", group: "Smarter forms" },
-  "logic.hidden": { plan: "pro", label: "Hidden fields and pre-filled answers", group: "Smarter forms" },
-  "logic.piping": { plan: "pro", label: "Earlier answers in later questions", group: "Smarter forms" },
-  "forms.redirect": { plan: "pro", label: "Send people to your page after", group: "Smarter forms" },
-  "forms.languages": { plan: "pro", label: "Forms in several languages, translated by AI", group: "Smarter forms" },
-  "forms.reminders": { plan: "pro", label: "A reminder to people who stopped partway", group: "Smarter forms" },
-  "logic.advanced": { plan: "pro", label: "Several endings, hidden options and limited places", group: "Smarter forms" },
-  // Pro - people
-  collaborators: { plan: "pro", label: "Unlimited guests on every form", group: "Teams" },
-  // Pro - connections
-  "connect.webhooks": { plan: "pro", label: "Webhooks, to your tools or your own code", group: "Connections" },
-  "connect.slack": { plan: "pro", label: "Slack, Discord and Microsoft Teams", group: "Connections" },
-  "connect.sheets": { plan: "pro", label: "Google Sheets", group: "Connections" },
-  "connect.apps": { plan: "pro", label: "Notion, Airtable and HubSpot", group: "Connections" },
-  payments: { plan: "pro", label: "Payments with your own Stripe", group: "Connections" },
+  // Core - smarter forms
+  "logic.calc": { plan: "core", label: "Calculations and scoring", group: "Smarter forms" },
+  "logic.hidden": { plan: "core", label: "Hidden fields and pre-filled answers", group: "Smarter forms" },
+  "logic.piping": { plan: "core", label: "Earlier answers in later questions", group: "Smarter forms" },
+  "forms.redirect": { plan: "core", label: "Send people to your page after", group: "Smarter forms" },
+  "forms.languages": { plan: "core", label: "Forms in several languages", group: "Smarter forms" },
+  "forms.reminders": { plan: "core", label: "A reminder to people who stopped partway", group: "Smarter forms" },
+  "logic.advanced": { plan: "core", label: "Several endings, hidden options and limited places", group: "Smarter forms" },
+  // Core - people
+  collaborators: { plan: "core", label: "Unlimited guests on every form", group: "Teams" },
+  // Core - connections
+  "connect.webhooks": { plan: "core", label: "Webhooks, to your tools or your own code", group: "Connections" },
+  "connect.slack": { plan: "core", label: "Slack, Discord and Microsoft Teams", group: "Connections" },
+  "connect.sheets": { plan: "core", label: "Google Sheets", group: "Connections" },
+  "connect.apps": { plan: "core", label: "Notion, Airtable and HubSpot", group: "Connections" },
+  payments: { plan: "core", label: "Payments with your own Stripe", group: "Connections" },
   // Pro - AI on responses
   "ai.reply": { plan: "pro", label: "AI-written replies to every submission", group: "AI" },
   "forms.helper": { plan: "pro", label: "Formkit AI answers people's questions on your form", group: "AI" },
   "ai.insights": { plan: "pro", label: "AI insights on your submissions", group: "AI" },
   "ai.transcribe": { plan: "pro", label: "Voice answers written out, searchable and in exports", group: "AI" },
   "logic.ai": { plan: "pro", label: "AI decides: logic that reads answers, and facts pulled from them", group: "AI" },
-  // Pro - quizzes
-  quiz: { plan: "pro", label: "Quizzes and exams: marking, a timer and results", group: "Smarter forms" },
+  // Core - quizzes
+  quiz: { plan: "core", label: "Quizzes and exams: marking, a timer and results", group: "Smarter forms" },
   // Business
   "templates.shared": { plan: "business", label: "Templates shared with the team", group: "Teams" },
   approvals: { plan: "business", label: "Approval before publishing", group: "Teams" },
@@ -190,7 +217,7 @@ export function paidPlanOf(user: Parameters<typeof planOf>[0]): PlanId {
 /** A company: its owner, and "me" for their personal company or a company id. */
 export type SpaceRef = { ownerId: Id<"users">; brand: "me" | Id<"companies"> };
 
-const RANK: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
+const RANK: Record<PlanId, number> = { free: 0, core: 1, pro: 2, business: 3 };
 
 /**
  * A company's plan. Personal companies keep theirs on the account; others on
@@ -206,6 +233,11 @@ export async function planOfSpace(ctx: QueryCtx | MutationCtx, space: SpaceRef):
   if (!company || company.ownerId !== space.ownerId) return "free";
   if (company.plan || compOf(company)) return planOf(company);
   return owner.spaceBilling ? "free" : paidPlanOf(owner);
+}
+
+/** Whether a company's plan has AI: false on Core, where nothing goes to an AI model. */
+export async function spaceHasAi(ctx: QueryCtx | MutationCtx, space: SpaceRef) {
+  return planHasAi(await planOfSpace(ctx, space));
 }
 
 /** The best plan among the companies someone owns: for account-wide things (API keys, SSO, audit). */
@@ -261,7 +293,8 @@ export async function requireFeature(ctx: QueryCtx | MutationCtx, who: PlanSubje
     code: "plan",
     feature,
     plan: needs,
-    message: `${FEATURES[feature].label} is part of ${PLANS[needs].name}.`,
+    // Named as Pro, which has it too, so a Core that is not on sale yet stays unnamed.
+    message: `${FEATURES[feature].label} is part of ${PLANS[needs === "core" ? "pro" : needs].name}.`,
   });
 }
 
@@ -279,7 +312,7 @@ type BillingHolder = Pick<
 
 /** Everything the app needs to draw a company's plan-aware screens, in one object. */
 export function planSummary(id: PlanId, holder: BillingHolder, seats: number, billed: boolean) {
-  const paidSeats = id === "free" ? 1 : Math.max(1, seats);
+  const paidSeats = perSeat(id) ? Math.max(1, seats) : 1;
   const pool = Object.fromEntries(
     (Object.keys(PLANS[id].ai) as AiKind[]).map((k) => [k, PLANS[id].ai[k] * paidSeats]),
   ) as Record<AiKind, number>;

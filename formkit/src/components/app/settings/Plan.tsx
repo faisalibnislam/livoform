@@ -6,10 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { useAction, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../../convex/_generated/api";
-import { FEATURES, PLANS, type Feature, type Interval, type PlanId, type PlanSummary } from "../../../../convex/model/plans";
+import { FEATURES, PLANS, perSeat, planIncludes, type Feature, type Interval, type PlanId, type PlanSummary } from "../../../../convex/model/plans";
 import { Button, Modal, ProgressBar, Segmented, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
-import { PlanCards, bestSavingPercent } from "@/components/plan/PlanCards";
+import { PlanCards, bestSavingPercent, shownPlans } from "@/components/plan/PlanCards";
 import { useCheckout } from "@/components/plan/UpgradeSheet";
 import { PageSkeleton } from "../Skeleton";
 import { Panel, Row, errorText } from "./bits";
@@ -33,7 +33,7 @@ function useUpgradeFromLink(current: PlanId, go: (plan: Exclude<PlanId, "free">,
   const started = useRef(false);
   useEffect(() => {
     const want = search.get("upgrade");
-    if (started.current || (want !== "pro" && want !== "business")) return;
+    if (started.current || (want !== "core" && want !== "pro" && want !== "business")) return;
     if (PLAN_RANK[want] <= PLAN_RANK[current]) return;
     started.current = true;
     go(want, search.get("interval") === "month" ? "month" : "year");
@@ -46,6 +46,7 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
   const portal = useAction(api.billing.portal);
   const refresh = useAction(api.billing.refresh);
   const { go, busy } = useCheckout();
+  const sale = useQuery(api.billing.onSale, {});
   const plan = viewer.plan as PlanSummary;
   const [interval, setInterval] = useState<Interval>(plan.interval ?? "year");
   const [opening, setOpening] = useState(false);
@@ -122,7 +123,9 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
   const company = viewer.space.name;
   const canChange = viewer.space.role === "owner" || viewer.space.role === "admin";
   const seats = plan.seats ?? 1;
-  const perSeat = plan.id === "free" ? 0 : PLANS[plan.id].price[plan.interval ?? "month"];
+  const price = plan.id === "free" ? 0 : PLANS[plan.id].price[plan.interval ?? "month"];
+  const billedEvery = plan.interval === "year" ? "yearly" : "monthly";
+  const plans = shownPlans(!!sale?.core, plan.id);
   const status = plan.comped
     ? plan.compUntil
       ? `A gift from Formkit, free of charge until ${date(plan.compUntil)}. Then ${company} goes back to Free, unless it has a plan of its own.`
@@ -133,7 +136,9 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
         ? `Cancelled. ${plan.name} stays on until ${date(plan.endsAt)}, and it will not be charged again.`
         : plan.status === "past_due" && plan.endsAt
           ? `The last payment did not go through. Update the card before ${date(plan.endsAt)} to keep ${plan.name}.`
-          : `${seats} ${seats === 1 ? "seat" : "seats"} at $${perSeat} a seat, billed ${plan.interval === "year" ? "yearly" : "monthly"} through Polar. Seats follow the members.`;
+          : perSeat(plan.id)
+            ? `${seats} ${seats === 1 ? "seat" : "seats"} at $${price} a seat, billed ${billedEvery} through Polar. Seats follow the members.`
+            : `$${price} for the whole company, however many members, billed ${billedEvery} through Polar.`;
 
   return (
     <>
@@ -196,7 +201,7 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
         title={plan.id === "business" ? "Plans" : "Upgrade"}
         lede={
           canChange
-            ? `Prices are per seat: every member of ${company} is one. Change or cancel any time; Polar prorates the difference.`
+            ? `${plans.includes("core") ? "Core and Pro are" : "Pro is"} one price for ${company}; Business is per seat, every member one. Change or cancel any time; Polar prorates the difference.`
             : `Only ${company}’s owner and admins can change its plan.`
         }
         aside={
@@ -215,7 +220,8 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
         <PlanCards
           interval={interval}
           current={plan.id}
-          highlight={plan.id === "free" ? "pro" : plan.id === "pro" ? "business" : undefined}
+          core={plans.includes("core")}
+          highlight={plan.id === "free" || plan.id === "core" ? "pro" : plan.id === "pro" ? "business" : undefined}
           cta={(id) => {
             const sameInterval = !live || (plan.interval ?? "month") === interval;
             if (id === plan.id && (id === "free" || sameInterval || !live)) {
@@ -280,18 +286,26 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
           <thead>
             <tr>
               <th scope="col">Feature</th>
-              <th scope="col">Free</th>
-              <th scope="col">Pro</th>
-              <th scope="col">Business</th>
+              {plans.map((p) => (
+                <th key={p} scope="col">
+                  {PLANS[p].name}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {(Object.keys(FEATURES) as Feature[]).map((f) => (
               <tr key={f}>
                 <th scope="row">{FEATURES[f].label}</th>
-                <td aria-label="Not included">-</td>
-                <td>{FEATURES[f].plan === "pro" ? "✓" : "-"}</td>
-                <td>✓</td>
+                {plans.map((p) =>
+                  planIncludes(p, f) ? (
+                    <td key={p}>✓</td>
+                  ) : (
+                    <td key={p} aria-label="Not included">
+                      -
+                    </td>
+                  ),
+                )}
               </tr>
             ))}
           </tbody>
@@ -301,9 +315,8 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
   );
 }
 
-const PLAN_RANK: Record<PlanId, number> = { free: 0, pro: 1, business: 2 };
+const PLAN_RANK: Record<PlanId, number> = { free: 0, core: 1, pro: 2, business: 3 };
 
-const perSeat = (p: Exclude<PlanId, "free">, i: Interval) => PLANS[p].price[i];
 const money = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
 /** Changing a paid plan in place: what it will cost, before it happens. */
@@ -324,10 +337,12 @@ function SwitchDialog({
   onClose: () => void;
   onConfirm: () => Promise<void>;
 }) {
-  const each = perSeat(to.plan, to.interval);
-  const total = each * seats;
+  const each = PLANS[to.plan].price[to.interval];
   const up = PLAN_RANK[to.plan] > PLAN_RANK[plan.id];
   const every = to.interval === "year" ? "a year" : "a month";
+  const cost = perSeat(to.plan)
+    ? `${seats} ${seats === 1 ? "seat" : "seats"} at ${money(each)} ${every} each: ${money(each * seats)} ${every}.`
+    : `${money(each)} ${every} for the whole company.`;
   return (
     <Modal
       title={
@@ -335,7 +350,7 @@ function SwitchDialog({
           ? `Bill ${company} ${to.interval === "year" ? "yearly" : "monthly"}?`
           : `${up ? "Upgrade" : "Switch"} ${company} to ${PLANS[to.plan].name}?`
       }
-      description={`${seats} ${seats === 1 ? "seat" : "seats"} at ${money(each)} ${every} each: ${money(total)} ${every}. Polar credits what is left of this period and charges the difference.`}
+      description={`${cost} Polar credits what is left of this period and charges the difference.`}
       onClose={onClose}
       width={480}
       footer={
@@ -419,12 +434,13 @@ function RenewRow({ plan, company, canChange }: { plan: PlanSummary; company: st
   const [busy, setBusy] = useState(false);
   const on = !plan.cancelAtPeriodEnd;
   const when = plan.periodEnd ? date(plan.periodEnd) : null;
-  const seats = plan.billedSeats ?? plan.seats ?? 1;
+  const seats = perSeat(plan.id) ? (plan.billedSeats ?? plan.seats ?? 1) : 1;
   const each = plan.id === "free" ? 0 : PLANS[plan.id].price[plan.interval ?? "month"];
   const every = plan.interval === "year" ? "year" : "month";
+  const breakdown = perSeat(plan.id) ? ` (${seats} ${seats === 1 ? "seat" : "seats"} at ${money(each)})` : "";
 
   const hint = on
-    ? `${when ? `Renews on ${when}` : `Renews every ${every}`} for ${money(each * seats)} (${seats} ${seats === 1 ? "seat" : "seats"} at ${money(each)}). Turn it off and ${plan.name} ends ${when ? `on ${when}` : "when this period does"}, with nothing more charged.`
+    ? `${when ? `Renews on ${when}` : `Renews every ${every}`} for ${money(each * seats)}${breakdown}. Turn it off and ${plan.name} ends ${when ? `on ${when}` : "when this period does"}, with nothing more charged.`
     : `${plan.name} ends ${when ? `on ${when}` : "at the end of this period"}, and you will not be charged again. Turn it on to keep ${plan.name}.`;
 
   async function flip(next: boolean) {
@@ -475,6 +491,14 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
   const buy = useAction(api.billing.buyCredits);
   const [opening, setOpening] = useState<string | null>(null);
   if (!s) return null;
+  if (s.plan === "core") {
+    return (
+      <Panel
+        title="No AI on Core"
+        lede="Core has no Formkit AI and no AI on responses, so nothing your company collects is sent to an AI model. Pro adds Formkit AI, AI replies, AI logic and insights."
+      />
+    );
+  }
 
   const buyPack = async (pack: "credits_100" | "credits_420" | "credits_1050") => {
     setOpening(pack);
@@ -493,7 +517,9 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
       lede={
         s.plan === "free"
           ? "Free includes AI form building and edits. Everything resets on the 1st."
-          : `Shared by everyone in the company: each of its ${s.seats} ${s.seats === 1 ? "seat" : "seats"} adds to it. Everything resets on the 1st.`
+          : s.plan === "business"
+            ? `Shared by everyone in the company: each of its ${s.seats} ${s.seats === 1 ? "seat" : "seats"} adds to it. Everything resets on the 1st.`
+            : "Shared by everyone in the company. Everything resets on the 1st."
       }
     >
       {KINDS.map((k) =>

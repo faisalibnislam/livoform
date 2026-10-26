@@ -520,7 +520,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Members and guests",
-        body: "Members belong to the company and see every form, as Admin, Editor or Viewer. Guests are invited to one form as Editor, Commenter or Viewer. Members are free on Free; on paid plans each is a seat. Guests are never a seat: three on each form on Free, as many as you like on Pro.",
+        body: "Members belong to the company and see every form, as Admin, Editor or Viewer. Guests are invited to one form as Editor, Commenter or Viewer. Members are free on Free and Pro; on Business each is a seat. Guests are never a seat: three on each form on Free, as many as you like on Pro.",
       },
       {
         title: "Talk it over",
@@ -540,7 +540,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["members-guests", "roles", "comments-activity", "approvals", "audit-retention", "sso"],
     related: ["inbox", "branding", "passkeys-two-factor"],
     faqs: [
-      { q: "How are seats counted?", a: "Every member of a company on a paid plan is one seat, you included. Guests invited to one form never count." },
+      { q: "How are seats counted?", a: "Only Business has seats: every member of a Business company is one seat, you included. Pro is one price for the whole company, however many members. Guests invited to one form never count." },
       { q: "Can clients see each other's forms?", a: "No. Each company is separate, with its own members and forms." },
     ],
     updated: "2026-10-26",

@@ -17,8 +17,8 @@ import { AiIcon } from "@/components/brand/AiIcon";
  * light to dark (validated: monotone lightness, visible steps).
  */
 
-const PLAN_COLOR = { free: "#86b6ef", pro: "#2a78d6", business: "#104281" } as const;
-const PLAN_NAME = { free: "Free", pro: "Pro", business: "Business" } as const;
+const PLAN_COLOR = { free: "#86b6ef", core: "#5a9be3", pro: "#2a78d6", business: "#104281" } as const;
+const PLAN_NAME = { free: "Free", core: "Core", pro: "Pro", business: "Business" } as const;
 const SERIES = "#2a78d6";
 
 const usd = (n: number) =>

@@ -20,6 +20,8 @@ export type PlanLadder = {
 const { free, pro, business } = PLANS;
 const label = (k: FeatureKey) => FEATURES[k].label;
 const seat = "a seat each month";
+/** Pro's allowance is the company's, whatever its size. */
+const month = "each month";
 /** The daily cap on emails to the people who answer, for an account's forms together. */
 const mails = (p: keyof typeof PER_ACCOUNT) => `${PER_ACCOUNT[p].max.toLocaleString("en-GB")} emails to respondents a day`;
 const oneAddress = `At most ${PER_RECIPIENT.max} a day to any one address`;
@@ -27,12 +29,12 @@ const oneAddress = `At most ${PER_RECIPIENT.max} a day to any one address`;
 const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; business: (FeatureKey | string)[] }> = {
   "ai-form-builder": {
     free: [`${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`, "Build from a sentence", "Change anything by asking"],
-    pro: [`${pro.ai.builds} builds and ${pro.ai.edits} edits, ${seat}`, "ai.brief", "forms.helper"],
+    pro: [`${pro.ai.builds} builds and ${pro.ai.edits} edits, ${month}`, "ai.brief", "forms.helper"],
     business: [`${business.ai.builds} builds and ${business.ai.edits} edits, ${seat}`, "templates.shared"],
   },
   logic: {
     free: ["Skip, show and hide", "Groups of conditions", "The logic map and tester", "Describe a rule in words"],
-    pro: ["logic.calc", "logic.advanced", "logic.hidden", "logic.piping", "logic.ai", `${pro.ai.responses} responses AI works on, ${seat}`],
+    pro: ["logic.calc", "logic.advanced", "logic.hidden", "logic.piping", "logic.ai", `${pro.ai.responses} responses AI works on, ${month}`],
     business: [`${business.ai.responses} responses AI works on, ${seat}`],
   },
   quizzes: {
@@ -42,12 +44,12 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
   },
   "ai-replies": {
     free: [],
-    pro: ["ai.reply", `${pro.ai.responses} responses AI works on, ${seat}`],
+    pro: ["ai.reply", `${pro.ai.responses} responses AI works on, ${month}`],
     business: [`${business.ai.responses} responses AI works on, ${seat}`],
   },
   insights: {
     free: ["Views, starts and completions", "Drop-off by question", "Partial responses kept"],
-    pro: ["ai.insights", "analytics.full", `${pro.ai.reports} insight reports, ${seat}`],
+    pro: ["ai.insights", "analytics.full", `${pro.ai.reports} insight reports, ${month}`],
     business: [`${business.ai.reports} insight reports, ${seat}`],
   },
   payments: {
@@ -87,7 +89,7 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
   },
   "formkit-ai": {
     free: ["Formkit AI on every screen", "Reads and acts on the page you have open", "Any language", `${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`],
-    pro: ["forms.helper", `${pro.ai.builds} builds, ${pro.ai.edits} edits and ${pro.ai.responses} responses AI works on, ${seat}`],
+    pro: ["forms.helper", `${pro.ai.builds} builds, ${pro.ai.edits} edits and ${pro.ai.responses} responses AI works on, ${month}`],
     business: [`${business.ai.builds} builds, ${business.ai.edits} edits and ${business.ai.responses} responses AI works on, ${seat}`],
   },
   "google-sheets": {

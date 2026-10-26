@@ -2,21 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, Check, Sparkles, User } from "lucide-react";
+import { ArrowRight, Building2, Check, ShieldCheck, Sparkles, User } from "lucide-react";
 import { PLANS, type Interval, type PlanId } from "../../../convex/model/plans";
-import { PLAN_POINTS, bestSavingPercent } from "@/components/plan/PlanCards";
+import { bestSavingPercent, perLine, planPoints, shownPlans } from "@/components/plan/PlanCards";
 
 /**
  * The plan cards at the top of /pricing, with the monthly / yearly switch.
  * They rise out of the hero; Pro is the ink card. A paid plan's button goes
  * to Settings → Plan, which opens Polar's checkout - through sign-in first for
- * someone who is not signed in.
+ * someone who is not signed in. Core shows only while it is on sale.
  */
 
-const ICON: Record<PlanId, typeof User> = { free: User, pro: Sparkles, business: Building2 };
+const ICON: Record<PlanId, typeof User> = { free: User, core: ShieldCheck, pro: Sparkles, business: Building2 };
 
 const FOR: Record<PlanId, string> = {
   free: "For anyone with a question to ask",
+  core: "For your own brand, with no AI at all",
   pro: "For freelancers and growing businesses",
   business: "For teams and agencies",
 };
@@ -25,7 +26,8 @@ function money(n: number) {
   return Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`;
 }
 
-export function PricingPlans() {
+export function PricingPlans({ core = false }: { core?: boolean }) {
+  const plans = shownPlans(core);
   const [interval, setInterval] = useState<Interval>("year");
   const save = bestSavingPercent();
 
@@ -48,13 +50,13 @@ export function PricingPlans() {
       </div>
 
       <h2 className="sr-only">Plans</h2>
-      <div className="fk-price-cards">
-        {(["free", "pro", "business"] as const).map((id) => {
+      <div className="fk-price-cards" data-count={plans.length}>
+        {plans.map((id) => {
           const plan = PLANS[id];
           const Icon = ICON[id];
           const perMonth = interval === "year" ? plan.price.year / 12 : plan.price.month;
           const saved = plan.price.month * 12 - plan.price.year;
-          const points = PLAN_POINTS[id];
+          const points = planPoints(id, core);
           return (
             <article key={id} className="fk-price-card" data-plan={id}>
               {id === "pro" && <span className="fk-price-ribbon">Most popular</span>}
@@ -80,7 +82,7 @@ export function PricingPlans() {
                     <span className="fk-price-big" key={interval}>
                       {money(Math.round(perMonth * 100) / 100)}
                     </span>
-                    <span className="fk-price-per">a seat a month</span>
+                    <span className="fk-price-per">{perLine(id, "month")}</span>
                   </>
                 )}
               </div>
@@ -88,8 +90,8 @@ export function PricingPlans() {
                 {id === "free"
                   ? "No card, no trial, no time limit"
                   : interval === "year"
-                    ? `${money(plan.price.year)} a seat, billed once a year${saved > 0 ? `, so you save ${money(saved)}` : ""}`
-                    : `Billed monthly, or ${money(plan.price.year)} a seat a year`}
+                    ? `${money(plan.price.year)}${id === "business" ? " a seat" : ""}, billed once a year${saved > 0 ? `, so you save ${money(saved)}` : ""}`
+                    : `Billed monthly, or ${money(plan.price.year)} ${perLine(id, "year")}`}
               </p>
 
               {id === "free" ? (
@@ -123,7 +125,10 @@ export function PricingPlans() {
           );
         })}
       </div>
-      <p className="fk-price-fine">Prices are per seat: every member of a company is one. In US dollars, with tax added at checkout where it applies. Cancel any time.</p>
+      <p className="fk-price-fine">
+        {core ? "Core and Pro are" : "Pro is"} one price for the whole company, however many members. Business is per seat:
+        every member is one. In US dollars, with tax added at checkout where it applies. Cancel any time.
+      </p>
     </div>
   );
 }

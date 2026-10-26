@@ -3,7 +3,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { servedForm } from "./served";
 import { conditionsOf } from "./logicEval";
 import { platformValue } from "./identity";
-import { CREDIT_COST, CREDIT_LIFE_MS, PLANS, planOfSpace, type AiKind, type SpaceRef } from "./plans";
+import { CREDIT_COST, CREDIT_LIFE_MS, PLANS, perSeat, planHasAi, planOfSpace, type AiKind, type SpaceRef } from "./plans";
 import { seatsOf, spaceKey, spaceOfForm } from "./spaces";
 
 /**
@@ -11,8 +11,9 @@ import { seatsOf, spaceKey, spaceOfForm } from "./spaces";
  *
  * Four things are counted: new forms built by Formkit AI, AI edits, responses
  * AI works on (once each, however many AI features run on them) and insights
- * reports. On a paid plan each seat adds the plan's allowance to one pool the
- * company shares; a Free company has it once. When a kind runs out, the
+ * reports. On Business each seat adds the plan's allowance to one pool the
+ * company shares; other plans have it once. Core has no AI at all: its pool
+ * is empty and bought credits are refused. When a kind runs out, the
  * action is paid for in bought credits at CREDIT_COST; with none left, it is
  * refused and the caller falls back (a confirmation instead of a reply, the
  * "no" path for AI logic).
@@ -22,16 +23,16 @@ export const period = (at = Date.now()) => new Date(at).toISOString().slice(0, 7
 
 const KINDS: AiKind[] = ["builds", "edits", "responses", "reports"];
 
-/** The pool for this month: per seat on a paid plan, once on Free. */
+/** The pool for this month: per seat on Business, once on the other plans. */
 export async function poolOf(ctx: QueryCtx | MutationCtx, space: SpaceRef) {
   const plan = await planOfSpace(ctx, space);
-  const seats = plan === "free" ? 1 : await seatsOf(ctx, space);
+  const seats = perSeat(plan) ? await seatsOf(ctx, space) : 1;
   const base = { ...PLANS[plan].ai };
   // Staff can tune Free's build allowance from the admin console.
   if (plan === "free") base.builds = (await platformValue<number>(ctx, "aiDefault")) ?? base.builds;
   const pool = Object.fromEntries(KINDS.map((k) => [k, base[k] * seats])) as Record<AiKind, number>;
   // A one-off grant or a personal limit set by staff, on the owner's own company.
-  if (space.brand === "me") {
+  if (space.brand === "me" && planHasAi(plan)) {
     const row = await ctx.db
       .query("aiAccess")
       .withIndex("by_user", (q) => q.eq("userId", space.ownerId))
@@ -68,12 +69,15 @@ export async function aiStatus(ctx: QueryCtx | MutationCtx, space: SpaceRef) {
   const row = await usageRow(ctx, key);
   const used = Object.fromEntries(KINDS.map((k) => [k, row?.[k] ?? 0])) as Record<AiKind, number>;
   const left = Object.fromEntries(KINDS.map((k) => [k, Math.max(0, pool[k] - used[k])])) as Record<AiKind, number>;
-  return { plan, seats, pool, used, left, credits: liveCredits(await creditRow(ctx, key)) };
+  // Credits bought on Pro are kept, but cannot be spent on Core.
+  const credits = planHasAi(plan) ? liveCredits(await creditRow(ctx, key)) : 0;
+  return { plan, seats, pool, used, left, credits };
 }
 
 /** Whether the company can do this now, from its allowance or its credits. */
 export async function canSpend(ctx: QueryCtx | MutationCtx, space: SpaceRef, kind: AiKind, n = 1) {
   const s = await aiStatus(ctx, space);
+  if (!planHasAi(s.plan)) return false;
   return s.left[kind] >= n || s.credits >= CREDIT_COST[kind] * n;
 }
 
@@ -88,7 +92,8 @@ export async function spendAi(
   n = 1,
 ): Promise<"allowance" | "credits" | null> {
   const key = spaceKey(space);
-  const { pool } = await poolOf(ctx, space);
+  const { plan, pool } = await poolOf(ctx, space);
+  if (!planHasAi(plan)) return null;
   const row = await usageRow(ctx, key);
   const used = row?.[kind] ?? 0;
   if (used + n <= pool[kind]) {

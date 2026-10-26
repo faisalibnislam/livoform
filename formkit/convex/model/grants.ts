@@ -14,7 +14,7 @@ import { spaceIdentity, spaceKey } from "./spaces";
  * audit log, and (unless staff say not to) told to the company's owner.
  */
 
-type Paid = "pro" | "business";
+type Paid = "core" | "pro" | "business";
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 /** The row that holds a company's plan: the owner's account for a personal company. */

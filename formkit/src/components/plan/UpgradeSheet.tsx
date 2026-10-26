@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useAction } from "convex/react";
+import { useAction, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { FEATURES, PLANS, type Feature, type Interval, type PlanId } from "../../../convex/model/plans";
+import { FEATURES, PLANS, PLAN_ORDER, type Feature, type Interval, type PlanId } from "../../../convex/model/plans";
 import { Button, Modal, Segmented } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { errorText } from "@/components/app/settings/bits";
@@ -68,13 +68,17 @@ export function UpgradeSheet() {
   const [ask, setAsk] = useState<UpgradeAsk | null>(null);
   const [interval, setInterval] = useState<Interval>("year");
   const plan = usePlan();
+  const sale = useQuery(api.billing.onSale, {});
   const { go, busy } = useCheckout(() => setAsk(null));
 
   useEffect(() => onUpgradeRequest((a) => setAsk(a)), []);
   if (!ask) return null;
 
-  const needs: PlanId = ask.feature ? FEATURES[ask.feature].plan : (ask.plan ?? "pro");
   const current = plan?.id ?? "free";
+  const core = !!sale?.core;
+  const wants: PlanId = ask.feature ? FEATURES[ask.feature].plan : (ask.plan ?? "pro");
+  // A feature from Core is offered with Pro while Core is not on sale.
+  const needs: PlanId = wants === "core" && !core && current !== "core" ? "pro" : wants;
   const title = ask.feature ? `${FEATURES[ask.feature].label} is part of ${PLANS[needs].name}` : "Upgrade Formkit";
 
   return (
@@ -83,7 +87,9 @@ export function UpgradeSheet() {
       description={
         needs === "business"
           ? "Business is for teams and agencies. Plans can be changed or cancelled any time."
-          : "Pro and Business add your own brand, your own domain and your tools. Change or cancel any time."
+          : needs === "core"
+            ? "Core adds your own brand, your own domain and your tools, with no AI. Pro adds Formkit AI. Change or cancel any time."
+            : "Pro and Business add your own brand, your own domain and your tools. Change or cancel any time."
       }
       width={820}
       onClose={() => setAsk(null)}
@@ -101,6 +107,7 @@ export function UpgradeSheet() {
       </div>
       <PlanCards
         compact
+        core={core}
         interval={interval}
         current={current}
         highlight={needs}
@@ -109,9 +116,9 @@ export function UpgradeSheet() {
             <Button variant="secondary" disabled style={{ width: "100%" }}>
               Your plan
             </Button>
-          ) : id === "pro" && current === "business" ? (
+          ) : PLAN_ORDER.indexOf(id) < PLAN_ORDER.indexOf(current) ? (
             <Button variant="ghost" disabled style={{ width: "100%" }}>
-              Included in Business
+              Included in {PLANS[current].name}
             </Button>
           ) : (
             <Button

@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalAction, internalMutation, internalQuery, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
-import { PLANS, compOf, planOf, type PlanId } from "./model/plans";
+import { PLANS, compOf, perSeat, planOf, type PlanId } from "./model/plans";
 import { period as aiPeriodNow } from "./model/aiMeter";
 import { billingOf, standing } from "./model/standing";
 
@@ -58,24 +58,26 @@ function mrrOf(u: Doc<"users">) {
 
 /** What a plan holder brings in a month, seats included (Admin → Billing). */
 function seatMonthly(h: Doc<"users"> | Doc<"companies">) {
-  const p = PLANS[planOf(h)];
-  return (h.planInterval === "year" ? p.price.year / 12 : p.price.month) * Math.max(1, h.planSeats ?? 1);
+  const plan = planOf(h);
+  const p = PLANS[plan];
+  return (h.planInterval === "year" ? p.price.year / 12 : p.price.month) * (perSeat(plan) ? Math.max(1, h.planSeats ?? 1) : 1);
 }
 
 type ByPlan = Record<PlanId, { total: number; monthly: number; yearly: number; comped: number; mrr: number }>;
 type Risk = { _id: string; name: string; email: string; plan: PlanId; interval: string | null; why: string; endsAt: number | null; mrr: number };
 type Lead = { _id: string; name: string; email: string; responses: number; forms: number; reasons: string[]; score: number };
 type BusinessLead = { _id: string; name: string; email: string; forms: number; responses: number };
-type Cohort = { free: number; pro: number; business: number; paying: number };
+type Cohort = { free: number; core: number; pro: number; business: number; paying: number };
 type PlanCounts = Record<PlanId, number>;
 
-const planCounts = (): PlanCounts => ({ free: 0, pro: 0, business: 0 });
+const planCounts = (): PlanCounts => ({ free: 0, core: 0, pro: 0, business: 0 });
 const byPlanZero = (): ByPlan => ({
   free: { total: 0, monthly: 0, yearly: 0, comped: 0, mrr: 0 },
+  core: { total: 0, monthly: 0, yearly: 0, comped: 0, mrr: 0 },
   pro: { total: 0, monthly: 0, yearly: 0, comped: 0, mrr: 0 },
   business: { total: 0, monthly: 0, yearly: 0, comped: 0, mrr: 0 },
 });
-const billingZero = () => ({ pro: 0, business: 0, comped: 0, paying: 0, mrr: 0 });
+const billingZero = () => ({ core: 0, pro: 0, business: 0, comped: 0, paying: 0, mrr: 0 });
 const companiesZero = () => ({
   companies: 0,
   personal: 0,
@@ -91,6 +93,7 @@ type CompanyCounts = ReturnType<typeof companiesZero>;
 
 function countHolder(b: BillingCounts, h: Doc<"users"> | Doc<"companies">) {
   const p = planOf(h);
+  if (p === "core") b.core += 1;
   if (p === "pro") b.pro += 1;
   if (p === "business") b.business += 1;
   if (compOf(h)) b.comped += 1;
@@ -183,7 +186,7 @@ export const usersChunk = internalQuery({
       rev.users += 1;
       const month = monthKey(u._creationTime);
       if (months.has(month)) {
-        const c = (rev.signups[month] ??= { free: 0, pro: 0, business: 0, paying: 0 });
+        const c = (rev.signups[month] ??= { free: 0, core: 0, pro: 0, business: 0, paying: 0 });
         c[p] += 1;
         if (paying(u)) c.paying += 1;
       }
@@ -424,9 +427,9 @@ export const run = internalAction({
       const p: UsersChunk = await ctx.runQuery(internal.adminReports.usersChunk, { cursor });
       for (const k of ["users", "cancelling", "cancellingMrr", "pastDue", "pastDueMrr", "monthlyMrr", "free", "activeFree", "cashUpfront", "yearValueChange"] as const)
         rev[k] += p.rev[k];
-      for (const plan of ["free", "pro", "business"] as const) addCounts(rev.byPlan[plan], p.rev.byPlan[plan]);
+      for (const plan of ["free", "core", "pro", "business"] as const) if (p.rev.byPlan[plan]) addCounts(rev.byPlan[plan], p.rev.byPlan[plan]);
       for (const [m, c] of Object.entries(p.rev.signups)) {
-        const had = (rev.signups[m] ??= { free: 0, pro: 0, business: 0, paying: 0 });
+        const had = (rev.signups[m] ??= { free: 0, core: 0, pro: 0, business: 0, paying: 0 });
         addCounts(had, c);
       }
       rev.risk = topRisk([...rev.risk, ...p.rev.risk]);
@@ -479,10 +482,11 @@ export const run = internalAction({
 
     /* ---------- Plans and revenue, in the shape the page reads ---------- */
     const byPlan = rev.byPlan;
-    const payingCount = byPlan.pro.monthly + byPlan.pro.yearly + byPlan.business.monthly + byPlan.business.yearly;
-    const mrr = byPlan.pro.mrr + byPlan.business.mrr;
-    const monthlyPayers = byPlan.pro.monthly + byPlan.business.monthly;
-    const yearlyPayers = byPlan.pro.yearly + byPlan.business.yearly;
+    const paid = [byPlan.core, byPlan.pro, byPlan.business];
+    const payingCount = paid.reduce((n, x) => n + x.monthly + x.yearly, 0);
+    const mrr = paid.reduce((n, x) => n + x.mrr, 0);
+    const monthlyPayers = paid.reduce((n, x) => n + x.monthly, 0);
+    const yearlyPayers = paid.reduce((n, x) => n + x.yearly, 0);
 
     // MRR over the last twelve months, walked back from today.
     let running = mrr;
@@ -496,7 +500,7 @@ export const run = internalAction({
       totals: {
         users: rev.users,
         paying: payingCount,
-        comped: byPlan.pro.comped + byPlan.business.comped,
+        comped: paid.reduce((n, x) => n + x.comped, 0),
         conversion: round((rev.users ? payingCount / rev.users : 0) * 100),
         mrr: round(mrr),
         arr: round(mrr * 12),
