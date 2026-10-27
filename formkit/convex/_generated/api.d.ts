@@ -100,6 +100,7 @@ import type * as model_questionTypes from "../model/questionTypes.js";
 import type * as model_quiz from "../model/quiz.js";
 import type * as model_rateLimit from "../model/rateLimit.js";
 import type * as model_responseCounts from "../model/responseCounts.js";
+import type * as model_responseById from "../model/responseById.js";
 import type * as model_responseJson from "../model/responseJson.js";
 import type * as model_responseSearch from "../model/responseSearch.js";
 import type * as model_scan from "../model/scan.js";
@@ -249,6 +250,7 @@ declare const fullApi: ApiFromModules<{
   "model/quiz": typeof model_quiz;
   "model/rateLimit": typeof model_rateLimit;
   "model/responseCounts": typeof model_responseCounts;
+  "model/responseById": typeof model_responseById;
   "model/responseJson": typeof model_responseJson;
   "model/responseSearch": typeof model_responseSearch;
   "model/scan": typeof model_scan;

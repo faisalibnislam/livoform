@@ -205,7 +205,7 @@ export const revokeApiKey = mutation({
     const key = await ctx.db.get(keyId);
     if (!key || key.ownerId !== me._id) return null;
     await ctx.db.delete(keyId);
-    await dropHooksOf(ctx, me._id, `key:${keyId}`);
+    await dropHooksOf(ctx, me._id, `key:${keyId}`, key.createdAt);
     await auditAlways(ctx, me._id, me, "access", "Revoked an API key", key.name);
     return null;
   },

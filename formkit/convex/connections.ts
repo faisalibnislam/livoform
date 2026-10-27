@@ -583,6 +583,35 @@ async function logged(
   return result;
 }
 
+/**
+ * In production, deliveries are sent from formkit.app/api/deliver, which
+ * connects only to the addresses it has just checked are public
+ * (src/lib/pinnedPost.ts): checking here and then letting fetch() look the
+ * name up again would leave room for DNS rebinding. Null when there is no
+ * relay (development), and the delivery goes straight from here as before.
+ */
+type Relayed = { status: number; statusText?: string } | { error: "not-public" | "timeout" | "connect" };
+
+async function viaRelay(url: string, headers: Record<string, string>, body: string): Promise<Relayed | null> {
+  const secret = process.env.FORMKIT_PROXY_SECRET;
+  const site = process.env.SITE_URL;
+  if (!secret || !site?.startsWith("https://")) return null;
+  const raw = JSON.stringify({ url, headers, body });
+  const at = String(Date.now());
+  try {
+    const res = await fetch(`${site.replace(/\/$/, "")}/api/deliver`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-formkit-delivery": `${at}.${await sign(secret, `deliver:${at}:${raw}`)}` },
+      body: raw,
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) return { error: "connect" };
+    return (await res.json()) as Relayed;
+  } catch {
+    return { error: "connect" };
+  }
+}
+
 async function sendOne(
   ctx: { runMutation: import("./_generated/server").ActionCtx["runMutation"] },
   c: Doc<"connections">,
@@ -606,7 +635,16 @@ async function sendOne(
   let status = 0;
   let detail: string | undefined;
   try {
-    if (!(await resolvesPublic(c.url!))) {
+    const relayed = await viaRelay(c.url!, headers, body);
+    if (relayed) {
+      if ("error" in relayed) {
+        detail = relayed.error === "not-public" ? NOT_PUBLIC : relayed.error === "timeout" ? "No answer within 10 seconds" : "Could not connect";
+      } else {
+        status = relayed.status;
+        ok = status >= 200 && status < 300;
+        if (!ok) detail = relayed.statusText || `HTTP ${status}`;
+      }
+    } else if (!(await resolvesPublic(c.url!))) {
       detail = NOT_PUBLIC;
     } else {
       const res = await fetch(c.url!, {

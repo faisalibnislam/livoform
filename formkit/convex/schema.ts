@@ -1208,9 +1208,19 @@ export default defineSchema({
     comments: v.array(v.any()),
     deletedBy: v.id("users"),
     deletedAt: v.number(),
+    /** The id it had, so old links still find it once restored (responseAliases). */
+    originalId: v.optional(v.id("responses")),
   })
     .index("by_form_deleted", ["formId", "deletedAt"])
     .index("by_deleted", ["deletedAt"]),
+
+  /** An id a restored response used to have, and the response it is now (model/responseById.ts). */
+  responseAliases: defineTable({
+    oldId: v.id("responses"),
+    responseId: v.id("responses"),
+  })
+    .index("by_old", ["oldId"])
+    .index("by_response", ["responseId"]),
 
   /** Staff opening a customer's account in the support view (admin.openSupportView), so every visit is on record. */
   supportVisits: defineTable({

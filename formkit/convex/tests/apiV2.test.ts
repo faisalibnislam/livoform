@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { backend, person, solvedPass } from "./fixtures.helpers";
 
 type T = ReturnType<typeof backend>;
@@ -178,4 +178,35 @@ test("disconnecting an app removes the webhooks it made", async () => {
   );
   await me.as.mutation(api.oauth.disconnect, { clientId: "client-1" });
   expect(await t.run((ctx) => ctx.db.query("connections").collect())).toHaveLength(0);
+});
+
+test("webhooks made before the API recorded their maker are tied to it, or paused", async () => {
+  const t = backend();
+  const me = await person(t, "pro@example.com");
+  const ids = await t.run(async (ctx) => {
+    const formId = await ctx.db.insert("forms", { ownerId: me.userId, title: "F", slug: "f-old", brand: "me", status: "published", responsesCount: 0, completedCount: 0, createdAt: 1, updatedAt: 1 } as never);
+    const hook = (createdAt: number) =>
+      ctx.db.insert("connections", { formId, ownerId: me.userId, kind: "webhook", url: "https://x.example/in", viaApi: true, enabled: true, createdAt } as never);
+    // Made before any key: whatever made it is gone.
+    const orphan = await hook(5);
+    const keyA = await ctx.db.insert("apiKeys", { ownerId: me.userId, name: "A", prefix: "fk_live_a", hash: "a", createdAt: 10 });
+    const onlyA = await hook(15);
+    const keyB = await ctx.db.insert("apiKeys", { ownerId: me.userId, name: "B", prefix: "fk_live_b", hash: "b", createdAt: 20 });
+    const either = await hook(25);
+    return { orphan, onlyA, either, keyA, keyB };
+  });
+
+  expect(await t.mutation(internal.apiV2.stampLegacyHooks, {})).toEqual({ tied: 1, paused: 1, unclear: 1 });
+  const get = (id: (typeof ids)["orphan"]) => t.run((ctx) => ctx.db.get(id));
+  expect(await get(ids.orphan)).toMatchObject({ enabled: false, viaSource: "legacy" });
+  expect(await get(ids.onlyA)).toMatchObject({ enabled: true, viaSource: `key:${ids.keyA}` });
+  expect(await get(ids.either)).toMatchObject({ enabled: true, viaSource: "legacy" });
+
+  // Revoking B: the hook only B could have made is paused; A's is untouched.
+  await me.as.mutation(api.controls.revokeApiKey, { keyId: ids.keyB });
+  expect(await get(ids.either)).toMatchObject({ enabled: false });
+  expect(await get(ids.onlyA)).toMatchObject({ enabled: true });
+  // Revoking A removes the hook tied to it.
+  await me.as.mutation(api.controls.revokeApiKey, { keyId: ids.keyA });
+  expect(await get(ids.onlyA)).toBeNull();
 });
