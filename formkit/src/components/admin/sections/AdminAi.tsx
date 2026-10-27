@@ -15,13 +15,15 @@ import { useToast } from "@/components/ui/Toast";
  *
  * It is on for every account, with monthly credits set by plan (Free's
  * allowance is the default below). Staff can turn it off for one account, set
- * a personal limit, grant extra credits, or pause it for everyone.
+ * a personal limit, grant extra credits, or pause it for everyone. Accounts
+ * whose requests were refused three times in a day are turned off and wait
+ * under Flagged until staff turn them back on.
  */
 export function AdminAi() {
   const toast = useToast();
   const router = useRouter();
   const [term, setTerm] = useState("");
-  const [show, setShow] = useState<"on" | "off" | "all">("on");
+  const [show, setShow] = useState<"on" | "off" | "all" | "flagged">("on");
   const [draftDefault, setDraftDefault] = useState<string | null>(null);
 
   const stats = useQuery(api.admin.overview, {});
@@ -195,6 +197,7 @@ export function AdminAi() {
                 { value: "on", label: "Used this month" },
                 { value: "off", label: "Turned off" },
                 { value: "all", label: "All with changes" },
+                { value: "flagged", label: ai?.flagged ? `Flagged (${ai.flagged})` : "Flagged" },
               ]}
             />
             <span className="fk-toolbar-spacer" />
@@ -225,11 +228,17 @@ export function AdminAi() {
                 <span className="fk-row-main">
                   <span className="fk-row-title">{u.name || u.email}</span>
                   <span className="fk-row-meta">
-                    {u.email} · {u.enabled ? `${u.used} of ${u.limit} used this month` : "Turned off"}
+                    {u.email} ·{" "}
+                    {u.enabled
+                      ? `${u.used} of ${u.limit} used this month`
+                      : u.flagged
+                        ? `Turned off after ${u.strikes} refused requests in 24 hours`
+                        : "Turned off"}
                   </span>
                 </span>
                 <span className="fk-row-side">
                   {u.enabled && u.used >= u.limit && <Badge tone="warning">Out of credits</Badge>}
+                  {u.flagged && <Badge tone="warning">Needs review</Badge>}
                   {u.enabled && (
                     <Button
                       variant="ghost"
@@ -248,7 +257,11 @@ export function AdminAi() {
                     onClick={async () => {
                       await setAiAccess({ userId: u._id, enabled: !u.enabled });
                       toast(u.enabled ? "Turned off" : "Turned on", {
-                        detail: u.enabled ? "Every AI surface disappears from their app." : "It appears in their app straight away.",
+                        detail: u.enabled
+                          ? "Every AI surface disappears from their app."
+                          : u.flagged
+                            ? "Their refused requests are cleared, and it appears in their app straight away."
+                            : "It appears in their app straight away.",
                       });
                     }}
                   >

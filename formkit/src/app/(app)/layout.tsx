@@ -3,6 +3,7 @@ import { ConvexClientProvider } from "../ConvexClientProvider";
 import { SeedProvider } from "@/lib/seed";
 import { seedViewer } from "@/lib/seedServer";
 import { ViewerHintSync } from "@/components/site/ViewerHintSync";
+import { ReauthProvider } from "@/components/app/Reauth";
 import "@/styles/app-bundle.css";
 
 /**
@@ -18,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ConvexClientProvider>
         <SeedProvider seeds={first.seeds} clock={first.clock}>
           <ViewerHintSync />
-          {children}
+          <ReauthProvider>{children}</ReauthProvider>
         </SeedProvider>
       </ConvexClientProvider>
     </ConvexAuthNextjsServerProvider>

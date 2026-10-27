@@ -4,12 +4,15 @@ import { fromPortable, type PortableRule } from "./model/logicCopy";
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
+import { SECURITY_KEYS, cleanThanks, webUrl } from "./model/safeInput";
+import { accessOf } from "./model/access";
 import { approvalView, audit, needsApproval, teamTemplate } from "./model/team";
 import { PLANS, planOfId, requireFeature } from "./model/plans";
 import { currentSpace, personalSpace, resolveSpace, roleIn, spaceForms, spaceOfForm, spacePlan } from "./model/spaces";
 import { validKey } from "./model/calc";
-import { applyToDraft, isSnapshotted, snapshotOf } from "./model/served";
+import { applyToDraft, isSnapshotted, servedForm, snapshotOf } from "./model/served";
+import { describeSignals, phishingSignals, worthFlagging, worthHolding } from "./model/phishing";
 import {
   completionRate,
   formFor,
@@ -26,10 +29,10 @@ import {
 } from "./model/forms";
 import { builtinTemplate, type BuiltinTemplate } from "./model/builtinTemplates";
 import { applyTemplate } from "./model/templateSetup";
-import { closedReason, nameOf, tellFormTeam } from "./model/inbox";
+import { closedReason, nameOf, notify, tellFormTeam } from "./model/inbox";
 import { formkitUrl, formUrl } from "./model/handles";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
-import { keepFiles, themeFiles } from "./model/keptFiles";
+import { keepExisting, keepFiles, themeFiles, userFiles } from "./model/keptFiles";
 
 const DELETED_WINDOW_DAYS = 60;
 
@@ -270,6 +273,8 @@ export const get = query({
       ownerName: (await ctx.db.get(form.ownerId))?.name?.trim() || null,
       /** Whether the person looking is the owner: only they can move it between their names. */
       mine: (await requireUser(ctx))._id === form.ownerId,
+      /** A Commenter sees the form, not what people sent (model/forms.ts formFor). */
+      seesResponses: (await accessOf(ctx, formId)).role !== "commenter",
       /** AI agents may fill it in through /api/agent (agents.ts). */
       agents: !!form.agents,
       calc: form.calc ?? [],
@@ -403,7 +408,18 @@ export const update = mutation({
   returns: v.null(),
   handler: async (ctx, { formId, patch }) => {
     const form = await formFor(ctx, formId);
+    if (patch.brand !== undefined && patch.brand !== form.brand) {
+      // Only the owner moves a form, and only between their own names: a
+      // company's name, logo, link, plan and members are its owner's.
+      const me = await requireUser(ctx);
+      if (form.ownerId !== me._id) throw new ConvexError("Only the form’s owner can move it.");
+      if (patch.brand !== "me") {
+        const company = await ctx.db.get(patch.brand);
+        if (company?.ownerId !== form.ownerId) throw new ConvexError("You can only publish under your own companies.");
+      }
+    }
     if (patch.theme) await themeAllowed(ctx, form.ownerId, patch.theme, form.theme);
+    if (patch.thanks) patch = { ...patch, thanks: cleanThanks(patch.thanks) };
     await ctx.db.patch(formId, { ...patch, updatedAt: Date.now() });
     return null;
   },
@@ -415,7 +431,11 @@ export const update = mutation({
  * have its colours changed.
  */
 async function themeAllowed(ctx: MutationCtx, ownerId: Id<"users">, next: unknown, prev: unknown) {
-  await keepFiles(ctx, themeFiles(next), "theme");
+  // Files already in the theme stay; only ones added now must be the owner's own.
+  const before = new Set(themeFiles(prev));
+  const files = themeFiles(next);
+  await keepExisting(ctx, files.filter((id) => before.has(id)), "theme", userFiles(ownerId));
+  await keepFiles(ctx, files.filter((id) => !before.has(id)), "theme", userFiles(ownerId));
   const n = (next ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   const p = (prev ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   if ("customFont" in n && n.customFont && n.customFont.storageId !== p.customFont?.storageId) {
@@ -445,12 +465,12 @@ export const patchSettings = mutation({
   handler: async (ctx, { formId, key, patch }) => {
     const form = await formFor(ctx, formId);
     if (key === "security") {
-      // The password goes through setPassword, which hashes it.
+      // Only the known switches, as true or false. The password goes through
+      // setPassword, which hashes it.
       const p = patch as Record<string, unknown>;
-      delete p.passwordHash;
-      delete p.passwordSalt;
-      delete p.password;
+      patch = Object.fromEntries(SECURITY_KEYS.filter((k) => typeof p[k] === "boolean").map((k) => [k, p[k]]));
     }
+    if (key === "thanks") patch = cleanThanks(patch);
     if (key === "theme") await themeAllowed(ctx, form.ownerId, patch, form.theme);
     const current = ((form as Record<string, unknown>)[key] ?? {}) as Record<string, unknown>;
     await ctx.db.patch(formId, {
@@ -489,8 +509,8 @@ export const setEndings = mutation({
         title: e.title.slice(0, 200),
         message: e.message.slice(0, 2000),
         buttonLabel: e.buttonLabel?.trim() || undefined,
-        buttonUrl: e.buttonUrl?.trim() || undefined,
-        redirect: e.redirect?.trim() || undefined,
+        buttonUrl: webUrl(e.buttonUrl),
+        redirect: webUrl(e.redirect),
       })),
       updatedAt: Date.now(),
     });
@@ -627,7 +647,59 @@ export async function publishNow(ctx: MutationCtx, form: Doc<"forms">, user: Doc
     });
     await ctx.db.patch(formId, { approval: undefined, opensAt: undefined, openingBy: undefined });
     await audit(ctx, form.ownerId, user, number === 1 ? "Published a form" : `Published version ${number}`, form.title);
+    await checkForPhishing(ctx, formId);
   }
+}
+
+/** A new account on the free plan: where phishing forms come from. */
+const NEW_ACCOUNT_MS = 14 * 24 * 60 * 60_000;
+
+/**
+ * Looks at a form as it goes live for signs of phishing (model/phishing.ts).
+ * Worth a look: it goes in the console's moderation queue. From a new free
+ * account and asking for credentials under a brand name or scare wording: it
+ * also closes until staff look, the same as a lock, and the owner is told.
+ * Dismissing the report reopens it. A form staff already cleared is left alone.
+ */
+async function checkForPhishing(ctx: MutationCtx, formId: Id<"forms">) {
+  const form = await ctx.db.get(formId);
+  if (!form) return;
+  const { form: served, blocks } = await servedForm(ctx, form);
+  const signs = phishingSignals(served, blocks);
+  if (!worthFlagging(signs)) return;
+  const before = await ctx.db
+    .query("moderation")
+    .filter((q) => q.eq(q.field("formId"), formId))
+    .collect();
+  if (before.some((r) => r.state !== "dismissed" || r.reason.startsWith("Checked at publish"))) return;
+
+  const owner = await ctx.db.get(form.ownerId);
+  const fresh = !!owner && Date.now() - owner._creationTime < NEW_ACCOUNT_MS && (await planOfId(ctx, form)) === "free";
+  const hold = fresh && worthHolding(signs);
+  const now = Date.now();
+  await ctx.db.insert("moderation", {
+    formId,
+    formTitle: form.title.slice(0, 200),
+    ownerName: owner?.name ?? owner?.email ?? "Unknown",
+    reason: `Checked at publish${hold ? ", held" : ""}: ${describeSignals(signs)}`,
+    state: hold ? "locked" : "open",
+    reportedAt: now,
+    ...(hold ? { statusBeforeLock: "published" } : {}),
+  });
+  if (!hold) return;
+  await ctx.db.patch(formId, {
+    status: "closed",
+    closing: { ...(form.closing ?? {}), message: "This form is waiting for a quick check by Formkit before it collects answers.", closedBy: "Formkit", closedAt: now },
+  });
+  await notify(ctx, form.ownerId, {
+    kind: "locked",
+    title: `Formkit is checking ${form.title} before it goes live`,
+    body: "It asks for things like passwords or card details, so a person at Formkit looks first, usually within a day. You'll hear when it opens.",
+    href: `/app/forms/${formId}`,
+    action: "Open the form",
+    icon: "shield-alert",
+    formId,
+  });
 }
 
 export const unpublish = mutation({
@@ -856,6 +928,8 @@ export const purge = mutation({
   returns: v.null(),
   handler: async (ctx, { formId, all }) => {
     const user = await requireUser(ctx);
+    // Deleting forever can't be undone, so a stolen session alone can't do it.
+    await requireRecentAuth(ctx, user);
 
     const targets = all
       ? (
@@ -1222,10 +1296,10 @@ const BIN_DAYS = 60;
 
 /** What an erased form owned, a step at a time until nothing is left. */
 export const purgeRest = internalMutation({
-  args: { formId: v.id("forms") },
+  args: { formId: v.id("forms"), ownerId: v.optional(v.id("users")) },
   returns: v.null(),
-  handler: async (ctx, { formId }) => {
-    if (!(await purgeStep(ctx, formId))) await ctx.scheduler.runAfter(0, internal.forms.purgeRest, { formId });
+  handler: async (ctx, { formId, ownerId }) => {
+    if (!(await purgeStep(ctx, formId, ownerId))) await ctx.scheduler.runAfter(0, internal.forms.purgeRest, { formId, ownerId });
     return null;
   },
 });

@@ -17,7 +17,7 @@ import { chargeResponse, usesAiLogic } from "./model/aiMeter";
 import { markAll, marked } from "./model/quiz";
 import { Doc, Id } from "./_generated/dataModel";
 import { QueryCtx } from "./_generated/server";
-import { brandOf, formFor, shouldAutoClose, themeLogos } from "./model/forms";
+import { brandOf, formFor, identityOf, shouldAutoClose, themeLogos } from "./model/forms";
 import { legacyPassword, passwordMatches, securityOf } from "./model/security";
 import { flagOn } from "./model/flags";
 import { PLANS, hasFeature, planOfId } from "./model/plans";
@@ -29,7 +29,7 @@ import { RULES, allow, allowForm } from "./model/rateLimit";
 import { checkRespondentFile } from "./model/uploads";
 import { contactKeyOf, notePerson } from "./model/contacts";
 import { formUrl, liveDomainOf } from "./model/handles";
-import { keepFiles } from "./model/keptFiles";
+import { formFiles, keepFiles, publicTheme } from "./model/keptFiles";
 
 /**
  * The published form, as a respondent sees it.
@@ -78,6 +78,10 @@ async function partialsOn(ctx: QueryCtx, ownerId: Id<"users">) {
 /**
  * A file over the owner's plan cap is refused here as well as in the browser,
  * and the stored upload is removed rather than kept orphaned.
+ *
+ * A file must be a new upload or one already sent to this same form (a saved
+ * partial, an edit): a storage id seen elsewhere, such as another form's logo,
+ * is refused, and only a new upload is ever removed.
  */
 async function checkUploads(
   ctx: MutationCtx,
@@ -87,16 +91,26 @@ async function checkUploads(
   const capMb = PLANS[await planOfId(ctx, form)].uploadMb;
   for (const a of answers) {
     if (!a.fileId) continue;
+    const block = await ctx.db.get(a.blockId);
+    if (!block || block.formId !== form._id) throw new ConvexError("That answer isn’t for this form. Reload the page and try again.");
+    const kept = await ctx.db
+      .query("keptFiles")
+      .withIndex("by_storage", (q) => q.eq("storageId", a.fileId!))
+      .first();
+    // Rows from before owners were recorded: only ones kept as answers.
+    if (kept && (kept.owner ? kept.owner !== formFiles(form._id) : kept.kind !== "response")) {
+      throw new ConvexError("That file can’t be used here. Upload it again.");
+    }
+    const fresh = !kept;
     await checkRespondentFile(ctx, a.fileId, a.fileName);
     const meta = await ctx.db.system.get(a.fileId);
     if (meta && meta.size > capMb * 1024 * 1024) {
-      await ctx.storage.delete(a.fileId);
+      if (fresh) await ctx.storage.delete(a.fileId);
       throw new ConvexError(`That file is over ${capMb} MB. Try a smaller one.`);
     }
     // A voice question only ever takes a recording.
-    const block = await ctx.db.get(a.blockId);
-    if (block?.type === "voice" && meta && !isAudio(meta.contentType)) {
-      await ctx.storage.delete(a.fileId);
+    if (block.type === "voice" && meta && !isAudio(meta.contentType)) {
+      if (fresh) await ctx.storage.delete(a.fileId);
       throw new ConvexError("That recording could not be read. Try recording it again.");
     }
   }
@@ -118,10 +132,7 @@ async function resolve(
   if (handle) {
     // The handle must actually belong to the identity the form publishes under,
     // or a form could be read from somebody else's link.
-    const owner =
-      form.brand === "me"
-        ? await ctx.db.get(form.ownerId)
-        : await ctx.db.get(form.brand as Id<"companies">);
+    const owner = await identityOf(ctx, form);
     if (owner?.handle !== handle) return null;
   }
   return form;
@@ -205,7 +216,7 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
     welcome: form.welcome ?? null,
     // Sending people on to a page of the owner's is Pro.
     thanks: thanks ? { ...thanks, redirect: smart.redirect ? thanks.redirect : undefined } : null,
-    theme: form.theme ?? null,
+    theme: publicTheme(form.theme),
     closedMessage: form.closing?.message || CLOSED_NOTE,
     /** Which smarter-form features the owner's plan turns on here. */
     smart,
@@ -397,7 +408,7 @@ export const bySlug = query({
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
-        theme: form.theme ?? null,
+        theme: publicTheme(form.theme),
         opensAt: form.opensAt,
         timezone: form.closing?.timezone ?? null,
         language: form.language ?? "en",
@@ -412,7 +423,7 @@ export const bySlug = query({
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
-        theme: form.theme ?? null,
+        theme: publicTheme(form.theme),
         message: form.closing?.message || CLOSED_NOTE,
         language: form.language ?? "en",
       };
@@ -424,7 +435,7 @@ export const bySlug = query({
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
-        theme: form.theme ?? null,
+        theme: publicTheme(form.theme),
         /** The password was stored the old way: only the owner setting it again opens the form. */
         reset: legacyPassword(form.security),
         language: form.language ?? "en",
@@ -551,10 +562,7 @@ export const resume = query({
     if (!row.partial && !securityOf(form.security).editAfter) return null;
 
     // The resume page has only a token, so it needs the link back as well.
-    const identity =
-      form.brand === "me"
-        ? await ctx.db.get(form.ownerId)
-        : await ctx.db.get(form.brand as Id<"companies">);
+    const identity = await identityOf(ctx, form);
 
     return {
       formId: row.formId,
@@ -717,7 +725,9 @@ export async function store(
   const responseId = existing
     ? (await ctx.db.replace(existing._id, searchable), existing._id)
     : await ctx.db.insert("responses", searchable);
-  await keepFiles(ctx, answers.map((a) => a.fileId), "response");
+  await keepFiles(ctx, answers.map((a) => a.fileId), "response", formFiles(form._id));
+  // The type is the browser's word for it: the file's own first bytes are checked too.
+  if (answers.some((a) => a.fileId)) await ctx.scheduler.runAfter(0, internal.files.sniffAnswers, { responseId });
   if (attempt && !attempt.responseId) await ctx.db.patch(attempt._id, { responseId });
 
   // The form's running totals move by this one response, rather than being
@@ -775,6 +785,66 @@ export async function store(
   }
   return { responseId, resumeToken: record.resumeToken, pay: payment?.status === "pending" };
 }
+
+/* ---------- Reporting a form ----------
+
+   Anyone who opens a form can report it (the live form's "Report this form").
+   A report needs a spam pass like a submission, is limited per device and per
+   form, and lands in the console's moderation queue (admin.reports), where
+   staff dismiss it or lock the form. Reports about a form that is already
+   waiting add to that one, so the queue shows how many came in. */
+
+const REPORT_REASONS = { phishing: "Phishing or asks for passwords", scam: "Spam or a scam", harmful: "Illegal or harmful", other: "Something else" } as const;
+
+export const report = mutation({
+  args: {
+    formId: v.id("forms"),
+    reason: v.union(v.literal("phishing"), v.literal("scam"), v.literal("harmful"), v.literal("other")),
+    detail: v.optional(v.string()),
+    contact: v.optional(v.string()),
+    pass: v.id("humanPasses"),
+    deviceId: v.optional(v.string()),
+  },
+  returns: v.union(v.literal("sent"), v.literal("slow")),
+  handler: async (ctx, { formId, reason, detail, contact, pass, deviceId }) => {
+    const form = await ctx.db.get(formId);
+    if (!form || form.deletedAt) throw new ConvexError("That form is no longer here.");
+    if (!(await spendPass(ctx, pass, formId))) throw new ConvexError("Formkit couldn't check that you're a person. Try again.");
+    if (!(await allowForm(ctx, "report", formId, deviceId, RULES.reportsPerForm, RULES.reportsPerDevice))) return "slow";
+    if (!(await allow(ctx, "report", RULES.reportsEveryone))) return "slow";
+
+    const now = Date.now();
+    const line = `${REPORT_REASONS[reason]}${detail?.trim() ? `: ${detail.trim().slice(0, 1000)}` : ""}`;
+    const email = contact?.trim().toLowerCase().slice(0, 200);
+    const replyTo = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined;
+    const waiting = await ctx.db
+      .query("moderation")
+      .withIndex("by_form_state", (q) => q.eq("formId", formId).eq("state", "open"))
+      .first();
+    if (waiting) {
+      await ctx.db.patch(waiting._id, {
+        reason: `${waiting.reason}\n${line}`.slice(-4000),
+        count: (waiting.count ?? 1) + 1,
+        lastReportedAt: now,
+        ...(replyTo && !waiting.contact ? { contact: replyTo } : {}),
+      });
+      return "sent";
+    }
+    const owner = await ctx.db.get(form.ownerId);
+    await ctx.db.insert("moderation", {
+      formId,
+      formTitle: form.title.slice(0, 200),
+      ownerName: owner?.name ?? owner?.email ?? "Unknown",
+      reason: line,
+      state: "open",
+      reportedAt: now,
+      lastReportedAt: now,
+      count: 1,
+      ...(replyTo ? { contact: replyTo } : {}),
+    });
+    return "sent";
+  },
+});
 
 /** How long a passed Turnstile check can be used to send. */
 const PASS_MS = 10 * 60_000;
@@ -1305,7 +1375,7 @@ export const receipt = query({
       title: form.title,
       brand: await brandOf(ctx, form),
       logos: await themeLogos(ctx, form.theme),
-      theme: form.theme ?? null,
+      theme: publicTheme(form.theme),
       submittedAt: r.submittedAt,
       reference: r._id.slice(-8).toUpperCase(),
       answers: r.answers

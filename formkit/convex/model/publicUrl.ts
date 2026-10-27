@@ -62,7 +62,10 @@ export function privateAddress(ip: string): boolean {
     return g[5] === 0 && g[6] === 0 ? true : privateV4(embedded);
   }
   if (g[0] === 0x64 && g[1] === 0xff9b) return privateV4(embedded); // NAT64
+  if (g[0] === 0x2002) return privateV4([g[1]! >> 8, g[1]! & 255, g[2]! >> 8, g[2]! & 255]); // 6to4 wraps an IPv4 address
   return (
+    (g[0] === 0x2001 && g[1] === 0) || // Teredo tunnels to an IPv4 address it hides
+
     (g[0]! & 0xfe00) === 0xfc00 || // unique local
     (g[0]! & 0xffc0) === 0xfe80 || // link-local
     (g[0]! & 0xff00) === 0xff00 || // multicast

@@ -1,7 +1,7 @@
 import { eraseUser } from "./model/erase";
 import { ensureToken } from "./support";
 import { subscriptionsPaidBy } from "./billing";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { PLANS, compOf, planOf } from "./model/plans";
 import { aiStatus, period as aiPeriodNow } from "./model/aiMeter";
 import { personalSpace } from "./model/spaces";
@@ -487,6 +487,9 @@ export const setAiAccess = mutation({
       granted: (row?.granted ?? 0) + (grant ?? 0),
       changedBy: staff._id,
       changedAt: Date.now(),
+      // Turning it back on is the review a flagged account waited for, and
+      // clears its refused requests (aiSafety.ts).
+      ...(enabled === true ? { review: undefined, strikes: undefined, strikesClearedAt: Date.now() } : {}),
     };
     if (row) await ctx.db.patch(row._id, next);
     else await ctx.db.insert("aiAccess", next);
@@ -609,9 +612,17 @@ const AI_SET = 2000;
  * turned it off for. "all": both, plus anyone with a personal limit or grant.
  */
 export const aiStats = query({
-  args: { search: v.optional(v.string()), show: v.optional(v.union(v.literal("on"), v.literal("off"), v.literal("all"))) },
+  args: {
+    search: v.optional(v.string()),
+    show: v.optional(v.union(v.literal("on"), v.literal("off"), v.literal("all"), v.literal("flagged"))),
+  },
   handler: async (ctx, { search, show = "on" }) => {
     await requireStaff(ctx, "ai.access");
+    // Turned off by refused requests and waiting for staff, read through their own index.
+    const flagged = await ctx.db
+      .query("aiAccess")
+      .withIndex("by_review", (q) => q.eq("review", true))
+      .take(AI_SET);
     // Only the accounts that can show up are read: who built forms with AI
     // this month, and who staff turned off or gave a different allowance.
     const builders = await ctx.db
@@ -622,11 +633,11 @@ export const aiStats = query({
     const spentBy = new Map(
       builders.filter((r) => r.space.startsWith("me:")).map((r) => [r.space.slice(3), r.builds]),
     );
-    const access = show === "on" ? [] : await ctx.db.query("aiAccess").take(AI_SET);
+    const access = show === "on" ? [] : show === "flagged" ? flagged : await ctx.db.query("aiAccess").take(AI_SET);
     const byUser = new Map(access.map((a) => [a.userId as string, a]));
     const freeDefault = (await platformValue<number>(ctx, "aiDefault")) ?? PLANS.free.ai.builds;
     const term = search?.trim().toLowerCase();
-    const ids = new Set<string>([...(show === "off" ? [] : spentBy.keys()), ...byUser.keys()]);
+    const ids = new Set<string>([...(show === "off" || show === "flagged" ? [] : spentBy.keys()), ...byUser.keys()]);
     const rows = [];
     for (const id of ids) {
       const userId = ctx.db.normalizeId("users", id);
@@ -644,7 +655,8 @@ export const aiStats = query({
       const enabled = row?.enabled !== false;
       const touched = !!row && (row.enabled === false || row.limitOverride !== undefined || (row.granted ?? 0) > 0);
       if (show === "on" && !(enabled && spent > 0)) continue;
-      if (show === "off" && enabled) continue;
+      if ((show === "off" || show === "flagged") && enabled) continue;
+      if (show === "flagged" && !row?.review) continue;
       if (show === "all" && !(spent > 0 || touched)) continue;
       if (term && !`${u.name ?? ""} ${u.email ?? ""}`.toLowerCase().includes(term)) continue;
       rows.push({
@@ -657,11 +669,14 @@ export const aiStats = query({
         override: row?.limitOverride ?? null,
         granted: row?.granted ?? 0,
         used: spent,
+        flagged: row?.review === true,
+        strikes: row?.strikes ?? 0,
       });
     }
     rows.sort((a, b) => b.used - a.used || a.name.localeCompare(b.name));
     return {
       rows,
+      flagged: flagged.length,
       overrides: rows.filter((r) => r.override !== null),
       heaviest: rows.filter((r) => r.used > 0).slice(0, 5),
     };
@@ -859,7 +874,8 @@ const MAIL_CAP = 1000;
 export const mail = query({
   args: { limit: v.optional(v.number()), userId: v.optional(v.id("users")), days: v.optional(v.number()) },
   handler: async (ctx, { limit = 100, userId, days = 30 }) => {
-    await requireStaff(ctx);
+    // Who was emailed what: people's addresses, so it needs the right to see accounts.
+    await requireStaff(ctx, "users.view");
     const since = Date.now() - days * 24 * 60 * 60 * 1000;
     // Newest first, and only as many as are shown.
     const rows = await (userId
@@ -931,6 +947,10 @@ export const setStaffRole = mutation({
     const target = await ctx.db.get(userId);
     if (!target) throw new Error("That account no longer exists.");
     if (target._id === staff._id) throw new Error("You cannot change your own role.");
+    // Owners hold every permission, so only an owner makes or unmakes one.
+    if ((role === "owner" || target.staffRole === "owner") && staff.staffRole !== "owner") {
+      throw new Error("Only an owner can give or take away the owner role.");
+    }
 
     await ctx.db.patch(userId, { staffRole: role === "none" ? undefined : role });
     await writeAudit(
@@ -992,8 +1012,10 @@ export const setStaffPermission = mutation({
   returns: v.null(),
   handler: async (ctx, { userId, permission, on }) => {
     const staff = await requireStaff(ctx, "team");
+    grantable(staff, permission);
     const target = await ctx.db.get(userId);
     if (!target?.staffRole) throw new Error("That person is not on the team.");
+    if (target._id === staff._id) throw new Error("You cannot change your own permissions.");
     if (target.staffRole === "owner") {
       throw new Error("Owners hold every permission. Move them to Admin to change this.");
     }
@@ -1012,6 +1034,15 @@ export const setStaffPermission = mutation({
     return null;
   },
 });
+
+/**
+ * Only real permissions are given, and "team" (which manages the team itself,
+ * and so every other permission) only by an owner.
+ */
+function grantable(staff: Doc<"users">, permission: string) {
+  if (!(PERMS as readonly string[]).includes(permission)) throw new Error("That is not a permission.");
+  if (permission === "team" && staff.staffRole !== "owner") throw new Error("Only an owner can change who manages the team.");
+}
 
 /** Putting somebody back on their role's permissions drops their override. */
 export const clearStaffOverride = mutation({
@@ -1042,6 +1073,7 @@ export const setRolePermission = mutation({
   returns: v.null(),
   handler: async (ctx, { role, permission, on }) => {
     const staff = await requireStaff(ctx, "team");
+    grantable(staff, permission);
     const roles = (await platformValue<Record<string, string[]>>(ctx, "rolePerms")) ?? {};
     const held = roles[role] ?? ROLE_DEFAULTS[role]!;
     const next = on ? [...new Set([...held, permission])] : held.filter((p) => p !== permission);
@@ -1113,7 +1145,7 @@ export const saveFlag = mutation({
 export const audit = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, { limit = 120 }) => {
-    await requireStaff(ctx);
+    await requireStaff(ctx, "team");
     return await ctx.db.query("auditLog").withIndex("by_at").order("desc").take(limit);
   },
 });
@@ -1123,12 +1155,51 @@ export const audit = query({
  * the request, and every mutation re-checks it, so nothing can be changed from
  * inside somebody else's account.
  */
+/** How long one recorded visit lets the support view show an account. */
+const VISIT_MS = 60 * 60_000;
+
+/**
+ * Opening the support view: recorded in the staff audit log, and the customer
+ * is told, every time (the privacy policy says every visit is logged). The
+ * view itself shows nothing without a visit recorded in the last hour.
+ */
+export const openSupportView = mutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, { userId }) => {
+    const staff = await requireStaff(ctx, "users.view");
+    const target = await ctx.db.get(userId);
+    if (!target) return null;
+    const recent = await ctx.db
+      .query("supportVisits")
+      .withIndex("by_staff_user", (q) => q.eq("staffId", staff._id).eq("userId", userId).gt("at", Date.now() - VISIT_MS))
+      .first();
+    await ctx.db.insert("supportVisits", { staffId: staff._id, userId, at: Date.now() });
+    await writeAudit(ctx, staff, "Opened an account in the support view", target.email ?? target.name);
+    // Told once per visit, not on every reload within it.
+    if (!recent) {
+      await notify(ctx, userId, {
+        kind: "security",
+        title: "Formkit support looked at your account",
+        body: `${staff.name?.split(/\s+/)[0] ?? "Someone"} from Formkit opened a read-only view of your account, to help with a ticket or a report. Nothing was changed.`,
+        icon: "shield-check",
+      });
+    }
+    return null;
+  },
+});
+
 export const supportView = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    await requireStaff(ctx, "users.view");
+    const staff = await requireStaff(ctx, "users.view");
     const target = await ctx.db.get(userId);
     if (!target) return null;
+    const visit = await ctx.db
+      .query("supportVisits")
+      .withIndex("by_staff_user", (q) => q.eq("staffId", staff._id).eq("userId", userId).gt("at", Date.now() - VISIT_MS))
+      .first();
+    if (!visit) throw new ConvexError({ code: "visit", message: "Open the account from the console first, so the visit is recorded." });
     const forms = await ctx.db
       .query("forms")
       .withIndex("by_owner", (q) => q.eq("ownerId", userId))

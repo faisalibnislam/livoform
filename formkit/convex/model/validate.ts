@@ -1,4 +1,5 @@
 import { cellOf, isRanking } from "./grid";
+import { riskyPattern } from "./safeInput";
 import type { Doc } from "../_generated/dataModel";
 import { applyLogic, conditionsOf, ruleMatches, type Answer, type Rule } from "./logicEval";
 
@@ -70,7 +71,7 @@ export function ruleProblem(
       if (r.pattern) {
         try {
           // Anchored, and only on a sensible length, so a pattern cannot run away.
-          if (v.length <= 2000 && !new RegExp(`^(?:${r.pattern})$`).test(v)) {
+          if (v.length <= 2000 && !riskyPattern(r.pattern) && !new RegExp(`^(?:${r.pattern})$`).test(v)) {
             return r.patternMessage?.trim() || "That is not in the form this question asks for.";
           }
         } catch {

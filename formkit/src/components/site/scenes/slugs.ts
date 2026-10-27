@@ -11,10 +11,10 @@ export const CASE_SCENES: Record<string, string> = {
   nonprofits: "payments",
   "customer-support": "ai-replies",
   "product-research": "insights",
-  marketing: "calculations",
+  marketing: "google-sheets",
   coaches: "branding",
-  "real-estate": "file-uploads",
-  restaurants: "calculations",
+  "real-estate": "builder",
+  restaurants: "notifications",
   wellness: "logic",
   // Integrations
   notion: "integrations",
@@ -48,5 +48,8 @@ export const CASE_SCENES: Record<string, string> = {
 
 /** The scene slug a page shows. */
 export function sceneSlug(slug: string, has: (s: string) => boolean) {
-  return has(slug) ? slug : (CASE_SCENES[slug] ?? "");
+  // A page may borrow from a page that borrows in turn: follow it to a real scene.
+  let at = slug;
+  for (let i = 0; i < 4 && !has(at); i++) at = CASE_SCENES[at] ?? "";
+  return has(at) ? at : "";
 }

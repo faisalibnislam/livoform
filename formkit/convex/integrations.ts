@@ -1,9 +1,11 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
 import { action, httpAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
 import { formFor } from "./model/forms";
 import { hasFeature, requireFeature } from "./model/plans";
 import { seal, unseal } from "./model/sealed";
@@ -146,9 +148,12 @@ export const saveAccount = internalMutation({
     access: v.string(),
     refresh: v.optional(v.string()),
     expiresAt: v.optional(v.number()),
+    /** Connected by the person (the callback), so it goes in their audit log. */
+    audited: v.optional(v.boolean()),
   },
   returns: v.id("integrationAccounts"),
-  handler: async (ctx, a) => {
+  handler: async (ctx, { audited, ...a }) => {
+    if (audited) await auditAlways(ctx, a.ownerId, await ctx.db.get(a.ownerId), "data", `Connected ${a.provider}`, a.label);
     // The same account connected again replaces its tokens.
     const same = (
       await ctx.db
@@ -172,6 +177,11 @@ export const callback = httpAction(async (ctx, req) => {
     new Response(null, { status: 302, headers: { Location: `${SITE}${path}${note ? `${path.includes("?") ? "&" : "?"}connected=${encodeURIComponent(note)}` : ""}` } });
   const state = await ctx.runMutation(internal.integrations.takeState, { state: url.searchParams.get("state") ?? "" });
   if (!state || state.provider !== provider || !PROVIDER_IDS.includes(provider)) return back("/app", "expired");
+  // Only the person who started connecting may finish, in their own signed-in
+  // browser (formkit.app's callback passes their session on). Otherwise a
+  // sign-in link started by one account and opened by somebody else would
+  // save that somebody's app account into the first one.
+  if ((await getAuthUserId(ctx)) !== state.userId) return back("/app", "expired");
   const code = url.searchParams.get("code");
   if (!code) return back(state.returnTo, "cancelled");
   try {
@@ -182,6 +192,7 @@ export const callback = httpAction(async (ctx, req) => {
       ...(state.verifier ? { code_verifier: state.verifier } : {}),
     });
     await ctx.runMutation(internal.integrations.saveAccount, {
+      audited: true,
       ownerId: state.userId,
       provider,
       label: (await labelFor(provider, t)).slice(0, 80),
@@ -203,6 +214,7 @@ export const disconnect = mutation({
     const a = await ctx.db.get(accountId);
     if (!a || a.ownerId !== me._id) return null;
     await ctx.db.delete(accountId);
+    await auditAlways(ctx, me._id, me, "data", `Disconnected ${a.provider}`, a.label);
     return null;
   },
 });

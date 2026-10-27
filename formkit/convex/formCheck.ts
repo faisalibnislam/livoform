@@ -24,6 +24,7 @@ export const wording = action({
     let raw: string;
     try {
       ({ text: raw } = await generate({
+        audience: "builder",
         tier: "lite",
         meter: { ctx, userId: seat.userId, feature: "ask.edit" },
         system: `You review a form's questions before it goes live, as the people answering it will read them.

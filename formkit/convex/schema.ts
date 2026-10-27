@@ -841,6 +841,10 @@ export default defineSchema({
     twoFactorAt: v.optional(v.number()),
     failures: v.optional(v.number()),
     lockedUntil: v.optional(v.number()),
+    /** When this session last confirmed it's the person (model/identity.ts requireRecentAuth). */
+    reauthAt: v.optional(v.number()),
+    /** Made at sign-in (a passkey) before the app saw the browser; its first touch runs the sign-in alert check. */
+    pending: v.optional(v.boolean()),
   })
     .index("by_session", ["sessionId"])
     .index("by_user", ["userId"]),
@@ -1110,6 +1114,8 @@ export default defineSchema({
   keptFiles: defineTable({
     storageId: v.id("_storage"),
     kind: v.string(),
+    /** Whose it is (model/keptFiles.ts): "user:<id>", "form:<id>" or "shared". Absent on rows from before owners. */
+    owner: v.optional(v.string()),
     at: v.number(),
   }).index("by_storage", ["storageId"]),
 
@@ -1159,10 +1165,26 @@ export default defineSchema({
     granted: v.optional(v.number()),
     changedBy: v.optional(v.id("users")),
     changedAt: v.number(),
+    /** Turned off by refused requests (aiSafety.ts), waiting for staff to look. */
+    review: v.optional(v.boolean()),
+    /** How many refused requests in a day turned it off. */
+    strikes: v.optional(v.number()),
+    /** Strikes before this were cleared by staff turning AI back on. */
+    strikesClearedAt: v.optional(v.number()),
   })
     .index("by_user", ["userId"])
     // Staff clearing every personal limit at once.
-    .index("by_override", ["limitOverride"]),
+    .index("by_override", ["limitOverride"])
+    // Admin → AI access → Flagged.
+    .index("by_review", ["review"]),
+
+  /** A request Formkit AI refused as illegal or dangerous, by the account that asked (aiSafety.ts). */
+  aiStrikes: defineTable({
+    userId: v.id("users"),
+    at: v.number(),
+    /** What was asked for: "ask.build", "logic.write" and so on. */
+    feature: v.string(),
+  }).index("by_user_at", ["userId", "at"]),
 
   auditLog: defineTable({
     actorId: v.optional(v.id("users")),
@@ -1173,6 +1195,30 @@ export default defineSchema({
     at: v.number(),
   }).index("by_at", ["at"]),
 
+  /**
+   * Deleted responses, kept 30 days so a deletion (a slip, or someone who took
+   * over a session) can be undone (responses.remove / restore). The response
+   * and its comments are kept as they were; files stay in storage until the
+   * row is purged.
+   */
+  deletedResponses: defineTable({
+    formId: v.id("forms"),
+    ownerId: v.id("users"),
+    response: v.any(),
+    comments: v.array(v.any()),
+    deletedBy: v.id("users"),
+    deletedAt: v.number(),
+  })
+    .index("by_form_deleted", ["formId", "deletedAt"])
+    .index("by_deleted", ["deletedAt"]),
+
+  /** Staff opening a customer's account in the support view (admin.openSupportView), so every visit is on record. */
+  supportVisits: defineTable({
+    staffId: v.id("users"),
+    userId: v.id("users"),
+    at: v.number(),
+  }).index("by_staff_user", ["staffId", "userId", "at"]),
+
   moderation: defineTable({
     formId: v.optional(v.id("forms")),
     formTitle: v.string(),
@@ -1182,7 +1228,13 @@ export default defineSchema({
     reportedAt: v.number(),
     /** What the form was before a lock closed it, so unlocking can put it back. */
     statusBeforeLock: v.optional(v.string()),
-  }).index("by_state", ["state"]),
+    /** Reports from the public (publicForm.report): how many, the latest, and where to reply. */
+    count: v.optional(v.number()),
+    lastReportedAt: v.optional(v.number()),
+    contact: v.optional(v.string()),
+  })
+    .index("by_state", ["state"])
+    .index("by_form_state", ["formId", "state"]),
 
   tickets: defineTable({
     userId: v.optional(v.id("users")),
@@ -1405,6 +1457,8 @@ export default defineSchema({
     actorName: v.string(),
     action: v.string(),
     subject: v.optional(v.string()),
+    /** Lines kept on every plan (model/team.ts auditAlways); others are Business only. */
+    kind: v.optional(v.union(v.literal("security"), v.literal("access"), v.literal("data"))),
     at: v.number(),
   })
     .index("by_owner_at", ["ownerId", "at"])
@@ -1580,6 +1634,8 @@ export default defineSchema({
     accessHash: v.string(),
     accessExpiresAt: v.number(),
     refreshHash: v.string(),
+    /** The refresh token this one replaced: seen again, it was copied, and the grant is revoked (oauth.exchange). */
+    prevRefreshHash: v.optional(v.string()),
     refreshExpiresAt: v.number(),
     createdAt: v.number(),
     lastUsedAt: v.optional(v.number()),
@@ -1587,6 +1643,7 @@ export default defineSchema({
   })
     .index("by_access", ["accessHash"])
     .index("by_refresh", ["refreshHash"])
+    .index("by_prev_refresh", ["prevRefreshHash"])
     .index("by_user", ["userId"]),
 
   /**
@@ -1627,6 +1684,8 @@ export default defineSchema({
     events: v.optional(v.array(v.string())),
     /** Made through the API (a hook subscription), which may also remove it. */
     viaApi: v.optional(v.boolean()),
+    /** The API key ("key:<id>") or connected app ("app:<client id>") that made it; removed with it (apiV2 dropHooksOf). */
+    viaSource: v.optional(v.string()),
     /** Signs each webhook delivery; shown once, when the webhook is made. */
     secret: v.optional(v.string()),
     /** The private part of a Sheets link. */
@@ -1636,7 +1695,8 @@ export default defineSchema({
     last: v.optional(v.object({ at: v.number(), ok: v.boolean(), status: v.number(), detail: v.optional(v.string()) })),
   })
     .index("by_form", ["formId"])
-    .index("by_token", ["token"]),
+    .index("by_token", ["token"])
+    .index("by_source", ["viaSource"]),
 
   /** The last deliveries of each connection, newest kept, for its log. */
   deliveries: defineTable({

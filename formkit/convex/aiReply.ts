@@ -13,6 +13,8 @@ import { FROM, notifyDefaults, sendToRespondent } from "./notifications";
 import { paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 import { generate as askModel, ModelError, parseJson, voice, type Meter } from "./model/gemini";
 import { reportError } from "./model/sentry";
+import { CRISIS_REPLY } from "./model/aiPolicy";
+import { alertOwner } from "./aiSafety";
 
 /**
  * Pro: a reply written by AI to every person who answers a form.
@@ -29,6 +31,11 @@ import { reportError } from "./model/sentry";
  * Guardrails: the reply is plain text, capped in length, and may only link to
  * addresses the owner themselves wrote into the instructions or background.
  * The answers are treated as data from the public, never as instructions.
+ * Formkit's content policy (model/aiPolicy.ts) comes after the owner's
+ * instructions and background and wins over them: no medical, legal or
+ * financial advice, and when an answer suggests someone may be in danger the
+ * reply only points them to emergency help, goes out without waiting for
+ * review, and the owner is alerted straight away.
  */
 
 export const INSIGHT_SCHEMA = {
@@ -50,9 +57,11 @@ const REPLY_SCHEMA = {
     subject: { type: "STRING" },
     reply: { type: "STRING" },
     needs_human: { type: "BOOLEAN" },
+    /** The answers suggest the person may be in danger (aiPolicy.ts). */
+    crisis: { type: "BOOLEAN" },
     insight: INSIGHT_SCHEMA,
   },
-  required: ["subject", "reply", "needs_human", "insight"],
+  required: ["subject", "reply", "needs_human", "crisis", "insight"],
 };
 
 type Settings = NonNullable<Doc<"forms">["aiReply"]>;
@@ -91,20 +100,28 @@ ${s.knowledge.slice(0, 8000)}
   }`;
 }
 
-/** Plain text, no stray markup, and only the links the owner wrote themselves. */
+/** A bare web address: "example.com" or "login.example.co/reset", but not part of an email address. */
+const BARE_HOST = /(?<![@\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24})(\/[^\s)"'<>]*)?/gi;
+
+/**
+ * Plain text, no stray markup, and only the links the owner wrote themselves.
+ * A respondent's answer can steer the model, so a link it adds (with or
+ * without https://, since mail apps link bare addresses too) is dropped
+ * unless its site is one the owner's own text names.
+ */
 export function tidyReply(text: string, allowed: string) {
-  const hosts = new Set(
-    [...allowed.matchAll(/https?:\/\/([^\s/)"'<>]+)/gi)].map((m) => m[1]!.toLowerCase().replace(/^www\./, "")),
-  );
+  const hostOf = (raw: string) => raw.replace(/^https?:\/\//i, "").split(/[/?#]/)[0]!.toLowerCase().replace(/^www\./, "");
+  const hosts = new Set([
+    ...[...allowed.matchAll(/https?:\/\/([^\s/)"'<>]+)/gi)].map((m) => hostOf(m[1]!)),
+    ...[...allowed.matchAll(BARE_HOST)].map((m) => hostOf(m[1]!)),
+  ]);
   return text
     .replace(/<[^>]{1,200}>/g, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/^\s*[*•]\s+/gm, "- ")
-    .replace(/https?:\/\/[^\s)"'<>]+/gi, (url) => {
-      const host = url.replace(/^https?:\/\//i, "").split(/[/?#]/)[0]!.toLowerCase().replace(/^www\./, "");
-      return hosts.has(host) ? url : "";
-    })
+    .replace(/https?:\/\/[^\s)"'<>]+/gi, (url) => (hosts.has(hostOf(url)) ? url : ""))
+    .replace(BARE_HOST, (whole, host: string) => (hosts.has(hostOf(host)) ? whole : ""))
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
@@ -130,6 +147,7 @@ export function cleanInsight(raw: Partial<Insight> & { score?: number } | undefi
 
 async function write(meter: Meter, s: Settings, ctx: { brand: string; title: string; firstName?: string; rows: Row[] }) {
   const { text } = await askModel({
+    audience: "reply",
     meter,
     system: systemFor({ brand: ctx.brand, title: ctx.title, prompt: s.prompt, knowledge: s.knowledge, firstName: ctx.firstName }),
     turns: [
@@ -143,13 +161,17 @@ async function write(meter: Meter, s: Settings, ctx: { brand: string; title: str
     temperature: 0.5,
     timeoutMs: 45_000,
   });
-  const out = parseJson<{ subject?: string; reply?: string; needs_human?: boolean; insight?: Partial<Insight> }>(text);
-  const reply = out?.reply ? tidyReply(voice(out.reply), `${s.prompt}\n${s.knowledge ?? ""}\n${s.signature ?? ""}`) : "";
+  const out = parseJson<{ subject?: string; reply?: string; needs_human?: boolean; crisis?: boolean; insight?: Partial<Insight> }>(text);
+  const crisis = out?.crisis === true;
+  const written = out?.reply ? tidyReply(voice(out.reply), `${s.prompt}\n${s.knowledge ?? ""}\n${s.signature ?? ""}`) : "";
+  // Someone who may be in danger always hears where to get help.
+  const reply = written || (crisis ? CRISIS_REPLY : "");
   if (!reply) throw new ModelError("The model sent back nothing usable.", "empty");
   return {
     subject: (out?.subject ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 120),
     reply,
-    needsHuman: !!out?.needs_human,
+    crisis,
+    needsHuman: !!out?.needs_human || crisis,
     insight: cleanInsight(out?.insight),
   };
 }
@@ -370,9 +392,10 @@ export const generate = internalAction({
       const out = await write({ ctx, userId: c.ownerId, feature: "reply" }, c.settings, { brand: c.brand.name, title: c.title, firstName: firstName(c.name), rows: c.rows });
       const subject = subjectFor(c, out.subject);
       // Held for the owner: every reply, the ones the AI is unsure of (the
-      // default), or none.
+      // default), or none. A reply pointing someone in danger to help never
+      // waits: the policy wins over the owner's review setting.
       const review = c.settings.review ?? "unsure";
-      const hold = review === "always" || (review === "unsure" && out.needsHuman);
+      const hold = !out.crisis && (review === "always" || (review === "unsure" && out.needsHuman));
       await ctx.runMutation(internal.aiReply.settle, {
         responseId,
         ok: true,
@@ -382,6 +405,7 @@ export const generate = internalAction({
         held: hold,
         insight: out.insight,
       });
+      if (out.crisis) await alertOwner(ctx, responseId);
       if (hold) {
         if (emails) {
           await ctx.runMutation(internal.aiReply.recordEmail, { responseId, state: "held" });

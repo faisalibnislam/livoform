@@ -6,7 +6,9 @@ import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
+import { dropHooksOf } from "./apiV2";
 import { sha256Hex } from "./model/apiKeys";
 import { SCOPES, SCOPE_TEXT, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
@@ -231,6 +233,8 @@ export const approve = mutation({
   returns: v.string(),
   handler: async (ctx, a) => {
     const me = await requireUser(ctx);
+    // An app approved here reads and writes as the person, like an API key.
+    await requireRecentAuth(ctx, me);
     const client = await ctx.db
       .query("oauthClients")
       .withIndex("by_client", (q) => q.eq("clientId", a.clientId))
@@ -249,6 +253,7 @@ export const approve = mutation({
       resource: (a.resource ?? `${SITE}/api/mcp`).replace(/\/$/, ""),
       expiresAt: Date.now() + CODE_MS,
     });
+    await auditAlways(ctx, me._id, me, "access", "Connected an app", client.name);
     return code;
   },
 });
@@ -264,7 +269,7 @@ async function s256(verifier: string) {
 type Issued = { access: string; refresh: string; scopes: string[] };
 type TokenResult = { ok: true; issued: Issued } | { ok: false; error: string; description: string };
 
-async function issue(ctx: MutationCtx, row: Omit<Doc<"oauthTokens">, "_id" | "_creationTime" | "accessHash" | "refreshHash" | "accessExpiresAt" | "refreshExpiresAt">, existing?: Id<"oauthTokens">): Promise<Issued> {
+async function issue(ctx: MutationCtx, row: Omit<Doc<"oauthTokens">, "_id" | "_creationTime" | "accessHash" | "refreshHash" | "accessExpiresAt" | "refreshExpiresAt" | "prevRefreshHash">, existing?: Id<"oauthTokens">): Promise<Issued> {
   const access = `fk_at_${random()}`;
   const refresh = `fk_rt_${random()}`;
   const fields = {
@@ -273,8 +278,10 @@ async function issue(ctx: MutationCtx, row: Omit<Doc<"oauthTokens">, "_id" | "_c
     refreshHash: await sha256Hex(refresh),
     refreshExpiresAt: Date.now() + REFRESH_MS,
   };
-  if (existing) await ctx.db.patch(existing, fields);
-  else await ctx.db.insert("oauthTokens", { ...row, ...fields });
+  if (existing) {
+    const before = await ctx.db.get(existing);
+    await ctx.db.patch(existing, { ...fields, prevRefreshHash: before?.refreshHash });
+  } else await ctx.db.insert("oauthTokens", { ...row, ...fields });
   return { access, refresh, scopes: row.scopes };
 }
 
@@ -301,7 +308,14 @@ export const exchange = internalMutation({
         .withIndex("by_code", (q) => q.eq("codeHash", codeHash))
         .first();
       const bad = { ok: false as const, error: "invalid_grant", description: "That code is not valid, has been used, or has expired." };
-      if (!row || row.usedAt || row.expiresAt < Date.now()) return bad;
+      if (row?.usedAt) {
+        // A code tried twice was copied: whatever the first try was given goes too.
+        for (const t of await ctx.db.query("oauthTokens").withIndex("by_user", (q) => q.eq("userId", row.userId)).collect()) {
+          if (t.clientId === row.clientId && !t.revokedAt && t._creationTime >= row.usedAt - 1000) await ctx.db.patch(t._id, { revokedAt: Date.now() });
+        }
+        return bad;
+      }
+      if (!row || row.expiresAt < Date.now()) return bad;
       // A code is spent the moment it is tried.
       await ctx.db.patch(row._id, { usedAt: Date.now() });
       if (row.clientId !== a.clientId || row.redirectUri !== a.redirectUri) return bad;
@@ -330,10 +344,21 @@ export const exchange = internalMutation({
         .query("oauthTokens")
         .withIndex("by_refresh", (q) => q.eq("refreshHash", presented))
         .first();
-      if (!row || row.revokedAt || row.refreshExpiresAt < Date.now() || (a.clientId && a.clientId !== row.clientId)) {
+      if (!row) {
+        // The refresh token before the current one, used again: two parties hold
+        // it, so the grant is revoked and the app has to be connected again.
+        const replaced = await ctx.db
+          .query("oauthTokens")
+          .withIndex("by_prev_refresh", (q) => q.eq("prevRefreshHash", presented))
+          .first();
+        if (replaced && !replaced.revokedAt) await ctx.db.patch(replaced._id, { revokedAt: Date.now() });
         return { ok: false, error: "invalid_grant", description: "That refresh token is not valid. Connect again." };
       }
-      const { _id, _creationTime, accessHash, refreshHash, accessExpiresAt, refreshExpiresAt, ...keep } = row;
+      if (row.revokedAt || row.refreshExpiresAt < Date.now() || (a.clientId && a.clientId !== row.clientId)) {
+        return { ok: false, error: "invalid_grant", description: "That refresh token is not valid. Connect again." };
+      }
+      const { _id, _creationTime, accessHash, refreshHash, accessExpiresAt, refreshExpiresAt, prevRefreshHash, ...keep } = row;
+      void prevRefreshHash;
       void _creationTime;
       void accessHash;
       void refreshHash;
@@ -526,6 +551,8 @@ export const disconnect = mutation({
       .collect()) {
       if (r.clientId === clientId && !r.revokedAt) await ctx.db.patch(r._id, { revokedAt: Date.now() });
     }
+    await dropHooksOf(ctx, me._id, `app:${clientId}`);
+    await auditAlways(ctx, me._id, me, "access", "Disconnected an app", clientId);
     return null;
   },
 });

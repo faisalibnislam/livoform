@@ -11,6 +11,7 @@ import { ResponseComments } from "./ResponseComments";
 import { StatusManager } from "./StatusManager";
 import { errorText } from "./settings/bits";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import type { FunctionReturnType } from "convex/server";
 import {
   ArrowDown,
@@ -33,6 +34,7 @@ import {
   Sunrise,
   Tag,
   Timer,
+  RotateCcw,
   Trash2,
   Users,
   X,
@@ -290,7 +292,10 @@ function Responses({
   const loaded = useFirstLoad(base && data);
   const setStatus = useMutation(api.responses.setStatus);
   const setTags = useMutation(api.responses.setTags);
-  const remove = useMutation(api.responses.remove);
+  const remove = useConfirmed(useMutation(api.responses.remove));
+  const restore = useMutation(api.responses.restore);
+  const binned = useQuery(api.responses.deleted, formId ? { formId } : "skip");
+  const [showBin, setShowBin] = useState(false);
   const readFor = useMutation(api.inbox.readFor);
   // Viewers and Commenters read responses; only those who can edit change them.
   const manage = useQuery(api.responses.canManage, formId ? { formId } : {}) ?? false;
@@ -722,6 +727,11 @@ function Responses({
         >
           Export CSV
         </Button>
+        {!!binned?.length && (
+          <Button variant="ghost" onClick={() => setShowBin(true)} iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />}>
+            Recently deleted ({binned.length})
+          </Button>
+        )}
         <div style={{ minWidth: 150 }}>
           <Select
             ariaLabel="More downloads"
@@ -998,7 +1008,7 @@ function Responses({
           title={
             confirm.length === 1 ? "Delete this response?" : `Delete ${confirm.length} responses?`
           }
-          description="The answers, any files attached and your notes go for good. Counts and analytics update straight away."
+          description="They move to Recently deleted, where you can restore them for 30 days. After that they go for good. Counts and analytics update straight away."
           onClose={() => setConfirm(null)}
           width={460}
           footer={
@@ -1012,11 +1022,12 @@ function Responses({
                 onClick={async () => {
                   const ids = confirm as Id<"responses">[];
                   setConfirm(null);
-                  await remove({ ids });
+                  const bin = await remove({ ids });
                   setPicked(new Set());
                   if (open && ids.includes(open as Id<"responses">)) setOpen(null);
                   toast("Deleted", {
-                    detail: `${ids.length} ${ids.length === 1 ? "response" : "responses"} removed`,
+                    detail: `${ids.length} ${ids.length === 1 ? "response" : "responses"} moved to Recently deleted`,
+                    action: { label: "Undo", onClick: () => void restore({ ids: bin }) },
                   });
                 }}
               >
@@ -1026,6 +1037,56 @@ function Responses({
           }
         >
           {null}
+        </Modal>
+      )}
+      {showBin && binned && (
+        <Modal
+          title="Recently deleted"
+          description="Deleted responses wait here for 30 days, then go for good."
+          onClose={() => setShowBin(false)}
+          width={520}
+          footer={
+            binned.length > 1 ? (
+              <Button
+                variant="secondary"
+                iconLeft={<RotateCcw size={16} strokeWidth={1.8} aria-hidden />}
+                onClick={async () => {
+                  const n = await restore({ ids: binned.map((b) => b._id) });
+                  setShowBin(false);
+                  toast("Restored", { detail: `${n} ${n === 1 ? "response" : "responses"} back in the inbox` });
+                }}
+              >
+                Restore all
+              </Button>
+            ) : undefined
+          }
+        >
+          {binned.length === 0 ? (
+            <p style={{ margin: 0 }}>Nothing here now.</p>
+          ) : (
+            <div className="fk-rows">
+              {binned.map((b) => (
+                <div key={b._id} className="fk-row" style={{ cursor: "default" }}>
+                  <span className="fk-row-main">
+                    <span className="fk-row-title">{b.who}</span>
+                    <span className="fk-row-meta">
+                      Deleted {relativeTime(b.deletedAt)} by {b.deletedBy}
+                    </span>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      await restore({ ids: [b._id] });
+                      toast("Restored", { detail: b.who });
+                    }}
+                  >
+                    Restore
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </Modal>
       )}
     </>
@@ -1429,7 +1490,7 @@ function ResponseDrawer({
           Download PDF
         </Button>
         {response.respondentEmail && (
-          <a href={`mailto:${response.respondentEmail}`} tabIndex={-1}>
+          <a href={`mailto:${encodeURIComponent(response.respondentEmail)}`} tabIndex={-1}>
             <Button variant="ghost" size="sm" iconLeft={<Mail size={15} strokeWidth={1.8} aria-hidden />}>
               Reply
             </Button>

@@ -28,6 +28,7 @@ crons.interval("settle payments nobody came back from", { minutes: 20 }, interna
 crons.interval("settle paid-first answers, forget unpaid ones", { minutes: 20 }, internal.payments.recheckHolds, {});
 crons.hourly("erase responses past each account's retention period", { minuteUTC: 50 }, internal.controls.applyRetention, {});
 crons.daily("forget marketing-site chats", { hourUTC: 4, minuteUTC: 20 }, internal.siteAssistant.prune, {});
+crons.daily("erase responses 30 days in the bin", { hourUTC: 4, minuteUTC: 10 }, internal.responses.purgeBin, {});
 crons.daily("sweep uploads nothing kept", { hourUTC: 4, minuteUTC: 0 }, internal.files.sweep, {});
 crons.daily("erase account audit lines over a year old", { hourUTC: 3, minuteUTC: 10 }, internal.controls.purgeAudit, {});
 crons.hourly("end free plans that reached their date", { minuteUTC: 5 }, internal.adminCompanies.expireComps, {});
@@ -39,6 +40,7 @@ crons.daily("clear old rate-limit counts", { hourUTC: 3, minuteUTC: 40 }, intern
 crons.hourly("count the admin reports", { minuteUTC: 35 }, internal.adminReports.run, {});
 crons.daily("forget AI judgements over a month old", { hourUTC: 3, minuteUTC: 30 }, internal.aiLogic.prune, {});
 crons.interval("freeze the live version of forms published before snapshots", { minutes: 10 }, internal.forms.snapshotLiveForms, {});
+crons.interval("alert sign-ins that never opened the app", { minutes: 5 }, internal.security.alertUnseenSessions, {});
 crons.hourly("sweep used spam checks", { minuteUTC: 15 }, internal.publicForm.prunePasses, {});
 crons.daily("forget answer checks over a month old", { hourUTC: 3, minuteUTC: 50 }, internal.publicForm.pruneValidationLog, {});
 

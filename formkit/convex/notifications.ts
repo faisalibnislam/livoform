@@ -11,10 +11,12 @@ import {
 import { api, internal } from "./_generated/api";
 import { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
 import { brandOf, formFor } from "./model/forms";
 import { emailsReply } from "./model/aiReply";
 import { senderFor } from "./emailDomains";
-import { hasFeature } from "./model/plans";
+import { hasFeature, planOfId } from "./model/plans";
+import { stripLinks } from "./model/phishing";
 import { securityOf } from "./model/security";
 import { CAPPED, takeMail as takeMailCap } from "./model/mailCaps";
 import {
@@ -145,6 +147,10 @@ export const forResponse = internalQuery({
 
     const brand = await brandOf(ctx, form);
     const brandName = brand.name;
+    const confirmationFrom = await senderFor(ctx, owner._id, brandName);
+    // Free accounts' confirmations go from Formkit's own address to any address
+    // a respondent typed: their links are taken out (model/phishing.ts).
+    const plain = !confirmationFrom && (await planOfId(ctx, form)) === "free" ? stripLinks : (t: string) => t;
 
     return {
       userId: owner._id,
@@ -153,7 +159,7 @@ export const forResponse = internalQuery({
       brandName,
       brand,
       /** The owner's own verified sender for the confirmation (Pro), if any. */
-      confirmationFrom: await senderFor(ctx, owner._id, brandName),
+      confirmationFrom,
       partial: response.partial,
       respondentEmail: response.respondentEmail ?? null,
       notification: {
@@ -179,8 +185,8 @@ export const forResponse = internalQuery({
       confirmation:
         settings.confirm && (force || !(response.aiReply?.status === "pending" && emailsReply(form)))
         ? {
-            subject: fill(settings.confirmSubject, vars),
-            message: fill(settings.confirmBody, vars),
+            subject: plain(fill(settings.confirmSubject, vars)),
+            message: plain(fill(settings.confirmBody, vars)),
             replyTo: settings.replyTo,
             rows: settings.confirmAttach ? rows : [],
             receipt: response.receiptToken ? `${SITE}/receipt/${response.receiptToken}` : null,
@@ -492,6 +498,17 @@ export const excelAllowed = internalQuery({
  * attachment - for exports too large to wait on, and for sending to somebody
  * who is not signed in.
  */
+export const auditExport = internalMutation({
+  args: { formId: v.optional(v.id("forms")), to: v.string(), what: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { formId, to, what }) => {
+    const me = await requireUser(ctx);
+    const form = formId ? await formFor(ctx, formId, "responses") : null;
+    await auditAlways(ctx, form?.ownerId ?? me._id, me, "data", `Emailed an export of ${what}${form ? ` from ${form.title}` : ""}`, to);
+    return null;
+  },
+});
+
 export const exportByEmail = action({
   args: {
     formId: v.optional(v.id("forms")),
@@ -518,6 +535,8 @@ export const exportByEmail = action({
     );
     const address = (to ?? me?.email ?? "").trim();
     if (!address.includes("@")) throw new Error("Add an address to send the export to.");
+    // Every export sent by email is on the record, wherever it goes.
+    await ctx.runMutation(internal.notifications.auditExport, { formId, to: address, what });
 
     // Read a page at a time, so an export is never one huge read.
     const data =

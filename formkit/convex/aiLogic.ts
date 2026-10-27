@@ -8,7 +8,7 @@ import { servedForm } from "./model/served";
 import { formFor } from "./model/forms";
 import { hasFeature } from "./model/plans";
 import { canSpend } from "./model/aiMeter";
-import { RULES, allowForm } from "./model/rateLimit";
+import { RULES, allow, allowForm } from "./model/rateLimit";
 import { spaceOfForm } from "./model/spaces";
 import { conditionsOf, VALUELESS } from "./model/logicEval";
 import { CALC_OPS, opsFor } from "./model/logicOps";
@@ -111,7 +111,8 @@ export const reserve = internalMutation({
   args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
   returns: v.boolean(),
   handler: async (ctx, { formId, deviceId }) =>
-    allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice),
+    (await allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice)) &&
+    (await allow(ctx, `aiLogicDay:${formId}`, RULES.aiLogicPerFormDay)),
 });
 
 export const remember = internalMutation({
@@ -217,6 +218,7 @@ export const think = action({
     try {
       // Yes/no reads and short facts: the cheaper Flash-Lite does these well.
       const { text: reply } = await generate({
+        audience: "reader",
         tier: "lite",
         meter: { ctx, userId: context.ownerId, feature: "logic.check" },
         system: THINK_SYSTEM,
@@ -387,7 +389,15 @@ export const describe = action({
     if (words.length < 6) throw new Error("Say a little more about what should happen.");
     if (c.questions.length < 1) throw new Error("Add some questions first.");
 
-    const out = await writeRules(ctx, c, words);
+    let out: { rules: Proposal[]; note?: string };
+    try {
+      out = await writeRules(ctx, c, words);
+    } catch (e) {
+      if (!(e instanceof ModelError)) throw e;
+      // Refused on content: the owner's own words, so it counts, and it costs nothing.
+      await ctx.runMutation(internal.aiSafety.strike, { userId: c.userId, feature: "logic.write" });
+      throw new Error(e.message);
+    }
     await ctx.runMutation(internal.aiLogic.countDescribe, { userId: c.userId });
     return out;
   },
@@ -439,6 +449,7 @@ Write at most 4 rules. Give each a short name (under 40 characters) and a one-se
   let raw: { rules?: RawRule[]; note?: string } | null = null;
   try {
     const { text: reply } = await generate({
+      audience: "builder",
       meter: { ctx, userId: c.userId, feature: "logic.write" },
       system,
       turns: [{ role: "user", parts: [{ text: `The form:\n${JSON.stringify(form)}\n\nWhat should happen:\n${words}` }] }],
@@ -496,7 +507,8 @@ Write at most 4 rules. Give each a short name (under 40 characters) and a one-se
     });
     raw = parseJson(reply);
   } catch (e) {
-    if (e instanceof ModelError) throw new Error(e.message);
+    // A refusal stays a ModelError, so whoever asked can count it.
+    if (e instanceof ModelError && !e.safety) throw new Error(e.message);
     throw e;
   }
 
@@ -672,6 +684,7 @@ export const followUp = action({
     if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId, deviceId }))) return null;
     try {
       const { text: reply } = await generate({
+        audience: "reader",
         tier: "lite",
         meter: { ctx, userId: c.ownerId, feature: "logic.check" },
         system: FOLLOW_UP_SYSTEM,

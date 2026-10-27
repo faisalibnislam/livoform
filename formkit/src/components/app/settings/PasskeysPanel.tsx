@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import { KeyRound } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -29,7 +30,7 @@ const message = (e: unknown, fallback: string) => {
 export function PasskeysPanel() {
   const toast = useToast();
   const keys = useQuery(api.passkeys.list, {});
-  const options = useMutation(api.passkeys.registerOptions);
+  const options = useConfirmed(useMutation(api.passkeys.registerOptions));
   const register = useAction(api.passkeys.register);
   const remove = useMutation(api.passkeys.remove);
   const rename = useMutation(api.passkeys.rename);

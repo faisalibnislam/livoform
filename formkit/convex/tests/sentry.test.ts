@@ -51,3 +51,12 @@ test("without a DSN nothing is sent, and a failing Sentry never throws", async (
   await expect(reportError(new Error("x"), "Somewhere")).resolves.toBeUndefined();
   expect(sent).toHaveBeenCalledTimes(1);
 });
+
+test("Convex's own log line is masked too", async () => {
+  const lines: string[] = [];
+  const spy = vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void lines.push(a.map(String).join(" ")));
+  await reportError(new Error(`Polar said no for kim@example.com with ${"c3".repeat(20)}`), "Polar");
+  spy.mockRestore();
+  expect(lines.join("\n")).not.toMatch(/kim@example\.com|c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3/);
+  expect(lines.join("\n")).toContain("[email]");
+});

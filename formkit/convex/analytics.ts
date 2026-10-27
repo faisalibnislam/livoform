@@ -317,7 +317,7 @@ const SUMMARY_CAP = 5000;
 export const summary = query({
   args: { formId: v.id("forms"), from: v.optional(v.number()), to: v.optional(v.number()) },
   handler: async (ctx, { formId, from, to }) => {
-    await formFor(ctx, formId, "read");
+    await formFor(ctx, formId, "responses");
     const blocks = (
       await ctx.db
         .query("blocks")

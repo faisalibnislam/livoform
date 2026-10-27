@@ -129,7 +129,7 @@ export const backfill = internalAction({
 export const setting = query({
   args: { formId: v.id("forms") },
   handler: async (ctx, { formId }) => {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     return { on: !!form.semantic, available: await hasFeature(ctx, form, "ai.insights") };
   },
 });
@@ -162,7 +162,7 @@ export const scope = internalQuery({
   handler: async (ctx, { formId }) => {
     const user = await requireUser(ctx);
     if (formId) {
-      const form = await formFor(ctx, formId, "read");
+      const form = await formFor(ctx, formId, "responses");
       return {
         userId: user._id,
         ownerId: form.ownerId,
@@ -190,7 +190,7 @@ export const keepReadable = internalQuery({
       const r = await ctx.db.get(id);
       if (!r || r.preview) continue;
       try {
-        await formFor(ctx, r.formId, "read");
+        await formFor(ctx, r.formId, "responses");
         out.push(id);
       } catch {
         /* not theirs to read */

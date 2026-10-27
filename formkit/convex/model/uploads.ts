@@ -9,9 +9,31 @@ import type { MutationCtx } from "../_generated/server";
  * images in a form) must be pictures, and small.
  */
 
-/** Types that a browser would run or render as a page, and the names they go by. */
-const ACTIVE_TYPES = /^(text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml|application\/xml|text\/javascript|application\/javascript|application\/x-javascript|application\/ecmascript|text\/ecmascript)\b/i;
-const ACTIVE_EXT = /\.(html?|xhtml|xht|svgz?|xml|js|mjs|cjs|hta|htc|shtml|xsl|xslt)$/i;
+/**
+ * Types that a browser would run or render as a page, and the names they go
+ * by: anything HTML, XML (Atom, RSS and every other "+xml" render as XML,
+ * where XHTML script runs), SVG or script, and any text type but the plain ones.
+ */
+const ACTIVE_TYPES = /(html|\/xml|\+xml|svg|javascript|ecmascript|jscript|x-shockwave)/i;
+const PLAIN_TEXT = /^text\/(plain|csv|tab-separated-values|calendar|vcard|x-vcard|markdown|rtf)\b/i;
+const ACTIVE_EXT = /\.(html?|xhtml|xht|svgz?|xml|js|mjs|cjs|hta|htc|shtml|xsl|xslt|atom|rss|rdf|mht|mhtml|swf)$/i;
+
+/** Whether a stored type would be run or rendered as a page by a browser. */
+export function activeType(contentType: string | undefined) {
+  const type = (contentType ?? "").toLowerCase().split(";")[0]!.trim();
+  return ACTIVE_TYPES.test(type) || (type.startsWith("text/") && !PLAIN_TEXT.test(type));
+}
+
+/**
+ * Whether a file's first bytes are a web page, SVG, XML or script, whatever
+ * type the browser claimed for it (uploads.ts, files.sniffAnswers).
+ */
+export function looksActive(head: Uint8Array) {
+  let text = new TextDecoder("utf-8", { fatal: false }).decode(head).replace(/^\uFEFF/, "");
+  // UTF-16 text: drop the zero bytes so the markup shows.
+  if (head[0] === 0xff || head[0] === 0xfe || head[1] === 0) text = text.replace(/\u0000/g, "");
+  return /^\s*<(!doctype\s+html|html|head|body|script|svg|\?xml|iframe|object|embed|meta|title|a\s|div|img\s|xsl:)/i.test(text);
+}
 
 /**
  * An owner's own pictures may be SVG (logos usually are): they are only
@@ -28,7 +50,7 @@ const IMAGE_MB = 5;
 export async function checkRespondentFile(ctx: MutationCtx, fileId: Id<"_storage">, fileName: string | undefined) {
   const meta = await ctx.db.system.get(fileId);
   if (!meta) return;
-  if (ACTIVE_TYPES.test(meta.contentType ?? "") || ACTIVE_EXT.test(fileName ?? "")) {
+  if (activeType(meta.contentType) || ACTIVE_EXT.test(fileName ?? "")) {
     throw new ConvexError("That kind of file can’t be uploaded here. Try a PDF, an image or a document.");
   }
 }
