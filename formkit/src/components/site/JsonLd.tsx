@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
 
 /**
  * Structured data. Emitted as a plain script tag rather than through the
@@ -55,6 +55,7 @@ export function organization(siteUrl: string) {
       "An online form builder: build with AI, add logic that reads answers, take payments, and reply to every response.",
     parentOrganization: { "@type": "Organization", name: "Airly Studio", url: "https://airlystudio.com" },
     contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: `${siteUrl}/contact` },
+    sameAs: SOCIAL_PROFILES.map((p) => p.href),
   };
 }
 
