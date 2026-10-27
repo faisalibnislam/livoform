@@ -524,11 +524,13 @@ export const confirm = action({
 });
 
 export const markPaid = internalMutation({
-  args: { responseId: v.id("responses"), sessionId: v.string() },
+  /** `ownerId`: the account whose Stripe vouched for it, when a webhook did; only that account's responses count. */
+  args: { responseId: v.id("responses"), sessionId: v.string(), ownerId: v.optional(v.id("users")) },
   returns: v.null(),
-  handler: async (ctx, { responseId, sessionId }) => {
+  handler: async (ctx, { responseId, sessionId, ownerId }) => {
     const r = await ctx.db.get(responseId);
     if (!r?.payment || r.payment.status === "paid") return null;
+    if (ownerId && r.ownerId !== ownerId) return null;
     await ctx.db.patch(responseId, { payment: { ...r.payment, status: "paid", sessionId, at: Date.now() } });
     // Anything listening hears about the payment too.
     await ctx.scheduler.runAfter(0, internal.connections.fanout, { responseId, event: "response.paid" });
@@ -893,10 +895,11 @@ export const settle = internalMutation({
 });
 
 export const lapse = internalMutation({
-  args: { holdId: v.id("paymentHolds") },
+  args: { holdId: v.id("paymentHolds"), ownerId: v.optional(v.id("users")) },
   returns: v.null(),
-  handler: async (ctx, { holdId }) => {
+  handler: async (ctx, { holdId, ownerId }) => {
     const h = await ctx.db.get(holdId);
+    if (ownerId && h?.ownerId !== ownerId) return null;
     if (h?.status === "open") await ctx.db.patch(holdId, { status: "expired", args: null });
     return null;
   },
@@ -988,13 +991,13 @@ export const webhook = httpAction(async (ctx, request) => {
         });
       }
     } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-      await ctx.runMutation(internal.payments.lapse, { holdId });
+      await ctx.runMutation(internal.payments.lapse, { holdId, ownerId: found.ownerId });
     }
   } else if (typeof (session.metadata as Record<string, string> | undefined)?.formkit_response === "string") {
     // A response from before pay-first, paid after it was sent.
     const responseId = await ctx.runQuery(internal.payments.responseIdOf, { ref: String(session.client_reference_id ?? "") });
     if (responseId && session.payment_status === "paid") {
-      await ctx.runMutation(internal.payments.markPaid, { responseId, sessionId: String(session.id) });
+      await ctx.runMutation(internal.payments.markPaid, { responseId, sessionId: String(session.id), ownerId: found.ownerId });
     }
   }
   return new Response(null, { status: 200 });
