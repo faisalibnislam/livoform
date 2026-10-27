@@ -48,6 +48,13 @@ export const FLAGS = [
       "A submission whose answers the form would not allow (a required question left out, a choice that is not offered, a malformed email) is refused. Off, such submissions are stored and recorded for review (publicForm:validationReport).",
     defaultOn: true,
   },
+  {
+    key: "forms.ipLimits",
+    label: "Limit live forms by address only",
+    description:
+      "Live forms count password guesses, submissions, uploads and the rest by the visitor's address, from the ticket their page carries. On, callers without a ticket (scripts talking to the backend directly) share one small allowance per form. Turn on once tickets are confirmed working.",
+    defaultOn: false,
+  },
   // Kill switches: each AI feature and outside connection, on unless turned off here.
   {
     key: "ai.followUp",

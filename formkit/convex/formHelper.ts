@@ -49,12 +49,12 @@ export const context = internalQuery({
 
 /** Whether one more question fits: within the limits, with allowance or credits left to pay for it. */
 export const admit = internalMutation({
-  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.union(v.literal("ok"), v.literal("busy"), v.literal("spent")),
-  handler: async (ctx, { formId, deviceId }) => {
+  handler: async (ctx, { formId, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form) return "spent";
-    if (!(await allowForm(ctx, "helper", formId, deviceId, RULES.helperPerForm, RULES.helperPerDevice))) return "busy";
+    if (!(await allowForm(ctx, "helper", formId, deviceId, RULES.helperPerForm, RULES.helperPerDevice, ticket))) return "busy";
     if (!(await allow(ctx, `helperDay:${formId}`, RULES.helperPerFormDay))) return "busy";
     return (await canSpend(ctx, spaceOfForm(form), "responses")) ? "ok" : "spent";
   },
@@ -79,14 +79,16 @@ export const ask = action({
     on: v.optional(v.string()),
     history: v.optional(v.array(v.object({ from: v.union(v.literal("user"), v.literal("fk")), text: v.string() }))),
     deviceId: v.optional(v.string()),
+    /** The signed visitor ticket from the form's page (model/visitor.ts). */
+    ticket: v.optional(v.string()),
   },
   returns: v.string(),
-  handler: async (ctx, { formId, question, on, history, deviceId }): Promise<string> => {
+  handler: async (ctx, { formId, question, on, history, deviceId, ticket }): Promise<string> => {
     const asked = question.trim().slice(0, 600);
     if (!asked) return "Ask me anything about this form.";
     const c = await ctx.runQuery(internal.formHelper.context, { formId });
     if (!c) return "Help is not available on this form.";
-    const admitted = await ctx.runMutation(internal.formHelper.admit, { formId, deviceId });
+    const admitted = await ctx.runMutation(internal.formHelper.admit, { formId, deviceId, ticket });
     if (admitted === "busy") return "Lots of questions right now. Try again in a few minutes.";
     if (admitted === "spent") return "Help is not available on this form right now. The form itself works as usual.";
 

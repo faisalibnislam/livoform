@@ -5,6 +5,7 @@ import { useAction } from "convex/react";
 import { ArrowUp } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { who } from "./visitor";
 import { IconButton, Textarea } from "@/components/ui";
 import { AskPopover } from "@/components/app/ai/AskPopover";
 import { FormkitAiMark, useAiMood } from "@/components/brand/FormkitAiMark";
@@ -17,7 +18,7 @@ type Message = { from: "user" | "fk"; text: string };
  * when the owner has switched it on; the conversation lasts as long as the
  * page does.
  */
-export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId: () => string | undefined }) {
+export function FormHelper({ formId }: { formId: Id<"forms"> }) {
   const ask = useAction(api.formHelper.ask);
   const [open, setOpen] = useState(false);
   const [thread, setThread] = useState<Message[]>([]);
@@ -34,7 +35,7 @@ export function FormHelper({ formId, deviceId }: { formId: Id<"forms">; deviceId
     setBusy(true);
     face.thinking();
     try {
-      const reply = await ask({ formId, question, history, deviceId: deviceId() });
+      const reply = await ask({ formId, question, history, ...who() });
       setThread((t) => [...t, { from: "fk", text: reply }]);
       face.replied();
     } catch {

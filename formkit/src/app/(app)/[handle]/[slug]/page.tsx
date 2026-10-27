@@ -1,4 +1,6 @@
 import { LiveForm } from "@/components/live/LiveForm";
+import { VisitorTicket } from "@/components/live/visitor";
+import { visitorTicket } from "@/lib/visitorTicket";
 import { formMetadata, guardFormLink } from "@/components/live/deadLink";
 
 export async function generateMetadata({ params }: PageProps<"/[handle]/[slug]">) {
@@ -15,5 +17,10 @@ export async function generateMetadata({ params }: PageProps<"/[handle]/[slug]">
 export default async function ClaimedFormPage({ params }: PageProps<"/[handle]/[slug]">) {
   const { handle, slug } = await params;
   await guardFormLink(slug, handle);
-  return <LiveForm slug={slug} handle={handle} />;
+  return (
+    <>
+      <VisitorTicket value={await visitorTicket()} />
+      <LiveForm slug={slug} handle={handle} />
+    </>
+  );
 }

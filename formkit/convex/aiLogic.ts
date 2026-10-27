@@ -108,10 +108,10 @@ export const cached = internalQuery({
 
 /** Takes one model call from the form's hourly allowance and the device's; false when either is used up. */
 export const reserve = internalMutation({
-  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.boolean(),
-  handler: async (ctx, { formId, deviceId }) =>
-    (await allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice)) &&
+  handler: async (ctx, { formId, deviceId, ticket }) =>
+    (await allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice, ticket)) &&
     (await allow(ctx, `aiLogicDay:${formId}`, RULES.aiLogicPerFormDay)),
 });
 
@@ -171,6 +171,8 @@ export const think = action({
     checks: v.array(v.string()),
     facts: v.array(v.string()),
     deviceId: v.optional(v.string()),
+    /** The signed visitor ticket from the form's page (model/visitor.ts). */
+    ticket: v.optional(v.string()),
   },
   returns: v.object({ judged: v.record(v.string(), v.boolean()), extracted: v.record(v.string(), v.string()) }),
   handler: async (ctx, args): Promise<{ judged: Record<string, boolean>; extracted: Record<string, string> }> => {
@@ -211,7 +213,7 @@ export const think = action({
     if (!ask.length) return { judged, extracted };
     // A slot is taken before the model is asked, so a burst of calls cannot
     // run past the per-form and per-device limits while answers are pending.
-    if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId: args.formId, deviceId: args.deviceId }))) {
+    if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId: args.formId, deviceId: args.deviceId, ticket: args.ticket }))) {
       return { judged, extracted };
     }
 
@@ -668,9 +670,9 @@ export const followUpContext = internalQuery({
  * hour with AI logic, and silent on any failure (the form just carries on).
  */
 export const followUp = action({
-  args: { formId: v.id("forms"), blockId: v.string(), answer: v.string(), deviceId: v.optional(v.string()) },
+  args: { formId: v.id("forms"), blockId: v.string(), answer: v.string(), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.union(v.string(), v.null()),
-  handler: async (ctx, { formId, blockId, answer, deviceId }): Promise<string | null> => {
+  handler: async (ctx, { formId, blockId, answer, deviceId, ticket }): Promise<string | null> => {
     const text = answer.trim().slice(0, 2000);
     if (text.length < 2) return null;
     const c: { ownerId: Id<"users">; title: string; question: string; instruction: string } | null = await ctx.runQuery(
@@ -681,7 +683,7 @@ export const followUp = action({
     const key = await sha(`u|${blockId}|${c.instruction}|${text}`);
     const known: Record<string, { yes?: boolean; value?: string }> = await ctx.runQuery(internal.aiLogic.cached, { formId, keys: [key] });
     if (known[key]) return known[key]!.value || null;
-    if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId, deviceId }))) return null;
+    if (!(await ctx.runMutation(internal.aiLogic.reserve, { formId, deviceId, ticket }))) return null;
     try {
       const { text: reply } = await generate({
         audience: "reader",

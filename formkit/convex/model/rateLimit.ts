@@ -1,4 +1,7 @@
 import type { MutationCtx } from "../_generated/server";
+import { flagOn } from "./flags";
+import { ticketAddress } from "./visitor";
+import { sha256Hex } from "./apiKeys";
 
 /**
  * Limits on what anyone may do without signing in: open a form, start one,
@@ -60,6 +63,24 @@ export const RULES = {
   helpSignals: { max: 2000, windowMs: HOUR },
 } satisfies Record<string, Rule>;
 
+/**
+ * Allowances per visitor address (from the page's ticket), per form. Roomier
+ * than per device, since a school, an office or a venue's Wi-Fi puts many
+ * people behind one address; password guesses stay under the form's own
+ * hourly cap, so one address can't use it all up and lock everyone else out.
+ */
+export const ADDRESS_RULES: Record<string, Rule> = {
+  unlock: { max: 30, windowMs: 15 * MINUTE },
+  response: { max: 200, windowMs: HOUR },
+  view: { max: 300, windowMs: HOUR },
+  upload: { max: 400, windowMs: HOUR },
+  quiz: { max: 100, windowMs: HOUR },
+  puzzle: { max: 400, windowMs: HOUR },
+  report: { max: 10, windowMs: HOUR },
+  aiLogic: { max: 300, windowMs: HOUR },
+  helper: { max: 100, windowMs: HOUR },
+};
+
 /** Used when a caller sends no device id: one allowance per form, shared. */
 export const NO_DEVICE = "-";
 
@@ -83,7 +104,22 @@ export async function allow(ctx: MutationCtx, key: string, rule: Rule) {
   return true;
 }
 
-/** Both the form's allowance and the device's (or the shared no-device one). */
+/**
+ * Who a per-visitor limit counts: the address in a valid visitor ticket
+ * (model/visitor.ts), which a script can't change at will the way it can a
+ * made-up device id. Without one, the device id as before; or, once the
+ * "forms.ipLimits" flag is on (tickets confirmed working in production),
+ * every caller without a ticket shares one small allowance per form.
+ */
+async function visitorKey(ctx: MutationCtx, deviceId: string | undefined, ticket: string | undefined) {
+  const ip = await ticketAddress(ticket);
+  // Counted under a hash: the address itself is never written down.
+  if (ip) return `ip:${(await sha256Hex(`visitor:${ip}`)).slice(0, 24)}`;
+  if (await flagOn(ctx, "forms.ipLimits", null)) return NO_DEVICE;
+  return deviceId?.trim().slice(0, 64) || NO_DEVICE;
+}
+
+/** Both the form's allowance and the visitor's (or the shared one for callers who can't be told apart). */
 export async function allowForm(
   ctx: MutationCtx,
   name: string,
@@ -91,8 +127,13 @@ export async function allowForm(
   deviceId: string | undefined,
   perForm: Rule,
   perDevice: Rule,
+  ticket?: string,
 ) {
-  const device = deviceId?.trim().slice(0, 64) || NO_DEVICE;
+  const device = await visitorKey(ctx, deviceId, ticket);
+  if (device.startsWith("ip:")) {
+    if (!(await allow(ctx, `${name}:${formId}:${device}`, ADDRESS_RULES[name] ?? perDevice))) return false;
+    return await allow(ctx, `${name}:${formId}`, perForm);
+  }
   // Without a device id everyone shares one allowance a tenth of the form's.
   const deviceRule = device === NO_DEVICE ? { max: Math.max(1, Math.floor(perForm.max / 10)), windowMs: perForm.windowMs } : perDevice;
   if (!(await allow(ctx, `${name}:${formId}:${device}`, deviceRule))) return false;
