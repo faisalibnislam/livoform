@@ -7,7 +7,7 @@ import { Glyph } from "@/components/brand/Glyph";
 import { USE_CASES } from "@/content/features";
 
 /**
- * "Made for your team" on the home page: every use case in a light-blue
+ * "Made for your team" on the home and features pages: every use case in a light-blue
  * panel, as a row that scrolls sideways (swipe on phones, the arrows move it
  * a card at a time), with a link to all of them.
  */
