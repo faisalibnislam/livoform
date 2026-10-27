@@ -7,6 +7,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { requireRecentAuth, requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
 import { dropHooksOf } from "./apiV2";
 import { sha256Hex } from "./model/apiKeys";
 import { SCOPES, SCOPE_TEXT, scopesOf, type Scope } from "./model/apiAuth";
@@ -252,6 +253,7 @@ export const approve = mutation({
       resource: (a.resource ?? `${SITE}/api/mcp`).replace(/\/$/, ""),
       expiresAt: Date.now() + CODE_MS,
     });
+    await auditAlways(ctx, me._id, me, "access", "Connected an app", client.name);
     return code;
   },
 });
@@ -530,6 +532,7 @@ export const disconnect = mutation({
       if (r.clientId === clientId && !r.revokedAt) await ctx.db.patch(r._id, { revokedAt: Date.now() });
     }
     await dropHooksOf(ctx, me._id, `app:${clientId}`);
+    await auditAlways(ctx, me._id, me, "access", "Disconnected an app", clientId);
     return null;
   },
 });

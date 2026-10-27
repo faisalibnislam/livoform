@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internalAction, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
 import { PLANS, planOfId, requireFeature } from "./model/plans";
 import { formFor } from "./model/forms";
 import { accessOf, colourFor, logActivity, token } from "./model/access";
@@ -215,6 +216,7 @@ export const invite = mutation({
       invitedBy: me._id,
     });
     await logActivity(ctx, formId, me._id, `invited ${address} as ${ROLE_WORD[theirRole]}`, "user-plus");
+    await auditAlways(ctx, form.ownerId, me, "access", `Shared ${form.title} with ${address} as ${ROLE_WORD[theirRole]}`);
     if (person) await tellInvited(ctx, person._id, form, theirRole, me, note?.trim() || undefined);
     await ctx.scheduler.runAfter(0, internal.collaborators.sendInvite, { collaboratorId: id });
     return id;
@@ -296,6 +298,7 @@ export const setRole = mutation({
     const me = await requireUser(ctx);
     const form = await ctx.db.get(row.formId);
     await ctx.db.patch(collaboratorId, { role: theirRole });
+    if (form) await auditAlways(ctx, form.ownerId, me, "access", `Made ${row.email} ${ROLE_WORD[theirRole]} on ${form.title}`);
     if (row.userId && row.status === "active" && row.role !== theirRole && form) {
       await notify(ctx, row.userId, {
         kind: "role",
@@ -324,6 +327,7 @@ export const remove = mutation({
     const me = await requireUser(ctx);
     const form = await ctx.db.get(row.formId);
     await ctx.db.delete(collaboratorId);
+    if (form) await auditAlways(ctx, form.ownerId, me, "access", `Removed ${row.email} from ${form.title}`);
     if (row.userId && row.status === "active" && form) {
       await notify(ctx, row.userId, {
         kind: "removed",
@@ -362,6 +366,8 @@ export const joinLink = mutation({
     const t = token();
     const expiresAt = now + JOIN_DAYS * 24 * 60 * 60 * 1000;
     await ctx.db.insert("joinLinks", { formId, token: t, role: theirRole, createdBy: me._id, expiresAt });
+    const form = await ctx.db.get(formId);
+    if (form) await auditAlways(ctx, form.ownerId, me, "access", `Made a join link for ${form.title} (${ROLE_WORD[theirRole]})`);
     return { url: `${SITE}/j/${t}`, expiresAt };
   },
 });
