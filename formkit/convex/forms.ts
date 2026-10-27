@@ -29,7 +29,7 @@ import { applyTemplate } from "./model/templateSetup";
 import { closedReason, nameOf, tellFormTeam } from "./model/inbox";
 import { formkitUrl, formUrl } from "./model/handles";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
-import { keepFiles, themeFiles } from "./model/keptFiles";
+import { keepExisting, keepFiles, themeFiles, userFiles } from "./model/keptFiles";
 
 const DELETED_WINDOW_DAYS = 60;
 
@@ -403,6 +403,16 @@ export const update = mutation({
   returns: v.null(),
   handler: async (ctx, { formId, patch }) => {
     const form = await formFor(ctx, formId);
+    if (patch.brand !== undefined && patch.brand !== form.brand) {
+      // Only the owner moves a form, and only between their own names: a
+      // company's name, logo, link, plan and members are its owner's.
+      const me = await requireUser(ctx);
+      if (form.ownerId !== me._id) throw new ConvexError("Only the form’s owner can move it.");
+      if (patch.brand !== "me") {
+        const company = await ctx.db.get(patch.brand);
+        if (company?.ownerId !== form.ownerId) throw new ConvexError("You can only publish under your own companies.");
+      }
+    }
     if (patch.theme) await themeAllowed(ctx, form.ownerId, patch.theme, form.theme);
     await ctx.db.patch(formId, { ...patch, updatedAt: Date.now() });
     return null;
@@ -415,7 +425,11 @@ export const update = mutation({
  * have its colours changed.
  */
 async function themeAllowed(ctx: MutationCtx, ownerId: Id<"users">, next: unknown, prev: unknown) {
-  await keepFiles(ctx, themeFiles(next), "theme");
+  // Files already in the theme stay; only ones added now must be the owner's own.
+  const before = new Set(themeFiles(prev));
+  const files = themeFiles(next);
+  await keepExisting(ctx, files.filter((id) => before.has(id)), "theme", userFiles(ownerId));
+  await keepFiles(ctx, files.filter((id) => !before.has(id)), "theme", userFiles(ownerId));
   const n = (next ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   const p = (prev ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   if ("customFont" in n && n.customFont && n.customFont.storageId !== p.customFont?.storageId) {
@@ -1222,10 +1236,10 @@ const BIN_DAYS = 60;
 
 /** What an erased form owned, a step at a time until nothing is left. */
 export const purgeRest = internalMutation({
-  args: { formId: v.id("forms") },
+  args: { formId: v.id("forms"), ownerId: v.optional(v.id("users")) },
   returns: v.null(),
-  handler: async (ctx, { formId }) => {
-    if (!(await purgeStep(ctx, formId))) await ctx.scheduler.runAfter(0, internal.forms.purgeRest, { formId });
+  handler: async (ctx, { formId, ownerId }) => {
+    if (!(await purgeStep(ctx, formId, ownerId))) await ctx.scheduler.runAfter(0, internal.forms.purgeRest, { formId, ownerId });
     return null;
   },
 });

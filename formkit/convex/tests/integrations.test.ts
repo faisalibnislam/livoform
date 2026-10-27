@@ -37,11 +37,11 @@ test("Google Sheets: connect, make the sheet, add each response as a row and upd
   expect(go.searchParams.get("scope")).toContain("drive.file");
   expect(go.searchParams.get("code_challenge_method")).toBe("S256");
 
-  const back = await t.fetch(`/integrations/callback?provider=google&code=c1&state=${go.searchParams.get("state")}`, { redirect: "manual" });
+  const back = await owner.as.fetch(`/integrations/callback?provider=google&code=c1&state=${go.searchParams.get("state")}`, { redirect: "manual" });
   expect(back.status).toBe(302);
   expect(back.headers.get("location")).toContain(`/app/forms/${formId}?connected=google`);
   // A state is used once.
-  expect((await t.fetch(`/integrations/callback?provider=google&code=c1&state=${go.searchParams.get("state")}`, { redirect: "manual" })).headers.get("location")).toContain("expired");
+  expect((await owner.as.fetch(`/integrations/callback?provider=google&code=c1&state=${go.searchParams.get("state")}`, { redirect: "manual" })).headers.get("location")).toContain("expired");
 
   const [account] = (await owner.as.query(api.integrations.available, {})).accounts;
   expect(account).toMatchObject({ provider: "google", label: "owner@gmail.com" });
@@ -116,3 +116,29 @@ test("HubSpot: the contact gets the answers as a note, and a changed response up
   expect(calls.some((c) => c.method === "PATCH" && c.url.endsWith("/notes/N1"))).toBe(true);
 });
 
+
+test("a connect link started by one account can't be finished by another", async () => {
+  vi.stubEnv("GOOGLE_INTEGRATION_CLIENT_ID", "cid");
+  vi.stubEnv("GOOGLE_INTEGRATION_CLIENT_SECRET", "csecret");
+  const tokenCalls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      tokenCalls.push(String(url));
+      return new Response(JSON.stringify({ access_token: "victim-token", id_token: `x.${btoa(JSON.stringify({ email: "victim@gmail.com" }))}.y` }), { status: 200 });
+    }),
+  );
+  const t = backend();
+  const attacker = await person(t, "attacker@example.com");
+  const victim = await person(t, "victim@example.com");
+  const go = new URL(await attacker.as.mutation(api.integrations.begin, { provider: "google", returnTo: "/app/forms" }));
+  const state = go.searchParams.get("state");
+
+  // The victim opens the attacker's link, signs in to Google, and comes back signed in as themselves, or not at all.
+  for (const who of [victim.as, t]) {
+    const back = await who.fetch(`/integrations/callback?provider=google&code=c1&state=${state}`, { redirect: "manual" });
+    expect(back.headers.get("location")).toContain("expired");
+  }
+  expect(tokenCalls).toHaveLength(0);
+  expect(await t.run((ctx) => ctx.db.query("integrationAccounts").collect())).toHaveLength(0);
+});

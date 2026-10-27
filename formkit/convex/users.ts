@@ -5,7 +5,7 @@ import { aiAllowed, currentUser, requireUser, twoFactorPassed } from "./model/id
 import { planHasAi, requireFeature } from "./model/plans";
 import { aiStatus } from "./model/aiMeter";
 import { currentSpace, personalSpace, roleIn, spaceIdentity, spaceKey, spacePlan } from "./model/spaces";
-import { keepFiles } from "./model/keptFiles";
+import { dropFile, keepFiles, userFiles } from "./model/keptFiles";
 import { securityChange } from "./model/securityAlert";
 
 /**
@@ -337,14 +337,14 @@ export const setAvatar = mutation({
   handler: async (ctx, { storageId }) => {
     const user = await requireUser(ctx);
     if (storageId) await checkImage(ctx, storageId);
-    await keepFiles(ctx, [storageId], "avatar");
+    await keepFiles(ctx, [storageId], "avatar", userFiles(user._id));
     const previous = user.avatarId;
     await ctx.db.patch(user._id, {
       avatarId: storageId ?? undefined,
       // A picture of their own wins over whatever an identity provider gave us.
       ...(storageId ? { image: undefined } : {}),
     });
-    if (previous && previous !== storageId) await ctx.storage.delete(previous);
+    if (previous && previous !== storageId) await dropFile(ctx, previous, userFiles(user._id));
     return null;
   },
 });
