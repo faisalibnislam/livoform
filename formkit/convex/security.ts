@@ -18,6 +18,8 @@ import {
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { currentUser, platformValue, requireUser, setPlatformValue } from "./model/identity";
+import { allow } from "./model/rateLimit";
+import { breached, BREACHED_MESSAGE } from "./model/pwned";
 import { newSecret, otpauthUri, verifyTotp } from "./model/totp";
 import { eraseUser } from "./model/erase";
 import { normaliseEmail } from "./email";
@@ -568,6 +570,7 @@ export const changePassword = action({
     if (!who.email) throw new ConvexError("This account has no email to sign in with.");
     if (next.length < 10) throw new ConvexError("Use at least 10 characters.");
     if (next === current) throw new ConvexError("That is the password you already have.");
+    if (await breached(next)) throw new ConvexError(BREACHED_MESSAGE);
     try {
       await retrieveAccount(ctx, { provider: "password", account: { id: who.email, secret: current } });
     } catch {
@@ -602,6 +605,9 @@ export const requestEmailChange = mutation({
         .withIndex("providerAndAccountId", (q) => q.eq("provider", "password").eq("providerAccountId", next))
         .first());
     if (taken) throw new ConvexError("Another Formkit account already uses that email.");
+    if (!(await allow(ctx, `emailChange:${user._id}`, { max: 5, windowMs: 60 * 60_000 }))) {
+      throw new ConvexError("You have asked for several codes already. Wait an hour, then try again.");
+    }
     const bytes = new Uint32Array(1);
     crypto.getRandomValues(bytes);
     const code = String(bytes[0]! % 1_000_000).padStart(6, "0");

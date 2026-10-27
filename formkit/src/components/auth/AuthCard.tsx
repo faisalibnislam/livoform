@@ -39,7 +39,10 @@ function strength(password: string) {
 function readableError(err: unknown, fallback: string) {
   // A company that requires single sign-on says so in the error's data.
   const data = (err as { data?: { code?: string; message?: string } } | null)?.data;
-  if (data && typeof data === "object" && data.code === "sso" && data.message) return data.message;
+  // These say what to do in their own words: single sign-on, a leaked password, too many codes.
+  if (data && typeof data === "object" && (data.code === "sso" || data.code === "breached" || data.code === "slow") && data.message) {
+    return data.message;
+  }
   const raw = err instanceof Error ? err.message : String(err);
   const sso = raw.match(/([a-z0-9.-]+\.[a-z]{2,} signs in with [^.]+\.)/i);
   if (sso) return `${sso[1]} Use the button below.`;
