@@ -7,6 +7,7 @@ import { audit, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
 import { LEGACY_SCOPES, SCOPES, scopesOf } from "./model/apiAuth";
 import { countChange } from "./model/responseCounts";
+import { dropFile, formFiles } from "./model/keptFiles";
 
 /**
  * Business controls: the account's audit log, how long responses are kept,
@@ -117,7 +118,7 @@ export const applyRetention = internalMutation({
       if (!old.length) continue;
       for (const r of old) {
         for (const a of r.answers) {
-          if (a.fileId) await ctx.storage.delete(a.fileId).catch(() => {});
+          await dropFile(ctx, a.fileId, formFiles(r.formId), "response");
         }
         await ctx.db.delete(r._id);
         for (const c of await ctx.db.query("comments").withIndex("by_response", (q) => q.eq("responseId", r._id)).take(200)) {

@@ -5,7 +5,7 @@ import { requireUser } from "./model/identity";
 import { requireFeature } from "./model/plans";
 import { canManage, currentSpace, roleIn, spaceForms } from "./model/spaces";
 import { claimHandle, releaseHandle } from "./model/handles";
-import { keepFiles } from "./model/keptFiles";
+import { dropFile, keepFiles, userFiles } from "./model/keptFiles";
 
 /**
  * Companies are optional and plural. A person is the account; a company is
@@ -95,7 +95,6 @@ export const update = mutation({
       taxId: v.optional(v.string()),
       address: v.optional(v.string()),
       brandColor: v.optional(v.string()),
-      logoId: v.optional(v.id("_storage")),
       useBranding: v.optional(v.boolean()),
       badge: v.optional(v.boolean()),
     }),
@@ -150,8 +149,8 @@ export const remove = mutation({
     }
 
     if (company.handle) await releaseHandle(ctx, user._id, company.handle);
-    if (company.logoId) await ctx.storage.delete(company.logoId).catch(() => undefined);
-    if (company.markId) await ctx.storage.delete(company.markId).catch(() => undefined);
+    await dropFile(ctx, company.logoId, userFiles(company.ownerId));
+    await dropFile(ctx, company.markId, userFiles(company.ownerId));
     await ctx.db.delete(companyId);
     return null;
   },
@@ -214,10 +213,10 @@ export const setLogo = mutation({
       throw new Error("Only the company’s owner and admins can change its logos.");
     }
     if (storageId) await checkImage(ctx, storageId);
-    await keepFiles(ctx, [storageId], "logo");
+    await keepFiles(ctx, [storageId], "logo", userFiles(company.ownerId));
     const previous = kind === "square" ? company.markId : company.logoId;
     await ctx.db.patch(companyId, kind === "square" ? { markId: storageId ?? undefined } : { logoId: storageId ?? undefined });
-    if (previous && previous !== storageId) await ctx.storage.delete(previous);
+    if (previous && previous !== storageId) await dropFile(ctx, previous, userFiles(company.ownerId));
     return null;
   },
 });
