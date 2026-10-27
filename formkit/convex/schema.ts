@@ -1601,6 +1601,8 @@ export default defineSchema({
     accessHash: v.string(),
     accessExpiresAt: v.number(),
     refreshHash: v.string(),
+    /** The refresh token this one replaced: seen again, it was copied, and the grant is revoked (oauth.exchange). */
+    prevRefreshHash: v.optional(v.string()),
     refreshExpiresAt: v.number(),
     createdAt: v.number(),
     lastUsedAt: v.optional(v.number()),
@@ -1608,6 +1610,7 @@ export default defineSchema({
   })
     .index("by_access", ["accessHash"])
     .index("by_refresh", ["refreshHash"])
+    .index("by_prev_refresh", ["prevRefreshHash"])
     .index("by_user", ["userId"]),
 
   /**
