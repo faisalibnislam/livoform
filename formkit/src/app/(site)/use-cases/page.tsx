@@ -8,7 +8,7 @@ import { templateBySlug } from "@/content/templates";
 import { benchTemplate } from "@/content/templateCards";
 
 const description =
-  "How agencies, schools, sales, events, HR, nonprofits, support, product, marketing, coaches, estate agents, restaurants and studios use Formkit: the templates, logic and plans that fit each one.";
+  "How agencies, schools, sales, HR, nonprofits, marketing, estate agents, restaurants and studios use Formkit, with the templates and logic for each.";
 
 export const metadata: Metadata = {
   title: "Form builder use cases by team",

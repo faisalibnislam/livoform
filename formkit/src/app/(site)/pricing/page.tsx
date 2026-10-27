@@ -52,10 +52,11 @@ export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const core = await coreOnSale();
-  const TITLE = core ? "Pricing: Free, Core, Pro and Business" : "Pricing: Free, Pro and Business";
+  const TITLE = core ? "Form builder pricing: Free, Core, Pro, Business" : "Form builder pricing: Free, Pro and Business";
+  // Kept under 160 characters, where search results cut descriptions off.
   const DESCRIPTION = `Free for unlimited forms, responses and members.${
-    core ? ` Core is $${PLANS.core.price.month} a month for your own brand with no AI.` : ""
-  } Pro is $${PLANS.pro.price.month} a month for the whole company, with your own domain and AI on responses; Business is $${PLANS.business.price.month} a seat with team controls.`;
+    core ? ` Core $${PLANS.core.price.month}/mo for your brand.` : ""
+  } Pro $${PLANS.pro.price.month}/mo for the whole company with your domain and AI. Business $${PLANS.business.price.month} a seat.`;
   return {
     title: TITLE,
     description: DESCRIPTION,

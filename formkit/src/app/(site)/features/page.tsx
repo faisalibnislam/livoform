@@ -7,7 +7,7 @@ import { FEATURE_PAGES } from "@/content/features";
 import { SITE_URL } from "@/lib/site";
 
 const description =
-  "What Formkit does: Formkit AI on every screen, drag-and-drop building, logic, quizzes, AI replies, payments, Google Sheets and other connections, notifications, teams and security.";
+  "Every Formkit feature: AI form building, drag and drop, logic, quizzes, AI replies, payments, Google Sheets and other integrations, teams and security.";
 
 export const metadata: Metadata = {
   title: "Form builder features",

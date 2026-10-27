@@ -340,9 +340,13 @@ export function templateTitle(t: { name: string }) {
   return /\b(form|survey|quiz|questionnaire)$/i.test(t.name) ? `${t.name} template` : `${t.name} form template`;
 }
 
-/** The search title: people look for "free … template". */
+/**
+ * The search title: people look for "free … template". "Free" is dropped from
+ * the longest names so the title, with " | Formkit", still fits in a result.
+ */
 export function templateSeoTitle(t: { name: string }) {
-  return `Free ${templateTitle(t).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`;
+  const free = `Free ${templateTitle(t).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`;
+  return free.length > 50 ? templateTitle(t) : free;
 }
 
 export function templateBySlug(slug: string) {

@@ -29,12 +29,12 @@ function MobileHero() {
     <section className="fk-m-sec fk-m-hero" data-nav-hide>
       <NightSky />
       <div className="fk-m-hero-body">
-        <p className="fk-m-hero-eyebrow">
-          <span>Form builder</span>
+        {/* The desktop hero carries the page's one <h1>; only one of the two shows. */}
+        <p className="fk-m-hero-eyebrow" role="heading" aria-level={1}>
+          <span>AI form builder</span>
           Build with AI, add logic, act on every answer. Free to start.
         </p>
-        {/* The desktop hero carries the page's one <h1>; only one of the two shows. */}
-        <p className="fk-m-hero-head" role="heading" aria-level={1}>
+        <p className="fk-m-hero-head" role="heading" aria-level={2}>
           What will your next{" "}
           <span className="fk-m-hero-pill">
             <span>
