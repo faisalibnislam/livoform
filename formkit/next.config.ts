@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { REPORT_ONLY_CSP } from "./src/lib/csp";
 
 /**
  * `FK_PREVIEW=1` swaps the Convex client for the fixture shims in
@@ -25,26 +26,23 @@ const previewAliases = {
 /** Enforced everywhere, as it can't break anything Formkit does: no plugins, and no <base> tag pointing scripts elsewhere. */
 const ENFORCED = "object-src 'none'; base-uri 'self'";
 
-const NO_FRAMING = [
-  // The same header key as below wins on these paths, so it carries both.
-  { key: "Content-Security-Policy", value: `frame-ancestors 'self'; ${ENFORCED}` },
+/** Kept out of other sites' frames, windows and resource loads. */
+const ISOLATED = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   // No other window keeps a handle on these pages (pop-ups they open, such as
   // a provider's sign-in, still work), and other sites can't load them as resources.
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "Cross-Origin-Resource-Policy", value: "same-site" },
 ];
-const PRIVATE_PAGES = [
-  "/app/:path*",
-  "/app",
-  "/admin/:path*",
-  "/admin",
-  "/onboarding",
-  "/signin",
-  "/signup",
-  // App sign-in consent, a respondent's own resume link, and returning from payment.
-  "/connect/:path*",
-  "/connect",
+
+/**
+ * Signed-in pages: their enforced content policy, with this request's nonce
+ * and frame-ancestors, comes from src/proxy.ts (src/lib/csp.ts STRICT_PATHS).
+ */
+const SIGNED_IN = ["/app/:path*", "/app", "/admin/:path*", "/admin", "/onboarding", "/signin", "/signup", "/connect/:path*", "/connect"];
+/** Other private pages: framing refused here, alongside the safe enforced subset. */
+const PRIVATE_LINKS = [
+  // A respondent's own resume link, and returning from payment.
   "/r/:path*",
   "/pay/:path*",
   // Links that carry a secret: a collaborator's invite, quiz results, a receipt, a support ticket.
@@ -54,35 +52,8 @@ const PRIVATE_PAGES = [
   "/support/:path*",
 ];
 
-/**
- * Where browser reports of the content policy go: Sentry's security endpoint
- * for the project in NEXT_PUBLIC_SENTRY_DSN (https://KEY@HOST/PROJECT).
- */
-function reportUri() {
-  const m = /^https:\/\/([^@]+)@([^/]+)\/(\d+)$/.exec(process.env.NEXT_PUBLIC_SENTRY_DSN ?? "");
-  return m ? `https://${m[2]}/api/${m[3]}/security/?sentry_key=${m[1]}` : null;
-}
-
-/**
- * The content policy, sent report-only for now: browsers report what it
- * would block (to Sentry) without blocking anything, so anything missed shows
- * up before it is enforced.
- */
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https:",
-  "media-src 'self' blob: https://*.convex.cloud",
-  "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.convex.site https://*.sentry.io https://challenges.cloudflare.com https://*.google-analytics.com https://www.googletagmanager.com",
-  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  ...(reportUri() ? [`report-uri ${reportUri()}`] : []),
-].join("; ");
+/** Every path but the signed-in ones, which get their policy per request. */
+const NOT_SIGNED_IN = "/((?!app|admin|onboarding|signin|signup|connect).*)";
 
 const headers: NextConfig["headers"] = async () => [
   {
@@ -96,11 +67,20 @@ const headers: NextConfig["headers"] = async () => [
         key: "Permissions-Policy",
         value: "camera=(self), microphone=(self), geolocation=(), payment=(self), usb=(), serial=(), bluetooth=(), browsing-topics=()",
       },
-      { key: "Content-Security-Policy-Report-Only", value: CSP },
+    ],
+  },
+  {
+    source: NOT_SIGNED_IN,
+    headers: [
+      { key: "Content-Security-Policy-Report-Only", value: REPORT_ONLY_CSP },
       { key: "Content-Security-Policy", value: ENFORCED },
     ],
   },
-  ...PRIVATE_PAGES.map((source) => ({ source, headers: NO_FRAMING })),
+  ...SIGNED_IN.map((source) => ({ source, headers: ISOLATED })),
+  ...PRIVATE_LINKS.map((source) => ({
+    source,
+    headers: [...ISOLATED, { key: "Content-Security-Policy", value: `frame-ancestors 'self'; ${ENFORCED}` }],
+  })),
 ];
 
 /** Pages that were removed, sent on to the nearest page still there. */

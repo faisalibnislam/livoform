@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "../convex/_generated/api";
 import { isOwnHost } from "@/lib/site";
+import { STRICT_PATHS, strictCsp } from "@/lib/csp";
 
 /**
  * Route protection.
@@ -84,6 +85,24 @@ async function customDomain(request: NextRequest) {
   return NextResponse.redirect(new URL(path, MAIN));
 }
 
+/**
+ * Signed-in pages enforce the content policy with a nonce made for this
+ * request (src/lib/csp.ts). Next reads it from the request's own policy
+ * header and puts it on every script it renders; the browser gets the same
+ * policy on the response.
+ */
+async function withPolicy(request: NextRequest) {
+  if (!STRICT_PATHS.test(request.nextUrl.pathname)) return;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const nonce = btoa(String.fromCharCode(...bytes));
+  const policy = await strictCsp(nonce);
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", policy);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+
 export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
   const custom = await customDomain(request);
   if (custom) return custom;
@@ -101,7 +120,7 @@ export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) 
   // marketing pages are static and find out in the browser (SiteSession).
   const gated = isSignedInOnly(request);
   const authPage = isAuthPage(request);
-  if (!gated && !authPage) return;
+  if (!gated && !authPage) return await withPolicy(request);
   const authed = await convexAuth.isAuthenticated();
 
   if (gated && !authed) {
@@ -112,6 +131,7 @@ export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) 
   if (authPage && authed) {
     return nextjsMiddlewareRedirect(request, "/app");
   }
+  return await withPolicy(request);
 }, {
   // Convex Auth treats any ?code= as its own sign-in code. Google, Notion,
   // Airtable and HubSpot send their codes to /integrations/callback/, and

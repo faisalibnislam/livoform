@@ -8,6 +8,7 @@ import type { FunctionReference } from "convex/server";
 import type { Id } from "@convex/_generated/dataModel";
 import { api } from "@convex/_generated/api";
 import { FIRST_ROWS } from "@/lib/inbox";
+import { APP_THEME_SCRIPT } from "@/lib/csp";
 
 export const metadata: Metadata = {
   title: { default: "Formkit", template: "%s | Formkit" },
@@ -59,7 +60,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           suppresses the hydration warning for exactly this attribute. */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `try{if(localStorage.getItem("fk.appTheme")==="dark")document.documentElement.dataset.appTheme="dark"}catch(e){}`,
+          __html: APP_THEME_SCRIPT,
         }}
       />
       <SeedProvider seeds={seeds}>
