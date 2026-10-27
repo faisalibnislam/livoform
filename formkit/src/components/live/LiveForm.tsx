@@ -14,6 +14,7 @@ import { FormRunner, Shell, type Answer, type OpenForm, type SubmitArgs } from "
 import { sourceLabel, utmOf } from "./source";
 import { FormHelper } from "./FormHelper";
 import { ReportForm } from "./ReportForm";
+import { who } from "./visitor";
 import { solve } from "./puzzle";
 
 /**
@@ -22,12 +23,6 @@ import { solve } from "./puzzle";
  * the runner - which the builder's preview uses too.
  */
 
-const DEVICE_KEY = "fk.device";
-
-/** For browsers that keep nothing: an id for as long as the page is open. */
-let pageDevice: string | undefined;
-
-/** A random id this browser keeps, for the per-device rules. Never personal. */
 /** The page that embeds this form, when the browser says. */
 function embedderOrigin(): string | null {
   try {
@@ -39,23 +34,6 @@ function embedderOrigin(): string | null {
   }
 }
 
-function deviceId() {
-  try {
-    let id = window.localStorage.getItem(DEVICE_KEY);
-    if (!id) {
-      id = crypto.randomUUID();
-      window.localStorage.setItem(DEVICE_KEY, id);
-    }
-    return id;
-  } catch {
-    try {
-      pageDevice ??= crypto.randomUUID();
-      return pageDevice;
-    } catch {
-      return undefined;
-    }
-  }
-}
 
 export function LiveForm({
   slug,
@@ -90,7 +68,7 @@ export function LiveForm({
   useEffect(() => {
     if (open && !viewed.current) {
       viewed.current = true;
-      void recordView({ formId: open.formId, source: sourceLabel(), deviceId: deviceId() });
+      void recordView({ formId: open.formId, source: sourceLabel(), ...who() });
     }
   }, [open, recordView]);
 
@@ -111,7 +89,7 @@ export function LiveForm({
       resetCaptcha.current();
       if (pass) return pass;
     }
-    const p = await getPuzzle({ formId: open.formId, deviceId: deviceId() });
+    const p = await getPuzzle({ formId: open.formId, ...who() });
     return (await solvePuzzle({ id: p.id, nonce: await solve(p.challenge, p.bits) })) ? p.id : undefined;
   }, [spam, open, checking, verifyHuman, getPuzzle, solvePuzzle]);
 
@@ -181,7 +159,7 @@ export function LiveForm({
         ...(pass ? { pass } : {}),
         unlock: unlockToken,
         resumeToken: resume?.token ?? keptToken(),
-        deviceId: deviceId(),
+        ...who(),
         source: sourceLabel(),
         utm: utmOf(),
       });
@@ -218,7 +196,7 @@ export function LiveForm({
         ...(pass ? { pass } : {}),
         unlock: unlockToken,
         resumeToken: resume?.token ?? keptToken(),
-        deviceId: deviceId(),
+        ...who(),
         source: sourceLabel(),
         utm: utmOf(),
       });
@@ -229,7 +207,7 @@ export function LiveForm({
 
   const upload = useCallback(
     async (file: File) => {
-      const url = await uploadUrl({ formId: open!.formId, deviceId: deviceId() });
+      const url = await uploadUrl({ formId: open!.formId, ...who() });
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
       const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
       return storageId;
@@ -303,7 +281,7 @@ export function LiveForm({
             if (!typed.trim() || opening) return;
             setOpening(true);
             try {
-              const r = await unlock({ slug, handle, password: typed.trim(), deviceId: deviceId() });
+              const r = await unlock({ slug, handle, password: typed.trim(), ...who() });
               setLockProblem(r.problem ?? null);
               if (r.token) setUnlockToken(r.token);
             } catch {
@@ -361,23 +339,23 @@ export function LiveForm({
 
   return (
     <>
-      {(data as OpenForm).helper && <FormHelper formId={(data as OpenForm).formId} deviceId={deviceId} />}
+      {(data as OpenForm).helper && <FormHelper formId={(data as OpenForm).formId} />}
       <FormRunner
         data={data as OpenForm}
         mode="live"
         resume={resume}
         onSubmit={onSubmit}
-        onFollowUp={(blockId, answer) => followUp({ formId: (data as OpenForm).formId, blockId, answer, deviceId: deviceId() })}
+        onFollowUp={(blockId, answer) => followUp({ formId: (data as OpenForm).formId, blockId, answer, ...who() })}
         onSaveForLater={(data as OpenForm).rules.partials === false ? undefined : saveForLater}
         onPay={checkout}
         onPayFirst={onPayFirst}
-        onThink={(a) => think({ formId: (data as OpenForm).formId, ...a, deviceId: deviceId() })}
-        onStartQuiz={() => startQuiz({ formId: (data as OpenForm).formId, deviceId: deviceId() })}
-        onStart={() => void recordView({ formId: data.formId, started: true, source: sourceLabel(), deviceId: deviceId() })}
+        onThink={(a) => think({ formId: (data as OpenForm).formId, ...a, ...who() })}
+        onStartQuiz={() => startQuiz({ formId: (data as OpenForm).formId, ...who() })}
+        onStart={() => void recordView({ formId: data.formId, started: true, source: sourceLabel(), ...who() })}
         upload={upload}
       />
       {checking && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
-      <ReportForm formId={(data as OpenForm).formId} deviceId={deviceId} />
+      <ReportForm formId={(data as OpenForm).formId} />
     </>
   );
 }

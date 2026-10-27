@@ -5,6 +5,7 @@ import { useMutation } from "convex/react";
 import { Flag, X } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { who } from "./visitor";
 import { solve } from "./puzzle";
 
 /**
@@ -22,7 +23,7 @@ const REASONS = [
 ] as const;
 type Reason = (typeof REASONS)[number]["value"];
 
-export function ReportForm({ formId, deviceId }: { formId: Id<"forms">; deviceId: () => string | undefined }) {
+export function ReportForm({ formId }: { formId: Id<"forms"> }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<Reason | null>(null);
   const [detail, setDetail] = useState("");
@@ -43,9 +44,9 @@ export function ReportForm({ formId, deviceId }: { formId: Id<"forms">; deviceId
     if (!reason) return;
     setState("sending");
     try {
-      const p = await getPuzzle({ formId, deviceId: deviceId() });
+      const p = await getPuzzle({ formId, ...who() });
       if (!(await solvePuzzle({ id: p.id, nonce: await solve(p.challenge, p.bits) }))) throw new Error("puzzle");
-      setState(await report({ formId, reason, detail: detail || undefined, contact: contact || undefined, pass: p.id, deviceId: deviceId() }));
+      setState(await report({ formId, reason, detail: detail || undefined, contact: contact || undefined, pass: p.id, ...who() }));
     } catch {
       setState("error");
     }

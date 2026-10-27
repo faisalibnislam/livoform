@@ -23,6 +23,8 @@ export const submitArgs = {
   durationMs: v.optional(v.number()),
   resumeToken: v.optional(v.string()),
   deviceId: v.optional(v.string()),
+  /** The signed visitor ticket from the form's page (model/visitor.ts). */
+  ticket: v.optional(v.string()),
   /** No longer read: older pages sent the password itself. */
   password: v.optional(v.string()),
   /** From publicForm.unlock, for a form with a password. */

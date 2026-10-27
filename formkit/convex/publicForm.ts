@@ -372,14 +372,14 @@ async function unlocked(ctx: QueryCtx, form: Doc<"forms">, token: string | undef
  * (model/security.ts), and a password stored the old way opens nothing.
  */
 export const unlock = mutation({
-  args: { slug: v.string(), handle: v.optional(v.string()), password: v.string(), deviceId: v.optional(v.string()) },
+  args: { slug: v.string(), handle: v.optional(v.string()), password: v.string(), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.object({ token: v.optional(v.string()), problem: v.optional(v.union(v.literal("wrong"), v.literal("reset"), v.literal("slow"))) }),
-  handler: async (ctx, { slug, handle, password, deviceId }) => {
+  handler: async (ctx, { slug, handle, password, deviceId, ticket }) => {
     const form = await resolve(ctx, slug, handle);
     if (!form) return { problem: "wrong" as const };
     const s = securityOf(form.security);
     if (legacyPassword(form.security)) return { problem: "reset" as const };
-    if (!(await allowForm(ctx, "unlock", form._id, deviceId, RULES.unlocksPerForm, RULES.unlocksPerDevice))) {
+    if (!(await allowForm(ctx, "unlock", form._id, deviceId, RULES.unlocksPerForm, RULES.unlocksPerDevice, ticket))) {
       return { problem: "slow" as const };
     }
     if (!s.passwordSalt || !(await passwordMatches(form.security, password.slice(0, 200)))) return { problem: "wrong" as const };
@@ -467,14 +467,14 @@ export const preview = query({
  * limit holds however the browser's clock is set; a late send is marked late.
  */
 export const startQuiz = mutation({
-  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.object({ attemptId: v.id("quizAttempts"), startedAt: v.number(), endsAt: v.union(v.number(), v.null()) }),
-  handler: async (ctx, { formId, deviceId }) => {
+  handler: async (ctx, { formId, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form || form.status !== "published") throw new ConvexError("That quiz is not open.");
     const quiz = await quizOf(ctx, form);
     if (!quiz) throw new ConvexError("That form is not a quiz.");
-    if (!(await allowForm(ctx, "quiz", formId, deviceId, RULES.quizPerForm, RULES.quizPerDevice))) {
+    if (!(await allowForm(ctx, "quiz", formId, deviceId, RULES.quizPerForm, RULES.quizPerDevice, ticket))) {
       throw new ConvexError("Too many attempts started from here. Try again later.");
     }
     if (quiz.oneAttempt && deviceId) {
@@ -497,13 +497,15 @@ export const recordView = mutation({
     started: v.optional(v.boolean()),
     source: v.optional(v.string()),
     deviceId: v.optional(v.string()),
+    /** The signed visitor ticket from the form's page (model/visitor.ts). */
+    ticket: v.optional(v.string()),
   },
   returns: v.null(),
-  handler: async (ctx, { formId, started, source, deviceId }) => {
+  handler: async (ctx, { formId, started, source, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form || form.status !== "published") return null;
     // Past the limit a view is simply not counted.
-    if (!(await allowForm(ctx, "view", formId, deviceId, RULES.viewsPerForm, RULES.viewsPerDevice))) return null;
+    if (!(await allowForm(ctx, "view", formId, deviceId, RULES.viewsPerForm, RULES.viewsPerDevice, ticket))) return null;
     await ctx.db.patch(formId, {
       views: (form.views ?? 0) + (started ? 0 : 1),
       starts: (form.starts ?? 0) + (started ? 1 : 0),
@@ -527,9 +529,9 @@ export const recordView = mutation({
  * storage is not an open drop box.
  */
 export const uploadUrl = mutation({
-  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.string(),
-  handler: async (ctx, { formId, deviceId }) => {
+  handler: async (ctx, { formId, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form || form.deletedAt) throw new ConvexError("That form is not here any more.");
     if (form.status !== "published") await formFor(ctx, formId, "read");
@@ -537,7 +539,7 @@ export const uploadUrl = mutation({
     if (!blocks.some((b) => b.type === "file" || b.type === "voice")) {
       throw new ConvexError("This form does not take uploads.");
     }
-    if (!(await allowForm(ctx, "upload", formId, deviceId, RULES.uploadsPerForm, RULES.uploadsPerDevice))) {
+    if (!(await allowForm(ctx, "upload", formId, deviceId, RULES.uploadsPerForm, RULES.uploadsPerDevice, ticket))) {
       throw new ConvexError("Too many uploads from here for now. Try again later.");
     }
     return await ctx.storage.generateUploadUrl();
@@ -804,13 +806,15 @@ export const report = mutation({
     contact: v.optional(v.string()),
     pass: v.id("humanPasses"),
     deviceId: v.optional(v.string()),
+    /** The signed visitor ticket from the form's page (model/visitor.ts). */
+    ticket: v.optional(v.string()),
   },
   returns: v.union(v.literal("sent"), v.literal("slow")),
-  handler: async (ctx, { formId, reason, detail, contact, pass, deviceId }) => {
+  handler: async (ctx, { formId, reason, detail, contact, pass, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form || form.deletedAt) throw new ConvexError("That form is no longer here.");
     if (!(await spendPass(ctx, pass, formId))) throw new ConvexError("Formkit couldn't check that you're a person. Try again.");
-    if (!(await allowForm(ctx, "report", formId, deviceId, RULES.reportsPerForm, RULES.reportsPerDevice))) return "slow";
+    if (!(await allowForm(ctx, "report", formId, deviceId, RULES.reportsPerForm, RULES.reportsPerDevice, ticket))) return "slow";
     if (!(await allow(ctx, "report", RULES.reportsEveryone))) return "slow";
 
     const now = Date.now();
@@ -896,12 +900,12 @@ export const PUZZLE_BITS = 16;
  * form and device besides.
  */
 export const puzzle = mutation({
-  args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.object({ id: v.id("humanPasses"), challenge: v.string(), bits: v.number() }),
-  handler: async (ctx, { formId, deviceId }) => {
+  handler: async (ctx, { formId, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form || form.deletedAt || form.status !== "published") throw new ConvexError("That form is not accepting answers.");
-    if (!(await allowForm(ctx, "puzzle", formId, deviceId, RULES.puzzlesPerForm, RULES.puzzlesPerDevice))) {
+    if (!(await allowForm(ctx, "puzzle", formId, deviceId, RULES.puzzlesPerForm, RULES.puzzlesPerDevice, ticket))) {
       throw new ConvexError("This form is taking a lot of answers right now. Try again in a minute.");
     }
     const bytes = new Uint8Array(16);
@@ -1160,7 +1164,7 @@ export async function vet(
   // saving more answers into one already started does not.
   if (
     !existing &&
-    !(await allowForm(ctx, "response", form._id, args.deviceId, RULES.responsesPerForm, RULES.responsesPerDevice))
+    !(await allowForm(ctx, "response", form._id, args.deviceId, RULES.responsesPerForm, RULES.responsesPerDevice, args.ticket))
   ) {
     throw new ConvexError("This form is taking a lot of answers right now. Try again in a minute.");
   }

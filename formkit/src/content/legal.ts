@@ -398,7 +398,7 @@ export const SECURITY: LegalSection[] = [
     bullets: [
       "Every form is served over HTTPS, and browsers are told to use nothing else.",
       "A spam check on every form (on by default) stops automated submissions: Cloudflare Turnstile, usually unseen, or a small puzzle the browser solves by itself when Turnstile can't run. Nobody is asked to tick a box.",
-      "Forms, uploads and submissions are rate-limited per form and per device, and a firewall limits how fast any one address can send requests.",
+      "Forms, uploads and submissions are rate-limited per form and per internet address, and a firewall limits how fast any one address can send requests.",
       "A form can have a password. It is stored with a deliberately slow hash, wrong guesses are limited, and changing it closes the form to everyone who opened it before.",
       "People answering can't upload web pages or scripts, whatever the question accepts.",
       "Your own CSS stays inside your form and can load only your own files and Google Fonts.",

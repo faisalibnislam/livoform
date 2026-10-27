@@ -685,11 +685,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Limits on floods",
-        body: "A form's rate limit allows one submission a minute from each device. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on Pro and Business.",
+        body: "A form's rate limit allows one submission a minute from each browser. Every form also limits how many submissions, uploads and password guesses come from any one internet address. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on Pro and Business.",
       },
       {
         title: "Passwords on forms",
-        body: "Stored with a slow hash. Guesses are limited to 10 per device every 15 minutes and 200 per form an hour. Opening a protected form lasts 12 hours in that browser, and ends when you change the password.",
+        body: "Stored with a slow hash. Guesses are limited to 30 every 15 minutes from any one internet address, and 200 per form an hour. Opening a protected form lasts 12 hours in that browser, and ends when you change the password.",
       },
       {
         title: "Safe uploads and webhooks",
@@ -713,6 +713,6 @@ export const MORE_FEATURE_PAGES: Story[] = [
       { q: "Where is my data stored?", a: "In the United States." },
       { q: "Can I see what Formkit emailed?", a: "Yes. A form's email log lists everything sent, including any email skipped because a daily limit was reached." },
     ],
-    updated: "2026-10-26",
+    updated: "2026-10-27",
   },
 ];
