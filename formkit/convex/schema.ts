@@ -1441,6 +1441,8 @@ export default defineSchema({
     actorName: v.string(),
     action: v.string(),
     subject: v.optional(v.string()),
+    /** Lines kept on every plan (model/team.ts auditAlways); others are Business only. */
+    kind: v.optional(v.union(v.literal("security"), v.literal("access"), v.literal("data"))),
     at: v.number(),
   })
     .index("by_owner_at", ["ownerId", "at"])

@@ -5,6 +5,8 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { formFor } from "./model/forms";
+import { requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
 import { hasFeature, requireFeature, type Feature } from "./model/plans";
 import { moneyText } from "./model/money";
 import { csv } from "./model/sheet";
@@ -158,6 +160,7 @@ export const add = mutation({
       enabled: true,
       createdAt: Date.now(),
     });
+    await auditAlways(ctx, form.ownerId, await requireUser(ctx), "data", `Sent responses from ${form.title} to ${kind === "webhook" ? "a webhook" : kind}`, clean ?? undefined);
     return { id, secret };
   },
 });
@@ -180,7 +183,8 @@ export const remove = mutation({
   handler: async (ctx, { connectionId }) => {
     const c = await ctx.db.get(connectionId);
     if (!c) return null;
-    await formFor(ctx, c.formId);
+    const form = await formFor(ctx, c.formId);
+    await auditAlways(ctx, form.ownerId, await requireUser(ctx), "data", `Stopped sending responses from ${form.title} to ${c.kind === "webhook" ? "a webhook" : c.kind}`, c.url ?? undefined);
     const log = await ctx.db
       .query("deliveries")
       .withIndex("by_connection", (q) => q.eq("connectionId", connectionId))

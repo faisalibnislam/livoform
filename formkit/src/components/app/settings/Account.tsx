@@ -48,6 +48,7 @@ export function AccountSection() {
       <Password email={viewer.email} />
       <Security viewer={viewer} />
       <PasskeysPanel />
+      <Activity />
       <Panel title="Policy and terms">
         <p className="fk-setpanel-text">
           Deleting your account deactivates it straight away and closes every form you are collecting on.
@@ -341,6 +342,32 @@ function Password({ email }: { email: string }) {
 }
 
 /* ------------------------------------------------------------------ */
+
+/** The last security changes and grants of access, so anything unexpected stands out. */
+function Activity() {
+  const rows = useQuery(api.security.activity, {});
+  return (
+    <Panel title="Recent security activity" lede="Changes to how your account is reached, and to who or what can get at its data.">
+      {rows === undefined ? null : rows.length === 0 ? (
+        <p className="fk-setpanel-text">Nothing yet.</p>
+      ) : (
+        <div className="fk-sessions">
+          {rows.map((r) => (
+            <div key={r._id} className="fk-session">
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span className="fk-session-name">{r.action}</span>
+                <span className="fk-session-meta">
+                  {relativeTime(r.at)} · {r.who}
+                  {r.subject ? ` · ${r.subject}` : ""}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
 
 function Security({ viewer }: { viewer: Viewer }) {
   const toast = useToast();

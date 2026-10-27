@@ -11,6 +11,7 @@ import {
 import { api, internal } from "./_generated/api";
 import { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./model/identity";
+import { auditAlways } from "./model/team";
 import { brandOf, formFor } from "./model/forms";
 import { emailsReply } from "./model/aiReply";
 import { senderFor } from "./emailDomains";
@@ -497,6 +498,17 @@ export const excelAllowed = internalQuery({
  * attachment - for exports too large to wait on, and for sending to somebody
  * who is not signed in.
  */
+export const auditExport = internalMutation({
+  args: { formId: v.optional(v.id("forms")), to: v.string(), what: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { formId, to, what }) => {
+    const me = await requireUser(ctx);
+    const form = formId ? await formFor(ctx, formId, "responses") : null;
+    await auditAlways(ctx, form?.ownerId ?? me._id, me, "data", `Emailed an export of ${what}${form ? ` from ${form.title}` : ""}`, to);
+    return null;
+  },
+});
+
 export const exportByEmail = action({
   args: {
     formId: v.optional(v.id("forms")),
@@ -523,6 +535,8 @@ export const exportByEmail = action({
     );
     const address = (to ?? me?.email ?? "").trim();
     if (!address.includes("@")) throw new Error("Add an address to send the export to.");
+    // Every export sent by email is on the record, wherever it goes.
+    await ctx.runMutation(internal.notifications.auditExport, { formId, to: address, what });
 
     // Read a page at a time, so an export is never one huge read.
     const data =
