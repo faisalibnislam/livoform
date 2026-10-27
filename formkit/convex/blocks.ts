@@ -12,6 +12,7 @@ import { videoEmbed } from "./model/video";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { keepExisting, keepFiles, userFiles } from "./model/keptFiles";
+import { riskyPattern } from "./model/safeInput";
 
 /**
  * Questions and page breaks share one ordered list, exactly as the builder
@@ -173,6 +174,9 @@ export const update = mutation({
         new RegExp(patch.validation.pattern);
       } catch {
         throw new ConvexError("That pattern is not a valid regular expression.");
+      }
+      if (riskyPattern(patch.validation.pattern)) {
+        throw new ConvexError("That pattern repeats a group that repeats, which can make checking an answer take far too long. Simplify it, for example (ab)+ instead of (a+)+.");
       }
       patch = { ...patch, validation: { ...patch.validation, pattern: patch.validation.pattern.slice(0, 200) } };
     }

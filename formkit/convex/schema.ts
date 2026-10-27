@@ -1195,6 +1195,23 @@ export default defineSchema({
     at: v.number(),
   }).index("by_at", ["at"]),
 
+  /**
+   * Deleted responses, kept 30 days so a deletion (a slip, or someone who took
+   * over a session) can be undone (responses.remove / restore). The response
+   * and its comments are kept as they were; files stay in storage until the
+   * row is purged.
+   */
+  deletedResponses: defineTable({
+    formId: v.id("forms"),
+    ownerId: v.id("users"),
+    response: v.any(),
+    comments: v.array(v.any()),
+    deletedBy: v.id("users"),
+    deletedAt: v.number(),
+  })
+    .index("by_form_deleted", ["formId", "deletedAt"])
+    .index("by_deleted", ["deletedAt"]),
+
   /** Staff opening a customer's account in the support view (admin.openSupportView), so every visit is on record. */
   supportVisits: defineTable({
     staffId: v.id("users"),
@@ -1617,6 +1634,8 @@ export default defineSchema({
     accessHash: v.string(),
     accessExpiresAt: v.number(),
     refreshHash: v.string(),
+    /** The refresh token this one replaced: seen again, it was copied, and the grant is revoked (oauth.exchange). */
+    prevRefreshHash: v.optional(v.string()),
     refreshExpiresAt: v.number(),
     createdAt: v.number(),
     lastUsedAt: v.optional(v.number()),
@@ -1624,6 +1643,7 @@ export default defineSchema({
   })
     .index("by_access", ["accessHash"])
     .index("by_refresh", ["refreshHash"])
+    .index("by_prev_refresh", ["prevRefreshHash"])
     .index("by_user", ["userId"]),
 
   /**

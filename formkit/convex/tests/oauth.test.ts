@@ -83,12 +83,16 @@ test("an assistant registers, is allowed, swaps its code, uses and refreshes its
   const next = (await refreshed.json()) as { access_token: string; refresh_token: string };
   // The old pair stops working once replaced.
   expect((await t.fetch("/api/v2/forms", { headers: { Authorization: `Bearer ${tokens.access_token}` } })).status).toBe(401);
-  expect((await t.fetch("/oauth/token", form({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id }))).status).toBe(400);
+  expect((await t.fetch("/api/v2/forms", { headers: { Authorization: `Bearer ${next.access_token}` } })).status).toBe(200);
 
   const apps = await owner.as.query(api.oauth.connectedApps, {});
   expect(apps.map((a) => a.name)).toEqual(["Assistant"]);
-  await owner.as.mutation(api.oauth.disconnect, { clientId: client_id });
+
+  // The replaced refresh token used again means two parties hold it: the grant goes.
+  expect((await t.fetch("/oauth/token", form({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id }))).status).toBe(400);
   expect((await t.fetch("/api/v2/forms", { headers: { Authorization: `Bearer ${next.access_token}` } })).status).toBe(401);
+  expect((await t.fetch("/oauth/token", form({ grant_type: "refresh_token", refresh_token: next.refresh_token, client_id }))).status).toBe(400);
+  await owner.as.mutation(api.oauth.disconnect, { clientId: client_id });
 });
 
 test("registration takes public clients with safe redirects only", async () => {

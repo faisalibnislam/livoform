@@ -58,3 +58,11 @@ test("a public name that points somewhere private is refused when it is used", a
   };
   expect(await resolvesPublic("https://hooks.example.com/in")).toBe(false);
 });
+
+test("6to4 and Teredo addresses, which tunnel to IPv4, are checked or refused", () => {
+  // 2002:0a00:0001:: wraps 10.0.0.1; 2002:5db8:d822:: wraps 93.184.216.34.
+  expect(privateAddress("2002:a00:1::1")).toBe(true);
+  expect(privateAddress("2002:c0a8:101::1")).toBe(true);
+  expect(privateAddress("2002:5db8:d822::1")).toBe(false);
+  expect(privateAddress("2001:0:4136:e378:8000:63bf:3fff:fdd2")).toBe(true);
+});

@@ -87,7 +87,7 @@ test("deleting a few responses doesn't ask; deleting many does", async () => {
     }
     return out;
   });
-  await expect(me.as.mutation(api.responses.remove, { ids: ids.slice(0, 3) })).resolves.toBeNull();
+  await expect(me.as.mutation(api.responses.remove, { ids: ids.slice(0, 3) })).resolves.toHaveLength(3);
   await expect(me.as.mutation(api.responses.remove, { ids: ids.slice(3) })).rejects.toMatchObject({
     data: expect.objectContaining({ code: "reauth" }),
   });

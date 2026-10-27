@@ -62,11 +62,17 @@ export function cleanCss(css: string | null | undefined) {
     .replace(/expression\s*\(/gi, "(")
     .replace(/-moz-binding|behavior\s*:/gi, "")
     .replace(/\u0001/g, "")
+    // Functions that take a plain string as an address, past the url() check below.
+    .replace(/(-webkit-)?(image-set|cross-fade|element)\s*\(/gi, "none(")
+    .replace(/\bsrc\s*\(/gi, "none(")
     .replace(/url\(\s*(['"]?)([^'")]*)\1\s*\)/gi, (_whole, _q: string, href: string) =>
       CSS_URL_OK.some((ok) => ok.test(href.trim())) ? `\u0001("${href.trim()}")` : "none",
     )
     // A url( that is left is one the pattern above could not read: drop it.
     .replace(/url\(/gi, "none(")
+    // Any other quoted address (image-set("https://…") and the like); the
+    // allowed url()s, marked above, keep theirs.
+    .replace(/(?<!\u0001\()(['"])[^'"]*\/\/[^'"]*\1/g, '""')
     .replace(/\u0001/g, "url");
   // Braces: one too many closing it ends the form's scope, so those go, and
   // any left open are closed.
