@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import { useAuthActions } from "@convex-dev/auth/react";
 import {
   Copy,
@@ -143,7 +144,7 @@ function Profile({ viewer }: { viewer: Viewer }) {
 function EmailField({ email }: { email: string }) {
   const toast = useToast();
   const status = useQuery(api.security.status, {});
-  const request = useMutation(api.security.requestEmailChange);
+  const request = useConfirmed(useMutation(api.security.requestEmailChange));
   const confirm = useMutation(api.security.confirmEmailChange);
   const cancel = useMutation(api.security.cancelEmailChange);
   const [editing, setEditing] = useState(false);
@@ -513,7 +514,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
 
 function EnableTwoFactor({ email, onClose }: { email: string; onClose: () => void }) {
   const toast = useToast();
-  const start = useMutation(api.security.startTwoFactor);
+  const start = useConfirmed(useMutation(api.security.startTwoFactor));
   const enable = useMutation(api.security.enableTwoFactor);
   const [setup, setSetup] = useState<{ secret: string; uri: string; qr: string } | null>(null);
   const [code, setCode] = useState("");
@@ -670,7 +671,7 @@ function CodeCheck({ mode, onClose }: { mode: "disable" | "recovery"; onClose: (
 function DeleteAccount({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { signOut } = useAuthActions();
-  const remove = useMutation(api.security.deleteAccount);
+  const remove = useConfirmed(useMutation(api.security.deleteAccount));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

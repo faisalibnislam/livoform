@@ -4,7 +4,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { formFor, ownersOf } from "./model/forms";
 import { currentSpace, membersOf, roleIn, spaceForms, spaceOfForm } from "./model/spaces";
 import { nameOf, notify } from "./model/inbox";
@@ -743,11 +743,16 @@ export const tagsInUse = query({
   },
 });
 
+/** How many responses can be deleted at once without confirming it's you. */
+const BULK_DELETE_FREE = 25;
+
 /** Bulk delete keeps the owning form's counts honest. */
 export const remove = mutation({
   args: { ids: v.array(v.id("responses")) },
   returns: v.null(),
   handler: async (ctx, { ids }) => {
+    // Deleting many at once can wipe a form's answers, so it asks for proof it's the person.
+    if (ids.length > BULK_DELETE_FREE) await requireRecentAuth(ctx, await requireUser(ctx));
     for (const id of ids) {
       const r = await ctx.db.get(id);
       if (!r) continue;

@@ -162,7 +162,7 @@ export const verify = action({
     }).catch(() => null);
     const data = (res?.ok ? await res.json().catch(() => null) : null) as { Answer?: { data?: string }[] } | null;
     const found = (data?.Answer ?? []).some((a) => (a.data ?? "").replace(/"/g, "").trim() === `formkit-verify=${row.token}`);
-    if (found) await ctx.runMutation(internal.sso.markVerified, {});
+    if (found) await ctx.runMutation(internal.sso.markVerified, { domain: row.domain, token: row.token });
     return found;
   },
 });
@@ -176,11 +176,12 @@ export const mine = internalQuery({
 });
 
 export const markVerified = internalMutation({
-  args: {},
+  /** The domain and token whose DNS record was found: only that one is verified, if it is still the one set. */
+  args: { domain: v.string(), token: v.string() },
   returns: v.null(),
-  handler: async (ctx) => {
+  handler: async (ctx, { domain, token }) => {
     const me = await requireUser(ctx);
-    if (!me.sso) return null;
+    if (!me.sso || me.sso.domain !== domain || me.sso.token !== token) return null;
     await ctx.db.patch(me._id, { sso: { ...me.sso, verified: true } });
     await audit(ctx, me._id, me, "Verified the sign-in domain", me.sso.domain);
     return null;

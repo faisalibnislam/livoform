@@ -11,6 +11,7 @@ import { ResponseComments } from "./ResponseComments";
 import { StatusManager } from "./StatusManager";
 import { errorText } from "./settings/bits";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import type { FunctionReturnType } from "convex/server";
 import {
   ArrowDown,
@@ -290,7 +291,7 @@ function Responses({
   const loaded = useFirstLoad(base && data);
   const setStatus = useMutation(api.responses.setStatus);
   const setTags = useMutation(api.responses.setTags);
-  const remove = useMutation(api.responses.remove);
+  const remove = useConfirmed(useMutation(api.responses.remove));
   const readFor = useMutation(api.inbox.readFor);
   // Viewers and Commenters read responses; only those who can edit change them.
   const manage = useQuery(api.responses.canManage, formId ? { formId } : {}) ?? false;
