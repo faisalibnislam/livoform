@@ -7,6 +7,7 @@ import { audit, auditAlways, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
 import { LEGACY_SCOPES, SCOPES, scopesOf } from "./model/apiAuth";
 import { countChange } from "./model/responseCounts";
+import { dropHooksOf } from "./apiV2";
 import { dropFile, formFiles } from "./model/keptFiles";
 
 /**
@@ -204,6 +205,7 @@ export const revokeApiKey = mutation({
     const key = await ctx.db.get(keyId);
     if (!key || key.ownerId !== me._id) return null;
     await ctx.db.delete(keyId);
+    await dropHooksOf(ctx, me._id, `key:${keyId}`);
     await auditAlways(ctx, me._id, me, "access", "Revoked an API key", key.name);
     return null;
   },

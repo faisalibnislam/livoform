@@ -8,6 +8,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { auditAlways } from "./model/team";
+import { dropHooksOf } from "./apiV2";
 import { sha256Hex } from "./model/apiKeys";
 import { SCOPES, SCOPE_TEXT, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
@@ -530,6 +531,7 @@ export const disconnect = mutation({
       .collect()) {
       if (r.clientId === clientId && !r.revokedAt) await ctx.db.patch(r._id, { revokedAt: Date.now() });
     }
+    await dropHooksOf(ctx, me._id, `app:${clientId}`);
     await auditAlways(ctx, me._id, me, "access", "Disconnected an app", clientId);
     return null;
   },
