@@ -17,7 +17,7 @@ import { chargeResponse, usesAiLogic } from "./model/aiMeter";
 import { markAll, marked } from "./model/quiz";
 import { Doc, Id } from "./_generated/dataModel";
 import { QueryCtx } from "./_generated/server";
-import { brandOf, formFor, shouldAutoClose, themeLogos } from "./model/forms";
+import { brandOf, formFor, identityOf, shouldAutoClose, themeLogos } from "./model/forms";
 import { legacyPassword, passwordMatches, securityOf } from "./model/security";
 import { flagOn } from "./model/flags";
 import { PLANS, hasFeature, planOfId } from "./model/plans";
@@ -29,7 +29,7 @@ import { RULES, allow, allowForm } from "./model/rateLimit";
 import { checkRespondentFile } from "./model/uploads";
 import { contactKeyOf, notePerson } from "./model/contacts";
 import { formUrl, liveDomainOf } from "./model/handles";
-import { keepFiles } from "./model/keptFiles";
+import { formFiles, keepFiles, publicTheme } from "./model/keptFiles";
 
 /**
  * The published form, as a respondent sees it.
@@ -78,6 +78,10 @@ async function partialsOn(ctx: QueryCtx, ownerId: Id<"users">) {
 /**
  * A file over the owner's plan cap is refused here as well as in the browser,
  * and the stored upload is removed rather than kept orphaned.
+ *
+ * A file must be a new upload or one already sent to this same form (a saved
+ * partial, an edit): a storage id seen elsewhere, such as another form's logo,
+ * is refused, and only a new upload is ever removed.
  */
 async function checkUploads(
   ctx: MutationCtx,
@@ -87,16 +91,26 @@ async function checkUploads(
   const capMb = PLANS[await planOfId(ctx, form)].uploadMb;
   for (const a of answers) {
     if (!a.fileId) continue;
+    const block = await ctx.db.get(a.blockId);
+    if (!block || block.formId !== form._id) throw new ConvexError("That answer isn’t for this form. Reload the page and try again.");
+    const kept = await ctx.db
+      .query("keptFiles")
+      .withIndex("by_storage", (q) => q.eq("storageId", a.fileId!))
+      .first();
+    // Rows from before owners were recorded: only ones kept as answers.
+    if (kept && (kept.owner ? kept.owner !== formFiles(form._id) : kept.kind !== "response")) {
+      throw new ConvexError("That file can’t be used here. Upload it again.");
+    }
+    const fresh = !kept;
     await checkRespondentFile(ctx, a.fileId, a.fileName);
     const meta = await ctx.db.system.get(a.fileId);
     if (meta && meta.size > capMb * 1024 * 1024) {
-      await ctx.storage.delete(a.fileId);
+      if (fresh) await ctx.storage.delete(a.fileId);
       throw new ConvexError(`That file is over ${capMb} MB. Try a smaller one.`);
     }
     // A voice question only ever takes a recording.
-    const block = await ctx.db.get(a.blockId);
-    if (block?.type === "voice" && meta && !isAudio(meta.contentType)) {
-      await ctx.storage.delete(a.fileId);
+    if (block.type === "voice" && meta && !isAudio(meta.contentType)) {
+      if (fresh) await ctx.storage.delete(a.fileId);
       throw new ConvexError("That recording could not be read. Try recording it again.");
     }
   }
@@ -118,10 +132,7 @@ async function resolve(
   if (handle) {
     // The handle must actually belong to the identity the form publishes under,
     // or a form could be read from somebody else's link.
-    const owner =
-      form.brand === "me"
-        ? await ctx.db.get(form.ownerId)
-        : await ctx.db.get(form.brand as Id<"companies">);
+    const owner = await identityOf(ctx, form);
     if (owner?.handle !== handle) return null;
   }
   return form;
@@ -205,7 +216,7 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
     welcome: form.welcome ?? null,
     // Sending people on to a page of the owner's is Pro.
     thanks: thanks ? { ...thanks, redirect: smart.redirect ? thanks.redirect : undefined } : null,
-    theme: form.theme ?? null,
+    theme: publicTheme(form.theme),
     closedMessage: form.closing?.message || CLOSED_NOTE,
     /** Which smarter-form features the owner's plan turns on here. */
     smart,
@@ -397,7 +408,7 @@ export const bySlug = query({
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
-        theme: form.theme ?? null,
+        theme: publicTheme(form.theme),
         opensAt: form.opensAt,
         timezone: form.closing?.timezone ?? null,
         language: form.language ?? "en",
@@ -412,7 +423,7 @@ export const bySlug = query({
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
-        theme: form.theme ?? null,
+        theme: publicTheme(form.theme),
         message: form.closing?.message || CLOSED_NOTE,
         language: form.language ?? "en",
       };
@@ -424,7 +435,7 @@ export const bySlug = query({
         title: form.title,
         brand: await brandOf(ctx, form),
         logos: await themeLogos(ctx, form.theme),
-        theme: form.theme ?? null,
+        theme: publicTheme(form.theme),
         /** The password was stored the old way: only the owner setting it again opens the form. */
         reset: legacyPassword(form.security),
         language: form.language ?? "en",
@@ -551,10 +562,7 @@ export const resume = query({
     if (!row.partial && !securityOf(form.security).editAfter) return null;
 
     // The resume page has only a token, so it needs the link back as well.
-    const identity =
-      form.brand === "me"
-        ? await ctx.db.get(form.ownerId)
-        : await ctx.db.get(form.brand as Id<"companies">);
+    const identity = await identityOf(ctx, form);
 
     return {
       formId: row.formId,
@@ -717,7 +725,7 @@ export async function store(
   const responseId = existing
     ? (await ctx.db.replace(existing._id, searchable), existing._id)
     : await ctx.db.insert("responses", searchable);
-  await keepFiles(ctx, answers.map((a) => a.fileId), "response");
+  await keepFiles(ctx, answers.map((a) => a.fileId), "response", formFiles(form._id));
   if (attempt && !attempt.responseId) await ctx.db.patch(attempt._id, { responseId });
 
   // The form's running totals move by this one response, rather than being
@@ -1305,7 +1313,7 @@ export const receipt = query({
       title: form.title,
       brand: await brandOf(ctx, form),
       logos: await themeLogos(ctx, form.theme),
-      theme: form.theme ?? null,
+      theme: publicTheme(form.theme),
       submittedAt: r.submittedAt,
       reference: r._id.slice(-8).toUpperCase(),
       answers: r.answers

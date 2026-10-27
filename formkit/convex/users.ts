@@ -5,7 +5,8 @@ import { aiAllowed, currentUser, requireRecentAuth, requireUser, twoFactorPassed
 import { planHasAi, requireFeature } from "./model/plans";
 import { aiStatus } from "./model/aiMeter";
 import { currentSpace, personalSpace, roleIn, spaceIdentity, spaceKey, spacePlan } from "./model/spaces";
-import { keepFiles } from "./model/keptFiles";
+import { dropFile, keepFiles, userFiles } from "./model/keptFiles";
+import { securityChange } from "./model/securityAlert";
 
 /**
  * Everything the chrome needs to render: the person, their companies, whether
@@ -279,6 +280,15 @@ export const setPreferences = mutation({
           }
         : {}),
     });
+    // Responses copied or sent somewhere new: the account hears, in case it wasn't them.
+    const before = [user.emailCopy?.to, user.emailPrefs?.to].map((a) => a?.trim().toLowerCase());
+    const after = (await ctx.db.get(user._id))!;
+    for (const [i, address] of [after.emailCopy?.to, after.emailPrefs?.to].entries()) {
+      const next = address?.trim().toLowerCase();
+      if (next && next !== before[i] && next !== user.email?.toLowerCase()) {
+        await securityChange(ctx, user._id, "Responses now go to a new address", `Formkit will send responses to ${next}.`);
+      }
+    }
     return null;
   },
 });
@@ -330,14 +340,14 @@ export const setAvatar = mutation({
   handler: async (ctx, { storageId }) => {
     const user = await requireUser(ctx);
     if (storageId) await checkImage(ctx, storageId);
-    await keepFiles(ctx, [storageId], "avatar");
+    await keepFiles(ctx, [storageId], "avatar", userFiles(user._id));
     const previous = user.avatarId;
     await ctx.db.patch(user._id, {
       avatarId: storageId ?? undefined,
       // A picture of their own wins over whatever an identity provider gave us.
       ...(storageId ? { image: undefined } : {}),
     });
-    if (previous && previous !== storageId) await ctx.storage.delete(previous);
+    if (previous && previous !== storageId) await dropFile(ctx, previous, userFiles(user._id));
     return null;
   },
 });

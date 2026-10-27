@@ -4,6 +4,7 @@ import { action, internalMutation, mutation, query, type MutationCtx } from "./_
 import { internal } from "./_generated/api";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { notify } from "./model/inbox";
+import { securityChange } from "./model/securityAlert";
 import { ES256, RS256, checkRegistration, relyingParty } from "./model/webauthn";
 import { b64url } from "./model/webPush";
 
@@ -135,13 +136,13 @@ export const store = internalMutation({
       .first();
     if (taken) throw new ConvexError("That passkey is already on an account.");
     await ctx.db.insert("passkeys", { ...key, userId: me._id, createdAt: Date.now() });
-    await notify(ctx, me._id, {
-      kind: "security",
-      title: "A passkey was added to your account",
-      body: `“${key.name}” can now sign you in. If this wasn't you, remove it and change your password.`,
-      href: "/app/settings?tab=account",
-      icon: "key-round",
-    });
+    await securityChange(
+      ctx,
+      me._id,
+      "A passkey was added to your account",
+      `“${key.name}” can now sign you in. If this wasn't you, remove it and change your password.`,
+      { icon: "key-round" },
+    );
     return null;
   },
 });
@@ -166,11 +167,7 @@ export const remove = mutation({
     const row = await ctx.db.get(id);
     if (!row || row.userId !== me._id) throw new ConvexError("That passkey isn't on your account.");
     await ctx.db.delete(id);
-    await notify(ctx, me._id, {
-      kind: "security",
-      title: "A passkey was removed from your account",
-      body: `“${row.name}” can no longer sign you in.`,
-      href: "/app/settings?tab=account",
+    await securityChange(ctx, me._id, "A passkey was removed from your account", `“${row.name}” can no longer sign you in.`, {
       icon: "key-round",
     });
     return null;
@@ -231,6 +228,8 @@ export const signedIn = internalMutation({
       firstSeen: now,
       lastSeen: now,
       twoFactorAt: now,
+      // Not yet seen by the app: its first touch checks the browser and alerts if it is new.
+      pending: true,
     });
     return sessionId;
   },

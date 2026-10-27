@@ -843,6 +843,8 @@ export default defineSchema({
     lockedUntil: v.optional(v.number()),
     /** When this session last confirmed it's the person (model/identity.ts requireRecentAuth). */
     reauthAt: v.optional(v.number()),
+    /** Made at sign-in (a passkey) before the app saw the browser; its first touch runs the sign-in alert check. */
+    pending: v.optional(v.boolean()),
   })
     .index("by_session", ["sessionId"])
     .index("by_user", ["userId"]),
@@ -1112,6 +1114,8 @@ export default defineSchema({
   keptFiles: defineTable({
     storageId: v.id("_storage"),
     kind: v.string(),
+    /** Whose it is (model/keptFiles.ts): "user:<id>", "form:<id>" or "shared". Absent on rows from before owners. */
+    owner: v.optional(v.string()),
     at: v.number(),
   }).index("by_storage", ["storageId"]),
 

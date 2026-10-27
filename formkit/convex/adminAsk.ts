@@ -15,7 +15,8 @@ export const audit = internalMutation({
   args: { section: v.string(), question: v.string() },
   returns: v.object({ userId: v.id("users"), name: v.string() }),
   handler: async (ctx, { section, question }) => {
-    const staff = await requireStaff(ctx);
+    // The console's AI reads what the asker can see there, accounts included.
+    const staff = await requireStaff(ctx, "users.view");
     await writeAudit(ctx, staff, "Asked Formkit AI on the console", section.slice(0, 60), question.slice(0, 300));
     return { userId: staff._id, name: (staff.name ?? "").split(/\s+/)[0] ?? "" };
   },

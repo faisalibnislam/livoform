@@ -30,6 +30,10 @@ export async function twoFactorPassed(ctx: QueryCtx | MutationCtx, user: Doc<"us
 export async function requireUser(ctx: QueryCtx | MutationCtx): Promise<Doc<"users">> {
   const user = await currentUser(ctx);
   if (!user) throw new Error("Sign in to do that.");
+  // A sign-in token lasts an hour; a session signed out (from "Sign out
+  // everywhere", a password reset) ends now rather than when it runs out.
+  const sessionId = await getAuthSessionId(ctx);
+  if (!sessionId || !(await ctx.db.get(sessionId))) throw new Error("Sign in to do that.");
   if (user.deactivatedAt) throw new Error("This account is deactivated. Reactivate it to continue.");
   if (!(await twoFactorPassed(ctx, user))) {
     throw new ConvexError({ code: "2fa", message: "Enter the code from your authenticator app to continue." });
