@@ -1,9 +1,10 @@
 import { v } from "convex/values";
-import { internalAction, internalMutation, internalQuery } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { looksActive } from "./model/uploads";
 import { platformValue, setPlatformValue } from "./model/identity";
+import { formFiles, themeFiles, userFiles, type FileOwner } from "./model/keptFiles";
 
 /**
  * Uploads nothing kept. A file is uploaded first and attached after (to a
@@ -96,6 +97,74 @@ export const sweep = internalAction({
     const report = { at: Date.now(), deleted: start.remove, ...total };
     console.log(`Unused uploads: ${total.orphans} of ${total.checked} (${Math.round(total.bytes / 1024)} KB)${start.remove ? ", deleted" : ", reported only"}`);
     await ctx.runMutation(internal.files.sweepReport, { report });
+    return null;
+  },
+});
+
+/* ---------- Owners for files kept before owners were recorded ----------
+
+   `keptFiles.owner` (model/keptFiles.ts) says whose a file is. Rows from
+   before it have none, so they cannot be deleted through anyone's copy. This
+   walks everything that holds a file and records its owner; a file held by
+   two owners becomes "shared". Run once after deploying, from the Convex
+   dashboard: `files:stampOwners` with no arguments. Safe to run again. */
+
+const STAMP_TABLES = ["users", "companies", "forms", "blocks", "responses"] as const;
+type StampTable = (typeof STAMP_TABLES)[number];
+
+async function stamp(ctx: MutationCtx, raw: unknown, kind: string, owner: FileOwner) {
+  const storageId = typeof raw === "string" ? ctx.db.system.normalizeId("_storage", raw) : null;
+  if (!storageId) return;
+  const row = await ctx.db
+    .query("keptFiles")
+    .withIndex("by_storage", (q) => q.eq("storageId", storageId))
+    .first();
+  if (!row) await ctx.db.insert("keptFiles", { storageId, kind, owner, at: Date.now() });
+  else if (!row.owner) await ctx.db.patch(row._id, { owner });
+  else if (row.owner !== owner && row.owner !== "shared") await ctx.db.patch(row._id, { owner: "shared" });
+}
+
+export const stampPage = internalMutation({
+  args: { table: v.union(...STAMP_TABLES.map((t) => v.literal(t))), cursor: v.union(v.string(), v.null()) },
+  returns: v.object({ cursor: v.string(), done: v.boolean() }),
+  handler: async (ctx, { table, cursor }) => {
+    const page = await ctx.db.query(table as StampTable).paginate({ cursor, numItems: PAGE });
+    for (const doc of page.page) {
+      if (table === "users") {
+        const u = doc as Doc<"users">;
+        await stamp(ctx, u.avatarId, "avatar", userFiles(u._id));
+      } else if (table === "companies") {
+        const c = doc as Doc<"companies">;
+        await stamp(ctx, c.logoId, "logo", userFiles(c.ownerId));
+        await stamp(ctx, c.markId, "logo", userFiles(c.ownerId));
+      } else if (table === "forms") {
+        const f = doc as Doc<"forms">;
+        for (const id of themeFiles(f.theme)) await stamp(ctx, id, "theme", userFiles(f.ownerId));
+      } else if (table === "blocks") {
+        const b = doc as Doc<"blocks">;
+        const form = b.imageId ? await ctx.db.get(b.formId) : null;
+        if (form) await stamp(ctx, b.imageId, "image", userFiles(form.ownerId));
+      } else {
+        const r = doc as Doc<"responses">;
+        for (const a of r.answers) await stamp(ctx, a.fileId, "response", formFiles(r.formId));
+      }
+    }
+    return { cursor: page.continueCursor, done: page.isDone };
+  },
+});
+
+export const stampOwners = internalAction({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    for (const table of STAMP_TABLES) {
+      let cursor: string | null = null;
+      for (;;) {
+        const page: { cursor: string; done: boolean } = await ctx.runMutation(internal.files.stampPage, { table, cursor });
+        if (page.done) break;
+        cursor = page.cursor;
+      }
+    }
     return null;
   },
 });

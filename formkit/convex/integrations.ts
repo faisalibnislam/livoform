@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
 import { action, httpAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { ActionCtx } from "./_generated/server";
@@ -172,6 +173,11 @@ export const callback = httpAction(async (ctx, req) => {
     new Response(null, { status: 302, headers: { Location: `${SITE}${path}${note ? `${path.includes("?") ? "&" : "?"}connected=${encodeURIComponent(note)}` : ""}` } });
   const state = await ctx.runMutation(internal.integrations.takeState, { state: url.searchParams.get("state") ?? "" });
   if (!state || state.provider !== provider || !PROVIDER_IDS.includes(provider)) return back("/app", "expired");
+  // Only the person who started connecting may finish, in their own signed-in
+  // browser (formkit.app's callback passes their session on). Otherwise a
+  // sign-in link started by one account and opened by somebody else would
+  // save that somebody's app account into the first one.
+  if ((await getAuthUserId(ctx)) !== state.userId) return back("/app", "expired");
   const code = url.searchParams.get("code");
   if (!code) return back(state.returnTo, "cancelled");
   try {
