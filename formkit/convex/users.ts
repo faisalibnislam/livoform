@@ -1,11 +1,12 @@
 import { v } from "convex/values";
 import { checkImage } from "./model/uploads";
 import { mutation, query } from "./_generated/server";
-import { aiAllowed, currentUser, requireUser, twoFactorPassed } from "./model/identity";
+import { aiAllowed, currentUser, requireRecentAuth, requireUser, twoFactorPassed } from "./model/identity";
 import { planHasAi, requireFeature } from "./model/plans";
 import { aiStatus } from "./model/aiMeter";
 import { currentSpace, personalSpace, roleIn, spaceIdentity, spaceKey, spacePlan } from "./model/spaces";
 import { dropFile, keepFiles, userFiles } from "./model/keptFiles";
+import { securityChange } from "./model/securityAlert";
 
 /**
  * Everything the chrome needs to render: the person, their companies, whether
@@ -241,6 +242,9 @@ export const setPreferences = mutation({
   handler: async (ctx, { skyPref, appTheme, inAppPrefs, emailPrefs, emailCopy, hideBadge }) => {
     const user = await requireUser(ctx);
     if (emailCopy?.on) await requireFeature(ctx, user, "exports.copy");
+    // Sending responses to a new address is a way to quietly copy everything out.
+    const newTo = (to: string | undefined, was: string | undefined) => to !== undefined && to.trim() && to.trim().toLowerCase() !== (was ?? user.email ?? "").trim().toLowerCase();
+    if (newTo(emailCopy?.to, user.emailCopy?.to) || newTo(emailPrefs?.to, user.emailPrefs?.to)) await requireRecentAuth(ctx, user);
     if (hideBadge) await requireFeature(ctx, personalSpace(user._id), "brand.badge");
     const clean = (s?: string) => (s === undefined ? undefined : s.trim().slice(0, 2000));
     await ctx.db.patch(user._id, {
@@ -276,6 +280,15 @@ export const setPreferences = mutation({
           }
         : {}),
     });
+    // Responses copied or sent somewhere new: the account hears, in case it wasn't them.
+    const before = [user.emailCopy?.to, user.emailPrefs?.to].map((a) => a?.trim().toLowerCase());
+    const after = (await ctx.db.get(user._id))!;
+    for (const [i, address] of [after.emailCopy?.to, after.emailPrefs?.to].entries()) {
+      const next = address?.trim().toLowerCase();
+      if (next && next !== before[i] && next !== user.email?.toLowerCase()) {
+        await securityChange(ctx, user._id, "Responses now go to a new address", `Formkit will send responses to ${next}.`);
+      }
+    }
     return null;
   },
 });
