@@ -22,9 +22,17 @@ const previewAliases = {
  * pages, sign-in itself and the pages behind private links refuse to be
  * framed by another origin.
  */
+/** Enforced everywhere, as it can't break anything Formkit does: no plugins, and no <base> tag pointing scripts elsewhere. */
+const ENFORCED = "object-src 'none'; base-uri 'self'";
+
 const NO_FRAMING = [
-  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  // The same header key as below wins on these paths, so it carries both.
+  { key: "Content-Security-Policy", value: `frame-ancestors 'self'; ${ENFORCED}` },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // No other window keeps a handle on these pages (pop-ups they open, such as
+  // a provider's sign-in, still work), and other sites can't load them as resources.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-site" },
 ];
 const PRIVATE_PAGES = [
   "/app/:path*",
@@ -39,6 +47,11 @@ const PRIVATE_PAGES = [
   "/connect",
   "/r/:path*",
   "/pay/:path*",
+  // Links that carry a secret: a collaborator's invite, quiz results, a receipt, a support ticket.
+  "/j/:path*",
+  "/q/:path*",
+  "/receipt/:path*",
+  "/support/:path*",
 ];
 
 /**
@@ -84,6 +97,7 @@ const headers: NextConfig["headers"] = async () => [
         value: "camera=(self), microphone=(self), geolocation=(), payment=(self), usb=(), serial=(), bluetooth=(), browsing-topics=()",
       },
       { key: "Content-Security-Policy-Report-Only", value: CSP },
+      { key: "Content-Security-Policy", value: ENFORCED },
     ],
   },
   ...PRIVATE_PAGES.map((source) => ({ source, headers: NO_FRAMING })),
