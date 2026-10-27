@@ -3,6 +3,7 @@
 import { useViewer } from "@/lib/seed";
 import { useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import { Mail } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -107,7 +108,7 @@ function useBrowserAlerts() {
 
 function InApp({ prefs, emailComments }: { prefs: InAppPrefs; emailComments: boolean }) {
   const toast = useToast();
-  const save = useMutation(api.users.setPreferences);
+  const save = useConfirmed(useMutation(api.users.setPreferences));
   const browser = useBrowserAlerts();
   // Read after mount, so the server and the first client render agree.
   const supported = useSyncExternalStore(
@@ -178,7 +179,7 @@ function InApp({ prefs, emailComments }: { prefs: InAppPrefs; emailComments: boo
 
 function AccountDefaults({ values }: { values: Values }) {
   const toast = useToast();
-  const save = useMutation(api.users.setPreferences);
+  const save = useConfirmed(useMutation(api.users.setPreferences));
   return (
     <Editor
       values={values}

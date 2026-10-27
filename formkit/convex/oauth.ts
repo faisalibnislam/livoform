@@ -6,7 +6,7 @@ import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { sha256Hex } from "./model/apiKeys";
 import { SCOPES, SCOPE_TEXT, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
@@ -231,6 +231,8 @@ export const approve = mutation({
   returns: v.string(),
   handler: async (ctx, a) => {
     const me = await requireUser(ctx);
+    // An app approved here reads and writes as the person, like an API key.
+    await requireRecentAuth(ctx, me);
     const client = await ctx.db
       .query("oauthClients")
       .withIndex("by_client", (q) => q.eq("clientId", a.clientId))

@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { action, internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { notify } from "./model/inbox";
 import { ES256, RS256, checkRegistration, relyingParty } from "./model/webauthn";
 import { b64url } from "./model/webPush";
@@ -64,6 +64,8 @@ export const registerOptions = mutation({
   args: {},
   handler: async (ctx) => {
     const me = await requireUser(ctx);
+    // A passkey added by someone else would outlast any password reset.
+    await requireRecentAuth(ctx, me);
     const mine = await ctx.db
       .query("passkeys")
       .withIndex("by_user", (q) => q.eq("userId", me._id))

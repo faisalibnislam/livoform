@@ -4,7 +4,7 @@ import { fromPortable, type PortableRule } from "./model/logicCopy";
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { approvalView, audit, needsApproval, teamTemplate } from "./model/team";
 import { PLANS, planOfId, requireFeature } from "./model/plans";
 import { currentSpace, personalSpace, resolveSpace, roleIn, spaceForms, spaceOfForm, spacePlan } from "./model/spaces";
@@ -856,6 +856,8 @@ export const purge = mutation({
   returns: v.null(),
   handler: async (ctx, { formId, all }) => {
     const user = await requireUser(ctx);
+    // Deleting forever can't be undone, so a stolen session alone can't do it.
+    await requireRecentAuth(ctx, user);
 
     const targets = all
       ? (

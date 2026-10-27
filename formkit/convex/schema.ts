@@ -841,6 +841,8 @@ export default defineSchema({
     twoFactorAt: v.optional(v.number()),
     failures: v.optional(v.number()),
     lockedUntil: v.optional(v.number()),
+    /** When this session last confirmed it's the person (model/identity.ts requireRecentAuth). */
+    reauthAt: v.optional(v.number()),
   })
     .index("by_session", ["sessionId"])
     .index("by_user", ["userId"]),

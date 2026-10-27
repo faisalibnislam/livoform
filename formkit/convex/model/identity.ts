@@ -37,6 +37,31 @@ export async function requireUser(ctx: QueryCtx | MutationCtx): Promise<Doc<"use
   return user;
 }
 
+/** How long signing in, or confirming it's you, lets sensitive changes through. */
+export const RECENT_AUTH_MS = 10 * 60_000;
+
+/**
+ * Changes that would let someone keep an account they took over (a new
+ * sign-in email, a passkey, two-factor, where responses go, API keys, apps),
+ * or that destroy a lot at once, ask the person to prove it's them: a
+ * session signed in within the last ten minutes counts, as does confirming
+ * with a password or authenticator code (security.reauthWith*). A stolen
+ * session cookie alone is not enough.
+ */
+export async function requireRecentAuth(ctx: QueryCtx | MutationCtx, user: Doc<"users">) {
+  const sessionId = await getAuthSessionId(ctx);
+  const session = sessionId ? await ctx.db.get(sessionId) : null;
+  if (!session || session.userId !== user._id) throw new Error("Sign in to do that.");
+  const now = Date.now();
+  if (now - session._creationTime < RECENT_AUTH_MS) return;
+  const info = await ctx.db
+    .query("sessionInfo")
+    .withIndex("by_session", (q) => q.eq("sessionId", session._id))
+    .first();
+  if (info?.reauthAt && now - info.reauthAt < RECENT_AUTH_MS) return;
+  throw new ConvexError({ code: "reauth", message: "Confirm it’s you to make this change." });
+}
+
 /**
  * formkit.app/admin is gated by who you are: staff get the console, a signed-in
  * customer is offered their dashboard, a stranger is sent to the marketing site.

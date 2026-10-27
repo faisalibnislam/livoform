@@ -17,7 +17,7 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { currentUser, requireUser } from "./model/identity";
+import { currentUser, requireRecentAuth, requireUser } from "./model/identity";
 import { newSecret, otpauthUri, verifyTotp } from "./model/totp";
 import { eraseUser } from "./model/erase";
 import { normaliseEmail } from "./email";
@@ -242,6 +242,8 @@ export const startTwoFactor = mutation({
   returns: v.object({ secret: v.string(), uri: v.string() }),
   handler: async (ctx) => {
     const user = await requireUser(ctx);
+    // Turned on by someone else, two-factor would lock the owner out.
+    await requireRecentAuth(ctx, user);
     if (user.twoFactor) throw new Error("Two-factor is already on.");
     const secret = newSecret();
     await ctx.db.patch(user._id, { twoFactorPending: { secret: await seal(secret), at: Date.now() } });
@@ -384,6 +386,73 @@ export const newRecoveryCodes = mutation({
   },
 });
 
+/* ------------------------------------------------------------------ */
+/* Confirming it's you (requireRecentAuth)                             */
+/* ------------------------------------------------------------------ */
+
+/** What this account can confirm it's them with. */
+export const reauthMethods = query({
+  args: {},
+  returns: v.object({ password: v.boolean(), code: v.boolean() }),
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const password = await ctx.db
+      .query("authAccounts")
+      .withIndex("userIdAndProvider", (q) => q.eq("userId", user._id).eq("provider", "password"))
+      .first();
+    return { password: !!password, code: !!user.twoFactor };
+  },
+});
+
+async function markReauth(ctx: MutationCtx, user: Doc<"users">) {
+  const sessionId = await getAuthSessionId(ctx);
+  if (!sessionId) throw new ConvexError("Sign in again to continue.");
+  const now = Date.now();
+  const info = await infoFor(ctx, sessionId);
+  if (info) await ctx.db.patch(info._id, { reauthAt: now });
+  else await ctx.db.insert("sessionInfo", { sessionId, userId: user._id, device: "A browser", firstSeen: now, lastSeen: now, reauthAt: now });
+}
+
+/** Confirming with the authenticator app's code (or a recovery code), under the same lockout as signing in. */
+export const reauthWithCode = mutation({
+  args: { code: v.string() },
+  returns: v.object({ ok: v.boolean(), message: v.optional(v.string()) }),
+  handler: async (ctx, { code }) => {
+    const user = await requireUser(ctx);
+    if (!user.twoFactor) return { ok: false, message: "Two-factor is off on this account. Use your password." };
+    const checked = await guardedSecondFactor(ctx, user, code);
+    if (!checked.ok) return { ok: false, message: checked.message };
+    await markReauth(ctx, user);
+    return { ok: true };
+  },
+});
+
+export const reauthMark = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await markReauth(ctx, await requireUser(ctx));
+    return null;
+  },
+});
+
+/** Confirming with the account's password. Wrong ones count toward the sign-in limit. */
+export const reauthWithPassword = action({
+  args: { password: v.string() },
+  returns: v.object({ ok: v.boolean(), message: v.optional(v.string()) }),
+  handler: async (ctx, { password }): Promise<{ ok: boolean; message?: string }> => {
+    const who: { userId: Id<"users">; email: string | null } = await ctx.runQuery(internal.security.me, {});
+    if (!who.email) return { ok: false, message: "This account has no password. Sign out and sign in again instead." };
+    try {
+      await retrieveAccount(ctx, { provider: "password", account: { id: who.email, secret: password } });
+    } catch {
+      return { ok: false, message: "That password is not right." };
+    }
+    await ctx.runMutation(internal.security.reauthMark, {});
+    return { ok: true };
+  },
+});
+
 /**
  * The sign-in step after the password, for an account with two-factor on.
  * Reached through `currentUser`, since `requireUser` is exactly what refuses
@@ -509,6 +578,7 @@ export const requestEmailChange = mutation({
   returns: v.null(),
   handler: async (ctx, { email }) => {
     const user = await requireUser(ctx);
+    await requireRecentAuth(ctx, user);
     const next = normaliseEmail(email);
     if (!next || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) throw new ConvexError("That does not look like an email address.");
     if (next === user.email) throw new ConvexError("That is already your email.");
@@ -617,6 +687,7 @@ export const deleteAccount = mutation({
   handler: async (ctx, { confirm }) => {
     const user = await requireUser(ctx);
     if (confirm.trim().toLowerCase() !== "delete") throw new ConvexError('Type "delete" to confirm.');
+    await requireRecentAuth(ctx, user);
     const now = Date.now();
     const forms = await ctx.db
       .query("forms")
