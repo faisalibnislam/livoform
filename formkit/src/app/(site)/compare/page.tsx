@@ -9,7 +9,7 @@ import { FreeLimits } from "@/components/compare/FreeLimits";
 import { Beyond } from "@/components/compare/Beyond";
 import { RivalCard } from "@/components/compare/RivalCard";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
-import { COMPARE_ASOF, RIVALS, ROUNDUPS, rivalBySlug } from "@/content/compare";
+import { COMPARE_ASOF, PAIRS, RIVALS, ROUNDUPS, pairSlug, rivalBySlug } from "@/content/compare";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Compare form builders";
@@ -159,6 +159,25 @@ export default function ComparePage() {
                     Free AI form generator <ArrowRight size={14} strokeWidth={2} aria-hidden />
                   </Link>
                 </li>
+              </ul>
+            </section>
+
+            <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-pairs">
+              <span className="fk-more-kicker">Head to head</span>
+              <h2 id="cmp-pairs" className="fk-cmp-h2">
+                Deciding between two others?
+              </h2>
+              <p className="fk-cmp-lede">
+                When to pick each one, with Formkit alongside in case neither fits.
+              </p>
+              <ul className="fk-alt-links">
+                {PAIRS.map((p) => (
+                  <li key={pairSlug(p)}>
+                    <Link href={`/compare/${pairSlug(p)}`}>
+                      {rivalBySlug(p.a)?.name} vs {rivalBySlug(p.b)?.name} <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </section>
 

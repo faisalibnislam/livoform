@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { HELP_ARTICLES } from "@/content/help";
 import { TEMPLATES } from "@/content/templates";
-import { RIVALS, ROUNDUPS } from "@/content/compare";
+import { PAIRS, RIVALS, ROUNDUPS, pairSlug } from "@/content/compare";
 import { FEATURE_PAGES, USE_CASES } from "@/content/features";
 import { INTEGRATION_PAGES } from "@/content/integrations";
 import { GUIDE_PAGES } from "@/content/guides";
@@ -70,6 +70,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...RIVALS.map((r) => ({
       url: `${SITE_URL}/compare/${r.slug}`,
       lastModified: lastMod(r.updated, SITE_DATES.compare),
+      priority: 0.7,
+      changeFrequency: "monthly" as const,
+    })),
+    ...PAIRS.map((p) => ({
+      url: `${SITE_URL}/compare/${pairSlug(p)}`,
+      lastModified: lastMod(p.updated, SITE_DATES.compare),
       priority: 0.7,
       changeFrequency: "monthly" as const,
     })),

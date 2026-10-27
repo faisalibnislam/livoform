@@ -6,7 +6,8 @@ import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import { CompareTable } from "@/components/site/CompareTable";
 import { JsonLd, breadcrumb, faqPage } from "@/components/site/JsonLd";
-import { COMPARE_ASOF, COMPARE_ROWS, RIVALS, rivalBySlug, roundupBySlug } from "@/content/compare";
+import { COMPARE_ASOF, COMPARE_ROWS, PAIRS, RIVALS, pairBySlug, pairSlug, rivalBySlug, roundupBySlug } from "@/content/compare";
+import { PairPage } from "@/components/compare/PairPage";
 import { Reveal } from "@/components/site/Reveal";
 import { Beyond } from "@/components/compare/Beyond";
 import { RivalCard } from "@/components/compare/RivalCard";
@@ -15,13 +16,24 @@ import { Logo } from "@/components/brand/Logo";
 import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
-  return RIVALS.map((r) => ({ slug: r.slug }));
+  return [...RIVALS.map((r) => ({ slug: r.slug })), ...PAIRS.map((p) => ({ slug: pairSlug(p) }))];
 }
 
 export async function generateMetadata(
   props: PageProps<"/compare/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
+  const pair = pairBySlug(slug);
+  if (pair) {
+    const url = `${SITE_URL}/compare/${slug}`;
+    return {
+      title: pair.seo,
+      description: pair.meta,
+      alternates: { canonical: url },
+      openGraph: { type: "article", siteName: "Formkit", url, title: pair.seo, description: pair.meta },
+      twitter: { card: "summary_large_image", title: pair.seo, description: pair.meta },
+    };
+  }
   const r = rivalBySlug(slug);
   if (!r) return {};
   // People search "typeform alternative"; " | Formkit" is added after it.
@@ -43,6 +55,9 @@ export async function generateMetadata(
 
 export default async function CompareDetailPage(props: PageProps<"/compare/[slug]">) {
   const { slug } = await props.params;
+  // "<a>-vs-<b>": two other products head to head.
+  const pair = pairBySlug(slug);
+  if (pair) return <PairPage pair={pair} />;
   const r = rivalBySlug(slug);
   if (!r) notFound();
 
@@ -50,6 +65,7 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
   const more = [1, 2, 3].map((k) => RIVALS[(i + k) % RIVALS.length]!);
   const rowCount = r.rows?.length ?? COMPARE_ROWS.length;
   const roundup = roundupBySlug(r.slug);
+  const pairs = PAIRS.filter((p) => p.a === r.slug || p.b === r.slug);
 
   return (
     <>
@@ -213,6 +229,17 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
                   <RivalCard key={x.slug} r={x} />
                 ))}
               </div>
+              {pairs.length > 0 && (
+                <ul className="fk-alt-links" style={{ marginTop: 20 }}>
+                  {pairs.map((p) => (
+                    <li key={pairSlug(p)}>
+                      <Link href={`/compare/${pairSlug(p)}`}>
+                        {rivalBySlug(p.a)?.name} vs {rivalBySlug(p.b)?.name} <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {roundup && (
                 <p className="fk-cmp-all">
                   <Link href={`/alternatives/${roundup.slug}`}>

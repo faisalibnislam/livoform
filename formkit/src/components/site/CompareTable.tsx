@@ -60,7 +60,7 @@ function Mark({ cell }: { cell: Cell }) {
   );
 }
 
-type Matrix = { names: string[]; rows: { label: string; cells: Cell[] }[] };
+export type Matrix = { names: string[]; rows: { label: string; cells: Cell[] }[] };
 
 /** The hub's columns, or one rival's own rows set against Formkit. */
 function matrixOf(columns?: (0 | 1 | 2)[], rival?: Rival): Matrix {
@@ -77,8 +77,9 @@ function matrixOf(columns?: (0 | 1 | 2)[], rival?: Rival): Matrix {
   };
 }
 
-export function CompareTable({ columns, rival }: { columns?: (0 | 1 | 2)[]; rival?: Rival }) {
-  const { names, rows } = matrixOf(columns, rival);
+/** The hub table, one rival against Formkit, or a matrix built elsewhere (two rivals and Formkit). */
+export function CompareTable({ columns, rival, matrix }: { columns?: (0 | 1 | 2)[]; rival?: Rival; matrix?: Matrix }) {
+  const { names, rows } = matrix ?? matrixOf(columns, rival);
 
   return (
     <>

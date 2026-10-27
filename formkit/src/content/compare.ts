@@ -688,8 +688,628 @@ export const ROUNDUPS: Roundup[] = [
       },
     ],
   },
+  {
+    slug: "jotform",
+    updated: "2026-10-27",
+    seo: "Best Jotform alternatives in 2026",
+    meta: "The best Jotform alternatives in 2026: Formkit, Tally, Fillout, Typeform, Google Forms and more, compared on form and submission limits, teams and price.",
+    intro:
+      "Jotform covers almost every kind of form, with thousands of templates, widgets and integrations. People look elsewhere when they hit the free Starter plan's limits of 5 forms and 100 submissions a month, when more than one person needs to work on the forms, or when the first paid plan, Bronze at $39 a month, is more than they need. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+    criteria: [
+      "How many forms and responses the free plan allows",
+      "Several people working on the same forms",
+      "Building a form with AI",
+      "Publishing under your own link",
+      "What the first paid plan costs",
+    ],
+    picks: [
+      {
+        slug: "formkit",
+        bestFor: "Unlimited forms and responses without paying",
+        why: "Formkit's free plan has no cap on forms or responses, unlimited members and three guests per form, AI that builds a form from a sentence (3 builds and 10 edits a month), and publishing at formkit.app/your-name. Pro is $6 a month for the whole company. Paste a Jotform link and it imports as a draft.",
+        free: FORMKIT_FREE,
+        paid: FORMKIT_PAID,
+      },
+      {
+        slug: "tally",
+        bestFor: "A generous free plan with many integrations",
+        why: "Tally allows unlimited forms and responses within fair use, and connects to Google Sheets, Notion, Airtable and webhooks on its free plan. Collaborators, partial responses and custom domains are on Tally Pro.",
+        free: "Unlimited, within fair use",
+        paid: "Pro, $24 a month",
+      },
+      {
+        slug: "fillout",
+        bestFor: "Airtable and Notion, with unlimited seats",
+        why: "Fillout gives unlimited seats on its free plan and is built around Airtable and Notion. The free plan stops at 1,000 responses a month.",
+        free: "1,000 responses a month",
+      },
+      {
+        slug: "typeform",
+        bestFor: "A polished, one-question-at-a-time feel",
+        why: "Typeform's conversational format sets the standard for a considered form. Its free plan caps responses each month, and extra people cost a seat.",
+        free: "Capped each month",
+      },
+      {
+        slug: "google-forms",
+        bestFor: "Quick internal forms",
+        why: "Free with no cap, familiar, and answers land in a spreadsheet in minutes. The look stops at a colour and a header.",
+        free: "No cap",
+      },
+      {
+        slug: "paperform",
+        bestFor: "Page-style forms with products or bookings",
+        why: "Paperform's editor works like a page builder, with payments and bookings. Its free plan allows 30 submissions a month.",
+        free: "30 submissions a month",
+        paid: "Pro, $49 a month billed yearly",
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the best free alternative to Jotform?",
+        a: "Formkit or Tally. Both have no cap on forms or responses on the free plan. Formkit adds unlimited members and AI form building; Tally has more integrations for free.",
+      },
+      {
+        q: "Is there anything as big as Jotform?",
+        a: "Not really. Jotform has far more widgets and templates than most. Formkit covers the forms most teams run and keeps the builder simpler.",
+      },
+      {
+        q: "Can I move my Jotform forms?",
+        a: "Into Formkit, yes. Paste the form's link and it imports as a draft you can edit.",
+      },
+      {
+        q: "Which alternative takes payments for free?",
+        a: "Jotform lets you take a small number of payments on its free plan. On Formkit, payments through your own Stripe account are on Pro, from $6 a month.",
+      },
+    ],
+  },
+  {
+    slug: "fillout",
+    updated: "2026-10-27",
+    seo: "Best Fillout alternatives in 2026",
+    meta: "The best Fillout alternatives in 2026: Formkit, Tally, Typeform, Jotform and more, compared on response limits, partial responses and custom domains.",
+    intro:
+      "Fillout is a capable form builder with strong ties to Airtable and Notion and unlimited seats on its free plan. People look elsewhere when they pass 1,000 responses a month, want partial responses without paying, or need a custom domain without moving to the Business plan. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+    criteria: [
+      "Responses on the free plan",
+      "Partial responses kept",
+      "Custom domain, and on which plan",
+      "Several people working on the same forms",
+      "Integrations with your tools",
+    ],
+    picks: [
+      {
+        slug: "formkit",
+        bestFor: "Unlimited responses and a custom domain from $6",
+        why: "Formkit's free plan has no cap on responses and keeps partial responses. It publishes at formkit.app/your-name for free, and a domain like forms.acme.com is on Pro at $6 a month for the whole company. On Pro, responses also go to Notion, Airtable, HubSpot, Google Sheets and Slack.",
+        free: FORMKIT_FREE,
+        paid: FORMKIT_PAID,
+      },
+      {
+        slug: "tally",
+        bestFor: "Free integrations, with no response cap",
+        why: "Tally is free with unlimited responses within fair use, and connects to Google Sheets, Notion, Airtable and webhooks on its free plan. Partial responses and collaborators are on Pro.",
+        free: "Unlimited, within fair use",
+        paid: "Pro, $24 a month",
+      },
+      {
+        slug: "typeform",
+        bestFor: "A polished, conversational feel",
+        why: "Typeform shows one question at a time and keeps partial responses. Its free plan caps responses each month.",
+        free: "Capped each month",
+      },
+      {
+        slug: "jotform",
+        bestFor: "A huge catalogue of templates and widgets",
+        why: "Jotform covers almost every kind of form. Its free Starter plan allows 5 forms and 100 submissions a month, with one user.",
+        free: "5 forms, 100 submissions a month",
+        paid: "Bronze, $39 a month",
+      },
+      {
+        slug: "google-forms",
+        bestFor: "Quick internal forms",
+        why: "Free with no cap and answers in a spreadsheet in minutes. Published on a shared domain, with a colour and a header for branding.",
+        free: "No cap",
+      },
+      {
+        slug: "paperform",
+        bestFor: "Page-style forms with products or bookings",
+        why: "Paperform has unlimited users and a page-builder feel. Its free plan allows 30 submissions a month.",
+        free: "30 submissions a month",
+        paid: "Pro, $49 a month billed yearly",
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the best Fillout alternative with no response limit?",
+        a: "Formkit and Tally both have no response cap on the free plan. Formkit also keeps partial responses for free; Tally keeps them for Pro.",
+      },
+      {
+        q: "Which alternative works with Airtable and Notion?",
+        a: "Tally connects to both on its free plan. Formkit connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
+      },
+      {
+        q: "Where can I get a custom domain for less?",
+        a: "Formkit Pro includes a custom domain like forms.acme.com for $6 a month for the whole company. On Fillout, custom domains are on the Business plan.",
+      },
+      {
+        q: "Does Formkit do one question at a time?",
+        a: "Yes. Conversational mode shows one question per screen, and classic mode shows the whole page. It is a setting on each form.",
+      },
+    ],
+  },
+  {
+    slug: "surveymonkey",
+    updated: "2026-10-27",
+    seo: "Best SurveyMonkey alternatives in 2026",
+    meta: "The best SurveyMonkey alternatives in 2026: Formkit, Google Forms, Tally, Typeform and more, compared on question limits, logic, export and price.",
+    intro:
+      "SurveyMonkey is a long-standing survey tool with deep analysis, benchmarks and respondent panels. People look elsewhere when the free Basic plan's limits get in the way: 10 questions per survey, a limited number of responses you can see, and logic and export only on paid plans that start at $30 a user a month with three users minimum. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+    criteria: [
+      "Questions per survey on the free plan",
+      "Seeing every response you collect",
+      "Logic on the free plan",
+      "Exporting your data",
+      "What a team plan costs",
+    ],
+    picks: [
+      {
+        slug: "formkit",
+        bestFor: "Free surveys with every response, logic and export",
+        why: "Formkit's free plan has no limit on questions or responses, shows every answer, includes skip, show and hide logic, and exports CSV, JSON and PDF. There are templates for NPS, satisfaction, event and course feedback. On Pro, at $6 a month for the whole company, AI reads every response and sums up what people said.",
+        free: FORMKIT_FREE,
+        paid: FORMKIT_PAID,
+      },
+      {
+        slug: "google-forms",
+        bestFor: "Simple internal surveys",
+        why: "Free with no cap and summary charts of the answers, with export to Sheets and CSV. There is no drop-off by question, and branding stops at a colour and a header.",
+        free: "No cap",
+      },
+      {
+        slug: "microsoft-forms",
+        bestFor: "Surveys inside Microsoft 365",
+        why: "Already there if your organisation runs on Microsoft, with branching and export to Excel. Personal accounts are limited to 200 responses per form.",
+        free: "200 per form on personal accounts",
+      },
+      {
+        slug: "tally",
+        bestFor: "Free surveys with many integrations",
+        why: "Tally allows unlimited responses within fair use, with logic and calculations, and connects to Google Sheets, Notion and Airtable on its free plan. Drop-off by question is on Pro.",
+        free: "Unlimited, within fair use",
+        paid: "Pro, $24 a month",
+      },
+      {
+        slug: "typeform",
+        bestFor: "Surveys that feel like a conversation",
+        why: "Typeform's one-question-at-a-time format suits surveys people should enjoy finishing, with completion reporting. Its free plan caps responses each month.",
+        free: "Capped each month",
+      },
+      {
+        slug: "jotform",
+        bestFor: "A huge catalogue of survey templates",
+        why: "Jotform covers almost every kind of form and survey. Its free Starter plan allows 5 forms and 100 submissions a month.",
+        free: "5 forms, 100 submissions a month",
+        paid: "Bronze, $39 a month",
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the best free alternative to SurveyMonkey?",
+        a: "For most surveys, Formkit or Google Forms. Both are free with no cap on responses. Formkit adds branding, your own link, partial responses and drop-off by question.",
+      },
+      {
+        q: "Which alternative lets me see every response for free?",
+        a: "Formkit, Google Forms and Tally all show every response on the free plan. SurveyMonkey's Basic plan shows a limited number per survey.",
+      },
+      {
+        q: "Do I still need SurveyMonkey for research?",
+        a: "For panels of respondents, benchmarks and statistical tests, SurveyMonkey goes further than form builders. For feedback, NPS and satisfaction surveys, a form builder is usually enough.",
+      },
+      {
+        q: "Can AI summarise survey responses?",
+        a: "On Formkit Pro, yes. AI reads each response and sums up how people feel and what they want.",
+      },
+    ],
+  },
+  {
+    slug: "microsoft-forms",
+    updated: "2026-10-27",
+    seo: "Best Microsoft Forms alternatives in 2026",
+    meta: "The best Microsoft Forms alternatives in 2026: Formkit, Google Forms, Tally, Typeform, Jotform and more, compared on response limits, branding and logic.",
+    intro:
+      "Microsoft Forms is simple and already there if your school or company runs on Microsoft 365, with answers going straight to Excel. People look elsewhere when the form goes outside their organisation, needs to carry their brand, or needs more than 200 responses on a personal account. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+    criteria: [
+      "Responses on the free plan",
+      "Your own colours, type and logo",
+      "Publishing under your own link",
+      "Logic that can go back as well as forward",
+      "Getting answers into Excel",
+    ],
+    picks: [
+      {
+        slug: "formkit",
+        bestFor: "Branded forms for people outside your organisation",
+        why: "Formkit's free plan has no cap on responses, a full theme editor for colours, type and logo, and publishing at formkit.app/your-name. Logic can jump back as well as forward, with loop protection. Every plan exports CSV, which Excel opens, and Pro adds a native Excel export.",
+        free: FORMKIT_FREE,
+        paid: FORMKIT_PAID,
+      },
+      {
+        slug: "google-forms",
+        bestFor: "Teams on Google Workspace",
+        why: "The Google counterpart: free with no cap and answers in Sheets. Branding stops at a colour and a header, and forms are published on a shared domain.",
+        free: "No cap",
+      },
+      {
+        slug: "tally",
+        bestFor: "A free, document-style editor",
+        why: "Tally allows unlimited responses within fair use and connects to Google Sheets, Notion and Airtable for free. Custom domains are on Tally Pro.",
+        free: "Unlimited, within fair use",
+        paid: "Pro, $24 a month",
+      },
+      {
+        slug: "typeform",
+        bestFor: "A polished, conversational feel",
+        why: "Typeform shows one question at a time with themes for your brand. Its free plan caps responses each month.",
+        free: "Capped each month",
+      },
+      {
+        slug: "jotform",
+        bestFor: "A huge catalogue of templates and widgets",
+        why: "Jotform covers almost every kind of form. Its free Starter plan allows 5 forms and 100 submissions a month.",
+        free: "5 forms, 100 submissions a month",
+        paid: "Bronze, $39 a month",
+      },
+      {
+        slug: "surveymonkey",
+        bestFor: "Research surveys with analysis",
+        why: "SurveyMonkey adds benchmarks, panels and statistical analysis. Its free Basic plan limits questions per survey and the responses you can see.",
+        free: "10 questions, a limited number of responses shown",
+        paid: "Team plans from $30 a user a month, three users minimum",
+      },
+    ],
+    faqs: [
+      {
+        q: "What is the best free alternative to Microsoft Forms?",
+        a: "Formkit or Google Forms. Both are free with no cap on responses. Formkit adds a full theme editor, your own link, partial responses and drop-off by question.",
+      },
+      {
+        q: "Can I still get answers into Excel?",
+        a: "Yes. Formkit exports CSV on every plan, which Excel opens, and Pro adds a native Excel export.",
+      },
+      {
+        q: "Does Formkit do quizzes like Microsoft Forms?",
+        a: "Yes, on Pro: marking, a timer and results.",
+      },
+      {
+        q: "Should I switch for internal forms?",
+        a: "Probably not. If everyone filling it in is inside your Microsoft 365 organisation, Microsoft Forms is already there. Switch when the form goes outside or carries your brand.",
+      },
+    ],
+  },
 ];
 
 export function roundupBySlug(slug: string) {
   return ROUNDUPS.find((r) => r.slug === slug) ?? null;
+}
+
+/* ---------- Two products, head to head ----------
+
+   "<A> vs <B>" pages, at /compare/<a>-vs-<b>. The table is built from the
+   facts already checked above: each product's rows are matched up by what
+   they describe, and a row appears only when both products have it. Formkit
+   is the third column, as the option to consider if neither fits. */
+
+export type FactKey =
+  | "responses"
+  | "logic"
+  | "brand"
+  | "link"
+  | "oneAtATime"
+  | "people"
+  | "partials"
+  | "dropoff"
+  | "history"
+  | "export"
+  | "mcp"
+  | "paid";
+
+const FACT_LABELS: Record<FactKey, string> = {
+  responses: "Responses on the free plan",
+  logic: "Conditional logic",
+  brand: "Your own colours, type and logo",
+  link: "Publish under your own link",
+  oneAtATime: "One question at a time",
+  people: "People working on a form",
+  partials: "Partial responses kept",
+  dropoff: "Drop-off by question",
+  history: "Version history with restore",
+  export: "Export",
+  mcp: "Works in Claude and ChatGPT (MCP)",
+  paid: "First paid plan",
+};
+
+/** The labels the rows above use for each fact. */
+const ROW_FACT: Record<string, FactKey> = {
+  "Conditional logic": "logic",
+  "Your own colours, type and logo": "brand",
+  "Publish under your own link": "link",
+  "One question at a time": "oneAtATime",
+  "Collaborators on the free tier": "people",
+  "People working on a form": "people",
+  "Partial responses kept": "partials",
+  "Drop-off by question": "dropoff",
+  "Version history with restore": "history",
+  "CSV and spreadsheet export": "export",
+  Export: "export",
+  "Works in Claude and ChatGPT (MCP)": "mcp",
+  "Price of the first paid plan": "paid",
+};
+
+/** First paid plans stated in the FAQs above rather than in a row. */
+const PAID_NOTES: Record<string, Cell> = {
+  tally: p("Pro, $24 a month"),
+  surveymonkey: p("From $30 a user a month, three users minimum"),
+};
+
+/** What we have checked about one product (or Formkit), by fact. */
+export function factsOf(slug: string): Partial<Record<FactKey, Cell>> {
+  const out: Partial<Record<FactKey, Cell>> = {};
+  const limit = FREE_LIMITS.find((l) => (slug === "formkit" ? l.name === "Formkit" : l.slug === slug));
+  if (limit) out.responses = limit.limit === Infinity ? y(limit.note) : p(limit.note);
+  if (slug === "formkit") {
+    for (const row of COMPARE_ROWS) {
+      const key = ROW_FACT[row.label];
+      if (key) out[key] = row.cells[2];
+    }
+    out.people = y("Unlimited members, 3 guests per form");
+    out.paid = y("Pro, $6 a month for the whole company");
+    return out;
+  }
+  const r = rivalBySlug(slug);
+  if (!r) return out;
+  if (r.column !== undefined) {
+    for (const row of COMPARE_ROWS) {
+      const key = ROW_FACT[row.label];
+      if (key) out[key] = row.cells[r.column];
+    }
+  }
+  for (const row of r.rows ?? []) {
+    const key = ROW_FACT[row.label];
+    if (key) out[key] = row.them;
+  }
+  if (PAID_NOTES[slug]) out.paid = PAID_NOTES[slug];
+  return out;
+}
+
+export type Pair = {
+  a: string;
+  b: string;
+  updated: string;
+  /** Under 50 characters; " | Formkit" is added after it. */
+  seo: string;
+  meta: string;
+  intro: string;
+  /** The short answer: which to pick, and when. */
+  verdict: string;
+  faqs: { q: string; a: string }[];
+};
+
+export const PAIRS: Pair[] = [
+  {
+    a: "typeform",
+    b: "google-forms",
+    updated: "2026-10-27",
+    seo: "Typeform vs Google Forms: which to pick in 2026",
+    meta: "Typeform vs Google Forms compared on the free plans: response limits, logic, branding, one question at a time, partial responses and collaborators.",
+    intro:
+      "Google Forms and Typeform sit at two ends of the form world. Google Forms is free, fast and already in your Google account. Typeform is polished and conversational, showing one question at a time. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Google Forms for quick internal forms where the look doesn't matter and the answers belong in a spreadsheet. Pick Typeform when the conversational feel is the point and its monthly response cap is enough. If you want both, a branded one-question-at-a-time form with no response cap, Formkit does that on its free plan.",
+    faqs: [
+      {
+        q: "Is Typeform better than Google Forms?",
+        a: "For a polished, one-question-at-a-time experience, yes. For free, unlimited, quick internal forms, Google Forms is hard to beat. Typeform's free plan caps responses each month; Google Forms does not.",
+      },
+      {
+        q: "Which one keeps partial responses?",
+        a: "Typeform shows partial responses. Google Forms keeps submitted responses only. Formkit keeps partial responses on every plan.",
+      },
+      {
+        q: "Which is better for branding?",
+        a: "Typeform, with themes. Google Forms lets you change a colour and a header. Formkit has a full theme editor and publishes at your own link for free.",
+      },
+    ],
+  },
+  {
+    a: "tally",
+    b: "typeform",
+    updated: "2026-10-27",
+    seo: "Tally vs Typeform: which to pick in 2026",
+    meta: "Tally vs Typeform compared on the free plans: response limits, logic, partial responses, drop-off, collaborators, custom domains and price.",
+    intro:
+      "Tally and Typeform are two of the most popular form builders for people who care how a form feels. Tally writes like a document and is generous for free. Typeform is conversational and polished. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Tally if you work alone and want unlimited responses and free integrations with Sheets, Notion and Airtable. Pick Typeform when the conversational format matters and its monthly response cap is enough. If you want one question at a time, no response cap and a team working together for free, Formkit does that.",
+    faqs: [
+      {
+        q: "Is Tally a good Typeform alternative?",
+        a: "Yes, especially for free. Tally allows unlimited responses within fair use, where Typeform's free plan caps them each month. Typeform keeps partial responses; Tally keeps them for Pro.",
+      },
+      {
+        q: "Which is cheaper, Tally or Typeform?",
+        a: "Tally Pro is $24 a month. Formkit Pro is $6 a month for the whole company, however many members it has.",
+      },
+      {
+        q: "Do both work in Claude and ChatGPT?",
+        a: "Both have MCP servers: Tally's is free and in beta, and Typeform has one. Formkit's works on every plan, with in-chat views.",
+      },
+    ],
+  },
+  {
+    a: "jotform",
+    b: "google-forms",
+    updated: "2026-10-27",
+    seo: "Jotform vs Google Forms: which to pick in 2026",
+    meta: "Jotform vs Google Forms compared on the free plans: form and response limits, logic, collaborators, payments, your own link and price.",
+    intro:
+      "Jotform and Google Forms are both used by millions. Jotform is a huge builder with thousands of templates and widgets. Google Forms is free, simple and already in your Google account. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Google Forms for free, unlimited internal forms with answers in Sheets. Pick Jotform when you need a specific widget or integration from its catalogue and 5 forms with 100 submissions a month will do. If you want no limits plus your own branding and link for free, Formkit does that.",
+    faqs: [
+      {
+        q: "Is Jotform free like Google Forms?",
+        a: "Jotform has a free Starter plan with 5 forms and 100 submissions a month. Google Forms has no cap. Formkit's free plan has no cap either.",
+      },
+      {
+        q: "Which takes payments for free?",
+        a: "Jotform lets you take 10 payments a month on its free plan. On Formkit, payments through your own Stripe account are on Pro, from $6 a month.",
+      },
+      {
+        q: "Which is better for teams?",
+        a: "Google Forms lets you add editors for free. Jotform's Starter plan has one user. Formkit's free plan has unlimited members and three guests per form.",
+      },
+    ],
+  },
+  {
+    a: "typeform",
+    b: "jotform",
+    updated: "2026-10-27",
+    seo: "Typeform vs Jotform: which to pick in 2026",
+    meta: "Typeform vs Jotform compared on the free plans: response limits, logic, collaborators, your own link, Claude and ChatGPT, and the first paid plan.",
+    intro:
+      "Typeform and Jotform take different routes to a good form. Typeform is conversational and polished, one question at a time. Jotform is a huge catalogue of templates, widgets and integrations. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Typeform when the respondent's experience is the point. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Formkit does that, with Pro at $6 a month for the whole company.",
+    faqs: [
+      {
+        q: "Which is more expensive, Typeform or Jotform?",
+        a: "Jotform's first paid plan, Bronze, is $39 a month. Formkit Pro is $6 a month for the whole company.",
+      },
+      {
+        q: "Which has more responses for free?",
+        a: "Jotform's free plan allows 100 submissions a month across 5 forms, and Typeform's free plan caps responses each month. Formkit's free plan has no cap.",
+      },
+      {
+        q: "Do both build forms with AI?",
+        a: "Jotform has an AI form builder. Formkit builds a form from a sentence too, with 3 builds and 10 edits a month on the free plan.",
+      },
+    ],
+  },
+  {
+    a: "tally",
+    b: "google-forms",
+    updated: "2026-10-27",
+    seo: "Tally vs Google Forms: which to pick in 2026",
+    meta: "Tally vs Google Forms compared on the free plans: response limits, logic, partial responses, collaborators, your own link and integrations.",
+    intro:
+      "Tally and Google Forms are both free with no response cap, which makes them the two most common choices for people who don't want to pay for a form. Here is how they compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Google Forms for quick internal forms inside Google Workspace. Pick Tally for a nicer-looking form, logic with calculations and free integrations with Notion and Airtable. If several people work on your forms, or you want partial responses and drop-off for free, Formkit does that.",
+    faqs: [
+      {
+        q: "Is Tally better than Google Forms?",
+        a: "For forms people outside your organisation see, usually yes: it looks better and connects to more tools for free. For a quick internal poll, Google Forms is faster because you're already signed in.",
+      },
+      {
+        q: "Can several people edit a Tally form for free?",
+        a: "Collaborators are on Tally Pro. Google Forms lets you add editors for free, and Formkit's free plan has unlimited members and three guests per form.",
+      },
+      {
+        q: "Which keeps partial responses?",
+        a: "Neither does on the free plan: Tally keeps them for Pro, and Google Forms keeps submitted responses only. Formkit keeps them on every plan.",
+      },
+    ],
+  },
+  {
+    a: "fillout",
+    b: "typeform",
+    updated: "2026-10-27",
+    seo: "Fillout vs Typeform: which to pick in 2026",
+    meta: "Fillout vs Typeform compared on the free plans: response limits, logic, collaborators, partial responses, your own link and Claude and ChatGPT.",
+    intro:
+      "Fillout and Typeform both make polished forms. Fillout leans on databases like Airtable and Notion, with unlimited seats for free. Typeform leans on a conversational, one-question-at-a-time feel. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when the conversational format is the point. If you want no response cap, partial responses for free and a custom domain for $6 a month, Formkit does that.",
+    faqs: [
+      {
+        q: "Is Fillout a good Typeform alternative?",
+        a: "Yes, especially for teams: Fillout gives unlimited seats on its free plan and 1,000 responses a month. Typeform's free plan caps responses each month and charges for extra seats.",
+      },
+      {
+        q: "Which keeps partial responses for free?",
+        a: "Typeform shows partial responses. Fillout keeps them for paid plans. Formkit keeps them on every plan.",
+      },
+      {
+        q: "Which works with Claude and ChatGPT?",
+        a: "Typeform has an MCP server. Fillout doesn't offer one for forms. Formkit's works on every plan.",
+      },
+    ],
+  },
+  {
+    a: "google-forms",
+    b: "microsoft-forms",
+    updated: "2026-10-27",
+    seo: "Google Forms vs Microsoft Forms in 2026",
+    meta: "Google Forms vs Microsoft Forms compared: response limits, branching, themes, your own link and export to Sheets or Excel.",
+    intro:
+      "Google Forms and Microsoft Forms come free with the two big office suites. Most people use whichever their school or company already pays for. Here is how they compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick Google Forms if you work in Google Workspace and want answers in Sheets. Pick Microsoft Forms if everyone is inside your Microsoft 365 organisation and answers belong in Excel. If the form goes outside your organisation and should carry your brand, Formkit does that for free.",
+    faqs: [
+      {
+        q: "Which has more responses for free?",
+        a: "Google Forms has no cap. Microsoft Forms on a personal account allows 200 responses per form; work and school accounts allow far more. Formkit has no cap.",
+      },
+      {
+        q: "Which is better for quizzes?",
+        a: "Microsoft Forms is built for simple forms and quizzes. Formkit does quizzes on Pro, with marking, a timer and results.",
+      },
+      {
+        q: "Can I brand either one?",
+        a: "Google Forms changes a colour and a header, and Microsoft Forms has built-in themes. Formkit has a full theme editor for your colours, type and logo.",
+      },
+    ],
+  },
+  {
+    a: "surveymonkey",
+    b: "google-forms",
+    updated: "2026-10-27",
+    seo: "SurveyMonkey vs Google Forms: which in 2026",
+    meta: "SurveyMonkey vs Google Forms compared on the free plans: questions per survey, responses you can see, logic, export and price.",
+    intro:
+      "SurveyMonkey and Google Forms are the two names people know for surveys. SurveyMonkey is built for research, with analysis, benchmarks and panels. Google Forms is free and simple. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+    verdict:
+      "Pick SurveyMonkey for large research surveys with statistical analysis, benchmarks or a respondent panel, on a paid plan. Pick Google Forms for free surveys with no cap and answers in Sheets. If you want free surveys that carry your brand, with drop-off by question, Formkit does that.",
+    faqs: [
+      {
+        q: "Is Google Forms better than SurveyMonkey's free plan?",
+        a: "For most simple surveys, yes: Google Forms has no question or response cap, while SurveyMonkey's Basic plan allows 10 questions per survey and shows a limited number of responses.",
+      },
+      {
+        q: "Which has logic for free?",
+        a: "Google Forms has section skipping for free. SurveyMonkey's logic is on paid plans. Formkit has skip, show and hide logic on every plan.",
+      },
+      {
+        q: "How much does SurveyMonkey cost for a team?",
+        a: "Team plans start at $30 a user a month, billed yearly, with three users minimum. Formkit Pro is $6 a month for the whole company.",
+      },
+    ],
+  },
+];
+
+export const pairSlug = (p: Pair) => `${p.a}-vs-${p.b}`;
+
+export function pairBySlug(slug: string) {
+  return PAIRS.find((p) => pairSlug(p) === slug) ?? null;
+}
+
+/** The pair's table: every fact both products have, with Formkit alongside. */
+export function pairRows(p: Pair) {
+  const [fa, fb, fk] = [factsOf(p.a), factsOf(p.b), factsOf("formkit")];
+  return (Object.keys(FACT_LABELS) as FactKey[]).flatMap((k) => {
+    const a = fa[k];
+    const b = fb[k];
+    const us = fk[k];
+    return a && b && us ? [{ label: FACT_LABELS[k], cells: [a, b, us] }] : [];
+  });
 }
