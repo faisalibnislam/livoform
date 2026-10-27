@@ -1633,6 +1633,8 @@ export default defineSchema({
     events: v.optional(v.array(v.string())),
     /** Made through the API (a hook subscription), which may also remove it. */
     viaApi: v.optional(v.boolean()),
+    /** The API key ("key:<id>") or connected app ("app:<client id>") that made it; removed with it (apiV2 dropHooksOf). */
+    viaSource: v.optional(v.string()),
     /** Signs each webhook delivery; shown once, when the webhook is made. */
     secret: v.optional(v.string()),
     /** The private part of a Sheets link. */
@@ -1642,7 +1644,8 @@ export default defineSchema({
     last: v.optional(v.object({ at: v.number(), ok: v.boolean(), status: v.number(), detail: v.optional(v.string()) })),
   })
     .index("by_form", ["formId"])
-    .index("by_token", ["token"]),
+    .index("by_token", ["token"])
+    .index("by_source", ["viaSource"]),
 
   /** The last deliveries of each connection, newest kept, for its log. */
   deliveries: defineTable({
