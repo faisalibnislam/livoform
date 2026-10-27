@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { Eye, LogOut } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -29,7 +30,17 @@ export function SupportBanner({ who }: { who: string }) {
 }
 
 export function SupportView({ userId }: { userId: Id<"users"> }) {
-  const data = useQuery(api.admin.supportView, { userId });
+  // The visit is recorded (and the customer told) before anything is shown.
+  const open = useMutation(api.admin.openSupportView);
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void open({ userId }).then(() => live && setOpened(true));
+    return () => {
+      live = false;
+    };
+  }, [open, userId]);
+  const data = useQuery(api.admin.supportView, opened ? { userId } : "skip");
 
   if (data === undefined) return null;
   if (data === null) {
