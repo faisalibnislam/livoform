@@ -1179,6 +1179,23 @@ export default defineSchema({
     at: v.number(),
   }).index("by_at", ["at"]),
 
+  /**
+   * Deleted responses, kept 30 days so a deletion (a slip, or someone who took
+   * over a session) can be undone (responses.remove / restore). The response
+   * and its comments are kept as they were; files stay in storage until the
+   * row is purged.
+   */
+  deletedResponses: defineTable({
+    formId: v.id("forms"),
+    ownerId: v.id("users"),
+    response: v.any(),
+    comments: v.array(v.any()),
+    deletedBy: v.id("users"),
+    deletedAt: v.number(),
+  })
+    .index("by_form_deleted", ["formId", "deletedAt"])
+    .index("by_deleted", ["deletedAt"]),
+
   moderation: defineTable({
     formId: v.optional(v.id("forms")),
     formTitle: v.string(),
