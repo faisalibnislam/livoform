@@ -51,7 +51,7 @@ export function LiveForm({
   const [typed, setTyped] = useState("");
   const [lockProblem, setLockProblem] = useState<"wrong" | "reset" | "slow" | null>(null);
   const [opening, setOpening] = useState(false);
-  const unlock = useMutation(api.publicForm.unlock);
+  const unlock = useAction(api.publicForm.unlock);
   const data = useQuery(api.publicForm.bySlug, { slug, handle, unlock: unlockToken });
   const recordView = useMutation(api.publicForm.recordView);
   const uploadUrl = useMutation(api.publicForm.uploadUrl);

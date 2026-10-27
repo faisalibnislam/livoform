@@ -2,7 +2,7 @@ import { internal } from "./_generated/api";
 import { remember } from "./model/history";
 import { fromPortable, type PortableRule } from "./model/logicCopy";
 import { ConvexError, v } from "convex/values";
-import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { action, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { SECURITY_KEYS, cleanThanks, webUrl } from "./model/safeInput";
@@ -564,21 +564,36 @@ export const setHelper = mutation({
   },
 });
 
-export const setPassword = mutation({
+/** Sets or clears a form's password. An action: the slow hash runs here, then storePassword saves it. */
+export const setPassword = action({
   args: { formId: v.id("forms"), password: v.optional(v.string()) },
   returns: v.null(),
   handler: async (ctx, { formId, password }) => {
-    const form = await formFor(ctx, formId);
-    const current = securityOf(form.security);
     const clean = password?.trim();
     if (clean !== undefined && clean.length < 4) {
       throw new Error("Use at least four characters, so it is not guessed on the first try.");
     }
+    if (!clean) {
+      await ctx.runMutation(internal.forms.storePassword, { formId });
+      return null;
+    }
     const salt = newSalt();
+    await ctx.runMutation(internal.forms.storePassword, { formId, salt, hash: await hashPassword(clean, salt) });
+    return null;
+  },
+});
+
+export const storePassword = internalMutation({
+  args: { formId: v.id("forms"), salt: v.optional(v.string()), hash: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, { formId, salt, hash }) => {
+    const form = await formFor(ctx, formId);
+    const current = securityOf(form.security);
     await ctx.db.patch(formId, {
-      security: clean
-        ? { ...current, password: true, passwordSalt: salt, passwordHash: await hashPassword(clean, salt) }
-        : { ...current, password: false, passwordHash: undefined, passwordSalt: undefined },
+      security:
+        salt && hash
+          ? { ...current, password: true, passwordSalt: salt, passwordHash: hash }
+          : { ...current, password: false, passwordHash: undefined, passwordSalt: undefined },
       updatedAt: Date.now(),
     });
     return null;

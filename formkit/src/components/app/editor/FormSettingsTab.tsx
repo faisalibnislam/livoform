@@ -149,7 +149,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   const update = useMutation(api.forms.update);
   const patch = useMutation(api.forms.patchSettings);
   const setClosing = useMutation(api.forms.setClosing);
-  const setPassword = useMutation(api.forms.setPassword);
+  const setPassword = useAction(api.forms.setPassword);
   const setAgents = useMutation(api.agents.setEnabled);
   const softDelete = useMutation(api.forms.softDelete);
   const sendTest = useAction(api.notifications.sendTest);

@@ -7,7 +7,7 @@ import { useConfirmed } from "@/components/app/Reauth";
 import { Check, Copy, KeyRound, Trash2, Unplug } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { SCOPES, SCOPE_TEXT, type Scope } from "../../../../convex/model/apiAuth";
-import { Button, Checkbox, Field, Input, Modal } from "@/components/ui";
+import { Button, Checkbox, Field, Input, Modal, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { SITE_URL } from "@/lib/site";
 import { relativeTime } from "../bits";
@@ -47,6 +47,7 @@ function KeysPanel() {
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<Set<Scope>>(new Set(STARTER));
   const [fresh, setFresh] = useState<string | null>(null);
+  const [expires, setExpires] = useState<"never" | "30" | "90" | "365">("90");
   return (
     <Panel
       title="API keys"
@@ -61,6 +62,19 @@ function KeysPanel() {
     >
       <Field label="Name" help="What it is for, so you know which to revoke.">
         <Input value={name} placeholder="Claude Code on my laptop" onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label="Expires" help="A key that stops working by itself does less harm if it leaks.">
+        <Select
+          value={expires}
+          onChange={(v) => setExpires(v as typeof expires)}
+          ariaLabel="When the key expires"
+          options={[
+            { value: "30", label: "In 30 days" },
+            { value: "90", label: "In 90 days" },
+            { value: "365", label: "In a year" },
+            { value: "never", label: "Never" },
+          ]}
+        />
       </Field>
       <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "14px 0" }}>
         {SCOPES.map((s) => (
@@ -85,7 +99,9 @@ function KeysPanel() {
         disabled={scopes.size === 0}
         onClick={async () => {
           try {
-            setFresh(await create({ name, scopes: [...scopes] }));
+            setFresh(
+              await create({ name, scopes: [...scopes], ...(expires === "never" ? {} : { expiresInDays: Number(expires) as 30 | 90 | 365 }) }),
+            );
             setName("");
           } catch (e) {
             toast(errorText(e, "That key was not made."));
@@ -103,6 +119,7 @@ function KeysPanel() {
                 <span className="fk-row-meta">
                   {k.prefix}… · {k.scopes.map((s) => SCOPE_TEXT[s].label.toLowerCase()).join(", ")} · made {relativeTime(k.createdAt)} ·{" "}
                   {k.lastUsedAt ? `last used ${relativeTime(k.lastUsedAt)}` : "never used"}
+                  {k.expired ? " · expired" : k.expiresAt ? ` · expires ${new Date(k.expiresAt).toLocaleDateString()}` : ""}
                 </span>
               </span>
               <span className="fk-row-side">

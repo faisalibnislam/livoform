@@ -5,6 +5,7 @@ import { internalMutation, mutation, query, type QueryCtx } from "./_generated/s
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { dropFile, formFiles } from "./model/keptFiles";
+import { requireExportTicket } from "./model/exportTickets";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { formFor, ownersOf } from "./model/forms";
 import { currentSpace, membersOf, roleIn, spaceForms, spaceOfForm } from "./model/spaces";
@@ -953,8 +954,11 @@ export const exportPage = query({
     to: v.optional(v.number()),
     includePartial: v.optional(v.boolean()),
     cursor: v.union(v.string(), v.null()),
+    /** From exports.begin, which put the export in the audit log. */
+    ticket: v.string(),
   },
-  handler: async (ctx, { formId, ids, from, to, includePartial = true, cursor }): Promise<ExportPage> => {
+  handler: async (ctx, { formId, ids, from, to, includePartial = true, cursor, ticket }): Promise<ExportPage> => {
+    await requireExportTicket(ctx, ticket, formId);
     const { forms, titles, picked, next, done } = await exportRows(ctx, { formId, ids, from, to, includePartial, cursor });
     // Each form's questions in form order, for the forms on this page.
     const questions: Record<string, string[]> = {};
@@ -1060,8 +1064,10 @@ export const jsonPage = query({
     to: v.optional(v.number()),
     includePartial: v.optional(v.boolean()),
     cursor: v.union(v.string(), v.null()),
+    ticket: v.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { ticket, ...args }) => {
+    await requireExportTicket(ctx, ticket, args.formId);
     const { forms, titles, picked, next, done } = await exportRows(ctx, args);
     const keys = new Map<string, Map<string, string | undefined>>();
     const rows: ResponseJson[] = [];
@@ -1084,8 +1090,9 @@ export const jsonPage = query({
  * A person can turn up on two pages of one form; the sheet keeps them once.
  */
 export const contactsExportPage = query({
-  args: { formId: v.optional(v.id("forms")), cursor: v.union(v.string(), v.null()) },
-  handler: async (ctx, { formId, cursor }): Promise<{ people: ExportContact[]; cursor: string; done: boolean }> => {
+  args: { formId: v.optional(v.id("forms")), cursor: v.union(v.string(), v.null()), ticket: v.string() },
+  handler: async (ctx, { formId, cursor, ticket }): Promise<{ people: ExportContact[]; cursor: string; done: boolean }> => {
+    await requireExportTicket(ctx, ticket, formId);
     let ownerId: Id<"users">;
     let forms: Doc<"forms">[];
     if (formId) {

@@ -1465,6 +1465,14 @@ export default defineSchema({
     .index("by_at", ["at"]),
 
   /** Business: keys for the REST API. Only a hash is kept. */
+  /** A short-lived pass to read export pages (exports.begin): taking one writes the export to the audit log. */
+  exportTickets: defineTable({
+    userId: v.id("users"),
+    formId: v.optional(v.id("forms")),
+    token: v.string(),
+    expiresAt: v.number(),
+  }).index("by_token", ["token"]),
+
   apiKeys: defineTable({
     ownerId: v.id("users"),
     name: v.string(),
@@ -1475,6 +1483,8 @@ export default defineSchema({
     lastUsedAt: v.optional(v.number()),
     /** What it may do (model/apiAuth.ts). Keys made before scopes read only. */
     scopes: v.optional(v.array(v.string())),
+    /** After this the key stops working (both APIs refuse it). Absent: it never expires. */
+    expiresAt: v.optional(v.number()),
   })
     .index("by_owner", ["ownerId"])
     .index("by_hash", ["hash"]),

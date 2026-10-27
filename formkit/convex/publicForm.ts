@@ -18,7 +18,7 @@ import { markAll, marked } from "./model/quiz";
 import { Doc, Id } from "./_generated/dataModel";
 import { QueryCtx } from "./_generated/server";
 import { brandOf, formFor, identityOf, shouldAutoClose, themeLogos } from "./model/forms";
-import { legacyPassword, passwordMatches, securityOf } from "./model/security";
+import { hashPassword, legacyPassword, passwordMatches, securityOf, weakHash } from "./model/security";
 import { flagOn } from "./model/flags";
 import { PLANS, hasFeature, planOfId } from "./model/plans";
 import { computeAll } from "./model/calc";
@@ -371,21 +371,54 @@ async function unlocked(ctx: QueryCtx, form: Doc<"forms">, token: string | undef
  * limited per device and per form; the check itself is slow by design
  * (model/security.ts), and a password stored the old way opens nothing.
  */
-export const unlock = mutation({
+const UNLOCK_PROBLEM = v.union(v.literal("wrong"), v.literal("reset"), v.literal("slow"));
+
+export const unlock = action({
   args: { slug: v.string(), handle: v.optional(v.string()), password: v.string(), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
-  returns: v.object({ token: v.optional(v.string()), problem: v.optional(v.union(v.literal("wrong"), v.literal("reset"), v.literal("slow"))) }),
-  handler: async (ctx, { slug, handle, password, deviceId, ticket }) => {
-    const form = await resolve(ctx, slug, handle);
-    if (!form) return { problem: "wrong" as const };
-    const s = securityOf(form.security);
-    if (legacyPassword(form.security)) return { problem: "reset" as const };
-    if (!(await allowForm(ctx, "unlock", form._id, deviceId, RULES.unlocksPerForm, RULES.unlocksPerDevice, ticket))) {
-      return { problem: "slow" as const };
-    }
-    if (!s.passwordSalt || !(await passwordMatches(form.security, password.slice(0, 200)))) return { problem: "wrong" as const };
-    const token = crypto.randomUUID();
-    await ctx.db.insert("formUnlocks", { formId: form._id, token, salt: s.passwordSalt, at: Date.now() });
+  returns: v.object({ token: v.optional(v.string()), problem: v.optional(UNLOCK_PROBLEM) }),
+  handler: async (ctx, { slug, handle, password, deviceId, ticket }): Promise<{ token?: string; problem?: "wrong" | "reset" | "slow" }> => {
+    // The guess is counted first, then checked here, where the slow hash has room.
+    const start: { problem: "wrong" | "reset" | "slow" } | { formId: Id<"forms">; security: unknown } = await ctx.runMutation(
+      internal.publicForm.unlockAttempt,
+      { slug, handle, deviceId, ticket },
+    );
+    if ("problem" in start) return { problem: start.problem };
+    const attempt = password.slice(0, 200);
+    if (!(await passwordMatches(start.security, attempt))) return { problem: "wrong" };
+    const s = securityOf(start.security);
+    // Made again at today's strength while the right password is in hand.
+    const stronger = weakHash(start.security) ? await hashPassword(attempt, s.passwordSalt!) : undefined;
+    const token: string = await ctx.runMutation(internal.publicForm.unlockGrant, { formId: start.formId, salt: s.passwordSalt!, stronger });
     return { token };
+  },
+});
+
+export const unlockAttempt = internalMutation({
+  args: { slug: v.string(), handle: v.optional(v.string()), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
+  handler: async (ctx, { slug, handle, deviceId, ticket }): Promise<{ problem: "wrong" | "reset" | "slow" } | { formId: Id<"forms">; security: unknown }> => {
+    const form = await resolve(ctx, slug, handle);
+    if (!form) return { problem: "wrong" };
+    const s = securityOf(form.security);
+    if (legacyPassword(form.security)) return { problem: "reset" };
+    if (!(await allowForm(ctx, "unlock", form._id, deviceId, RULES.unlocksPerForm, RULES.unlocksPerDevice, ticket))) {
+      return { problem: "slow" };
+    }
+    if (!s.passwordSalt || !s.passwordHash) return { problem: "wrong" };
+    return { formId: form._id, security: form.security };
+  },
+});
+
+export const unlockGrant = internalMutation({
+  args: { formId: v.id("forms"), salt: v.string(), stronger: v.optional(v.string()) },
+  returns: v.string(),
+  handler: async (ctx, { formId, salt, stronger }) => {
+    const form = await ctx.db.get(formId);
+    const s = securityOf(form?.security);
+    // Upgraded only if the password wasn't changed in the meantime.
+    if (form && stronger && s.passwordSalt === salt) await ctx.db.patch(formId, { security: { ...s, passwordHash: stronger } });
+    const token = crypto.randomUUID();
+    await ctx.db.insert("formUnlocks", { formId, token, salt, at: Date.now() });
+    return token;
   },
 });
 

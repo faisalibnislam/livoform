@@ -159,6 +159,8 @@ export const apiKeys = query({
         scopes: scopesOf(k.scopes),
         createdAt: k.createdAt,
         lastUsedAt: k.lastUsedAt ?? null,
+        expiresAt: k.expiresAt ?? null,
+        expired: !!k.expiresAt && k.expiresAt < Date.now(),
       }));
   },
 });
@@ -168,9 +170,10 @@ export const apiKeys = query({
  * picked. Both API versions hold a key to them.
  */
 export const createApiKey = mutation({
-  args: { name: v.string(), scopes: v.optional(v.array(v.string())) },
+  /** `expiresInDays`: 30, 90 or 365; left out, the key lasts until revoked. */
+  args: { name: v.string(), scopes: v.optional(v.array(v.string())), expiresInDays: v.optional(v.union(v.literal(30), v.literal(90), v.literal(365))) },
   returns: v.string(),
-  handler: async (ctx, { name, scopes }) => {
+  handler: async (ctx, { name, scopes, expiresInDays }) => {
     const me = await requireUser(ctx);
     await requireRecentAuth(ctx, me);
     const picked = scopes ? SCOPES.filter((s) => scopes.includes(s)) : LEGACY_SCOPES;
@@ -191,6 +194,7 @@ export const createApiKey = mutation({
       createdAt: Date.now(),
       createdBy: me._id,
       scopes: picked,
+      ...(expiresInDays ? { expiresAt: Date.now() + expiresInDays * 86_400_000 } : {}),
     });
     await auditAlways(ctx, me._id, me, "access", "Created an API key", name.trim() || "API key");
     return secret;

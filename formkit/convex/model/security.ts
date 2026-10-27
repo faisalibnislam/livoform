@@ -34,10 +34,14 @@ export function securityOf(stored: unknown): Security {
 
 /**
  * Form passwords are stored as PBKDF2-SHA256, PBKDF2_ROUNDS rounds, salted:
- * "pbkdf2$<rounds>$<hex>". Hashes from before this (one round of SHA-256)
- * no longer open a form; its owner sets the password again.
+ * "pbkdf2$<rounds>$<hex>". Hashing and checking run in actions
+ * (forms.setPassword, publicForm.unlock), where 600,000 rounds (OWASP's
+ * figure) don't press on a mutation's time limit. A hash made with fewer
+ * rounds still opens the form, and is made again at full strength on the
+ * next right guess. Hashes from before PBKDF2 (one round of SHA-256) open
+ * nothing; the owner sets the password again.
  */
-const PBKDF2_ROUNDS = 100_000;
+export const PBKDF2_ROUNDS = 600_000;
 const PREFIX = "pbkdf2$";
 
 /** A password stored the old, fast way: it opens nothing until the owner sets it again. */
@@ -80,6 +84,13 @@ function same(a: string, b: string) {
   let diff = a.length ^ b.length;
   for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return diff === 0;
+}
+
+/** Whether a stored hash was made with fewer rounds than today's, so it is made again on the next right guess. */
+export function weakHash(stored: unknown) {
+  const s = securityOf(stored);
+  if (!s.passwordHash?.startsWith(PREFIX)) return false;
+  return Number(s.passwordHash.split("$")[1]) < PBKDF2_ROUNDS;
 }
 
 /** Whether the form needs no password, or `attempt` is it. Old-style hashes never match. */

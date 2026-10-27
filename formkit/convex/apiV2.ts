@@ -92,6 +92,7 @@ export const authorize = internalMutation({
         .withIndex("by_hash", (q) => q.eq("hash", hash))
         .first();
       if (!key) return { ok: false, status: 401, message: "That API key is not valid. It may have been revoked." };
+      if (key.expiresAt && key.expiresAt < Date.now()) return { ok: false, status: 401, message: "That API key has expired. Make a new one in Settings → Developers." };
       ownerId = key.ownerId;
       scopes = scopesOf(key.scopes);
       source = `key:${key._id}`;
