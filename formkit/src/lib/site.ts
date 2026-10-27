@@ -26,6 +26,17 @@ export const NAV_LINKS = [
 
 export type NavKey = (typeof NAV_LINKS)[number]["id"];
 
+/**
+ * Formkit's own profiles elsewhere. The footer links them and the Organization
+ * schema lists them as `sameAs`, which is how search engines tell this Formkit
+ * apart from others with the name.
+ */
+export const SOCIAL_PROFILES = [
+  { label: "X", href: "https://x.com/formkitapp" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/formkitapp/" },
+  { label: "Facebook", href: "https://www.facebook.com/people/Formkit/61595603095536/" },
+] as const;
+
 export const FOOTER_COLUMNS = [
   {
     heading: "PRODUCT",
@@ -52,6 +63,7 @@ export const FOOTER_COLUMNS = [
       { label: "Contact us", href: "/contact" },
     ],
   },
+  { heading: "FOLLOW", links: SOCIAL_PROFILES },
 ] as const;
 
 /**

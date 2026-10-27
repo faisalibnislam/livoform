@@ -77,7 +77,11 @@ export function SiteFooter() {
           <div key={col.heading} className="fk-foot-row">
             <span className="fk-foot-heading">{col.heading}</span>
             {col.links.map((l) => (
-              <Link key={l.href + l.label} href={l.href}>
+              <Link
+                key={l.href + l.label}
+                href={l.href}
+                {...(l.href.startsWith("https://") && { target: "_blank", rel: "me noopener" })}
+              >
                 {l.label}
               </Link>
             ))}

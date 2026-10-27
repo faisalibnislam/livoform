@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Formkit",
   },
-  twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", site: "@formkitapp", images: [SHARE_IMAGE] },
 };
 
 /**
