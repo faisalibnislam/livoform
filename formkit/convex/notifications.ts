@@ -14,7 +14,8 @@ import { requireUser } from "./model/identity";
 import { brandOf, formFor } from "./model/forms";
 import { emailsReply } from "./model/aiReply";
 import { senderFor } from "./emailDomains";
-import { hasFeature } from "./model/plans";
+import { hasFeature, planOfId } from "./model/plans";
+import { stripLinks } from "./model/phishing";
 import { securityOf } from "./model/security";
 import { CAPPED, takeMail as takeMailCap } from "./model/mailCaps";
 import {
@@ -145,6 +146,10 @@ export const forResponse = internalQuery({
 
     const brand = await brandOf(ctx, form);
     const brandName = brand.name;
+    const confirmationFrom = await senderFor(ctx, owner._id, brandName);
+    // Free accounts' confirmations go from Formkit's own address to any address
+    // a respondent typed: their links are taken out (model/phishing.ts).
+    const plain = !confirmationFrom && (await planOfId(ctx, form)) === "free" ? stripLinks : (t: string) => t;
 
     return {
       userId: owner._id,
@@ -153,7 +158,7 @@ export const forResponse = internalQuery({
       brandName,
       brand,
       /** The owner's own verified sender for the confirmation (Pro), if any. */
-      confirmationFrom: await senderFor(ctx, owner._id, brandName),
+      confirmationFrom,
       partial: response.partial,
       respondentEmail: response.respondentEmail ?? null,
       notification: {
@@ -179,8 +184,8 @@ export const forResponse = internalQuery({
       confirmation:
         settings.confirm && (force || !(response.aiReply?.status === "pending" && emailsReply(form)))
         ? {
-            subject: fill(settings.confirmSubject, vars),
-            message: fill(settings.confirmBody, vars),
+            subject: plain(fill(settings.confirmSubject, vars)),
+            message: plain(fill(settings.confirmBody, vars)),
             replyTo: settings.replyTo,
             rows: settings.confirmAttach ? rows : [],
             receipt: response.receiptToken ? `${SITE}/receipt/${response.receiptToken}` : null,

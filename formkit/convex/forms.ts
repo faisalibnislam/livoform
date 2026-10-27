@@ -9,7 +9,8 @@ import { approvalView, audit, needsApproval, teamTemplate } from "./model/team";
 import { PLANS, planOfId, requireFeature } from "./model/plans";
 import { currentSpace, personalSpace, resolveSpace, roleIn, spaceForms, spaceOfForm, spacePlan } from "./model/spaces";
 import { validKey } from "./model/calc";
-import { applyToDraft, isSnapshotted, snapshotOf } from "./model/served";
+import { applyToDraft, isSnapshotted, servedForm, snapshotOf } from "./model/served";
+import { describeSignals, phishingSignals, worthFlagging, worthHolding } from "./model/phishing";
 import {
   completionRate,
   formFor,
@@ -26,7 +27,7 @@ import {
 } from "./model/forms";
 import { builtinTemplate, type BuiltinTemplate } from "./model/builtinTemplates";
 import { applyTemplate } from "./model/templateSetup";
-import { closedReason, nameOf, tellFormTeam } from "./model/inbox";
+import { closedReason, nameOf, notify, tellFormTeam } from "./model/inbox";
 import { formkitUrl, formUrl } from "./model/handles";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
 import { keepFiles, themeFiles } from "./model/keptFiles";
@@ -627,7 +628,59 @@ export async function publishNow(ctx: MutationCtx, form: Doc<"forms">, user: Doc
     });
     await ctx.db.patch(formId, { approval: undefined, opensAt: undefined, openingBy: undefined });
     await audit(ctx, form.ownerId, user, number === 1 ? "Published a form" : `Published version ${number}`, form.title);
+    await checkForPhishing(ctx, formId);
   }
+}
+
+/** A new account on the free plan: where phishing forms come from. */
+const NEW_ACCOUNT_MS = 14 * 24 * 60 * 60_000;
+
+/**
+ * Looks at a form as it goes live for signs of phishing (model/phishing.ts).
+ * Worth a look: it goes in the console's moderation queue. From a new free
+ * account and asking for credentials under a brand name or scare wording: it
+ * also closes until staff look, the same as a lock, and the owner is told.
+ * Dismissing the report reopens it. A form staff already cleared is left alone.
+ */
+async function checkForPhishing(ctx: MutationCtx, formId: Id<"forms">) {
+  const form = await ctx.db.get(formId);
+  if (!form) return;
+  const { form: served, blocks } = await servedForm(ctx, form);
+  const signs = phishingSignals(served, blocks);
+  if (!worthFlagging(signs)) return;
+  const before = await ctx.db
+    .query("moderation")
+    .filter((q) => q.eq(q.field("formId"), formId))
+    .collect();
+  if (before.some((r) => r.state !== "dismissed" || r.reason.startsWith("Checked at publish"))) return;
+
+  const owner = await ctx.db.get(form.ownerId);
+  const fresh = !!owner && Date.now() - owner._creationTime < NEW_ACCOUNT_MS && (await planOfId(ctx, form)) === "free";
+  const hold = fresh && worthHolding(signs);
+  const now = Date.now();
+  await ctx.db.insert("moderation", {
+    formId,
+    formTitle: form.title.slice(0, 200),
+    ownerName: owner?.name ?? owner?.email ?? "Unknown",
+    reason: `Checked at publish${hold ? ", held" : ""}: ${describeSignals(signs)}`,
+    state: hold ? "locked" : "open",
+    reportedAt: now,
+    ...(hold ? { statusBeforeLock: "published" } : {}),
+  });
+  if (!hold) return;
+  await ctx.db.patch(formId, {
+    status: "closed",
+    closing: { ...(form.closing ?? {}), message: "This form is waiting for a quick check by Formkit before it collects answers.", closedBy: "Formkit", closedAt: now },
+  });
+  await notify(ctx, form.ownerId, {
+    kind: "locked",
+    title: `Formkit is checking ${form.title} before it goes live`,
+    body: "It asks for things like passwords or card details, so a person at Formkit looks first, usually within a day. You'll hear when it opens.",
+    href: `/app/forms/${formId}`,
+    action: "Open the form",
+    icon: "shield-alert",
+    formId,
+  });
 }
 
 export const unpublish = mutation({
