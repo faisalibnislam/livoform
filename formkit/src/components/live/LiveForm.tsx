@@ -28,6 +28,17 @@ const DEVICE_KEY = "fk.device";
 let pageDevice: string | undefined;
 
 /** A random id this browser keeps, for the per-device rules. Never personal. */
+/** The page that embeds this form, when the browser says. */
+function embedderOrigin(): string | null {
+  try {
+    const ancestors = (window.location as Location & { ancestorOrigins?: DOMStringList }).ancestorOrigins;
+    if (ancestors?.length) return ancestors[0]!;
+    return document.referrer ? new URL(document.referrer).origin : null;
+  } catch {
+    return null;
+  }
+}
+
 function deviceId() {
   try {
     let id = window.localStorage.getItem(DEVICE_KEY);
@@ -183,7 +194,13 @@ export function LiveForm({
         /* storage blocked: a second record is the worst of it */
       }
       if (sent && !args.partial && window.parent !== window) {
-        window.parent.postMessage({ type: "formkit:submit", responseId: sent.responseId, formId: open!.formId }, "*");
+        // The response's id goes only to the page that embeds the form; without
+        // knowing that page, everyone may hear it was sent, but not which one.
+        const host = embedderOrigin();
+        window.parent.postMessage(
+          host ? { type: "formkit:submit", responseId: sent.responseId, formId: open!.formId } : { type: "formkit:submit", formId: open!.formId },
+          host ?? "*",
+        );
       }
       return sent;
     },
