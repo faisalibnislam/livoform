@@ -6,7 +6,8 @@ import { describe } from "./model/aiForms";
 import { canSpend, spendAi } from "./model/aiMeter";
 import { generate, ModelError, voice } from "./model/gemini";
 import { hasFeature } from "./model/plans";
-import { RULES, allowForm } from "./model/rateLimit";
+import { RULES, allow, allowForm } from "./model/rateLimit";
+import { aiAllowed } from "./model/identity";
 import { servedForm } from "./model/served";
 import { spaceOfForm } from "./model/spaces";
 
@@ -26,6 +27,8 @@ export const context = internalQuery({
     const live = await ctx.db.get(formId);
     if (!live || live.deletedAt || live.status !== "published" || !live.helper) return null;
     if (!(await hasFeature(ctx, live, "forms.helper"))) return null;
+    // Staff can pause AI for everyone, or turn it off for one account.
+    if (!(await aiAllowed(ctx, live.ownerId))) return null;
     const { form, blocks } = await servedForm(ctx, live);
     return {
       ownerId: live.ownerId,
@@ -52,6 +55,7 @@ export const admit = internalMutation({
     const form = await ctx.db.get(formId);
     if (!form) return "spent";
     if (!(await allowForm(ctx, "helper", formId, deviceId, RULES.helperPerForm, RULES.helperPerDevice))) return "busy";
+    if (!(await allow(ctx, `helperDay:${formId}`, RULES.helperPerFormDay))) return "busy";
     return (await canSpend(ctx, spaceOfForm(form), "responses")) ? "ok" : "spent";
   },
 });

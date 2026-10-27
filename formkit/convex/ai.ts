@@ -43,6 +43,7 @@ import { aiIntent, INTENTS, looksEnglish, screenIntent, type Intent } from "./mo
 import { generate, ModelError, parseJson, voice, type Meter, type Part } from "./model/gemini";
 import { flagOn } from "./model/flags";
 import { unclaimed } from "./model/keptFiles";
+import { RULES, allow } from "./model/rateLimit";
 
 export type { Draft, DraftItem, DraftRule };
 
@@ -320,6 +321,16 @@ const ACROSS_MAX = 10;
 
 /* ------------------------------------------------------------------ */
 /* Writing                                                              */
+
+/** One request's worth of the person's pace (RULES.aiRunsPerUser). */
+export const admitRun = internalMutation({
+  args: {},
+  returns: v.boolean(),
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    return await allow(ctx, `aiRun:${user._id}`, RULES.aiRunsPerUser);
+  },
+});
 
 export const spend = internalMutation({
   args: {
@@ -682,6 +693,10 @@ export const run = action({
     if (asked?.storageId && !seat.fileOk) throw new Error("That document can’t be read. Attach it again.");
     const attach = asked;
     if (!seat.allowed) throw new Error("Formkit AI is not on for this account.");
+    // Talking to it is free, so each person gets a steady pace of requests.
+    if (!(await ctx.runMutation(internal.ai.admitRun, {}))) {
+      return { kind: "say", text: "That's a lot of requests in a few minutes. Wait a moment, then ask again.", note: "Nothing spent" };
+    }
     // Every model call below is costed to the person asking.
     const m: Asker = { ctx, userId: seat.userId };
 
