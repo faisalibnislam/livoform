@@ -1,0 +1,285 @@
+/* ---------- The free AI form generator (/ai-form-generator) ----------
+   The ask box, then the draft drawn as the form would look. Its fields are
+   pictures of fields, not inputs: the real form is built after sign-up. */
+
+.fk-gen {
+  display: grid;
+  gap: 16px;
+}
+
+.fk-gen-ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 14px 18px;
+  border-radius: var(--radius-card);
+  background: var(--neutral-0);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--neutral-150);
+}
+.fk-gen-ask:focus-within {
+  box-shadow: var(--shadow-lg), inset 0 0 0 2px var(--blue-400);
+}
+.fk-gen-ask textarea {
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--neutral-900);
+}
+.fk-gen-ask textarea::placeholder {
+  color: var(--neutral-500);
+}
+.fk-gen-ask button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.fk-gen-mark {
+  display: inline-grid;
+  place-items: center;
+}
+
+.fk-gen-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--neutral-600);
+}
+.fk-gen-examples button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-50);
+  box-shadow: var(--shadow-inset-hairline);
+  font: inherit;
+  font-size: 14px;
+  color: var(--neutral-800);
+  cursor: pointer;
+}
+.fk-gen-examples button:hover {
+  background: var(--neutral-100);
+}
+
+.fk-gen-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--neutral-50);
+  font-size: 15px;
+  color: var(--neutral-800);
+}
+
+.fk-gen-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.fk-gen-form {
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--radius-card);
+  background: var(--neutral-0);
+  box-shadow: var(--shadow-card), var(--shadow-inset-hairline);
+}
+.fk-gen-form h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--neutral-900);
+  text-wrap: balance;
+}
+.fk-gen-form ol {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-gen-form li {
+  display: grid;
+  gap: 8px;
+}
+.fk-gen-q {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+.fk-gen-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--neutral-200);
+  font-size: 14px;
+  color: var(--neutral-500);
+}
+.fk-gen-input[data-tall] {
+  height: 84px;
+}
+.fk-gen-input[data-icon] {
+  justify-content: space-between;
+}
+.fk-gen-input[data-drop] {
+  justify-content: center;
+  border-style: dashed;
+}
+.fk-gen-options {
+  display: grid;
+  gap: 8px;
+}
+.fk-gen-options[data-row] {
+  display: flex;
+  gap: 8px;
+}
+.fk-gen-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--neutral-200);
+  font-size: 14px;
+  color: var(--neutral-800);
+}
+.fk-gen-option i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--neutral-400);
+}
+.fk-gen-option[data-multi] i {
+  border-radius: 4px;
+}
+.fk-gen-stars {
+  display: flex;
+  gap: 6px;
+  color: var(--neutral-400);
+}
+.fk-gen-submit {
+  justify-self: start;
+  padding: 10px 22px;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-900);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--neutral-0);
+}
+
+.fk-gen-next {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.fk-gen-next p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+.fk-gen-next b {
+  color: var(--neutral-900);
+}
+.fk-gen-again {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--blue-700);
+  cursor: pointer;
+}
+
+/* How it works: a real sequence, so the steps are numbered. */
+.fk-gen-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-gen-steps li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--neutral-50);
+}
+.fk-gen-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--neutral-900);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--neutral-0);
+}
+.fk-gen-steps h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--neutral-900);
+}
+.fk-gen-steps p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.fk-gen-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-gen-starters a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--blue-700);
+}
+
+@media (max-width: 760px) {
+  .fk-gen-ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fk-gen-mark {
+    display: none;
+  }
+  .fk-gen-ask button {
+    justify-self: stretch;
+    justify-content: center;
+  }
+  .fk-gen-result,
+  .fk-gen-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fk-gen-next {
+    position: static;
+  }
+}

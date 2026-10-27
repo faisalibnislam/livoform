@@ -34,6 +34,7 @@ export const FOOTER_COLUMNS = [
       { label: "Use cases", href: "/use-cases" },
       { label: "Integrations", href: "/integrations" },
       { label: "Templates", href: "/templates" },
+      { label: "AI form generator", href: "/ai-form-generator" },
       { label: "Pricing", href: "/pricing" },
       { label: "Compare", href: "/compare" },
       { label: "Changelog", href: "/changelog" },

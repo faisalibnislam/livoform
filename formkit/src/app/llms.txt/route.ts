@@ -2,7 +2,7 @@ import { FEATURE_PAGES, USE_CASES } from "@/content/features";
 import { INTEGRATION_PAGES } from "@/content/integrations";
 import { GUIDE_PAGES } from "@/content/guides";
 import { HELP_CATEGORIES } from "@/content/help";
-import { RIVALS } from "@/content/compare";
+import { RIVALS, ROUNDUPS } from "@/content/compare";
 import { TEMPLATES } from "@/content/templates";
 import { SITE_URL } from "@/lib/site";
 import { PLANS } from "../../../convex/model/plans";
@@ -55,6 +55,8 @@ export function GET() {
     "## Comparisons",
     link("Compare form builders", "/compare"),
     ...RIVALS.map((r) => link(`${r.name} alternative: Formkit vs ${r.name}`, `/compare/${r.slug}`)),
+    ...ROUNDUPS.map((r) => link(r.seo, `/alternatives/${r.slug}`, r.meta)),
+    link("Free AI form generator", "/ai-form-generator"),
     "",
     "## Help",
     link("Help center", "/help"),

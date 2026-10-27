@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, ArrowUp } from "lucide-react";
 import { AskPopover } from "@/components/app/ai/AskPopover";
 import { FormkitAiMark, useAiMood } from "@/components/brand/FormkitAiMark";
 import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/live/Turnstile";
-import { solve } from "@/components/live/puzzle";
 import { keepImport } from "@/lib/pendingImport";
 import { keepStart } from "@/lib/pendingStart";
+import { callSiteAi, useSiteAiToken, type SiteDraft } from "@/lib/siteAi";
 
 /**
  * Formkit AI on the marketing site and help centre, for visitors: questions
@@ -24,27 +24,9 @@ type Action =
   | { kind: "template"; label: string; slug: string }
   | { kind: "build"; label: string; prompt: string }
   | { kind: "import"; label: string; url: string };
-type Draft = { title: string; questions: { title: string; type: string; options?: string[] }[] };
 type Message =
   | { from: "user"; text: string }
-  | { from: "fk"; text: string; links?: { label: string; href: string }[]; actions?: Action[]; draft?: Draft; prompt?: string };
-
-const TOKEN_KEY = "fk.siteAi";
-const DEVICE_KEY = "fk.device";
-
-/** The browser's random id, shared with live forms (LiveForm.tsx). */
-function deviceId() {
-  try {
-    let id = window.localStorage.getItem(DEVICE_KEY);
-    if (!id) {
-      id = crypto.randomUUID();
-      window.localStorage.setItem(DEVICE_KEY, id);
-    }
-    return id;
-  } catch {
-    return "";
-  }
-}
+  | { from: "fk"; text: string; links?: { label: string; href: string }[]; actions?: Action[]; draft?: SiteDraft; prompt?: string };
 
 /** What to suggest, and the launcher's hint, for the page the visitor is on. */
 function forPage(path: string): { hint: string; chips: string[] } {
@@ -57,11 +39,6 @@ function forPage(path: string): { hint: string; chips: string[] } {
   return { hint: "Ask about Formkit", chips: ["What can Formkit do?", "Which plan fits me?", "Draft a form for client onboarding"] };
 }
 
-async function call(body: Record<string, unknown>) {
-  const res = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  return (await res.json().catch(() => ({}))) as Record<string, unknown>;
-}
-
 export function SiteAssistant() {
   const path = usePathname() ?? "/";
   const router = useRouter();
@@ -71,33 +48,7 @@ export function SiteAssistant() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const face = useAiMood();
-  const captcha = useRef<string | null>(null);
-  const resetCaptcha = useRef<() => void>(() => {});
-
-  /** A chat token: kept for the session, or earned with the bot check. */
-  const token = useCallback(async (): Promise<string | null> => {
-    try {
-      const kept = JSON.parse(window.sessionStorage.getItem(TOKEN_KEY) ?? "null") as { token: string; at: number } | null;
-      if (kept && Date.now() - kept.at < 20 * 3600_000) return kept.token;
-    } catch {
-      /* no session storage: a new chat each time */
-    }
-    const started = await call({ op: "start", deviceId: deviceId(), turnstile: captcha.current ?? undefined });
-    resetCaptcha.current();
-    let got = typeof started.token === "string" ? started.token : null;
-    const puzzle = started.puzzle as { id: string; challenge: string; bits: number } | undefined;
-    if (!got && puzzle) {
-      const solved = await call({ op: "solve", id: puzzle.id, nonce: await solve(puzzle.challenge, puzzle.bits) });
-      got = typeof solved.token === "string" ? solved.token : null;
-    }
-    if (!got) throw new Error(typeof started.message === "string" ? started.message : "Formkit AI isn't answering right now.");
-    try {
-      window.sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token: got, at: Date.now() }));
-    } catch {
-      /* fine */
-    }
-    return got;
-  }, []);
+  const { token, forget, captcha, resetCaptcha } = useSiteAiToken();
 
   const send = useCallback(
     async (question: string, op: "ask" | "draft" = "ask") => {
@@ -110,10 +61,10 @@ export function SiteAssistant() {
       face.thinking();
       try {
         const t = await token();
-        const out = await call({ op, token: t, text: q, history, path });
-        if (out.refused === "expired") window.sessionStorage.removeItem(TOKEN_KEY);
+        const out = await callSiteAi({ op, token: t, text: q, history, path });
+        if (out.refused === "expired") forget();
         if (out.draft) {
-          setThread((m) => [...m, { from: "fk", text: "Here's a first draft. Sign up free and Formkit AI builds it for real, ready to change.", draft: out.draft as Draft, prompt: q }]);
+          setThread((m) => [...m, { from: "fk", text: "Here's a first draft. Sign up free and Formkit AI builds it for real, ready to change.", draft: out.draft as SiteDraft, prompt: q }]);
         } else if (typeof out.reply === "string") {
           setThread((m) => [...m, { from: "fk", text: out.reply as string, links: out.links as { label: string; href: string }[], actions: out.actions as Action[] }]);
         } else {
@@ -127,7 +78,7 @@ export function SiteAssistant() {
         setBusy(false);
       }
     },
-    [busy, thread, token, path, face],
+    [busy, thread, token, forget, path, face],
   );
 
   const act = (a: Action) => {
