@@ -1,7 +1,7 @@
 import { eraseUser } from "./model/erase";
 import { ensureToken } from "./support";
 import { subscriptionsPaidBy } from "./billing";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { PLANS, compOf, planOf } from "./model/plans";
 import { aiStatus, period as aiPeriodNow } from "./model/aiMeter";
 import { personalSpace } from "./model/spaces";
@@ -1140,12 +1140,51 @@ export const audit = query({
  * the request, and every mutation re-checks it, so nothing can be changed from
  * inside somebody else's account.
  */
+/** How long one recorded visit lets the support view show an account. */
+const VISIT_MS = 60 * 60_000;
+
+/**
+ * Opening the support view: recorded in the staff audit log, and the customer
+ * is told, every time (the privacy policy says every visit is logged). The
+ * view itself shows nothing without a visit recorded in the last hour.
+ */
+export const openSupportView = mutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, { userId }) => {
+    const staff = await requireStaff(ctx, "users.view");
+    const target = await ctx.db.get(userId);
+    if (!target) return null;
+    const recent = await ctx.db
+      .query("supportVisits")
+      .withIndex("by_staff_user", (q) => q.eq("staffId", staff._id).eq("userId", userId).gt("at", Date.now() - VISIT_MS))
+      .first();
+    await ctx.db.insert("supportVisits", { staffId: staff._id, userId, at: Date.now() });
+    await writeAudit(ctx, staff, "Opened an account in the support view", target.email ?? target.name);
+    // Told once per visit, not on every reload within it.
+    if (!recent) {
+      await notify(ctx, userId, {
+        kind: "security",
+        title: "Formkit support looked at your account",
+        body: `${staff.name?.split(/\s+/)[0] ?? "Someone"} from Formkit opened a read-only view of your account, to help with a ticket or a report. Nothing was changed.`,
+        icon: "shield-check",
+      });
+    }
+    return null;
+  },
+});
+
 export const supportView = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    await requireStaff(ctx, "users.view");
+    const staff = await requireStaff(ctx, "users.view");
     const target = await ctx.db.get(userId);
     if (!target) return null;
+    const visit = await ctx.db
+      .query("supportVisits")
+      .withIndex("by_staff_user", (q) => q.eq("staffId", staff._id).eq("userId", userId).gt("at", Date.now() - VISIT_MS))
+      .first();
+    if (!visit) throw new ConvexError({ code: "visit", message: "Open the account from the console first, so the visit is recorded." });
     const forms = await ctx.db
       .query("forms")
       .withIndex("by_owner", (q) => q.eq("ownerId", userId))

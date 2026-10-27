@@ -1196,6 +1196,13 @@ export default defineSchema({
     .index("by_form_deleted", ["formId", "deletedAt"])
     .index("by_deleted", ["deletedAt"]),
 
+  /** Staff opening a customer's account in the support view (admin.openSupportView), so every visit is on record. */
+  supportVisits: defineTable({
+    staffId: v.id("users"),
+    userId: v.id("users"),
+    at: v.number(),
+  }).index("by_staff_user", ["staffId", "userId", "at"]),
+
   moderation: defineTable({
     formId: v.optional(v.id("forms")),
     formTitle: v.string(),
