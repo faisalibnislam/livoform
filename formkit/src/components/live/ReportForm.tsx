@@ -6,6 +6,7 @@ import { Flag, X } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { who } from "./visitor";
+import { tr, type Key, type Lang } from "./i18n";
 import { solve } from "./puzzle";
 
 /**
@@ -16,14 +17,16 @@ import { solve } from "./puzzle";
  */
 
 const REASONS = [
-  { value: "phishing", label: "It's phishing, or asks for passwords or card details" },
-  { value: "scam", label: "It's spam or a scam" },
-  { value: "harmful", label: "It's illegal or harmful" },
-  { value: "other", label: "Something else" },
+  { value: "phishing", key: "reportPhishing" },
+  { value: "scam", key: "reportScam" },
+  { value: "harmful", key: "reportHarmful" },
+  { value: "other", key: "reportOther" },
 ] as const;
 type Reason = (typeof REASONS)[number]["value"];
 
-export function ReportForm({ formId }: { formId: Id<"forms"> }) {
+/** In the form's own language (live/i18n.ts). */
+export function ReportForm({ formId, lang }: { formId: Id<"forms">; lang: Lang }) {
+  const t = (key: Key) => tr(lang, key);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<Reason | null>(null);
   const [detail, setDetail] = useState("");
@@ -56,21 +59,21 @@ export function ReportForm({ formId }: { formId: Id<"forms"> }) {
     <>
       <button type="button" className="fk-live-report" onClick={() => setOpen(true)}>
         <Flag size={12} strokeWidth={2} aria-hidden />
-        Report this form
+        {t("reportLink")}
       </button>
       {open && (
         <div className="fk-live-report-scrim" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="fk-live-report-box" role="dialog" aria-modal="true" aria-labelledby="fk-report-title">
             <div className="fk-live-report-head">
-              <h2 id="fk-report-title">Report this form to Formkit</h2>
-              <button type="button" aria-label="Close" onClick={() => setOpen(false)}>
+              <h2 id="fk-report-title">{t("reportTitle")}</h2>
+              <button type="button" aria-label={t("close")} onClick={() => setOpen(false)}>
                 <X size={18} strokeWidth={1.8} aria-hidden />
               </button>
             </div>
             {state === "sent" ? (
-              <p>Thank you. Formkit&rsquo;s team will look at this form. The person who made it isn&rsquo;t told who reported it.</p>
+              <p>{t("reportSent")}</p>
             ) : state === "slow" ? (
-              <p>Thanks, Formkit already has reports about this form, so there&rsquo;s nothing more to send for now.</p>
+              <p>{t("reportAlready")}</p>
             ) : (
               <form
                 onSubmit={(e) => {
@@ -79,21 +82,21 @@ export function ReportForm({ formId }: { formId: Id<"forms"> }) {
                 }}
               >
                 <fieldset>
-                  <legend>What&rsquo;s wrong with it?</legend>
+                  <legend>{t("reportWhat")}</legend>
                   {REASONS.map((r) => (
                     <label key={r.value}>
                       <input type="radio" id={`fk-report-${r.value}`} name="fk-report-reason" checked={reason === r.value} onChange={() => setReason(r.value)} />
-                      {r.label}
+                      {t(r.key)}
                     </label>
                   ))}
                 </fieldset>
-                <label htmlFor="fk-report-detail">Anything else we should know (optional)</label>
+                <label htmlFor="fk-report-detail">{t("reportDetail")}</label>
                 <textarea id="fk-report-detail" maxLength={1000} rows={3} value={detail} onChange={(e) => setDetail(e.target.value)} />
-                <label htmlFor="fk-report-contact">Your email, if we may follow up (optional)</label>
+                <label htmlFor="fk-report-contact">{t("reportContact")}</label>
                 <input id="fk-report-contact" type="email" autoComplete="email" value={contact} onChange={(e) => setContact(e.target.value)} />
-                {state === "error" && <p role="alert">That didn&rsquo;t send. Check your connection and try again.</p>}
+                {state === "error" && <p role="alert">{t("reportFailed")}</p>}
                 <button type="submit" disabled={!reason || state === "sending"}>
-                  {state === "sending" ? "Sending…" : "Send report"}
+                  {state === "sending" ? t("sending") : t("reportSend")}
                 </button>
               </form>
             )}

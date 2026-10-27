@@ -55,6 +55,7 @@ import type * as inbox from "../inbox.js";
 import type * as insights from "../insights.js";
 import type * as integrations from "../integrations.js";
 import type * as logic from "../logic.js";
+import type * as moderationMail from "../moderationMail.js";
 import type * as model_access from "../model/access.js";
 import type * as model_aiForms from "../model/aiForms.js";
 import type * as model_aiIntent from "../model/aiIntent.js";
@@ -204,6 +205,7 @@ declare const fullApi: ApiFromModules<{
   insights: typeof insights;
   integrations: typeof integrations;
   logic: typeof logic;
+  moderationMail: typeof moderationMail;
   "model/access": typeof model_access;
   "model/aiForms": typeof model_aiForms;
   "model/aiIntent": typeof model_aiIntent;
