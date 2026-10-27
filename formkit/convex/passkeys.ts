@@ -3,7 +3,6 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { action, internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { requireRecentAuth, requireUser } from "./model/identity";
-import { notify } from "./model/inbox";
 import { securityChange } from "./model/securityAlert";
 import { ES256, RS256, checkRegistration, relyingParty } from "./model/webauthn";
 import { b64url } from "./model/webPush";
