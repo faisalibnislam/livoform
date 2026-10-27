@@ -46,6 +46,10 @@ export const RULES = {
   /** Questions to Formkit AI on a live form (formHelper.ts). */
   helperPerForm: { max: 300, windowMs: HOUR },
   helperPerDevice: { max: 20, windowMs: HOUR },
+  /** Reports about a form (publicForm.report): per form and per device, and for everyone together. */
+  reportsPerForm: { max: 30, windowMs: HOUR },
+  reportsPerDevice: { max: 3, windowMs: HOUR },
+  reportsEveryone: { max: 300, windowMs: HOUR },
   /** Help centre signals, for everyone together. */
   helpSignals: { max: 2000, windowMs: HOUR },
 } satisfies Record<string, Rule>;
