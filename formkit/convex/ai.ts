@@ -42,6 +42,7 @@ import {
 import { aiIntent, INTENTS, looksEnglish, screenIntent, type Intent } from "./model/aiIntent";
 import { generate, ModelError, parseJson, voice, type Meter, type Part } from "./model/gemini";
 import { flagOn } from "./model/flags";
+import { unclaimed } from "./model/keptFiles";
 import { RULES, allow } from "./model/rateLimit";
 
 export type { Draft, DraftItem, DraftRule };
@@ -173,10 +174,18 @@ async function snapshot(ctx: QueryCtx, form: Doc<"forms">): Promise<Snapshot> {
   };
 }
 
+/** How long after uploading a document it can be attached to a question. */
+const ATTACH_FRESH_MS = 60 * 60_000;
+
 export const context = internalQuery({
-  args: { formId: v.optional(v.id("forms")), riffId: v.optional(v.id("forms")) },
-  handler: async (ctx, { formId, riffId }) => {
+  args: { formId: v.optional(v.id("forms")), riffId: v.optional(v.id("forms")), fileId: v.optional(v.id("_storage")) },
+  handler: async (ctx, { formId, riffId, fileId }) => {
     const user = await requireUser(ctx);
+    // An attached document must be one just uploaded and kept by nothing:
+    // never a stored file of someone's whose id is known, which would be read
+    // into the model and then deleted.
+    const file = fileId ? await ctx.db.system.get(fileId) : null;
+    const fileOk = !!file && Date.now() - file._creationTime < ATTACH_FRESH_MS && (await unclaimed(ctx, fileId!));
     const doc = formId ? await formFor(ctx, formId, "read") : null;
     // Work on a form is paid for by the form's company; a new form, by the
     // company the person is working in.
@@ -189,6 +198,7 @@ export const context = internalQuery({
     return {
       userId: user._id,
       firstName: (user.name ?? "").split(/\s+/)[0] ?? "",
+      fileOk,
       allowed,
       space,
       limit: status.pool.builds,
@@ -674,11 +684,14 @@ export const run = action({
   },
   handler: async (ctx, args): Promise<AskResult> => {
     const text = args.text.trim().slice(0, 4000);
-    const attach = args.attach as Attach | undefined;
+    const asked = args.attach as Attach | undefined;
     const seat = await ctx.runQuery(internal.ai.context, {
       formId: args.formId,
-      riffId: attach?.kind === "form" ? attach.formId : undefined,
+      riffId: asked?.kind === "form" ? asked.formId : undefined,
+      fileId: asked?.storageId,
     });
+    if (asked?.storageId && !seat.fileOk) throw new Error("That document can’t be read. Attach it again.");
+    const attach = asked;
     if (!seat.allowed) throw new Error("Formkit AI is not on for this account.");
     // Talking to it is free, so each person gets a steady pace of requests.
     if (!(await ctx.runMutation(internal.ai.admitRun, {}))) {

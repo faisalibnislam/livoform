@@ -166,3 +166,35 @@ test("a webhook signature must be fresh and match", async () => {
   expect(await stripeSigned(header, "{ }", SECRET)).toBe(false);
   expect(await stripeSigned(header, body, SECRET, Date.now() + 10 * 60_000)).toBe(false);
 });
+
+test("one account's Stripe can't mark another account's response paid", async () => {
+  const t = backend();
+  const { owner, formId } = await shop(t, { amount: 1000 });
+  // A response from before pay-first, still waiting on its payment.
+  const responseId = await t.run((ctx) =>
+    ctx.db.insert("responses", {
+      formId,
+      ownerId: owner.userId,
+      answers: [],
+      partial: false,
+      answeredCount: 0,
+      totalCount: 0,
+      status: "new",
+      submittedAt: Date.now(),
+      payment: { status: "pending", amount: 1000, currency: "usd" },
+    } as never),
+  );
+  // Somebody else with payments on, signing with their own webhook secret.
+  const other = await person(t, "other@example.com");
+  const theirSecret = "whsec_theirsecretvalue123456789";
+  const theirs = await t.run((ctx) =>
+    ctx.db.insert("paymentAccounts", { ownerId: other.userId, key: "rk_test_qrstuvwxyzabcdef", live: false, addedAt: Date.now(), webhookSecret: theirSecret }),
+  );
+  const event = JSON.stringify({
+    type: "checkout.session.completed",
+    data: { object: { id: "cs_x", client_reference_id: responseId, payment_status: "paid", metadata: { formkit_response: responseId } } },
+  });
+  const res = await t.fetch(`/stripe/webhook/${theirs}`, { method: "POST", headers: { "stripe-signature": await signed(event, theirSecret) }, body: event });
+  expect(res.status).toBe(200);
+  expect((await t.run((ctx) => ctx.db.get(responseId)))!.payment).toMatchObject({ status: "pending" });
+});

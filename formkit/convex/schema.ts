@@ -1110,6 +1110,8 @@ export default defineSchema({
   keptFiles: defineTable({
     storageId: v.id("_storage"),
     kind: v.string(),
+    /** Whose it is (model/keptFiles.ts): "user:<id>", "form:<id>" or "shared". Absent on rows from before owners. */
+    owner: v.optional(v.string()),
     at: v.number(),
   }).index("by_storage", ["storageId"]),
 

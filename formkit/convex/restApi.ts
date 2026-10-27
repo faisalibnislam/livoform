@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import { sha256Hex } from "./model/apiKeys";
-import { API_RATE } from "./model/apiAuth";
+import { API_RATE, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
 import { planOfId } from "./model/plans";
 import { formUrl } from "./model/handles";
@@ -45,7 +45,7 @@ export const keyOwner = internalQuery({
       .first();
     if (!key) return null;
     // Every plan, since the API (v2) and its AI assistants came to all of them.
-    return { keyId: key._id, ownerId: key.ownerId, allowed: true, lastUsedAt: key.lastUsedAt ?? 0 };
+    return { keyId: key._id, ownerId: key.ownerId, allowed: true, lastUsedAt: key.lastUsedAt ?? 0, scopes: scopesOf(key.scopes) };
   },
 });
 
@@ -216,7 +216,7 @@ export const handle = httpAction(async (ctx, req) => {
   const auth = req.headers.get("authorization") ?? "";
   const token = auth.replace(/^Bearer\s+/i, "").trim();
   if (!/^fk_live_[0-9a-f]{48}$/.test(token)) return fail(401, "Send your API key as: Authorization: Bearer fk_live_…");
-  const key: { keyId: Id<"apiKeys">; ownerId: Id<"users">; allowed: boolean; lastUsedAt: number } | null =
+  const key: { keyId: Id<"apiKeys">; ownerId: Id<"users">; allowed: boolean; lastUsedAt: number; scopes: Scope[] } | null =
     await ctx.runQuery(internal.restApi.keyOwner, { hash: await sha256Hex(token) });
   if (!key) return fail(401, "That API key is not valid. It may have been revoked.");
   const admitted: boolean = await ctx.runMutation(internal.restApi.admit, { keyId: key.keyId, ownerId: key.ownerId, lastUsedAt: key.lastUsedAt });
@@ -233,6 +233,9 @@ export const handle = httpAction(async (ctx, req) => {
   else if (parts[0] === "forms" && parts.length === 3 && parts[2] === "responses") [route, id] = ["responses", parts[1]];
   else if (parts[0] === "responses" && parts.length === 2) [route, id] = ["response", parts[1]];
   if (!route) return fail(404, "No such endpoint. See formkit.app/api-docs.");
+  // A key reads only what its permissions allow, as in v2.
+  const needs: Scope = route === "forms" || route === "form" ? "forms:read" : "responses:read";
+  if (!key.scopes.includes(needs)) return fail(403, `This API key does not have the "${needs}" permission. Make a key that does.`);
 
   const out: { status: number; body: Json } = await ctx.runQuery(internal.restApi.read, {
     ownerId: key.ownerId,
