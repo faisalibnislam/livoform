@@ -77,10 +77,12 @@ export async function membersOf(ctx: QueryCtx | MutationCtx, space: SpaceRef) {
             .withIndex("by_owner", (q) => q.eq("ownerId", space.ownerId))
             .collect()
         ).filter((r) => !r.companyId)
-      : await ctx.db
-          .query("teamMembers")
-          .withIndex("by_company", (q) => q.eq("companyId", space.brand as Id<"companies">))
-          .collect();
+      : (
+          await ctx.db
+            .query("teamMembers")
+            .withIndex("by_company", (q) => q.eq("companyId", space.brand as Id<"companies">))
+            .collect()
+        ).filter((r) => r.ownerId === space.ownerId);
   return rows;
 }
 

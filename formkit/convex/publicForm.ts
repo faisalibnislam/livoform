@@ -17,7 +17,7 @@ import { chargeResponse, usesAiLogic } from "./model/aiMeter";
 import { markAll, marked } from "./model/quiz";
 import { Doc, Id } from "./_generated/dataModel";
 import { QueryCtx } from "./_generated/server";
-import { brandOf, formFor, shouldAutoClose, themeLogos } from "./model/forms";
+import { brandOf, formFor, identityOf, shouldAutoClose, themeLogos } from "./model/forms";
 import { legacyPassword, passwordMatches, securityOf } from "./model/security";
 import { flagOn } from "./model/flags";
 import { PLANS, hasFeature, planOfId } from "./model/plans";
@@ -118,10 +118,7 @@ async function resolve(
   if (handle) {
     // The handle must actually belong to the identity the form publishes under,
     // or a form could be read from somebody else's link.
-    const owner =
-      form.brand === "me"
-        ? await ctx.db.get(form.ownerId)
-        : await ctx.db.get(form.brand as Id<"companies">);
+    const owner = await identityOf(ctx, form);
     if (owner?.handle !== handle) return null;
   }
   return form;
@@ -551,10 +548,7 @@ export const resume = query({
     if (!row.partial && !securityOf(form.security).editAfter) return null;
 
     // The resume page has only a token, so it needs the link back as well.
-    const identity =
-      form.brand === "me"
-        ? await ctx.db.get(form.ownerId)
-        : await ctx.db.get(form.brand as Id<"companies">);
+    const identity = await identityOf(ctx, form);
 
     return {
       formId: row.formId,
