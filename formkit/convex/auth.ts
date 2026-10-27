@@ -9,6 +9,7 @@ import { ResendResetOTP, ResendVerifyOTP, normaliseEmail } from "./email";
 import { bootstrapStaffRole, googleProfile } from "./model/oauthProfile";
 import { checkAssertion, readClientData, relyingParty, type Assertion } from "./model/webauthn";
 import { BREACHED_MESSAGE, breached } from "./model/pwned";
+import { humanChecked } from "./model/turnstile";
 
 /**
  * Email and password, run by Convex, plus passkeys and Google sign-in for
@@ -50,6 +51,16 @@ passwordOptions.authorize = async (params, ctx) => {
   // guesses at the same emailed code.
   if (typeof params.email === "string") params.email = normaliseEmail(params.email);
   const flow = params.flow;
+  // Signing in, signing up and asking for a reset code are what scripts do
+  // with lists of stolen passwords: each needs the sign-in card's unseen
+  // Turnstile check. Entering an emailed code needs the email instead.
+  if (flow === "signIn" || flow === "signUp" || flow === "reset") {
+    const token = params.turnstile;
+    delete params.turnstile;
+    if (!(await humanChecked(token))) {
+      throw new ConvexError({ code: "human", message: "Formkit couldn’t check that you’re a person. Reload the page and try again." });
+    }
+  }
   // A new password must not be one already leaked from somewhere else.
   const chosen = flow === "signUp" ? params.password : flow === "reset-verification" ? params.newPassword : undefined;
   if (typeof chosen === "string" && chosen.length >= 10 && (await breached(chosen))) {
