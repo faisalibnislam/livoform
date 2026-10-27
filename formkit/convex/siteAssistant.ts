@@ -246,6 +246,7 @@ async function ask(
   ];
   while (turns.length && turns[0]!.role !== "user") turns.shift();
   const { text } = await generate({
+    audience: "visitor",
     meter: { ctx, feature: "site.chat", userId: null },
     system: SYSTEM,
     turns,
@@ -358,6 +359,7 @@ export const http = httpAction(async (ctx, request) => {
     try {
       if (body.op === "draft") {
         const { text: out } = await generate({
+          audience: "visitor",
           meter: { ctx, feature: "site.draft", userId: null },
           system: DRAFT_SYSTEM,
           turns: [{ role: "user", parts: [{ text: `Describe the form: ${text}` }] }],
@@ -375,7 +377,7 @@ export const http = httpAction(async (ctx, request) => {
         .slice(-SITE_AI.maxHistory);
       return json(await ask(ctx, text, history, str("path", 200)));
     } catch (e) {
-      if (e instanceof ModelError) return json({ message: "Formkit AI isn't answering right now. Try again in a minute." });
+      if (e instanceof ModelError) return json({ message: e.safety ? e.message : "Formkit AI isn't answering right now. Try again in a minute." });
       throw e;
     }
   }

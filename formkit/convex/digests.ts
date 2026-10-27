@@ -283,6 +283,7 @@ async function whatPeopleSaid(
 ): Promise<{ form: string; text: string }[]> {
   try {
     const { text } = await generate({
+      audience: "reader",
       tier: "lite",
       meter: { ctx, userId: ownerId, feature: "insights" },
       system: `You write the "what people said" part of a weekly email for a form's owner. For each form you get one-line summaries of this week's responses.

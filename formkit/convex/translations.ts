@@ -172,6 +172,7 @@ export const translate = action({
     let raw: string;
     try {
       ({ text: raw } = await generate({
+        audience: "builder",
         meter: { ctx, userId: seat.userId, feature: "ask.edit" },
         system: `You translate a form from ${LANG_ENGLISH_NAMES[c.from]} into ${to}, for the people who will fill it in.
 Natural, friendly, and as short as the original. Keep the meaning, the tone, numbers, names, brand names and anything in {{double braces}} exactly.
