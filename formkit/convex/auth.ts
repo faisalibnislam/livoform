@@ -40,6 +40,11 @@ type Authorize = (params: Record<string, unknown>, ctx: { runQuery: (...a: never
 const passwordOptions = (BasePassword as unknown as { options: { authorize: Authorize } }).options;
 const passwordAuthorize = passwordOptions.authorize;
 passwordOptions.authorize = async (params, ctx) => {
+  // Convex Auth counts wrong codes per address exactly as typed, while the
+  // account and the code check (email.ts) ignore case and spaces. Without one
+  // spelling here, "Ann@x.com" and "ann@x.com " would each get their own ten
+  // guesses at the same emailed code.
+  if (typeof params.email === "string") params.email = normaliseEmail(params.email);
   const flow = params.flow;
   if (typeof params.email === "string" && (flow === "signIn" || flow === "signUp" || flow === "reset")) {
     const rule = (await (ctx.runQuery as unknown as (fn: unknown, a: unknown) => Promise<unknown>)(internal.sso.ruleFor, {
