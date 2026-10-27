@@ -8,6 +8,7 @@ import { internal } from "./_generated/api";
 import { ResendResetOTP, ResendVerifyOTP, normaliseEmail } from "./email";
 import { bootstrapStaffRole, googleProfile } from "./model/oauthProfile";
 import { checkAssertion, readClientData, relyingParty, type Assertion } from "./model/webauthn";
+import { BREACHED_MESSAGE, breached } from "./model/pwned";
 
 /**
  * Email and password, run by Convex, plus passkeys and Google sign-in for
@@ -36,11 +37,31 @@ const BasePassword = Password<DataModel>({
  * The password form refuses addresses at a domain whose company requires
  * single sign-on, and says which button to use instead.
  */
-type Authorize = (params: Record<string, unknown>, ctx: { runQuery: (...a: never[]) => Promise<unknown> }) => Promise<unknown>;
+type Authorize = (
+  params: Record<string, unknown>,
+  ctx: { runQuery: (...a: never[]) => Promise<unknown>; runMutation: (...a: never[]) => Promise<unknown> },
+) => Promise<unknown>;
 const passwordOptions = (BasePassword as unknown as { options: { authorize: Authorize } }).options;
 const passwordAuthorize = passwordOptions.authorize;
 passwordOptions.authorize = async (params, ctx) => {
+  // Convex Auth counts wrong codes per address exactly as typed, while the
+  // account and the code check (email.ts) ignore case and spaces. Without one
+  // spelling here, "Ann@x.com" and "ann@x.com " would each get their own ten
+  // guesses at the same emailed code.
+  if (typeof params.email === "string") params.email = normaliseEmail(params.email);
   const flow = params.flow;
+  // A new password must not be one already leaked from somewhere else.
+  const chosen = flow === "signUp" ? params.password : flow === "reset-verification" ? params.newPassword : undefined;
+  if (typeof chosen === "string" && chosen.length >= 10 && (await breached(chosen))) {
+    throw new ConvexError({ code: "breached", message: BREACHED_MESSAGE });
+  }
+  // These two flows email a code: a few an hour to any one address.
+  if ((flow === "reset" || flow === "signUp") && typeof params.email === "string") {
+    const ok = await (ctx.runMutation as unknown as (fn: unknown, a: unknown) => Promise<boolean>)(internal.rateLimits.allowAuthMail, {
+      email: params.email,
+    });
+    if (!ok) throw new ConvexError({ code: "slow", message: "We have sent several codes to that address already. Wait an hour, then try again." });
+  }
   if (typeof params.email === "string" && (flow === "signIn" || flow === "signUp" || flow === "reset")) {
     const rule = (await (ctx.runQuery as unknown as (fn: unknown, a: unknown) => Promise<unknown>)(internal.sso.ruleFor, {
       email: normaliseEmail(params.email),

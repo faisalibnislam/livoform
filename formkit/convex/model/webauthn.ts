@@ -142,12 +142,16 @@ export function relyingParty(site = process.env.SITE_URL ?? "https://formkit.app
   return { id: url.hostname, origin: url.origin };
 }
 
-/** The site itself, a subdomain of it, or (in development) localhost. */
+/**
+ * The site itself or its www address, or (in development) localhost. Not any
+ * subdomain: one that ever served someone else's content could ask for a
+ * passkey sign-in.
+ */
 export function originAllowed(origin: string, rpId: string) {
   try {
     const u = new URL(origin);
     if (u.hostname === "localhost" && rpId === "localhost") return true;
-    return u.protocol === "https:" && (u.hostname === rpId || u.hostname.endsWith(`.${rpId}`));
+    return u.protocol === "https:" && !u.port && (u.hostname === rpId || u.hostname === `www.${rpId}`);
   } catch {
     return false;
   }

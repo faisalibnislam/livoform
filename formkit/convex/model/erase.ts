@@ -2,6 +2,7 @@ import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { purgeFormData } from "./forms";
+import { dropFile, userFiles } from "./keptFiles";
 
 /**
  * Everything a person's account holds, erased: their forms and everything
@@ -31,8 +32,8 @@ export async function eraseUser(ctx: MutationCtx, user: Doc<"users">) {
     .collect();
   const spaces = [`me:${userId}`, ...companies.map((c) => c._id as string)];
   for (const c of companies) {
-    if (c.logoId) await ctx.storage.delete(c.logoId).catch(() => undefined);
-    if (c.markId) await ctx.storage.delete(c.markId).catch(() => undefined);
+    await dropFile(ctx, c.logoId, userFiles(userId), "logo");
+    await dropFile(ctx, c.markId, userFiles(userId), "logo");
     await ctx.db.delete(c._id);
   }
   for (const space of spaces) {
@@ -138,7 +139,7 @@ export async function eraseUser(ctx: MutationCtx, user: Doc<"users">) {
     }
     await ctx.db.delete(a._id);
   }
-  if (user.avatarId) await ctx.storage.delete(user.avatarId).catch(() => undefined);
+  await dropFile(ctx, user.avatarId, userFiles(userId), "avatar");
   await ctx.db.delete(userId);
   return { forms: forms.length };
 }
