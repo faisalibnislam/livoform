@@ -185,7 +185,7 @@ export const result = query({
 export const summary = query({
   args: { formId: v.id("forms") },
   handler: async (ctx, { formId }) => {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     if (!form.quiz?.enabled) return null;
     // The latest 3,000 marked attempts.
     const rows = (

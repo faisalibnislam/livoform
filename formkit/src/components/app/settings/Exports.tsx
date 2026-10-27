@@ -3,6 +3,7 @@
 import { useViewer } from "@/lib/seed";
 import { useState } from "react";
 import { useAction, useConvex, useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import { useFlag } from "../useFlags";
 import { Download, FileSpreadsheet, FileText, Mail, Send, FileJson } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
@@ -189,7 +190,7 @@ function EmailLog() {
 function EmailCopy() {
   const toast = useToast();
   const viewer = useViewer();
-  const save = useMutation(api.users.setPreferences);
+  const save = useConfirmed(useMutation(api.users.setPreferences));
   const gate = useGate("exports.copy");
   const [draft, setDraft] = useState<string | null>(null);
   if (!viewer) return <PageSkeleton kind="panel" />;

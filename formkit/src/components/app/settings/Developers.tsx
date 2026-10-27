@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import { Check, Copy, KeyRound, Trash2, Unplug } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import { SCOPES, SCOPE_TEXT, type Scope } from "../../../../convex/model/apiAuth";
@@ -41,7 +42,7 @@ function CopyLine({ text }: { text: string }) {
 function KeysPanel() {
   const toast = useToast();
   const keys = useQuery(api.controls.apiKeys, {});
-  const create = useMutation(api.controls.createApiKey);
+  const create = useConfirmed(useMutation(api.controls.createApiKey));
   const revoke = useMutation(api.controls.revokeApiKey);
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<Set<Scope>>(new Set(STARTER));

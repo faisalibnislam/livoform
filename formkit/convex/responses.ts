@@ -4,7 +4,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { formFor, ownersOf } from "./model/forms";
 import { currentSpace, membersOf, roleIn, spaceForms, spaceOfForm } from "./model/spaces";
 import { nameOf, notify } from "./model/inbox";
@@ -182,7 +182,7 @@ const scopeArgs = {
  */
 async function inboxForms(ctx: QueryCtx, formId: Id<"forms"> | undefined, picked: Id<"forms">[] | undefined) {
   if (formId) {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     return { ownerId: form.ownerId, all: [form], forms: [form] };
   }
   const user = await requireUser(ctx);
@@ -429,7 +429,7 @@ export const get = query({
   handler: async (ctx, { responseId }) => {
     const response = await ctx.db.get(responseId);
     if (!response) return null;
-    const form = await formFor(ctx, response.formId, "read");
+    const form = await formFor(ctx, response.formId, "responses");
     return shape(ctx, response, form.title);
   },
 });
@@ -451,7 +451,7 @@ async function listContacts(
   let ownerId: Id<"users">;
   let forms: Doc<"forms">[];
   if (formId) {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     ownerId = form.ownerId;
     forms = [form];
   } else {
@@ -565,7 +565,7 @@ export const byIds = query({
       if (!r || r.preview) continue;
       if (!titles.has(r.formId)) {
         try {
-          titles.set(r.formId, (await formFor(ctx, r.formId, "read")).title);
+          titles.set(r.formId, (await formFor(ctx, r.formId, "responses")).title);
         } catch {
           titles.set(r.formId, "");
         }
@@ -743,11 +743,16 @@ export const tagsInUse = query({
   },
 });
 
+/** How many responses can be deleted at once without confirming it's you. */
+const BULK_DELETE_FREE = 25;
+
 /** Bulk delete keeps the owning form's counts honest. */
 export const remove = mutation({
   args: { ids: v.array(v.id("responses")) },
   returns: v.null(),
   handler: async (ctx, { ids }) => {
+    // Deleting many at once can wipe a form's answers, so it asks for proof it's the person.
+    if (ids.length > BULK_DELETE_FREE) await requireRecentAuth(ctx, await requireUser(ctx));
     for (const id of ids) {
       const r = await ctx.db.get(id);
       if (!r) continue;
@@ -793,7 +798,7 @@ async function exportRows(ctx: QueryCtx, { formId, ids, from, to, includePartial
   let forms: Doc<"forms">[];
   let ownerId: Id<"users">;
   if (formId) {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     forms = [form];
     ownerId = form.ownerId;
   } else {
@@ -988,7 +993,7 @@ export const contactsExportPage = query({
     let ownerId: Id<"users">;
     let forms: Doc<"forms">[];
     if (formId) {
-      const form = await formFor(ctx, formId, "read");
+      const form = await formFor(ctx, formId, "responses");
       ownerId = form.ownerId;
       forms = [form];
     } else {
@@ -1060,7 +1065,7 @@ export const count = query({
     let forms: Doc<"forms">[];
     let ownerId: Id<"users">;
     if (formId) {
-      const form = await formFor(ctx, formId, "read");
+      const form = await formFor(ctx, formId, "responses");
       forms = [form];
       ownerId = form.ownerId;
     } else {

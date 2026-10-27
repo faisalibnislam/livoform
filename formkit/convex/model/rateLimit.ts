@@ -15,6 +15,7 @@ export type Rule = { max: number; windowMs: number };
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 export const RULES = {
   /** Views and starts counted per form; past this they are not counted. */
@@ -43,9 +44,14 @@ export const RULES = {
   /** Model calls by AI logic and follow-ups on a live form (aiLogic.ts). */
   aiLogicPerForm: { max: 300, windowMs: HOUR },
   aiLogicPerDevice: { max: 30, windowMs: HOUR },
+  /** And a day's ceiling per form, since device ids are the browser's to choose. */
+  aiLogicPerFormDay: { max: 2000, windowMs: DAY },
   /** Questions to Formkit AI on a live form (formHelper.ts). */
   helperPerForm: { max: 300, windowMs: HOUR },
   helperPerDevice: { max: 20, windowMs: HOUR },
+  helperPerFormDay: { max: 1000, windowMs: DAY },
+  /** Requests to Formkit AI in the app (ai.run), per person. */
+  aiRunsPerUser: { max: 60, windowMs: 10 * MINUTE },
   /** Help centre signals, for everyone together. */
   helpSignals: { max: 2000, windowMs: HOUR },
 } satisfies Record<string, Rule>;

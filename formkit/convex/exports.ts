@@ -59,7 +59,7 @@ export const record = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
-    if (args.formId) await formFor(ctx, args.formId, "read");
+    if (args.formId) await formFor(ctx, args.formId, "responses");
     await insert(ctx, user._id, args);
     return null;
   },

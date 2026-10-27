@@ -4,6 +4,7 @@ import { Doc, Id, TableNames } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
 import { requireUser } from "./identity";
 import { hasFeature } from "./plans";
+import { dropFile, formFiles, userFiles } from "./keptFiles";
 
 /** Turns a title into the slug half of a public link. */
 export function slugify(title: string) {
@@ -33,13 +34,15 @@ export async function uniqueSlug(ctx: MutationCtx, title: string) {
 /**
  * The form, if the signed-in person may act on it.
  *
- * An Editor edits the form *and* reads its responses from their own account, so
- * they pass `write`. A Commenter or Viewer reads only.
+ * - `write`: edit it. The owner, a form Editor, a company member who isn't a viewer.
+ * - `responses`: read what people sent. Everyone above, plus Viewers. Not a
+ *   Commenter, who reviews the form's wording and leaves comments.
+ * - `read`: see the form itself. Anyone it is shared with.
  */
 export async function formFor(
   ctx: QueryCtx | MutationCtx,
   formId: Id<"forms">,
-  need: "read" | "write" = "write",
+  need: "read" | "responses" | "write" = "write",
 ): Promise<Doc<"forms">> {
   const user = await requireUser(ctx);
   const form = await ctx.db.get(formId);
@@ -61,6 +64,9 @@ export async function formFor(
   }
   if (need === "write" && share.role !== "editor") {
     throw new Error("Your role on this form is read-only.");
+  }
+  if (need === "responses" && share.role === "commenter") {
+    throw new Error("A Commenter can see the form and comment on it, but not its responses.");
   }
   return form;
 }
@@ -142,12 +148,22 @@ export function countBlocks(blocks: { kind: string }[]) {
   };
 }
 
+/**
+ * The person or company a form is published under. A company only counts
+ * when it is the form owner's own: anything else reads as the owner, so a
+ * form can never borrow another account's name, logo or link.
+ */
+export async function identityOf(ctx: QueryCtx, form: Pick<Doc<"forms">, "ownerId" | "brand">) {
+  if (form.brand !== "me") {
+    const company = await ctx.db.get(form.brand as Id<"companies">);
+    if (company?.ownerId === form.ownerId) return company;
+  }
+  return await ctx.db.get(form.ownerId);
+}
+
 /** The identity a form is published under, as its respondents see it. */
 export async function brandOf(ctx: QueryCtx, form: Doc<"forms">) {
-  const identity =
-    form.brand === "me"
-      ? await ctx.db.get(form.ownerId)
-      : await ctx.db.get(form.brand as Id<"companies">);
+  const identity = await identityOf(ctx, form);
   return {
     name: (identity as { name?: string } | null)?.name ?? "Formkit",
     logoUrl:
@@ -185,7 +201,8 @@ export async function formIdentity(ctx: QueryCtx, form: Doc<"forms">) {
       handle: user?.handle ?? null,
     };
   }
-  const co = await ctx.db.get(form.brand as Id<"companies">);
+  const found = await ctx.db.get(form.brand as Id<"companies">);
+  const co = found?.ownerId === form.ownerId ? found : null;
   return {
     kind: "company" as const,
     name: co?.name ?? "Your company",
@@ -261,11 +278,13 @@ const PURGE_STEP = 1000;
  */
 export async function purgeFormData(ctx: MutationCtx, form: Doc<"forms">) {
   await ctx.db.delete(form._id);
-  if (!(await purgeStep(ctx, form._id))) await ctx.scheduler.runAfter(0, internal.forms.purgeRest, { formId: form._id });
+  if (!(await purgeStep(ctx, form._id, form.ownerId))) {
+    await ctx.scheduler.runAfter(0, internal.forms.purgeRest, { formId: form._id, ownerId: form.ownerId });
+  }
 }
 
 /** Deletes up to PURGE_STEP of what a deleted form owned. True once nothing is left. */
-export async function purgeStep(ctx: MutationCtx, formId: Id<"forms">): Promise<boolean> {
+export async function purgeStep(ctx: MutationCtx, formId: Id<"forms">, ownerId?: Id<"users">): Promise<boolean> {
   let left = PURGE_STEP;
   const gone = async <T extends { _id: Id<TableNames> }>(rows: T[], each?: (row: T) => Promise<void>) => {
     for (const row of rows) {
@@ -278,11 +297,14 @@ export async function purgeStep(ctx: MutationCtx, formId: Id<"forms">): Promise<
 
   // `blocks` is indexed by form *and* order, so it is swept on its own.
   const blocks = await ctx.db.query("blocks").withIndex("by_form_order", (q) => q.eq("formId", formId)).take(left);
-  if (!(await gone(blocks, async (b) => void (b.imageId && (await ctx.storage.delete(b.imageId).catch(() => undefined)))))) return false;
+  // Without the owner (a step scheduled before it was passed) only files from
+  // before owners were recorded can be told apart as this form's.
+  const owner = ownerId ? userFiles(ownerId) : "user:-";
+  if (!(await gone(blocks, async (b) => void (await dropFile(ctx, b.imageId, owner, "image"))))) return false;
 
   const responses = await ctx.db.query("responses").withIndex("by_form", (q) => q.eq("formId", formId)).take(left);
   const files = async (r: Doc<"responses">) => {
-    for (const a of r.answers) if (a.fileId) await ctx.storage.delete(a.fileId).catch(() => undefined);
+    for (const a of r.answers) await dropFile(ctx, a.fileId, formFiles(formId), "response");
   };
   if (!(await gone(responses, files))) return false;
 

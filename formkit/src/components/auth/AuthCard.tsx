@@ -4,7 +4,7 @@ import Link from "next/link";
 import { safeNext } from "@/lib/safeNext";
 import { keepStart } from "@/lib/pendingStart";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, KeyRound, Lock, Mail, RotateCcw, User } from "lucide-react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
@@ -15,6 +15,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { Button, Checkbox, Field, Input, ProgressBar } from "@/components/ui";
 import { answerWithPasskey, cancelled, passkeysHere } from "@/lib/passkeys";
 import { SITE_URL } from "@/lib/site";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/live/Turnstile";
 
 /**
  * Sign in, sign up, email verification, password reset and reactivation.
@@ -39,7 +40,10 @@ function strength(password: string) {
 function readableError(err: unknown, fallback: string) {
   // A company that requires single sign-on says so in the error's data.
   const data = (err as { data?: { code?: string; message?: string } } | null)?.data;
-  if (data && typeof data === "object" && data.code === "sso" && data.message) return data.message;
+  // These say what to do in their own words: single sign-on, a failed person check, a leaked password, too many codes.
+  if (data && typeof data === "object" && ["sso", "human", "breached", "slow"].includes(data.code ?? "") && data.message) {
+    return data.message;
+  }
   const raw = err instanceof Error ? err.message : String(err);
   const sso = raw.match(/([a-z0-9.-]+\.[a-z]{2,} signs in with [^.]+\.)/i);
   if (sso) return `${sso[1]} Use the button below.`;
@@ -87,6 +91,18 @@ export function AuthCard({ initialView }: { initialView: View }) {
   const [terms, setTerms] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // The unseen Turnstile check: one token per sign-in, sign-up or reset request.
+  const captcha = useRef<string | null>(null);
+  const resetCaptcha = useRef<() => void>(() => {});
+  const human = useCallback(async () => {
+    if (!TURNSTILE_SITE_KEY) return "";
+    // Turnstile usually has its token before anyone finishes typing; a fast
+    // submit waits a few seconds for it.
+    for (let i = 0; i < 25 && !captcha.current; i++) await new Promise((r) => setTimeout(r, 200));
+    const token = captcha.current ?? "";
+    resetCaptcha.current();
+    return token;
+  }, []);
 
   /** Where to land after a successful sign-in. */
   const landing = useCallback(() => {
@@ -131,7 +147,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
 
   const onSignIn = () =>
     run(async () => {
-      const result = await signIn("password", { email: address, password, flow: "signIn" });
+      const result = await signIn("password", { email: address, password, flow: "signIn", turnstile: await human() });
       // Signing in to an account that never finished verifying sends a fresh
       // code instead of a session. Show the code screen rather than pushing to
       // /app, where the proxy would only bounce them back here.
@@ -176,7 +192,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
       return;
     }
     const ok = await run(async () => {
-      await signIn("password", { email: address, password, name, flow: "signUp" });
+      await signIn("password", { email: address, password, name, flow: "signUp", turnstile: await human() });
     }, "Formkit could not create the account. Try again in a moment.");
     if (ok) setView("verify");
   };
@@ -189,7 +205,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
 
   const onSendReset = async () => {
     const ok = await run(async () => {
-      await signIn("password", { email: address, flow: "reset" });
+      await signIn("password", { email: address, flow: "reset", turnstile: await human() });
     }, "Formkit could not send the reset code. Try again in a moment.");
     if (ok) setView("reset");
   };
@@ -249,6 +265,8 @@ export function AuthCard({ initialView }: { initialView: View }) {
             boxShadow: "var(--shadow-lg)",
           }}
         >
+          {/* Unseen unless Cloudflare wants a tick; then it shows here, above the form. */}
+          {TURNSTILE_SITE_KEY && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
           {view === "signin" && (
             <>
               <Head title="Welcome back">
@@ -442,7 +460,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
                   <LinkButton
                     onClick={() =>
                       run(
-                        () => signIn("password", { email: address, password, name, flow: "signUp" }),
+                        async () => signIn("password", { email: address, password, name, flow: "signUp", turnstile: await human() }),
                         "Formkit could not send another code just now.",
                       )
                     }

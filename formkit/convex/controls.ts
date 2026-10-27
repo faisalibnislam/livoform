@@ -1,12 +1,13 @@
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { hasFeature, requireFeature } from "./model/plans";
 import { audit, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
 import { LEGACY_SCOPES, SCOPES, scopesOf } from "./model/apiAuth";
 import { countChange } from "./model/responseCounts";
+import { dropFile, formFiles } from "./model/keptFiles";
 
 /**
  * Business controls: the account's audit log, how long responses are kept,
@@ -117,7 +118,7 @@ export const applyRetention = internalMutation({
       if (!old.length) continue;
       for (const r of old) {
         for (const a of r.answers) {
-          if (a.fileId) await ctx.storage.delete(a.fileId).catch(() => {});
+          await dropFile(ctx, a.fileId, formFiles(r.formId), "response");
         }
         await ctx.db.delete(r._id);
         for (const c of await ctx.db.query("comments").withIndex("by_response", (q) => q.eq("responseId", r._id)).take(200)) {
@@ -163,13 +164,14 @@ export const apiKeys = query({
 
 /**
  * Every plan: a key for the API and AI assistants, with only the permissions
- * picked. The first API (v1) still reads on Business only.
+ * picked. Both API versions hold a key to them.
  */
 export const createApiKey = mutation({
   args: { name: v.string(), scopes: v.optional(v.array(v.string())) },
   returns: v.string(),
   handler: async (ctx, { name, scopes }) => {
     const me = await requireUser(ctx);
+    await requireRecentAuth(ctx, me);
     const picked = scopes ? SCOPES.filter((s) => scopes.includes(s)) : LEGACY_SCOPES;
     if (!picked.length) throw new ConvexError("Pick at least one thing the key may do.");
     const existing = await ctx.db

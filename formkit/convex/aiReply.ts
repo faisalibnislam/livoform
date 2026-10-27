@@ -91,20 +91,28 @@ ${s.knowledge.slice(0, 8000)}
   }`;
 }
 
-/** Plain text, no stray markup, and only the links the owner wrote themselves. */
+/** A bare web address: "example.com" or "login.example.co/reset", but not part of an email address. */
+const BARE_HOST = /(?<![@\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24})(\/[^\s)"'<>]*)?/gi;
+
+/**
+ * Plain text, no stray markup, and only the links the owner wrote themselves.
+ * A respondent's answer can steer the model, so a link it adds (with or
+ * without https://, since mail apps link bare addresses too) is dropped
+ * unless its site is one the owner's own text names.
+ */
 export function tidyReply(text: string, allowed: string) {
-  const hosts = new Set(
-    [...allowed.matchAll(/https?:\/\/([^\s/)"'<>]+)/gi)].map((m) => m[1]!.toLowerCase().replace(/^www\./, "")),
-  );
+  const hostOf = (raw: string) => raw.replace(/^https?:\/\//i, "").split(/[/?#]/)[0]!.toLowerCase().replace(/^www\./, "");
+  const hosts = new Set([
+    ...[...allowed.matchAll(/https?:\/\/([^\s/)"'<>]+)/gi)].map((m) => hostOf(m[1]!)),
+    ...[...allowed.matchAll(BARE_HOST)].map((m) => hostOf(m[1]!)),
+  ]);
   return text
     .replace(/<[^>]{1,200}>/g, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/^\s*[*•]\s+/gm, "- ")
-    .replace(/https?:\/\/[^\s)"'<>]+/gi, (url) => {
-      const host = url.replace(/^https?:\/\//i, "").split(/[/?#]/)[0]!.toLowerCase().replace(/^www\./, "");
-      return hosts.has(host) ? url : "";
-    })
+    .replace(/https?:\/\/[^\s)"'<>]+/gi, (url) => (hosts.has(hostOf(url)) ? url : ""))
+    .replace(BARE_HOST, (whole, host: string) => (hosts.has(hostOf(host)) ? whole : ""))
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
