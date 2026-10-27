@@ -4,6 +4,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { dropFile, formFiles } from "./model/keptFiles";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { formFor, ownersOf } from "./model/forms";
 import { currentSpace, membersOf, roleIn, spaceForms, spaceOfForm } from "./model/spaces";
@@ -749,24 +750,119 @@ const BULK_DELETE_FREE = 25;
 /** Bulk delete keeps the owning form's counts honest. */
 export const remove = mutation({
   args: { ids: v.array(v.id("responses")) },
-  returns: v.null(),
+  /** Where they went in the bin, so the deletion can be undone at once. */
+  returns: v.array(v.id("deletedResponses")),
   handler: async (ctx, { ids }) => {
     // Deleting many at once can wipe a form's answers, so it asks for proof it's the person.
-    if (ids.length > BULK_DELETE_FREE) await requireRecentAuth(ctx, await requireUser(ctx));
+    const me = await requireUser(ctx);
+    const binned: Id<"deletedResponses">[] = [];
+    if (ids.length > BULK_DELETE_FREE) await requireRecentAuth(ctx, me);
     for (const id of ids) {
       const r = await ctx.db.get(id);
       if (!r) continue;
       await formFor(ctx, r.formId, "write");
+      const comments = await ctx.db.query("comments").withIndex("by_response", (q) => q.eq("responseId", id)).take(200);
+      // Kept 30 days in the bin, with its comments, before it goes for good (purgeBin).
+      binned.push(await ctx.db.insert("deletedResponses", {
+        formId: r.formId,
+        ownerId: r.ownerId,
+        response: withoutSystem(r),
+        // Each keeps its old id, so replies can find their parent again on restore.
+        comments: comments.map((c) => ({ ...withoutSystem(c), was: c._id })),
+        deletedBy: me._id,
+        deletedAt: Date.now(),
+      }));
       await ctx.db.delete(id);
       await countChange(ctx, r.formId, r, null);
       await tellDeleted(ctx, r);
-      for (const c of await ctx.db.query("comments").withIndex("by_response", (q) => q.eq("responseId", id)).take(200)) {
-        await ctx.db.delete(c._id);
-      }
+      for (const c of comments) await ctx.db.delete(c._id);
       for (const e of await ctx.db.query("responseEmbeddings").withIndex("by_response", (q) => q.eq("responseId", id)).take(5)) {
         await ctx.db.delete(e._id);
       }
     }
+    return binned;
+  },
+});
+
+/** How long deleted responses wait in the bin. */
+const BIN_DAYS = 30;
+
+/** A document without the fields Convex sets, so it can be inserted again. */
+function withoutSystem<T extends { _id: unknown; _creationTime: number }>(doc: T): Omit<T, "_id" | "_creationTime"> {
+  const { _id, _creationTime, ...rest } = doc;
+  void _id;
+  void _creationTime;
+  return rest;
+}
+
+/** A form's recently deleted responses, newest first. */
+export const deleted = query({
+  args: { formId: v.id("forms") },
+  handler: async (ctx, { formId }) => {
+    await formFor(ctx, formId, "responses");
+    const rows = await ctx.db
+      .query("deletedResponses")
+      .withIndex("by_form_deleted", (q) => q.eq("formId", formId))
+      .order("desc")
+      .take(200);
+    return Promise.all(
+      rows.map(async (row) => {
+        const r = row.response as Doc<"responses">;
+        const by = await ctx.db.get(row.deletedBy);
+        return {
+          _id: row._id,
+          deletedAt: row.deletedAt,
+          purgeAt: row.deletedAt + BIN_DAYS * 86_400_000,
+          deletedBy: by?.name ?? by?.email ?? "Someone",
+          who: r.respondentName ?? r.respondentEmail ?? "Anonymous",
+          submittedAt: r.submittedAt,
+        };
+      }),
+    );
+  },
+});
+
+/** Puts deleted responses back, comments and all. */
+export const restore = mutation({
+  args: { ids: v.array(v.id("deletedResponses")) },
+  returns: v.number(),
+  handler: async (ctx, { ids }) => {
+    let n = 0;
+    for (const id of ids) {
+      const row = await ctx.db.get(id);
+      if (!row) continue;
+      await formFor(ctx, row.formId, "write");
+      const response = row.response as Omit<Doc<"responses">, "_id" | "_creationTime">;
+      const back = await ctx.db.insert("responses", response);
+      await countChange(ctx, row.formId, null, (await ctx.db.get(back))!);
+      const ids = new Map<string, Id<"comments">>();
+      const kept = [...(row.comments as (Omit<Doc<"comments">, "_id" | "_creationTime"> & { was?: string })[])].sort((a, b) => a.createdAt - b.createdAt);
+      for (const { was, ...c } of kept) {
+        const parentId = c.parentId ? ids.get(c.parentId) : undefined;
+        const made = await ctx.db.insert("comments", { ...c, responseId: back, parentId });
+        if (was) ids.set(was, made);
+      }
+      await ctx.db.delete(id);
+      n++;
+    }
+    return n;
+  },
+});
+
+/** Daily: responses 30 days in the bin go for good, with their files. */
+export const purgeBin = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const old = await ctx.db
+      .query("deletedResponses")
+      .withIndex("by_deleted", (q) => q.lt("deletedAt", Date.now() - BIN_DAYS * 86_400_000))
+      .take(200);
+    for (const row of old) {
+      for (const a of (row.response as Doc<"responses">).answers ?? []) await dropFile(ctx, a.fileId, formFiles(row.formId), "response");
+      await ctx.db.delete(row._id);
+    }
+    if (old.length === 200) await ctx.scheduler.runAfter(0, internal.responses.purgeBin, {});
     return null;
   },
 });
