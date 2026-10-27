@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { requireUser } from "./model/identity";
+import { requireRecentAuth, requireUser } from "./model/identity";
 import { hasFeature, requireFeature } from "./model/plans";
 import { audit, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
@@ -171,6 +171,7 @@ export const createApiKey = mutation({
   returns: v.string(),
   handler: async (ctx, { name, scopes }) => {
     const me = await requireUser(ctx);
+    await requireRecentAuth(ctx, me);
     const picked = scopes ? SCOPES.filter((s) => scopes.includes(s)) : LEGACY_SCOPES;
     if (!picked.length) throw new ConvexError("Pick at least one thing the key may do.");
     const existing = await ctx.db

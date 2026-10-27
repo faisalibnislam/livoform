@@ -4,6 +4,7 @@ import { useSeededQuery } from "@/lib/seed";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import {
   Archive,
   ArchiveRestore,
@@ -132,7 +133,7 @@ export function FormsList() {
   const data = useFormsList(filter, term);
   const softDelete = useMutation(api.forms.softDelete);
   const restore = useMutation(api.forms.restore);
-  const purge = useMutation(api.forms.purge);
+  const purge = useConfirmed(useMutation(api.forms.purge));
   const duplicate = useMutation(api.forms.duplicate);
   const archive = useMutation(api.forms.archive);
 

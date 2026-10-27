@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { useConfirmed } from "@/components/app/Reauth";
 import { ShieldCheck } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { Button, Checkbox } from "@/components/ui";
@@ -19,7 +20,7 @@ export function Consent() {
   const q = useSearchParams();
   const router = useRouter();
   const prepare = useAction(api.oauth.prepare);
-  const approve = useMutation(api.oauth.approve);
+  const approve = useConfirmed(useMutation(api.oauth.approve));
   const viewer = useQuery(api.users.viewer, {});
   const [ask, setAsk] = useState<Prepared | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
