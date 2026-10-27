@@ -164,7 +164,7 @@ export const apiKeys = query({
 
 /**
  * Every plan: a key for the API and AI assistants, with only the permissions
- * picked. The first API (v1) still reads on Business only.
+ * picked. Both API versions hold a key to them.
  */
 export const createApiKey = mutation({
   args: { name: v.string(), scopes: v.optional(v.array(v.string())) },
