@@ -28,7 +28,7 @@ type Insight = NonNullable<Doc<"responses">["insight"]>;
 export const overview = query({
   args: { formId: v.id("forms"), from: v.number(), to: v.number() },
   handler: async (ctx, { formId, from, to }) => {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     const rows = (
       await ctx.db
         .query("responses")
@@ -372,7 +372,7 @@ export const classify = internalAction({
 export const classifySetting = query({
   args: { formId: v.id("forms") },
   handler: async (ctx, { formId }) => {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     return {
       on: !!form.aiClassify,
       /** AI reply reads every response already. */
@@ -414,7 +414,7 @@ export const acrossContext = internalQuery({
     }
     const forms = [];
     for (const id of [...new Set(formIds)].slice(0, 20)) {
-      const form = await formFor(ctx, id, "read");
+      const form = await formFor(ctx, id, "responses");
       if (form.ownerId !== space.ownerId) continue;
       const rows = (
         await ctx.db

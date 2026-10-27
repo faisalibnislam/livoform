@@ -33,13 +33,15 @@ export async function uniqueSlug(ctx: MutationCtx, title: string) {
 /**
  * The form, if the signed-in person may act on it.
  *
- * An Editor edits the form *and* reads its responses from their own account, so
- * they pass `write`. A Commenter or Viewer reads only.
+ * - `write`: edit it. The owner, a form Editor, a company member who isn't a viewer.
+ * - `responses`: read what people sent. Everyone above, plus Viewers. Not a
+ *   Commenter, who reviews the form's wording and leaves comments.
+ * - `read`: see the form itself. Anyone it is shared with.
  */
 export async function formFor(
   ctx: QueryCtx | MutationCtx,
   formId: Id<"forms">,
-  need: "read" | "write" = "write",
+  need: "read" | "responses" | "write" = "write",
 ): Promise<Doc<"forms">> {
   const user = await requireUser(ctx);
   const form = await ctx.db.get(formId);
@@ -61,6 +63,9 @@ export async function formFor(
   }
   if (need === "write" && share.role !== "editor") {
     throw new Error("Your role on this form is read-only.");
+  }
+  if (need === "responses" && share.role === "commenter") {
+    throw new Error("A Commenter can see the form and comment on it, but not its responses.");
   }
   return form;
 }

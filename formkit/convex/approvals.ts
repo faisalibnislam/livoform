@@ -4,7 +4,7 @@ import { requireUser } from "./model/identity";
 import { formFor } from "./model/forms";
 import { nameOf, notify } from "./model/inbox";
 import { requireFeature } from "./model/plans";
-import { accountManagers, audit, managesAccount, needsApproval } from "./model/team";
+import { accountManagers, audit, managesAccount, managesSpaceOf, needsApproval } from "./model/team";
 import { publishNow } from "./forms";
 
 /**
@@ -69,7 +69,8 @@ export const approve = mutation({
   handler: async (ctx, { formId }) => {
     const form = await formFor(ctx, formId);
     const me = await requireUser(ctx);
-    if (!(await managesAccount(ctx, form.ownerId, me._id))) throw new ConvexError("Only the owner or a team admin can approve.");
+    // An admin of the form's own company: running a different company of the same owner is not enough.
+    if (!(await managesSpaceOf(ctx, form, me._id))) throw new ConvexError("Only the owner or a team admin can approve.");
     const asked = form.approval?.by;
     await publishNow(ctx, form, me);
     await audit(ctx, form.ownerId, me, "Approved and published", form.title);
@@ -95,7 +96,7 @@ export const decline = mutation({
   handler: async (ctx, { formId, note }) => {
     const form = await formFor(ctx, formId);
     const me = await requireUser(ctx);
-    if (!(await managesAccount(ctx, form.ownerId, me._id))) throw new ConvexError("Only the owner or a team admin can decline.");
+    if (!(await managesSpaceOf(ctx, form, me._id))) throw new ConvexError("Only the owner or a team admin can decline.");
     if (!form.approval) return null;
     const clean = note?.trim().slice(0, 500) || undefined;
     await ctx.db.patch(formId, { approval: { state: "declined", by: form.approval.by, at: Date.now(), note: clean } });
@@ -136,6 +137,7 @@ export const waiting = query({
         .collect();
       for (const f of forms) {
         if (f.approval?.state !== "pending" || f.deletedAt) continue;
+        if (!(await managesSpaceOf(ctx, f, me._id))) continue;
         const by = await ctx.db.get(f.approval.by);
         out.push({ formId: f._id, title: f.title, by: by?.name ?? by?.email ?? "Someone", at: f.approval.at, note: f.approval.note ?? null });
       }
