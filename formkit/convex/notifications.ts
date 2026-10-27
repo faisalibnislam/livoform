@@ -11,7 +11,7 @@ import {
 import { api, internal } from "./_generated/api";
 import { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./model/identity";
-import { auditAlways } from "./model/team";
+import { issueExportTicket } from "./model/exportTickets";
 import { brandOf, formFor } from "./model/forms";
 import { emailsReply } from "./model/aiReply";
 import { senderFor } from "./emailDomains";
@@ -498,15 +498,11 @@ export const excelAllowed = internalQuery({
  * attachment - for exports too large to wait on, and for sending to somebody
  * who is not signed in.
  */
+/** Every export sent by email is on the record, wherever it goes; the ticket reads its pages. */
 export const auditExport = internalMutation({
   args: { formId: v.optional(v.id("forms")), to: v.string(), what: v.string() },
-  returns: v.null(),
-  handler: async (ctx, { formId, to, what }) => {
-    const me = await requireUser(ctx);
-    const form = formId ? await formFor(ctx, formId, "responses") : null;
-    await auditAlways(ctx, form?.ownerId ?? me._id, me, "data", `Emailed an export of ${what}${form ? ` from ${form.title}` : ""}`, to);
-    return null;
-  },
+  returns: v.string(),
+  handler: async (ctx, { formId, to, what }) => await issueExportTicket(ctx, formId, `Emailed an export of ${what}`, to),
 });
 
 export const exportByEmail = action({
@@ -535,8 +531,7 @@ export const exportByEmail = action({
     );
     const address = (to ?? me?.email ?? "").trim();
     if (!address.includes("@")) throw new Error("Add an address to send the export to.");
-    // Every export sent by email is on the record, wherever it goes.
-    await ctx.runMutation(internal.notifications.auditExport, { formId, to: address, what });
+    const ticket: string = await ctx.runMutation(internal.notifications.auditExport, { formId, to: address, what });
 
     // Read a page at a time, so an export is never one huge read.
     const data =
@@ -544,13 +539,13 @@ export const exportByEmail = action({
         ? contactsSheet(
             await readPages(
               (cursor): Promise<{ people: ExportContact[]; cursor: string; done: boolean }> =>
-                ctx.runQuery(api.responses.contactsExportPage, { formId, cursor }),
+                ctx.runQuery(api.responses.contactsExportPage, { formId, cursor, ticket }),
             ),
           )
         : responsesSheet(
             await readPages(
               (cursor): Promise<ExportPage> =>
-                ctx.runQuery(api.responses.exportPage, { formId, ids, includePartial, from, to: until, cursor }),
+                ctx.runQuery(api.responses.exportPage, { formId, ids, includePartial, from, to: until, cursor, ticket }),
             ),
           );
     const filename = `${data.filename}.${format}`;

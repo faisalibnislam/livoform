@@ -14,7 +14,8 @@ test("the JSON export reads like the API: question ids and keys, payment in mino
     payment: { status: "paid", amount: 2500, currency: "usd", quantity: 2, at: Date.UTC(2026, 9, 1) },
   });
 
-  const page = await owner.as.query(api.responses.jsonPage, { formId, cursor: null });
+  const ticket = await owner.as.mutation(api.exports.begin, { formId, what: "responses", format: "json" });
+  const page = await owner.as.query(api.responses.jsonPage, { formId, cursor: null, ticket });
   expect(page).toMatchObject({ filename: "intake-responses", done: true });
   expect(page.rows[0]).toMatchObject({
     respondent: { name: "سارة" },
@@ -23,5 +24,18 @@ test("the JSON export reads like the API: question ids and keys, payment in mino
   });
 
   const stranger = await person(t, "else@example.com");
-  await expect(stranger.as.query(api.responses.jsonPage, { formId, cursor: null })).rejects.toThrow();
+  await expect(stranger.as.mutation(api.exports.begin, { formId, what: "responses", format: "json" })).rejects.toThrow();
+  // Someone else's ticket doesn't read either.
+  await expect(stranger.as.query(api.responses.jsonPage, { formId, cursor: null, ticket })).rejects.toThrow();
+});
+
+test("an export can't be read without a ticket, and taking one goes in the audit log", async () => {
+  const t = backend();
+  const owner = await person(t, "owner@example.com");
+  const formId = await form(t, owner.userId, { title: "Leads" });
+  await expect(owner.as.query(api.responses.exportPage, { formId, cursor: null, ticket: "made-up" })).rejects.toThrow(/Export button/);
+  const ticket = await owner.as.mutation(api.exports.begin, { formId, what: "responses", format: "csv" });
+  await expect(owner.as.query(api.responses.exportPage, { formId, cursor: null, ticket })).resolves.toBeTruthy();
+  const audit = await t.run((ctx) => ctx.db.query("accountAudit").collect());
+  expect(audit.map((a) => a.action)).toContain("Downloaded an export of responses (csv) from Leads");
 });

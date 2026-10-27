@@ -3,6 +3,7 @@ import { internalMutation, mutation, query, type MutationCtx } from "./_generate
 import type { Id } from "./_generated/dataModel";
 import { requireUser } from "./model/identity";
 import { formFor } from "./model/forms";
+import { issueExportTicket } from "./model/exportTickets";
 
 /**
  * A record of every export, so Settings → Exports can list what was taken and
@@ -53,6 +54,14 @@ async function insert(
     .collect();
   for (const old of mine.slice(KEEP)) await ctx.db.delete(old._id);
 }
+
+/** A ticket to read export pages for the next fifteen minutes; the export goes in the audit log now. */
+export const begin = mutation({
+  args: { formId: v.optional(v.id("forms")), what: v.union(v.literal("responses"), v.literal("contacts")), format: v.string() },
+  returns: v.string(),
+  handler: async (ctx, { formId, what, format }) =>
+    await issueExportTicket(ctx, formId, `Downloaded an export of ${what} (${format.slice(0, 10)})`),
+});
 
 export const record = mutation({
   args: fields,

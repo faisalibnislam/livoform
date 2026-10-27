@@ -43,7 +43,7 @@ export const keyOwner = internalQuery({
       .query("apiKeys")
       .withIndex("by_hash", (q) => q.eq("hash", hash))
       .first();
-    if (!key) return null;
+    if (!key || (key.expiresAt && key.expiresAt < Date.now())) return null;
     // Every plan, since the API (v2) and its AI assistants came to all of them.
     return { keyId: key._id, ownerId: key.ownerId, allowed: true, lastUsedAt: key.lastUsedAt ?? 0, scopes: scopesOf(key.scopes) };
   },

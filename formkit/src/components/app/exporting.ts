@@ -71,19 +71,22 @@ export type ExportRequest = {
 export function useExporter() {
   const convex = useConvex();
   const record = useMutation(api.exports.record);
+  const begin = useMutation(api.exports.begin);
   const toast = useToast();
 
   return useCallback(
     async (req: ExportRequest) => {
       try {
+        // The server notes the export and hands back a ticket that reads its pages.
+        const ticket = await begin({ formId: req.formId, what: req.what, format: req.format });
         if (req.what === "responses" && (req.format === "json" || req.format === "pdf-zip" || req.format === "pdf-one")) {
-          return await exportRecords(req);
+          return await exportRecords(req, ticket);
         }
         // Read a page at a time, so an export is never one huge read.
         const sheet =
           req.what === "contacts"
             ? contactsSheet(
-                await readPages((cursor) => convex.query(api.responses.contactsExportPage, { formId: req.formId, cursor })),
+                await readPages((cursor) => convex.query(api.responses.contactsExportPage, { formId: req.formId, cursor, ticket })),
               )
             : responsesSheet(
                 await readPages((cursor) =>
@@ -94,6 +97,7 @@ export function useExporter() {
                     to: req.to,
                     includePartial: req.includePartial,
                     cursor,
+                    ticket,
                   }),
                 ),
               );
@@ -127,11 +131,11 @@ export function useExporter() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- exportRecords is rebuilt from the same three
-    [convex, record, toast],
+    [convex, record, begin, toast],
   );
 
   /** JSON, or PDFs: each response as API v2 returns it, a page at a time. */
-  async function exportRecords(req: ExportRequest) {
+  async function exportRecords(req: ExportRequest, ticket: string) {
     const pdf = req.format === "pdf-zip" || req.format === "pdf-one";
     const pages = [];
     let cursor: string | null = null;
@@ -144,6 +148,7 @@ export function useExporter() {
         to: req.to,
         includePartial: req.includePartial,
         cursor,
+        ticket,
       });
       pages.push(page);
       rows += page.rows.length;

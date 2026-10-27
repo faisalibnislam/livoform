@@ -15,7 +15,7 @@ afterEach(() => vi.unstubAllEnvs());
 async function lockedForm(t: Backend) {
   const owner = await person(t, "owner@example.com");
   const formId = await form(t, owner.userId, { slug: "locked" });
-  await owner.as.mutation(api.forms.setPassword, { formId, password: "open sesame" } as never);
+  await owner.as.action(api.forms.setPassword, { formId, password: "open sesame" } as never);
   return formId;
 }
 
@@ -35,7 +35,7 @@ test("new device ids don't buy more password guesses from the same address", asy
   await lockedForm(t);
   const ticket = await signTicket(SECRET, "203.0.113.7");
   const guess = (ip?: string) =>
-    t.mutation(api.publicForm.unlock, { slug: "locked", password: "wrong", deviceId: crypto.randomUUID(), ...(ip ? { ticket: ip } : {}) });
+    t.action(api.publicForm.unlock, { slug: "locked", password: "wrong", deviceId: crypto.randomUUID(), ...(ip ? { ticket: ip } : {}) });
   const results = [];
   for (let i = 0; i < 31; i++) results.push((await guess(ticket)).problem);
   expect(results.slice(0, 30).every((r) => r === "wrong")).toBe(true);
@@ -50,7 +50,7 @@ test("with the flag on, callers without a ticket share one small allowance per f
   await lockedForm(t);
   await t.run((ctx) => ctx.db.insert("featureFlags", { key: "forms.ipLimits", label: "x", description: "x", enabled: true, rollout: 100 }));
   const results = [];
-  for (let i = 0; i < 21; i++) results.push((await t.mutation(api.publicForm.unlock, { slug: "locked", password: "wrong", deviceId: crypto.randomUUID() })).problem);
+  for (let i = 0; i < 21; i++) results.push((await t.action(api.publicForm.unlock, { slug: "locked", password: "wrong", deviceId: crypto.randomUUID() })).problem);
   // A tenth of the form's 200 an hour, whatever device id each sends.
   expect(results.slice(0, 20).every((r) => r === "wrong")).toBe(true);
   expect(results[20]).toBe("slow");
