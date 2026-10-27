@@ -147,3 +147,35 @@ test("a Pro key reads a form's summary", async () => {
   const insights = await call("GET", `forms/${made.body.id}/insights`);
   expect(insights.body.report).toBeNull();
 });
+
+test("a webhook made through the API comes with its secret, and goes when its key is revoked", async () => {
+  const t = backend();
+  const me = await person(t, "pro@example.com");
+  await t.run((ctx) => ctx.db.patch(me.userId, { plan: "pro", planStatus: "active" } as never));
+  const formId = await t.run((ctx) =>
+    ctx.db.insert("forms", { ownerId: me.userId, title: "F", slug: "f-hooks", brand: "me", status: "published", responsesCount: 0, completedCount: 0, createdAt: Date.now(), updatedAt: Date.now() } as never),
+  );
+  const key = await me.as.mutation(api.controls.createApiKey, { name: "Zap", scopes: ["forms:read", "responses:read"] });
+  const call = client(t, key);
+  const made = await call("POST", "hooks", { formId, url: "https://hooks.example.com/in" });
+  expect(made.status).toBe(201);
+  expect(made.body.data?.secret ?? made.body.secret).toMatch(/^fks_/);
+  expect(await t.run((ctx) => ctx.db.query("connections").collect())).toHaveLength(1);
+
+  const keyId = (await t.run((ctx) => ctx.db.query("apiKeys").collect()))[0]!._id;
+  await me.as.mutation(api.controls.revokeApiKey, { keyId });
+  expect(await t.run((ctx) => ctx.db.query("connections").collect())).toHaveLength(0);
+});
+
+test("disconnecting an app removes the webhooks it made", async () => {
+  const t = backend();
+  const me = await person(t, "pro@example.com");
+  const formId = await t.run((ctx) =>
+    ctx.db.insert("forms", { ownerId: me.userId, title: "F", slug: "f-app", brand: "me", status: "published", responsesCount: 0, completedCount: 0, createdAt: Date.now(), updatedAt: Date.now() } as never),
+  );
+  await t.run((ctx) =>
+    ctx.db.insert("connections", { formId, ownerId: me.userId, kind: "webhook", url: "https://x.example/in", viaApi: true, viaSource: "app:client-1", enabled: true, createdAt: Date.now() } as never),
+  );
+  await me.as.mutation(api.oauth.disconnect, { clientId: "client-1" });
+  expect(await t.run((ctx) => ctx.db.query("connections").collect())).toHaveLength(0);
+});

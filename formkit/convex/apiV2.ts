@@ -73,7 +73,8 @@ const json = (out: Out, extra: Record<string, string> = {}) =>
 /* ------------------------------------------------------------------ */
 /* Who is calling                                                       */
 
-export type Caller = { ownerId: Id<"users">; scopes: Scope[]; pro: boolean; via: "key" | "app" };
+/** `source`: the key ("key:<id>") or connected app ("app:<client id>") itself, so what it makes can go when it is revoked. */
+export type Caller = { ownerId: Id<"users">; scopes: Scope[]; pro: boolean; via: "key" | "app"; source: string };
 
 /**
  * The key or app token behind a request, counted against its account's
@@ -84,6 +85,7 @@ export const authorize = internalMutation({
   handler: async (ctx, { hash, kind }): Promise<({ ok: true } & Caller) | { ok: false; status: number; message: string }> => {
     let ownerId: Id<"users">;
     let scopes: Scope[];
+    let source: string;
     if (kind === "key") {
       const key = await ctx.db
         .query("apiKeys")
@@ -92,6 +94,7 @@ export const authorize = internalMutation({
       if (!key) return { ok: false, status: 401, message: "That API key is not valid. It may have been revoked." };
       ownerId = key.ownerId;
       scopes = scopesOf(key.scopes);
+      source = `key:${key._id}`;
       if (Date.now() - (key.lastUsedAt ?? 0) > 60_000) await ctx.db.patch(key._id, { lastUsedAt: Date.now() });
     } else {
       const token = await ctx.db
@@ -103,6 +106,7 @@ export const authorize = internalMutation({
       }
       ownerId = token.userId;
       scopes = scopesOf(token.scopes);
+      source = `app:${token.clientId}`;
       if (!(await flagOn(ctx, "api.connectedApps", ownerId))) {
         return { ok: false, status: 503, message: "Connected apps are paused for a moment. Try again later." };
       }
@@ -114,7 +118,7 @@ export const authorize = internalMutation({
     if (!(await allow(ctx, `api:${ownerId}`, API_RATE[plan === "free" ? "free" : "paid"]))) {
       return { ok: false, status: 429, message: "Too many requests this minute. Wait a little and try again." };
     }
-    return { ok: true, ownerId, scopes, pro: await hasFeature(ctx, ownerId, "ai.insights"), via: kind === "key" ? "key" : "app" };
+    return { ok: true, ownerId, scopes, pro: await hasFeature(ctx, ownerId, "ai.insights"), via: kind === "key" ? "key" : "app", source };
   },
 });
 
@@ -348,8 +352,9 @@ export const write = internalMutation({
     id: v.optional(v.string()),
     body: v.any(),
     via: v.union(v.literal("key"), v.literal("app")),
+    source: v.optional(v.string()),
   },
-  handler: async (ctx, { ownerId, route, id, body: raw, via }): Promise<Out> => {
+  handler: async (ctx, { ownerId, route, id, body: raw, via, source }): Promise<Out> => {
     const body = (raw && typeof raw === "object" ? raw : {}) as Body;
     const owner = await ctx.db.get(ownerId);
     if (!owner) return err(401, "That account no longer exists.");
@@ -399,10 +404,13 @@ export const write = internalMutation({
         secret: `fks_${crypto.randomUUID().replace(/-/g, "")}`,
         events: [event],
         viaApi: true,
+        viaSource: source,
         enabled: true,
         createdAt: Date.now(),
       });
-      return ok({ id: hookId, formId: form._id, url, event }, 201);
+      const made = await ctx.db.get(hookId);
+      // The signing secret, once: without it the receiver can't check a delivery came from Formkit.
+      return ok({ id: hookId, formId: form._id, url, event, secret: made!.secret }, 201);
     }
 
     if (route === "response") {
@@ -668,5 +676,19 @@ export const handle = httpAction(async (ctx, req) => {
       return json(err(400, "The body is not valid JSON."));
     }
   }
-  return json(await ctx.runMutation(internal.apiV2.write, { ownerId: who.ownerId, route: op.route, id: op.id, body, via: who.via }));
+  return json(await ctx.runMutation(internal.apiV2.write, { ownerId: who.ownerId, route: op.route, id: op.id, body, via: who.via, source: who.source }));
 });
+
+/**
+ * Webhooks an API key or connected app made, removed when it is revoked or
+ * disconnected: otherwise an app that was removed would go on receiving every
+ * response through the webhook it left behind.
+ */
+export async function dropHooksOf(ctx: MutationCtx, ownerId: Id<"users">, source: string) {
+  for (const hook of await ctx.db
+    .query("connections")
+    .withIndex("by_source", (q) => q.eq("viaSource", source))
+    .collect()) {
+    if (hook.ownerId === ownerId) await ctx.db.delete(hook._id);
+  }
+}
