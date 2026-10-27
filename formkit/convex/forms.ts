@@ -403,6 +403,16 @@ export const update = mutation({
   returns: v.null(),
   handler: async (ctx, { formId, patch }) => {
     const form = await formFor(ctx, formId);
+    if (patch.brand !== undefined && patch.brand !== form.brand) {
+      // Only the owner moves a form, and only between their own names: a
+      // company's name, logo, link, plan and members are its owner's.
+      const me = await requireUser(ctx);
+      if (form.ownerId !== me._id) throw new ConvexError("Only the form’s owner can move it.");
+      if (patch.brand !== "me") {
+        const company = await ctx.db.get(patch.brand);
+        if (company?.ownerId !== form.ownerId) throw new ConvexError("You can only publish under your own companies.");
+      }
+    }
     if (patch.theme) await themeAllowed(ctx, form.ownerId, patch.theme, form.theme);
     await ctx.db.patch(formId, { ...patch, updatedAt: Date.now() });
     return null;

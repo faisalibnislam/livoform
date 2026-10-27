@@ -143,12 +143,22 @@ export function countBlocks(blocks: { kind: string }[]) {
   };
 }
 
+/**
+ * The person or company a form is published under. A company only counts
+ * when it is the form owner's own: anything else reads as the owner, so a
+ * form can never borrow another account's name, logo or link.
+ */
+export async function identityOf(ctx: QueryCtx, form: Pick<Doc<"forms">, "ownerId" | "brand">) {
+  if (form.brand !== "me") {
+    const company = await ctx.db.get(form.brand as Id<"companies">);
+    if (company?.ownerId === form.ownerId) return company;
+  }
+  return await ctx.db.get(form.ownerId);
+}
+
 /** The identity a form is published under, as its respondents see it. */
 export async function brandOf(ctx: QueryCtx, form: Doc<"forms">) {
-  const identity =
-    form.brand === "me"
-      ? await ctx.db.get(form.ownerId)
-      : await ctx.db.get(form.brand as Id<"companies">);
+  const identity = await identityOf(ctx, form);
   return {
     name: (identity as { name?: string } | null)?.name ?? "Formkit",
     logoUrl:
@@ -186,7 +196,8 @@ export async function formIdentity(ctx: QueryCtx, form: Doc<"forms">) {
       handle: user?.handle ?? null,
     };
   }
-  const co = await ctx.db.get(form.brand as Id<"companies">);
+  const found = await ctx.db.get(form.brand as Id<"companies">);
+  const co = found?.ownerId === form.ownerId ? found : null;
   return {
     kind: "company" as const,
     name: co?.name ?? "Your company",
