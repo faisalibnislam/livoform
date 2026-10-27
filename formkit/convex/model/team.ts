@@ -52,6 +52,32 @@ export async function managesSpaceOf(ctx: QueryCtx, form: Doc<"forms">, userId: 
   return canManage(await roleIn(ctx, spaceOfForm(form), userId));
 }
 
+/**
+ * One line in an account's audit log on every plan: how the account is
+ * reached ("security": two-factor, passwords, passkeys, sessions, the sign-in
+ * email) and who or what can get its data out ("access": keys, apps,
+ * collaborators; "data": webhooks, connected apps, exports). Everything else
+ * is Business only (audit).
+ */
+export async function auditAlways(
+  ctx: MutationCtx,
+  ownerId: Id<"users">,
+  actor: Doc<"users"> | null,
+  kind: "security" | "access" | "data",
+  action: string,
+  subject?: string,
+) {
+  await ctx.db.insert("accountAudit", {
+    ownerId,
+    actorId: actor?._id,
+    actorName: actor ? (actor.name ?? actor.email ?? "Someone") : "Formkit",
+    action,
+    subject: subject?.slice(0, 200),
+    kind,
+    at: Date.now(),
+  });
+}
+
 /** Business: one line in the account's audit log. */
 export async function audit(
   ctx: MutationCtx,

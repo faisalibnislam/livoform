@@ -2,6 +2,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { notify } from "./inbox";
+import { auditAlways } from "./team";
 
 /**
  * A change to how an account is reached (a password, two-factor, a passkey,
@@ -18,6 +19,8 @@ export async function securityChange(
   opts: { to?: string; icon?: string } = {},
 ) {
   await notify(ctx, userId, { kind: "security", title, body, href: "/app/settings", action: "Review security", icon: opts.icon ?? "shield" });
-  const to = opts.to ?? (await ctx.db.get(userId))?.email;
+  const user = await ctx.db.get(userId);
+  await auditAlways(ctx, userId, user, "security", title, body);
+  const to = opts.to ?? user?.email;
   if (to) await ctx.scheduler.runAfter(0, internal.security.sendSecurityEmail, { userId, to, subject: title, lede: body });
 }

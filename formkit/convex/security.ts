@@ -27,6 +27,7 @@ import { send } from "./notifications";
 import { renderAuthCodeEmail } from "./emails/authCode";
 import { renderSecurityChange, renderSignInAlert } from "./emails/response";
 import { securityChange } from "./model/securityAlert";
+import { auditAlways } from "./model/team";
 import { notify } from "./model/inbox";
 import { isSealed, seal, unseal } from "./model/sealed";
 
@@ -303,6 +304,21 @@ export const sendSecurityEmail = internalAction({
   },
 });
 
+/** Settings → Account: the last changes to how this account is reached, and who can get at its data. */
+export const activity = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const rows = await ctx.db
+      .query("accountAudit")
+      .withIndex("by_owner_at", (q) => q.eq("ownerId", user._id))
+      .order("desc")
+      .filter((q) => q.neq(q.field("kind"), undefined))
+      .take(20);
+    return rows.map((r) => ({ _id: r._id, at: r.at, who: r.actorName, action: r.action, subject: r.subject ?? null }));
+  },
+});
+
 export const setSignInAlerts = mutation({
   args: { on: v.boolean() },
   returns: v.null(),
@@ -462,6 +478,7 @@ export const newRecoveryCodes = mutation({
     await ctx.db.patch(user._id, {
       twoFactor: { ...fresh, recovery: await Promise.all(codes.map((c) => sha256(`${user._id}:${c}`))) },
     });
+    await auditAlways(ctx, user._id, user, "security", "Made new recovery codes");
     return { ok: true as const, recovery: codes };
   },
 });
@@ -578,7 +595,9 @@ export const signOutOthers = mutation({
   handler: async (ctx) => {
     const user = await requireUser(ctx);
     const current = await getAuthSessionId(ctx);
-    return endSessions(ctx, user._id, [current]);
+    const n = await endSessions(ctx, user._id, [current]);
+    await auditAlways(ctx, user._id, user, "security", "Signed out everywhere else", `${n} ${n === 1 ? "session" : "sessions"}`);
+    return n;
   },
 });
 
@@ -792,6 +811,7 @@ export const deleteAccount = mutation({
     }
     await ctx.db.patch(user._id, { deactivatedAt: now, selfDeletedAt: now });
     await endSessions(ctx, user._id, []);
+    await auditAlways(ctx, user._id, user, "security", "Deleted the account", "It can be brought back for 30 days");
     // Paid plans end now, with the unused part refunded: nobody is charged
     // for an account they deleted, even inside the 30 days it can come back.
     await ctx.scheduler.runAfter(0, internal.billing.endForDeletion, { userId: user._id, why: "deleted their account" });

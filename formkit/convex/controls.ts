@@ -3,7 +3,7 @@ import { internalMutation, mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { hasFeature, requireFeature } from "./model/plans";
-import { audit, managesAccount } from "./model/team";
+import { audit, auditAlways, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
 import { LEGACY_SCOPES, SCOPES, scopesOf } from "./model/apiAuth";
 import { countChange } from "./model/responseCounts";
@@ -191,7 +191,7 @@ export const createApiKey = mutation({
       createdBy: me._id,
       scopes: picked,
     });
-    await audit(ctx, me._id, me, "Created an API key", name.trim() || "API key");
+    await auditAlways(ctx, me._id, me, "access", "Created an API key", name.trim() || "API key");
     return secret;
   },
 });
@@ -204,7 +204,7 @@ export const revokeApiKey = mutation({
     const key = await ctx.db.get(keyId);
     if (!key || key.ownerId !== me._id) return null;
     await ctx.db.delete(keyId);
-    await audit(ctx, me._id, me, "Revoked an API key", key.name);
+    await auditAlways(ctx, me._id, me, "access", "Revoked an API key", key.name);
     return null;
   },
 });
