@@ -677,7 +677,7 @@ async function checkForPhishing(ctx: MutationCtx, formId: Id<"forms">) {
   const fresh = !!owner && Date.now() - owner._creationTime < NEW_ACCOUNT_MS && (await planOfId(ctx, form)) === "free";
   const hold = fresh && worthHolding(signs);
   const now = Date.now();
-  await ctx.db.insert("moderation", {
+  const reportId = await ctx.db.insert("moderation", {
     formId,
     formTitle: form.title.slice(0, 200),
     ownerName: owner?.name ?? owner?.email ?? "Unknown",
@@ -686,6 +686,7 @@ async function checkForPhishing(ctx: MutationCtx, formId: Id<"forms">) {
     reportedAt: now,
     ...(hold ? { statusBeforeLock: "published" } : {}),
   });
+  await ctx.scheduler.runAfter(0, internal.moderationMail.tellStaff, { reportId });
   if (!hold) return;
   await ctx.db.patch(formId, {
     status: "closed",

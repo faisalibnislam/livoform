@@ -7,6 +7,7 @@ describe("the live form's languages", () => {
       expect(tr(l, "next")).toBeTruthy();
       expect(tr(l, "fileOver", { mb: 20 })).toContain("20");
       expect(tr(l, "everyRow", { n: 2 })).toContain("2");
+      expect(tr(l, "reportLink")).toBeTruthy();
     }
     expect(tr("es", "next")).toBe("Siguiente");
     expect(tr("ar", "submit")).toBe("إرسال");

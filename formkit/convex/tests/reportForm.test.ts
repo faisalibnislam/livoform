@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { api } from "../_generated/api";
-import { backend, form, person, solvedPass, type Backend } from "./fixtures.helpers";
+import { api, internal } from "../_generated/api";
+import { backend, form, makeStaff, person, solvedPass, type Backend } from "./fixtures.helpers";
 
 /**
  * Anyone who opens a form can report it to Formkit's staff. Each report needs
@@ -37,4 +37,20 @@ test("a report needs a spam pass, and each device can only send a few", async ()
   const results = [];
   for (let i = 0; i < 4; i++) results.push(await t.mutation(api.publicForm.report, { formId, reason: "other", pass: await solvedPass(t, formId), deviceId: device }));
   expect(results).toEqual(["sent", "sent", "sent", "slow"]);
+});
+
+test("staff with the moderation permission hear about a new report, once per form", async () => {
+  const t = backend();
+  const { formId } = await setup(t);
+  const owner = await person(t, "boss@formkit.app");
+  await makeStaff(t, owner, "owner");
+  const support = await person(t, "help@formkit.app");
+  await makeStaff(t, support, "support");
+  await t.mutation(api.publicForm.report, { formId, reason: "phishing", pass: await solvedPass(t, formId), deviceId: crypto.randomUUID() });
+  await t.mutation(api.publicForm.report, { formId, reason: "scam", pass: await solvedPass(t, formId), deviceId: crypto.randomUUID() });
+  const scheduled = await t.run(async (ctx) => (await ctx.db.system.query("_scheduled_functions").collect()).filter((s) => s.name.includes("tellStaff")));
+  expect(scheduled).toHaveLength(1);
+  const job = await t.query(internal.moderationMail.whoToTell, { reportId: (scheduled[0]!.args[0] as { reportId: never }).reportId });
+  // Support's role doesn't include moderation by default; the owner's does.
+  expect(job?.to).toEqual(["boss@formkit.app"]);
 });

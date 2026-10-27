@@ -835,7 +835,7 @@ export const report = mutation({
       return "sent";
     }
     const owner = await ctx.db.get(form.ownerId);
-    await ctx.db.insert("moderation", {
+    const reportId = await ctx.db.insert("moderation", {
       formId,
       formTitle: form.title.slice(0, 200),
       ownerName: owner?.name ?? owner?.email ?? "Unknown",
@@ -846,6 +846,7 @@ export const report = mutation({
       count: 1,
       ...(replyTo ? { contact: replyTo } : {}),
     });
+    await ctx.scheduler.runAfter(0, internal.moderationMail.tellStaff, { reportId });
     return "sent";
   },
 });

@@ -295,3 +295,15 @@ export function renderSecurityChange({ heading, lede, link }: { heading: string;
     links: [{ label: "Security settings", href: `${EMAIL_SITE}/app/settings` }],
   });
 }
+
+/** To staff with the moderation permission: a form was reported, or held when published. */
+export function renderReportAlert({ formTitle, reason, link }: { formTitle: string; reason: string; link: string }) {
+  return renderShell({
+    eyebrow: "Moderation",
+    heading: `A form needs a look: ${formTitle}`,
+    lede: "Someone reported it, or it was held when it was published.",
+    body: `${paragraph(reason.slice(0, 600), { top: 4 })}${button("Open the moderation queue", link)}`,
+    reason: "You have the moderation permission on the Formkit console.",
+    links: [{ label: "Admin console", href: `${EMAIL_SITE}/admin` }],
+  });
+}

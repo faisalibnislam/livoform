@@ -355,7 +355,7 @@ export function LiveForm({
         upload={upload}
       />
       {checking && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
-      <ReportForm formId={(data as OpenForm).formId} />
+      <ReportForm formId={(data as OpenForm).formId} lang={langOf((data as OpenForm).language)} />
     </>
   );
 }
