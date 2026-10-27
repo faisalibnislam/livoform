@@ -1,6 +1,8 @@
 import { v } from "convex/values";
-import { internalAction, internalMutation } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { looksActive } from "./model/uploads";
 import { platformValue, setPlatformValue } from "./model/identity";
 
 /**
@@ -94,6 +96,55 @@ export const sweep = internalAction({
     const report = { at: Date.now(), deleted: start.remove, ...total };
     console.log(`Unused uploads: ${total.orphans} of ${total.checked} (${Math.round(total.bytes / 1024)} KB)${start.remove ? ", deleted" : ", reported only"}`);
     await ctx.runMutation(internal.files.sweepReport, { report });
+    return null;
+  },
+});
+
+/* ---------- What answer files really are ----------
+
+   A respondent's file is refused at sending when its type or name is a web
+   page or script (model/uploads.ts). Both come from the browser, so right
+   after a response is saved its files' first bytes are read too: one that is
+   really HTML, SVG, XML or script is deleted and the answer says so. */
+
+const SNIFF_BYTES = 512;
+
+export const answerFiles = internalQuery({
+  args: { responseId: v.id("responses") },
+  returns: v.array(v.id("_storage")),
+  handler: async (ctx, { responseId }) => {
+    const r = await ctx.db.get(responseId);
+    return (r?.answers ?? []).flatMap((a) => (a.fileId ? [a.fileId] : []));
+  },
+});
+
+export const removeAnswerFile = internalMutation({
+  args: { responseId: v.id("responses"), fileId: v.id("_storage") },
+  returns: v.null(),
+  handler: async (ctx, { responseId, fileId }) => {
+    const r = await ctx.db.get(responseId);
+    if (!r) return null;
+    await ctx.db.patch(responseId, {
+      answers: r.answers.map((a) =>
+        a.fileId === fileId ? { ...a, fileId: undefined, fileName: `${a.fileName ?? "File"} (removed: it was a web page or script)` } : a,
+      ),
+    });
+    await ctx.storage.delete(fileId);
+    return null;
+  },
+});
+
+export const sniffAnswers = internalAction({
+  args: { responseId: v.id("responses") },
+  returns: v.null(),
+  handler: async (ctx, { responseId }) => {
+    const files: Id<"_storage">[] = await ctx.runQuery(internal.files.answerFiles, { responseId });
+    for (const fileId of files) {
+      const blob = await ctx.storage.get(fileId);
+      if (!blob) continue;
+      const head = new Uint8Array(await blob.slice(0, SNIFF_BYTES).arrayBuffer());
+      if (looksActive(head)) await ctx.runMutation(internal.files.removeAnswerFile, { responseId, fileId });
+    }
     return null;
   },
 });
