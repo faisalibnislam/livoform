@@ -841,6 +841,8 @@ export default defineSchema({
     twoFactorAt: v.optional(v.number()),
     failures: v.optional(v.number()),
     lockedUntil: v.optional(v.number()),
+    /** Made at sign-in (a passkey) before the app saw the browser; its first touch runs the sign-in alert check. */
+    pending: v.optional(v.boolean()),
   })
     .index("by_session", ["sessionId"])
     .index("by_user", ["userId"]),

@@ -280,3 +280,18 @@ export function renderResumeLink({
       : `Sent because you asked ${b.name} to save your place.`,
   });
 }
+
+/** A change to the account's security: a password, two-factor, a passkey, the sign-in email, where responses go. */
+export function renderSecurityChange({ heading, lede, link }: { heading: string; lede: string; link: string }) {
+  return renderShell({
+    eyebrow: "Security",
+    heading,
+    lede,
+    body: `${paragraph(
+      "If this was you, there is nothing to do. If it was not, reset your password now and sign out every other device from Settings → Account.",
+      { top: 4 },
+    )}${button("Review security", link)}`,
+    reason: "Formkit always tells you about changes to how your account is reached.",
+    links: [{ label: "Security settings", href: `${EMAIL_SITE}/app/settings` }],
+  });
+}
