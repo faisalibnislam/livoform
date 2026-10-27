@@ -859,7 +859,8 @@ const MAIL_CAP = 1000;
 export const mail = query({
   args: { limit: v.optional(v.number()), userId: v.optional(v.id("users")), days: v.optional(v.number()) },
   handler: async (ctx, { limit = 100, userId, days = 30 }) => {
-    await requireStaff(ctx);
+    // Who was emailed what: people's addresses, so it needs the right to see accounts.
+    await requireStaff(ctx, "users.view");
     const since = Date.now() - days * 24 * 60 * 60 * 1000;
     // Newest first, and only as many as are shown.
     const rows = await (userId
@@ -931,6 +932,10 @@ export const setStaffRole = mutation({
     const target = await ctx.db.get(userId);
     if (!target) throw new Error("That account no longer exists.");
     if (target._id === staff._id) throw new Error("You cannot change your own role.");
+    // Owners hold every permission, so only an owner makes or unmakes one.
+    if ((role === "owner" || target.staffRole === "owner") && staff.staffRole !== "owner") {
+      throw new Error("Only an owner can give or take away the owner role.");
+    }
 
     await ctx.db.patch(userId, { staffRole: role === "none" ? undefined : role });
     await writeAudit(
@@ -992,8 +997,10 @@ export const setStaffPermission = mutation({
   returns: v.null(),
   handler: async (ctx, { userId, permission, on }) => {
     const staff = await requireStaff(ctx, "team");
+    grantable(staff, permission);
     const target = await ctx.db.get(userId);
     if (!target?.staffRole) throw new Error("That person is not on the team.");
+    if (target._id === staff._id) throw new Error("You cannot change your own permissions.");
     if (target.staffRole === "owner") {
       throw new Error("Owners hold every permission. Move them to Admin to change this.");
     }
@@ -1012,6 +1019,15 @@ export const setStaffPermission = mutation({
     return null;
   },
 });
+
+/**
+ * Only real permissions are given, and "team" (which manages the team itself,
+ * and so every other permission) only by an owner.
+ */
+function grantable(staff: Doc<"users">, permission: string) {
+  if (!(PERMS as readonly string[]).includes(permission)) throw new Error("That is not a permission.");
+  if (permission === "team" && staff.staffRole !== "owner") throw new Error("Only an owner can change who manages the team.");
+}
 
 /** Putting somebody back on their role's permissions drops their override. */
 export const clearStaffOverride = mutation({
@@ -1042,6 +1058,7 @@ export const setRolePermission = mutation({
   returns: v.null(),
   handler: async (ctx, { role, permission, on }) => {
     const staff = await requireStaff(ctx, "team");
+    grantable(staff, permission);
     const roles = (await platformValue<Record<string, string[]>>(ctx, "rolePerms")) ?? {};
     const held = roles[role] ?? ROLE_DEFAULTS[role]!;
     const next = on ? [...new Set([...held, permission])] : held.filter((p) => p !== permission);
@@ -1113,7 +1130,7 @@ export const saveFlag = mutation({
 export const audit = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, { limit = 120 }) => {
-    await requireStaff(ctx);
+    await requireStaff(ctx, "team");
     return await ctx.db.query("auditLog").withIndex("by_at").order("desc").take(limit);
   },
 });
