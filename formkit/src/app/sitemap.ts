@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { HELP_ARTICLES } from "@/content/help";
 import { TEMPLATES } from "@/content/templates";
-import { RIVALS } from "@/content/compare";
+import { RIVALS, ROUNDUPS } from "@/content/compare";
 import { FEATURE_PAGES, USE_CASES } from "@/content/features";
 import { INTEGRATION_PAGES } from "@/content/integrations";
 import { GUIDE_PAGES } from "@/content/guides";
@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/guides`, lastModified: at(SITE_DATES.guides), priority: 0.7, changeFrequency: "monthly" },
     { url: `${SITE_URL}/changelog`, lastModified: at(SITE_DATES.changelog), priority: 0.6, changeFrequency: "weekly" },
     { url: `${SITE_URL}/compare`, lastModified: at(SITE_DATES.compare), priority: 0.8, changeFrequency: "monthly" },
+    { url: `${SITE_URL}/ai-form-generator`, lastModified: at(SITE_DATES.aiFormGenerator), priority: 0.9, changeFrequency: "monthly" },
     { url: `${SITE_URL}/help`, lastModified: at(SITE_DATES.help), priority: 0.8, changeFrequency: "weekly" },
     { url: `${SITE_URL}/api-docs`, lastModified: at(SITE_DATES.apiDocs), priority: 0.4, changeFrequency: "monthly" },
     { url: `${SITE_URL}/contact`, lastModified: at(SITE_DATES.contact), priority: 0.5, changeFrequency: "yearly" },
@@ -70,6 +71,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/compare/${r.slug}`,
       lastModified: lastMod(r.updated, SITE_DATES.compare),
       priority: 0.7,
+      changeFrequency: "monthly" as const,
+    })),
+    ...ROUNDUPS.map((r) => ({
+      url: `${SITE_URL}/alternatives/${r.slug}`,
+      lastModified: lastMod(r.updated, SITE_DATES.compare),
+      priority: 0.8,
       changeFrequency: "monthly" as const,
     })),
     ...HELP_ARTICLES.map((a) => ({

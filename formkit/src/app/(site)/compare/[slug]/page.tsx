@@ -6,7 +6,7 @@ import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import { CompareTable } from "@/components/site/CompareTable";
 import { JsonLd, breadcrumb, faqPage } from "@/components/site/JsonLd";
-import { COMPARE_ASOF, COMPARE_ROWS, RIVALS, rivalBySlug } from "@/content/compare";
+import { COMPARE_ASOF, COMPARE_ROWS, RIVALS, rivalBySlug, roundupBySlug } from "@/content/compare";
 import { Reveal } from "@/components/site/Reveal";
 import { Beyond } from "@/components/compare/Beyond";
 import { RivalCard } from "@/components/compare/RivalCard";
@@ -49,6 +49,7 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
   const i = RIVALS.indexOf(r);
   const more = [1, 2, 3].map((k) => RIVALS[(i + k) % RIVALS.length]!);
   const rowCount = r.rows?.length ?? COMPARE_ROWS.length;
+  const roundup = roundupBySlug(r.slug);
 
   return (
     <>
@@ -212,6 +213,13 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
                   <RivalCard key={x.slug} r={x} />
                 ))}
               </div>
+              {roundup && (
+                <p className="fk-cmp-all">
+                  <Link href={`/alternatives/${roundup.slug}`}>
+                    Every {r.name} alternative, ranked <ArrowRight size={15} strokeWidth={2} aria-hidden />
+                  </Link>
+                </p>
+              )}
               <p className="fk-cmp-all">
                 <Link href="/compare">
                   All comparisons <ArrowRight size={15} strokeWidth={2} aria-hidden />

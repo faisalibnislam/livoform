@@ -9,7 +9,7 @@ import { FreeLimits } from "@/components/compare/FreeLimits";
 import { Beyond } from "@/components/compare/Beyond";
 import { RivalCard } from "@/components/compare/RivalCard";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
-import { COMPARE_ASOF, RIVALS } from "@/content/compare";
+import { COMPARE_ASOF, RIVALS, ROUNDUPS, rivalBySlug } from "@/content/compare";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Compare form builders";
@@ -136,6 +136,30 @@ export default function ComparePage() {
                   <RivalCard key={r.slug} r={r} />
                 ))}
               </div>
+            </section>
+
+            <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-roundups">
+              <span className="fk-more-kicker">Every option</span>
+              <h2 id="cmp-roundups" className="fk-cmp-h2">
+                Best alternatives, side by side
+              </h2>
+              <p className="fk-cmp-lede">
+                Leaving one tool? These list every option worth trying, and what each is best at.
+              </p>
+              <ul className="fk-alt-links">
+                {ROUNDUPS.map((x) => (
+                  <li key={x.slug}>
+                    <Link href={`/alternatives/${x.slug}`}>
+                      The best {rivalBySlug(x.slug)?.name} alternatives <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/ai-form-generator">
+                    Free AI form generator <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                  </Link>
+                </li>
+              </ul>
             </section>
 
             <div className="fk-cmp-close" data-rise>

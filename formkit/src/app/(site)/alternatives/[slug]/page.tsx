@@ -1,0 +1,247 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, CalendarCheck, FileCheck, Plus } from "lucide-react";
+import { NightSky } from "@/components/brand/NightSky";
+import { PublicPage } from "@/components/site/PublicPage";
+import { JsonLd, article, breadcrumb, faqPage } from "@/components/site/JsonLd";
+import { COMPARE_ASOF, ROUNDUPS, rivalBySlug, roundupBySlug } from "@/content/compare";
+import { Reveal } from "@/components/site/Reveal";
+import { Logo } from "@/components/brand/Logo";
+import { SITE_URL } from "@/lib/site";
+
+export function generateStaticParams() {
+  return ROUNDUPS.map((r) => ({ slug: r.slug }));
+}
+
+export async function generateMetadata(props: PageProps<"/alternatives/[slug]">): Promise<Metadata> {
+  const { slug } = await props.params;
+  const r = roundupBySlug(slug);
+  if (!r) return {};
+  const url = `${SITE_URL}/alternatives/${r.slug}`;
+  return {
+    title: r.seo,
+    description: r.meta,
+    alternates: { canonical: url },
+    openGraph: { type: "article", siteName: "Formkit", url, title: r.seo, description: r.meta },
+    twitter: { card: "summary_large_image", title: r.seo, description: r.meta },
+  };
+}
+
+/** A pick's name and where to read more: Formkit's features, or the one-to-one comparison. */
+function pickOf(slug: string) {
+  if (slug === "formkit") return { name: "Formkit", href: "/features", more: "See what Formkit does" };
+  const rival = rivalBySlug(slug);
+  return rival ? { name: rival.name, href: `/compare/${rival.slug}`, more: `Formkit vs ${rival.name}` } : null;
+}
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
+}
+
+/**
+ * "Best <product> alternatives": a ranked list built only from facts already
+ * checked for the comparisons (content/compare.ts), with Formkit first and
+ * saying so.
+ */
+export default async function AlternativesPage(props: PageProps<"/alternatives/[slug]">) {
+  const { slug } = await props.params;
+  const r = roundupBySlug(slug);
+  const replaced = r ? rivalBySlug(r.slug) : null;
+  if (!r || !replaced) notFound();
+
+  const url = `${SITE_URL}/alternatives/${r.slug}`;
+  const picks = r.picks.flatMap((p) => {
+    const who = pickOf(p.slug);
+    return who ? [{ ...p, ...who }] : [];
+  });
+  const others = ROUNDUPS.filter((x) => x.slug !== r.slug);
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            breadcrumb([
+              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Compare", url: `${SITE_URL}/compare` },
+              { name: `${replaced.name} alternatives`, url },
+            ]),
+            article({ headline: r.seo, description: r.meta, url, updated: r.updated, section: "Comparisons" }),
+            {
+              "@type": "ItemList",
+              name: r.seo,
+              itemListOrder: "https://schema.org/ItemListOrderAscending",
+              itemListElement: picks.map((p, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                name: p.name,
+                url: `${SITE_URL}${p.href}`,
+              })),
+            },
+            faqPage(r.faqs),
+          ],
+        }}
+      />
+
+      <PublicPage current="compare">
+        <section
+          className="fk-hero"
+          style={{ padding: "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)" }}
+        >
+          <NightSky />
+          <div className="fk-hero-inner fk-measure">
+            <nav aria-label="Breadcrumb" className="fk-crumbs">
+              <Link href="/">Formkit</Link>
+              <span>/</span>
+              <Link href="/compare">Compare</Link>
+              <span>/</span>
+              <span style={{ color: "#ffffff" }}>{replaced.name} alternatives</span>
+            </nav>
+            <h1 className="fk-cmp-h1">
+              The best {replaced.name} alternatives
+              <span className="fk-cmp-h1-sub">Free and paid, compared</span>
+            </h1>
+            <p className="fk-cmp-hero-p">{r.meta}</p>
+            <ul className="fk-cmp-facts">
+              <li>
+                <b>{picks.length}</b> tools compared
+              </li>
+              <li>
+                <FileCheck size={15} strokeWidth={2} aria-hidden /> From each product&rsquo;s own pricing page
+              </li>
+              <li>
+                <CalendarCheck size={15} strokeWidth={2} aria-hidden /> Checked {COMPARE_ASOF}
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <main
+          id="fk-main"
+          className="fk-main"
+          style={{ padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)" }}
+        >
+          <Reveal className="fk-measure">
+            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-why">
+              <h2 id="alt-why" className="fk-cmp-h2">
+                Why people look for a {replaced.name} alternative
+              </h2>
+              <p className="fk-cmp-lede">{r.intro}</p>
+              <p className="fk-cmp-lede">
+                <b>Pick {replaced.name} when</b> {replaced.when}
+              </p>
+            </section>
+
+            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-how">
+              <h2 id="alt-how" className="fk-cmp-h2">
+                What we compared
+              </h2>
+              <ul className="fk-alt-criteria">
+                {r.criteria.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="fk-cmp-sec" aria-labelledby="alt-list">
+              <h2 id="alt-list" className="fk-cmp-h2" data-rise>
+                {picks.length} {replaced.name} alternatives worth trying
+              </h2>
+              <ol className="fk-alt-list">
+                {picks.map((p, i) => (
+                  <li key={p.slug} className="fk-alt-pick" data-rise data-ours={p.slug === "formkit" || undefined}>
+                    <span className="fk-alt-mono" aria-hidden>
+                      {p.slug === "formkit" ? <Logo size={18} wordmark={false} tone="inverse" /> : initials(p.name)}
+                    </span>
+                    <div className="fk-alt-body">
+                      <h3>
+                        <span>
+                          <span className="fk-alt-n">{i + 1}.</span> {p.name}
+                        </span>
+                        <small>Best for: {p.bestFor}</small>
+                      </h3>
+                      <p>{p.why}</p>
+                      <dl className="fk-alt-facts">
+                        <div>
+                          <dt>Free plan</dt>
+                          <dd>{p.free}</dd>
+                        </div>
+                        {p.paid && (
+                          <div>
+                            <dt>First paid plan</dt>
+                            <dd>{p.paid}</dd>
+                          </div>
+                        )}
+                      </dl>
+                      <Link href={p.href} className="fk-alt-more">
+                        {p.more} <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <div className="fk-cmp-close" data-rise>
+              <p>
+                Try Formkit free with no cap on responses. Paste a {replaced.name} link to bring a form across, or
+                describe one and Formkit AI writes it.
+              </p>
+              <Link href="/signup" className="fk-pill fk-pill-dark fk-pill-md">
+                Build a form <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
+              </Link>
+            </div>
+
+            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-faq">
+              <h2 id="alt-faq" className="fk-cmp-h2">
+                Questions people ask
+              </h2>
+              <div className="fk-cmp-faq">
+                {r.faqs.map((f, k) => (
+                  <details key={f.q} open={k === 0}>
+                    <summary>
+                      {f.q}
+                      <Plus size={18} strokeWidth={2} aria-hidden />
+                    </summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+
+            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-more">
+              <h2 id="alt-more" className="fk-cmp-h2">
+                More alternatives
+              </h2>
+              <ul className="fk-alt-links">
+                <li>
+                  <Link href={`/compare/${replaced.slug}`}>
+                    Formkit vs {replaced.name}, feature by feature <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                  </Link>
+                </li>
+                {others.map((o) => (
+                  <li key={o.slug}>
+                    <Link href={`/alternatives/${o.slug}`}>
+                      {o.seo} <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/ai-form-generator">
+                    Free AI form generator <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                  </Link>
+                </li>
+              </ul>
+            </section>
+          </Reveal>
+        </main>
+      </PublicPage>
+    </>
+  );
+}
