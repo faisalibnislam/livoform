@@ -8,7 +8,7 @@ import { servedForm } from "./model/served";
 import { formFor } from "./model/forms";
 import { hasFeature } from "./model/plans";
 import { canSpend } from "./model/aiMeter";
-import { RULES, allowForm } from "./model/rateLimit";
+import { RULES, allow, allowForm } from "./model/rateLimit";
 import { spaceOfForm } from "./model/spaces";
 import { conditionsOf, VALUELESS } from "./model/logicEval";
 import { CALC_OPS, opsFor } from "./model/logicOps";
@@ -111,7 +111,8 @@ export const reserve = internalMutation({
   args: { formId: v.id("forms"), deviceId: v.optional(v.string()) },
   returns: v.boolean(),
   handler: async (ctx, { formId, deviceId }) =>
-    allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice),
+    (await allowForm(ctx, "aiLogic", formId, deviceId, RULES.aiLogicPerForm, RULES.aiLogicPerDevice)) &&
+    (await allow(ctx, `aiLogicDay:${formId}`, RULES.aiLogicPerFormDay)),
 });
 
 export const remember = internalMutation({
