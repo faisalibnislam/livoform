@@ -6,6 +6,7 @@ import { planHasAi, requireFeature } from "./model/plans";
 import { aiStatus } from "./model/aiMeter";
 import { currentSpace, personalSpace, roleIn, spaceIdentity, spaceKey, spacePlan } from "./model/spaces";
 import { dropFile, keepFiles, userFiles } from "./model/keptFiles";
+import { securityChange } from "./model/securityAlert";
 
 /**
  * Everything the chrome needs to render: the person, their companies, whether
@@ -276,6 +277,15 @@ export const setPreferences = mutation({
           }
         : {}),
     });
+    // Responses copied or sent somewhere new: the account hears, in case it wasn't them.
+    const before = [user.emailCopy?.to, user.emailPrefs?.to].map((a) => a?.trim().toLowerCase());
+    const after = (await ctx.db.get(user._id))!;
+    for (const [i, address] of [after.emailCopy?.to, after.emailPrefs?.to].entries()) {
+      const next = address?.trim().toLowerCase();
+      if (next && next !== before[i] && next !== user.email?.toLowerCase()) {
+        await securityChange(ctx, user._id, "Responses now go to a new address", `Formkit will send responses to ${next}.`);
+      }
+    }
     return null;
   },
 });

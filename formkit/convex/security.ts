@@ -17,15 +17,16 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { currentUser, requireUser } from "./model/identity";
+import { currentUser, platformValue, requireUser, setPlatformValue } from "./model/identity";
 import { allow } from "./model/rateLimit";
-import { BREACHED_MESSAGE, breached } from "./model/pwned";
+import { breached, BREACHED_MESSAGE } from "./model/pwned";
 import { newSecret, otpauthUri, verifyTotp } from "./model/totp";
 import { eraseUser } from "./model/erase";
 import { normaliseEmail } from "./email";
 import { send } from "./notifications";
 import { renderAuthCodeEmail } from "./emails/authCode";
-import { renderSignInAlert } from "./emails/response";
+import { renderSecurityChange, renderSignInAlert } from "./emails/response";
+import { securityChange } from "./model/securityAlert";
 import { notify } from "./model/inbox";
 import { isSealed, seal, unseal } from "./model/sealed";
 
@@ -158,7 +159,7 @@ export const touch = mutation({
     const now = Date.now();
     const label = device.slice(0, 80) || "A browser";
     const info = await infoFor(ctx, sessionId);
-    if (info) {
+    if (info && !info.pending) {
       if (now - info.lastSeen > 60_000 || info.device !== label || (browser && !info.browser)) {
         await ctx.db.patch(info._id, { lastSeen: now, device: label, ...(browser ? { browser } : {}) });
       }
@@ -167,15 +168,20 @@ export const touch = mutation({
     const before = await ctx.db
       .query("sessionInfo")
       .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .filter((q) => q.neq(q.field("sessionId"), sessionId))
       .first();
-    await ctx.db.insert("sessionInfo", {
-      sessionId,
-      userId: user._id,
-      device: label,
-      browser,
-      firstSeen: now,
-      lastSeen: now,
-    });
+    // A passkey sign-in made its row already; the app is seeing it for the first time now.
+    if (info) await ctx.db.patch(info._id, { device: label, lastSeen: now, pending: undefined, ...(browser ? { browser } : {}) });
+    else {
+      await ctx.db.insert("sessionInfo", {
+        sessionId,
+        userId: user._id,
+        device: label,
+        browser,
+        firstSeen: now,
+        lastSeen: now,
+      });
+    }
     const known = !!browser && (user.knownBrowsers ?? []).includes(browser);
     if (browser) {
       // Most recent first, and only so many: an old one dropping off just alerts once more.
@@ -204,6 +210,64 @@ export const touch = mutation({
   },
 });
 
+/** How long a new session has to open the app before Formkit alerts without it. */
+const UNSEEN_MS = 10 * 60_000;
+const UNSEEN_PAGE = 200;
+const UNSEEN_DEVICE = "A sign-in that never opened the app";
+
+/**
+ * Every few minutes (crons.ts): sessions that signed in but never opened the
+ * app, so `touch` never ran. A script using a stolen password does exactly
+ * that, so these alert from here, with whatever is known of the device.
+ */
+export const alertUnseenSessions = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const until = Date.now() - UNSEEN_MS;
+    const from = await platformValue<number>(ctx, "sessions.checkedUntil");
+    // The first run only marks where checking starts.
+    if (from === null) {
+      await setPlatformValue(ctx, "sessions.checkedUntil", until);
+      return null;
+    }
+    const fresh = await ctx.db
+      .query("authSessions")
+      .withIndex("by_creation_time", (q) => q.gt("_creationTime", from).lte("_creationTime", until))
+      .take(UNSEEN_PAGE);
+    for (const s of fresh) {
+      const info = await infoFor(ctx, s._id);
+      if (info && !info.pending) continue;
+      const user = await ctx.db.get(s.userId);
+      if (!user || user.deactivatedAt) continue;
+      const before = await ctx.db
+        .query("sessionInfo")
+        .withIndex("by_user", (q) => q.eq("userId", user._id))
+        .filter((q) => q.neq(q.field("sessionId"), s._id))
+        .first();
+      if (info) await ctx.db.patch(info._id, { pending: undefined, device: UNSEEN_DEVICE });
+      else {
+        await ctx.db.insert("sessionInfo", { sessionId: s._id, userId: user._id, device: UNSEEN_DEVICE, firstSeen: s._creationTime, lastSeen: s._creationTime });
+      }
+      if (!before || user.signInAlerts === false) continue;
+      await securityNotice(ctx, user._id, `New sign-in: ${UNSEEN_DEVICE}`, "If this was not you, change your password and sign out everywhere.");
+      if (user.email) {
+        await ctx.scheduler.runAfter(0, internal.security.sendSignInAlert, {
+          userId: user._id,
+          to: user.email,
+          device: UNSEEN_DEVICE,
+          at: s._creationTime,
+          zone: user.timezone ?? "UTC",
+        });
+      }
+    }
+    const full = fresh.length === UNSEEN_PAGE;
+    await setPlatformValue(ctx, "sessions.checkedUntil", full ? fresh[fresh.length - 1]!._creationTime : until);
+    if (full) await ctx.scheduler.runAfter(0, internal.security.alertUnseenSessions, {});
+    return null;
+  },
+});
+
 export const sendSignInAlert = internalAction({
   args: { userId: v.id("users"), to: v.string(), device: v.string(), at: v.number(), zone: v.string() },
   returns: v.null(),
@@ -219,6 +283,20 @@ export const sendSignInAlert = internalAction({
       to: [to],
       subject,
       html: renderSignInAlert({ device, when, link: `${SITE}/app/settings` }),
+    });
+    await ctx.runMutation(internal.notifications.record, { userId, kind: "security", to, subject, ...result });
+    return null;
+  },
+});
+
+export const sendSecurityEmail = internalAction({
+  args: { userId: v.id("users"), to: v.string(), subject: v.string(), lede: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { userId, to, subject, lede }) => {
+    const result = await send({
+      to: [to],
+      subject,
+      html: renderSecurityChange({ heading: subject, lede, link: `${SITE}/app/settings` }),
     });
     await ctx.runMutation(internal.notifications.record, { userId, kind: "security", to, subject, ...result });
     return null;
@@ -292,7 +370,7 @@ export const enableTwoFactor = mutation({
           twoFactorAt: Date.now(),
         });
     }
-    await securityNotice(ctx, user._id, "Two-factor is on", "Signing in now asks for a code from your authenticator app.");
+    await securityChange(ctx, user._id, "Two-factor is on", "Signing in now asks for a code from your authenticator app.");
     return { ok: true as const, recovery: codes };
   },
 });
@@ -361,7 +439,7 @@ export const disableTwoFactor = mutation({
     const checked = await guardedSecondFactor(ctx, user, code);
     if (!checked.ok) return { ok: false, message: checked.message };
     await ctx.db.patch(user._id, { twoFactor: undefined });
-    await securityNotice(ctx, user._id, "Two-factor is off", "Signing in now asks only for your password.");
+    await securityChange(ctx, user._id, "Two-factor is off", "Signing in now asks only for your password.");
     return { ok: true };
   },
 });
@@ -409,6 +487,8 @@ export const verifySession = mutation({
         device: "A browser",
         firstSeen: now,
         lastSeen: now,
+        // The code step comes before the app opens; its first touch still runs the sign-in alert check.
+        pending: true,
       });
       info = (await ctx.db.get(id))!;
     }
@@ -466,7 +546,7 @@ export const endOtherSessions = internalMutation({
   returns: v.number(),
   handler: async (ctx, { userId, keep }) => {
     const n = await endSessions(ctx, userId, [keep ?? null]);
-    await securityNotice(
+    await securityChange(
       ctx,
       userId,
       "Your password was changed",
@@ -594,7 +674,11 @@ export const confirmEmailChange = mutation({
       emailVerificationTime: Date.now(),
       emailChange: undefined,
     });
-    await securityNotice(ctx, user._id, "Your sign-in email changed", `You sign in with ${pending.email} from now on.`);
+    // The old address hears too: it is the one a person who lost control of
+    // their account still reads.
+    await securityChange(ctx, user._id, "Your sign-in email changed", `You sign in with ${pending.email} from now on.`, {
+      to: user.email ?? undefined,
+    });
     return { ok: true };
   },
 });
