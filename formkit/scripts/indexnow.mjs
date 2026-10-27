@@ -38,11 +38,20 @@ if (!urls.length) {
   process.exit(0);
 }
 
-const res = await fetch("https://api.indexnow.org/indexnow", {
-  method: "POST",
-  headers: { "Content-Type": "application/json; charset=utf-8" },
-  body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList: urls }),
-});
+// GitHub hears about a deployment a moment before its files are served
+// everywhere, so the engine may not find the key file yet (403). Wait and
+// try again a few times before giving up.
+let res;
+for (let attempt = 1; attempt <= 4; attempt++) {
+  res = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList: urls }),
+  });
+  if (res.status !== 403 || attempt === 4) break;
+  console.log(`IndexNow: key not found yet (403), retrying in 30s (${attempt}/3)`);
+  await new Promise((r) => setTimeout(r, 30_000));
+}
 console.log(`IndexNow: sent ${urls.length} URLs, ${res.status} ${res.statusText}`);
 // 200 and 202 are both success; anything else fails the job so it is noticed.
 if (res.status !== 200 && res.status !== 202) process.exit(1);
