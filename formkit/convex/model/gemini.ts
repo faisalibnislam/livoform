@@ -16,6 +16,7 @@ import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { costOf } from "./aiPrices";
+import { isRefusal, policyFor, REFUSAL, refuses, withRefusal, type Audience } from "./aiPolicy";
 import { reportError } from "./sentry";
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"];
@@ -55,10 +56,32 @@ export class ModelError extends Error {
   constructor(
     message: string,
     public reason: "no-key" | "timeout" | "busy" | "refused" | "empty",
+    /** Refused on content: by Formkit's policy or Gemini's safety filters, not a fault. */
+    public safety = false,
   ) {
     super(message);
   }
 }
+
+/**
+ * Gemini's own filters, under Formkit's policy (aiPolicy.ts). Medium and
+ * above where the AI acts for someone. Where it reads or answers the public
+ * (respondents' answers, replies to them, AI logic), only high: a form's
+ * answers can be dark, and a person in crisis must still be read so the
+ * owner hears about it.
+ */
+export function safetySettings(audience: Audience) {
+  const reads = audience === "reader" || audience === "reply" || audience === "respondent";
+  const threshold = reads ? "BLOCK_ONLY_HIGH" : "BLOCK_MEDIUM_AND_ABOVE";
+  return ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(
+    (category) => ({ category, threshold }),
+  );
+}
+
+/** Why a candidate stopped, when the reason is its content. */
+const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT"]);
+
+const refused = () => new ModelError(REFUSAL, "refused", true);
 
 export function modelConfigured() {
   return Boolean(process.env.GEMINI_API_KEY);
@@ -77,7 +100,9 @@ export async function generate({
   temperature = 0.6,
   tier = "flash",
   meter,
+  audience,
 }: {
+  /** The job's own instructions; Formkit's content policy is added after them. */
   system: string;
   turns: Turn[];
   /** An OpenAPI-style schema; the reply is then JSON that matches it. */
@@ -88,6 +113,8 @@ export async function generate({
   temperature?: number;
   /** "lite" for small, frequent jobs: Flash-Lite first, Flash after it. */
   tier?: "flash" | "lite";
+  /** Who it talks to, which picks the parts of the content policy that apply. */
+  audience: Audience;
   /** Who the call is for and why: its cost is recorded against them. */
   meter: Meter;
 }): Promise<{ text: string; model: string }> {
@@ -101,13 +128,16 @@ export async function generate({
     (m, i, all): m is string => Boolean(m) && all.indexOf(m) === i,
   );
   const deadline = Date.now() + timeoutMs;
+  const json = Boolean(schema);
+  const canRefuse = refuses(audience);
   const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: system }] },
+    systemInstruction: { parts: [{ text: `${system}\n\n${policyFor(audience, json)}` }] },
     contents: turns,
+    safetySettings: safetySettings(audience),
     generationConfig: {
       maxOutputTokens: maxTokens,
       temperature,
-      ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {}),
+      ...(schema ? { responseMimeType: "application/json", responseSchema: canRefuse ? withRefusal(schema) : schema } : {}),
     },
   });
 
@@ -143,6 +173,7 @@ export async function generate({
       }
       // A bad key or a blocked request: another model will say the same.
       const detail = (await response.text()).slice(0, 160);
+      if (/safety|prohibited|blocklist|blocked/i.test(detail)) throw refused();
       await reportError(new Error(`Gemini ${model} refused: ${response.status} ${detail}`), "Gemini refused", { model, status: String(response.status) });
       throw new ModelError("The model refused that request.", "refused");
     }
@@ -154,9 +185,8 @@ export async function generate({
     };
     // Billed whether or not the answer is usable, so counted before judging it.
     await charge(meter, model, payload.usageMetadata);
-    if (payload.promptFeedback?.blockReason) {
-      throw new ModelError("The model would not answer that. Try saying it another way.", "refused");
-    }
+    // Gemini's filters stopped the question or the answer: the same on every model.
+    if (payload.promptFeedback?.blockReason || BLOCKED.has(payload.candidates?.[0]?.finishReason ?? "")) throw refused();
     const text = (payload.candidates?.[0]?.content?.parts ?? [])
       .filter((p) => !p.thought)
       .map((p) => p.text ?? "")
@@ -166,6 +196,7 @@ export async function generate({
       last = new ModelError("The model sent back nothing. Try again.", "empty");
       continue;
     }
+    if (canRefuse && isRefusal(text, json)) throw refused();
     return { text, model };
   }
   throw last;

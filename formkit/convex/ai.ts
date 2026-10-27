@@ -527,6 +527,7 @@ ${screen.actions.map((a) => `- ${a.name}: ${a.description} Params: ${a.params}`)
   ];
   while (turns.length && turns[0]!.role !== "user") turns.shift();
   const { text: raw } = await generate({
+    audience: "assistant",
     meter: { ...m, feature: "ask.chat" },
     system,
     turns,
@@ -578,6 +579,7 @@ ${context.hasDraft ? "A draft is on screen: a change to it is revise unless a ne
 ${context.hasForm ? "A form is open." : "No form is open: append, logic, theme, tone and insight need one."}`;
   try {
     const { text: raw } = await generate({
+      audience: "reader",
       meter: { ...m, feature: "ask.chat" },
       system,
       turns: [{ role: "user", parts: [{ text: text.slice(0, 1200) }] }],
@@ -624,6 +626,7 @@ Say only what the data supports. No names or personal details; there are none in
 ${VOICE}
 ${LANGUAGE}`;
   const { text: raw } = await generate({
+    audience: "reader",
     meter: { ...m, feature: "ask.insight" },
     system,
     turns: [{ role: "user", parts: [{ text: `Question from the forms' owner: ${text}\n\nThe forms, as JSON:\n${JSON.stringify(data).slice(0, 60000)}` }] }],
@@ -742,6 +745,13 @@ export const run = action({
       }
       return result;
     } catch (e) {
+      if (e instanceof ModelError && e.safety) {
+        // Refused on content: one calm line, nothing written, nothing spent.
+        // Only the person's own words count against them; a page, a form's
+        // responses or an attached document can't strike them.
+        if (OWN_WORDS.has(intent) && !attach) await ctx.runMutation(internal.aiSafety.strike, { userId: seat.userId, feature: `ask.${intent}` });
+        return { kind: "say", text: e.message, note: "Nothing spent" };
+      }
       if (e instanceof ModelError) {
         if (intent === "chat" || intent === "screen") {
           return { kind: "chat", text: chatFallback(text, seat, seat.form?.title ?? null), note: "Answered offline" };
@@ -792,6 +802,13 @@ export const run = action({
   },
 });
 
+/**
+ * The jobs that send the model only the person's request and the form their
+ * own team wrote: a refusal there is theirs. Reading a page or responses is
+ * not, since people outside the account wrote those.
+ */
+const OWN_WORDS = new Set<Intent>(["chat", "create", "revise", "append", "logic", "theme", "tone"]);
+
 /** Who is asking, for costing each model call to them. */
 type Asker = Omit<Meter, "feature">;
 
@@ -837,7 +854,7 @@ If they greet you or ask what you do, answer briefly and invite them to describe
   ];
   // The API wants the conversation to open with the person.
   while (turns.length && turns[0]!.role !== "user") turns.shift();
-  const { text: reply } = await generate({ meter: { ...m, feature: "ask.chat" }, system, turns, maxTokens: 900, timeoutMs: 25_000, temperature: 0.5 });
+  const { text: reply } = await generate({ audience: "assistant", meter: { ...m, feature: "ask.chat" }, system, turns, maxTokens: 900, timeoutMs: 25_000, temperature: 0.5 });
   return { kind: "chat", text: voice(reply.replace(/[*_#`]/g, "")).slice(0, 1800) };
 }
 
@@ -878,7 +895,7 @@ Rules: optional. Only add a rule when some questions plainly apply to some peopl
 Theme: optional, one of ${THEME_PRESETS.map((t) => `${t.id} (${t.name})`).join(", ")}. Leave it out unless the request suggests a mood.
 ${notOnPlan(seat.plan)}`;
 
-  const { text: raw } = await generate({ meter: { ...m, feature: "ask.build" }, system, turns: [{ role: "user", parts }], schema: DRAFT_SCHEMA, maxTokens: 6000 });
+  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.build" }, system, turns: [{ role: "user", parts }], schema: DRAFT_SCHEMA, maxTokens: 6000 });
   const checked = toDraft(parseJson<RawDraft>(raw));
   if (!checked) throw new ModelError("What came back was not a usable form.", "empty");
 
@@ -895,7 +912,7 @@ ${LANGUAGE}
 ${notOnPlan(seat.plan)}
 Rules name questions by their exact wording; keep them in step if you reword a question. Theme is one of ${THEME_PRESETS.map((t) => t.id).join(", ")}.
 In note, say in one sentence what you changed.`;
-  const { text: raw } = await generate({ meter: { ...m, feature: "ask.build" },
+  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.build" },
     system,
     turns: [{ role: "user", parts: [{ text: `The draft:\n${draftAsJson(draft)}\n\nChange it: ${text}` }] }],
     schema: DRAFT_SCHEMA,
@@ -917,7 +934,7 @@ async function append(ctx: ActionCtx, m: Asker, text: string, form: Snapshot): P
   const system = `You add questions to an existing Formkit form. Reply with JSON matching the schema: only the new questions, at most four, none repeating one already there.
 ${FORM_RULES}
 Write them in the language the form is written in.`;
-  const { text: raw } = await generate({ meter: { ...m, feature: "ask.edit" },
+  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.edit" },
     system,
     turns: [{ role: "user", parts: [{ text: `The form "${form.title}":\n${describe(form.blocks)}\n\nAdd: ${text}` }] }],
     schema: { type: "OBJECT", properties: { questions: { type: "ARRAY", items: ITEM_SCHEMA } }, required: ["questions"] },
@@ -986,7 +1003,7 @@ async function theme(ctx: ActionCtx, m: Asker, text: string, form: Snapshot): Pr
   const system = `You pick a theme for a Formkit form from a fixed list. Reply with JSON matching the schema.
 Themes: ${THEME_PRESETS.map((t) => `${t.id}: ${t.name}, background ${t.bg}, accent ${t.primary}${t.bg === "#21282E" ? ", dark" : ""}`).join("; ")}.
 Set useBrandColour to true only when they ask for their own or their brand's colour${form.brandColor ? "" : ". This form has no brand colour, so always false"}.`;
-  const { text: raw } = await generate({ meter: { ...m, feature: "ask.edit" },
+  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.edit" },
     system,
     turns: [{ role: "user", parts: [{ text: `Form: "${form.title}". What they want: ${text}` }] }],
     schema: {
@@ -1027,7 +1044,7 @@ async function tone(m: Asker, text: string, form: Snapshot): Promise<AskResult> 
 Keep each question's meaning and what kind of answer it expects. Leave a question out of rewrites if it already reads right. mode is two or three words for the tone, like "warmer" or "more formal".
 ${VOICE}
 Keep the form's own language unless they ask for another. mode is in the language they wrote in.`;
-  const { text: raw } = await generate({ meter: { ...m, feature: "ask.edit" },
+  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.edit" },
     system,
     turns: [{ role: "user", parts: [{ text: `The form "${form.title}":\n${describe(form.blocks)}\n\nRewrite: ${text}` }] }],
     schema: {
@@ -1102,7 +1119,7 @@ Say only what the data supports. No names or personal details; there are none in
 ${VOICE}
 ${LANGUAGE}`;
   try {
-    const { text: raw } = await generate({ meter: { ...m, feature: "ask.insight" },
+    const { text: raw } = await generate({ audience: "reader", meter: { ...m, feature: "ask.insight" },
       system,
       turns: [
         {

@@ -1165,10 +1165,26 @@ export default defineSchema({
     granted: v.optional(v.number()),
     changedBy: v.optional(v.id("users")),
     changedAt: v.number(),
+    /** Turned off by refused requests (aiSafety.ts), waiting for staff to look. */
+    review: v.optional(v.boolean()),
+    /** How many refused requests in a day turned it off. */
+    strikes: v.optional(v.number()),
+    /** Strikes before this were cleared by staff turning AI back on. */
+    strikesClearedAt: v.optional(v.number()),
   })
     .index("by_user", ["userId"])
     // Staff clearing every personal limit at once.
-    .index("by_override", ["limitOverride"]),
+    .index("by_override", ["limitOverride"])
+    // Admin → AI access → Flagged.
+    .index("by_review", ["review"]),
+
+  /** A request Formkit AI refused as illegal or dangerous, by the account that asked (aiSafety.ts). */
+  aiStrikes: defineTable({
+    userId: v.id("users"),
+    at: v.number(),
+    /** What was asked for: "ask.build", "logic.write" and so on. */
+    feature: v.string(),
+  }).index("by_user_at", ["userId", "at"]),
 
   auditLog: defineTable({
     actorId: v.optional(v.id("users")),

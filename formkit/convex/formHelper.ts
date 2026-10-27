@@ -105,6 +105,7 @@ ${c.form}${c.thanks ? `\nAfter sending: ${c.thanks.title} ${c.thanks.message}` :
     while (turns.length && turns[0]!.role !== "user") turns.shift();
     try {
       const { text } = await generate({
+        audience: "respondent",
         meter: { ctx, userId: c.ownerId as Id<"users">, feature: "form.help" },
         system,
         turns,
@@ -116,7 +117,8 @@ ${c.form}${c.thanks ? `\nAfter sending: ${c.thanks.title} ${c.thanks.message}` :
       await ctx.runMutation(internal.formHelper.charge, { formId });
       return voice(text.replace(/[*_#`]/g, "")).slice(0, 700);
     } catch (e) {
-      if (e instanceof ModelError) return "Help is not answering right now. The form itself works as usual.";
+      // A refusal is one calm line, never charged, and never held against the owner.
+      if (e instanceof ModelError) return e.safety ? e.message : "Help is not answering right now. The form itself works as usual.";
       throw e;
     }
   },

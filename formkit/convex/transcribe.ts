@@ -74,6 +74,7 @@ export const run = internalAction({
         const blob = await ctx.storage.get(rec.fileId);
         if (!blob) continue;
         const { text } = await generate({
+          audience: "reader",
           tier: "flash",
           meter: { ctx, userId: c!.ownerId, feature: "transcribe" },
           system: `Write out, word for word, what is said in this recording. It answers the question: "${rec.question.slice(0, 200)}".

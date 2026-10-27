@@ -55,6 +55,7 @@ async function fetchPage(url: string) {
 /** The AI reads a form it was shown and writes it out as a spec, in the form's own words. */
 async function readWithAi(ctx: ActionCtx, userId: Id<"users">, from: string, text: string): Promise<RawDraft> {
   const { text: raw } = await generate({
+    audience: "builder",
     tier: "flash",
     meter: { ctx, userId, feature: "ask.build" },
     system: `You copy an existing form into Formkit. Reply with the form as JSON matching the schema.

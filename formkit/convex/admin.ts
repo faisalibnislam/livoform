@@ -487,6 +487,9 @@ export const setAiAccess = mutation({
       granted: (row?.granted ?? 0) + (grant ?? 0),
       changedBy: staff._id,
       changedAt: Date.now(),
+      // Turning it back on is the review a flagged account waited for, and
+      // clears its refused requests (aiSafety.ts).
+      ...(enabled === true ? { review: undefined, strikes: undefined, strikesClearedAt: Date.now() } : {}),
     };
     if (row) await ctx.db.patch(row._id, next);
     else await ctx.db.insert("aiAccess", next);
@@ -609,9 +612,17 @@ const AI_SET = 2000;
  * turned it off for. "all": both, plus anyone with a personal limit or grant.
  */
 export const aiStats = query({
-  args: { search: v.optional(v.string()), show: v.optional(v.union(v.literal("on"), v.literal("off"), v.literal("all"))) },
+  args: {
+    search: v.optional(v.string()),
+    show: v.optional(v.union(v.literal("on"), v.literal("off"), v.literal("all"), v.literal("flagged"))),
+  },
   handler: async (ctx, { search, show = "on" }) => {
     await requireStaff(ctx, "ai.access");
+    // Turned off by refused requests and waiting for staff, read through their own index.
+    const flagged = await ctx.db
+      .query("aiAccess")
+      .withIndex("by_review", (q) => q.eq("review", true))
+      .take(AI_SET);
     // Only the accounts that can show up are read: who built forms with AI
     // this month, and who staff turned off or gave a different allowance.
     const builders = await ctx.db
@@ -622,11 +633,11 @@ export const aiStats = query({
     const spentBy = new Map(
       builders.filter((r) => r.space.startsWith("me:")).map((r) => [r.space.slice(3), r.builds]),
     );
-    const access = show === "on" ? [] : await ctx.db.query("aiAccess").take(AI_SET);
+    const access = show === "on" ? [] : show === "flagged" ? flagged : await ctx.db.query("aiAccess").take(AI_SET);
     const byUser = new Map(access.map((a) => [a.userId as string, a]));
     const freeDefault = (await platformValue<number>(ctx, "aiDefault")) ?? PLANS.free.ai.builds;
     const term = search?.trim().toLowerCase();
-    const ids = new Set<string>([...(show === "off" ? [] : spentBy.keys()), ...byUser.keys()]);
+    const ids = new Set<string>([...(show === "off" || show === "flagged" ? [] : spentBy.keys()), ...byUser.keys()]);
     const rows = [];
     for (const id of ids) {
       const userId = ctx.db.normalizeId("users", id);
@@ -644,7 +655,8 @@ export const aiStats = query({
       const enabled = row?.enabled !== false;
       const touched = !!row && (row.enabled === false || row.limitOverride !== undefined || (row.granted ?? 0) > 0);
       if (show === "on" && !(enabled && spent > 0)) continue;
-      if (show === "off" && enabled) continue;
+      if ((show === "off" || show === "flagged") && enabled) continue;
+      if (show === "flagged" && !row?.review) continue;
       if (show === "all" && !(spent > 0 || touched)) continue;
       if (term && !`${u.name ?? ""} ${u.email ?? ""}`.toLowerCase().includes(term)) continue;
       rows.push({
@@ -657,11 +669,14 @@ export const aiStats = query({
         override: row?.limitOverride ?? null,
         granted: row?.granted ?? 0,
         used: spent,
+        flagged: row?.review === true,
+        strikes: row?.strikes ?? 0,
       });
     }
     rows.sort((a, b) => b.used - a.used || a.name.localeCompare(b.name));
     return {
       rows,
+      flagged: flagged.length,
       overrides: rows.filter((r) => r.override !== null),
       heaviest: rows.filter((r) => r.used > 0).slice(0, 5),
     };
