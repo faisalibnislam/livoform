@@ -182,7 +182,7 @@ const scopeArgs = {
  */
 async function inboxForms(ctx: QueryCtx, formId: Id<"forms"> | undefined, picked: Id<"forms">[] | undefined) {
   if (formId) {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     return { ownerId: form.ownerId, all: [form], forms: [form] };
   }
   const user = await requireUser(ctx);
@@ -429,7 +429,7 @@ export const get = query({
   handler: async (ctx, { responseId }) => {
     const response = await ctx.db.get(responseId);
     if (!response) return null;
-    const form = await formFor(ctx, response.formId, "read");
+    const form = await formFor(ctx, response.formId, "responses");
     return shape(ctx, response, form.title);
   },
 });
@@ -451,7 +451,7 @@ async function listContacts(
   let ownerId: Id<"users">;
   let forms: Doc<"forms">[];
   if (formId) {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     ownerId = form.ownerId;
     forms = [form];
   } else {
@@ -565,7 +565,7 @@ export const byIds = query({
       if (!r || r.preview) continue;
       if (!titles.has(r.formId)) {
         try {
-          titles.set(r.formId, (await formFor(ctx, r.formId, "read")).title);
+          titles.set(r.formId, (await formFor(ctx, r.formId, "responses")).title);
         } catch {
           titles.set(r.formId, "");
         }
@@ -798,7 +798,7 @@ async function exportRows(ctx: QueryCtx, { formId, ids, from, to, includePartial
   let forms: Doc<"forms">[];
   let ownerId: Id<"users">;
   if (formId) {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     forms = [form];
     ownerId = form.ownerId;
   } else {
@@ -993,7 +993,7 @@ export const contactsExportPage = query({
     let ownerId: Id<"users">;
     let forms: Doc<"forms">[];
     if (formId) {
-      const form = await formFor(ctx, formId, "read");
+      const form = await formFor(ctx, formId, "responses");
       ownerId = form.ownerId;
       forms = [form];
     } else {
@@ -1065,7 +1065,7 @@ export const count = query({
     let forms: Doc<"forms">[];
     let ownerId: Id<"users">;
     if (formId) {
-      const form = await formFor(ctx, formId, "read");
+      const form = await formFor(ctx, formId, "responses");
       forms = [form];
       ownerId = form.ownerId;
     } else {

@@ -5,6 +5,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { requireRecentAuth, requireUser } from "./model/identity";
+import { accessOf } from "./model/access";
 import { approvalView, audit, needsApproval, teamTemplate } from "./model/team";
 import { PLANS, planOfId, requireFeature } from "./model/plans";
 import { currentSpace, personalSpace, resolveSpace, roleIn, spaceForms, spaceOfForm, spacePlan } from "./model/spaces";
@@ -270,6 +271,8 @@ export const get = query({
       ownerName: (await ctx.db.get(form.ownerId))?.name?.trim() || null,
       /** Whether the person looking is the owner: only they can move it between their names. */
       mine: (await requireUser(ctx))._id === form.ownerId,
+      /** A Commenter sees the form, not what people sent (model/forms.ts formFor). */
+      seesResponses: (await accessOf(ctx, formId)).role !== "commenter",
       /** AI agents may fill it in through /api/agent (agents.ts). */
       agents: !!form.agents,
       calc: form.calc ?? [],

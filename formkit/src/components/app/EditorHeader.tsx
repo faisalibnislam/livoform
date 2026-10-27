@@ -350,7 +350,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
       </div>
 
       <Scroller className="fk-dock" shellClassName="fk-dock-shell">
-        {TABS.map((t) => (
+        {TABS.filter((t) => form?.seesResponses !== false || (t.id !== "responses" && t.id !== "analytics")).map((t) => (
           <ClientTab
             key={t.id}
             href={`/app/forms/${formId}?tab=${t.id}`}
