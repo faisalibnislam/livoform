@@ -70,7 +70,8 @@ export function eventFor(error: unknown, where: string, tags: Record<string, str
  * after three seconds, so reporting cannot break what it reports on.
  */
 export async function reportError(error: unknown, where: string, tags?: Record<string, string>) {
-  console.error(where, error);
+  // Convex keeps its logs too: masked there as well, stack and all.
+  console.error(where, mask(error instanceof Error ? (error.stack ?? error.message) : String(error)));
   const dsn = parseDsn(process.env.SENTRY_DSN);
   if (!dsn) return;
   const event = eventFor(error, where, tags);
