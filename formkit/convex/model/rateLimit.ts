@@ -52,6 +52,10 @@ export const RULES = {
   helperPerFormDay: { max: 1000, windowMs: DAY },
   /** Requests to Formkit AI in the app (ai.run), per person. */
   aiRunsPerUser: { max: 60, windowMs: 10 * MINUTE },
+  /** Reports about a form (publicForm.report): per form and per device, and for everyone together. */
+  reportsPerForm: { max: 30, windowMs: HOUR },
+  reportsPerDevice: { max: 3, windowMs: HOUR },
+  reportsEveryone: { max: 300, windowMs: HOUR },
   /** Help centre signals, for everyone together. */
   helpSignals: { max: 2000, windowMs: HOUR },
 } satisfies Record<string, Rule>;

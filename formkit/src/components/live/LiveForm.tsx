@@ -13,6 +13,7 @@ const langOf = (x: unknown): Lang => (isLang(x) ? x : "en");
 import { FormRunner, Shell, type Answer, type OpenForm, type SubmitArgs } from "./FormRunner";
 import { sourceLabel, utmOf } from "./source";
 import { FormHelper } from "./FormHelper";
+import { ReportForm } from "./ReportForm";
 import { solve } from "./puzzle";
 
 /**
@@ -359,6 +360,7 @@ export function LiveForm({
         upload={upload}
       />
       {checking && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
+      <ReportForm formId={(data as OpenForm).formId} deviceId={deviceId} />
     </>
   );
 }

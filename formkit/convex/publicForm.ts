@@ -786,6 +786,66 @@ export async function store(
   return { responseId, resumeToken: record.resumeToken, pay: payment?.status === "pending" };
 }
 
+/* ---------- Reporting a form ----------
+
+   Anyone who opens a form can report it (the live form's "Report this form").
+   A report needs a spam pass like a submission, is limited per device and per
+   form, and lands in the console's moderation queue (admin.reports), where
+   staff dismiss it or lock the form. Reports about a form that is already
+   waiting add to that one, so the queue shows how many came in. */
+
+const REPORT_REASONS = { phishing: "Phishing or asks for passwords", scam: "Spam or a scam", harmful: "Illegal or harmful", other: "Something else" } as const;
+
+export const report = mutation({
+  args: {
+    formId: v.id("forms"),
+    reason: v.union(v.literal("phishing"), v.literal("scam"), v.literal("harmful"), v.literal("other")),
+    detail: v.optional(v.string()),
+    contact: v.optional(v.string()),
+    pass: v.id("humanPasses"),
+    deviceId: v.optional(v.string()),
+  },
+  returns: v.union(v.literal("sent"), v.literal("slow")),
+  handler: async (ctx, { formId, reason, detail, contact, pass, deviceId }) => {
+    const form = await ctx.db.get(formId);
+    if (!form || form.deletedAt) throw new ConvexError("That form is no longer here.");
+    if (!(await spendPass(ctx, pass, formId))) throw new ConvexError("Formkit couldn't check that you're a person. Try again.");
+    if (!(await allowForm(ctx, "report", formId, deviceId, RULES.reportsPerForm, RULES.reportsPerDevice))) return "slow";
+    if (!(await allow(ctx, "report", RULES.reportsEveryone))) return "slow";
+
+    const now = Date.now();
+    const line = `${REPORT_REASONS[reason]}${detail?.trim() ? `: ${detail.trim().slice(0, 1000)}` : ""}`;
+    const email = contact?.trim().toLowerCase().slice(0, 200);
+    const replyTo = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined;
+    const waiting = await ctx.db
+      .query("moderation")
+      .withIndex("by_form_state", (q) => q.eq("formId", formId).eq("state", "open"))
+      .first();
+    if (waiting) {
+      await ctx.db.patch(waiting._id, {
+        reason: `${waiting.reason}\n${line}`.slice(-4000),
+        count: (waiting.count ?? 1) + 1,
+        lastReportedAt: now,
+        ...(replyTo && !waiting.contact ? { contact: replyTo } : {}),
+      });
+      return "sent";
+    }
+    const owner = await ctx.db.get(form.ownerId);
+    await ctx.db.insert("moderation", {
+      formId,
+      formTitle: form.title.slice(0, 200),
+      ownerName: owner?.name ?? owner?.email ?? "Unknown",
+      reason: line,
+      state: "open",
+      reportedAt: now,
+      lastReportedAt: now,
+      count: 1,
+      ...(replyTo ? { contact: replyTo } : {}),
+    });
+    return "sent";
+  },
+});
+
 /** How long a passed Turnstile check can be used to send. */
 const PASS_MS = 10 * 60_000;
 

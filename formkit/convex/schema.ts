@@ -1188,7 +1188,13 @@ export default defineSchema({
     reportedAt: v.number(),
     /** What the form was before a lock closed it, so unlocking can put it back. */
     statusBeforeLock: v.optional(v.string()),
-  }).index("by_state", ["state"]),
+    /** Reports from the public (publicForm.report): how many, the latest, and where to reply. */
+    count: v.optional(v.number()),
+    lastReportedAt: v.optional(v.number()),
+    contact: v.optional(v.string()),
+  })
+    .index("by_state", ["state"])
+    .index("by_form_state", ["formId", "state"]),
 
   tickets: defineTable({
     userId: v.optional(v.id("users")),
