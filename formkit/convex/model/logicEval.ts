@@ -1,3 +1,4 @@
+import { riskyPattern } from "./safeInput";
 /**
  * What a form's logic means, in one place: the form a person fills in, the
  * builder's tester and map, and the server all read rules through this file.
@@ -91,7 +92,7 @@ function day(s: string) {
 
 /** A pattern the owner typed. A broken or catastrophic one simply never matches. */
 function safeMatch(pattern: string, text: string) {
-  if (pattern.length > 200 || text.length > 5000) return false;
+  if (pattern.length > 200 || text.length > 5000 || riskyPattern(pattern)) return false;
   try {
     return new RegExp(pattern, "i").test(text);
   } catch {

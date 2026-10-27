@@ -1490,7 +1490,7 @@ function ResponseDrawer({
           Download PDF
         </Button>
         {response.respondentEmail && (
-          <a href={`mailto:${response.respondentEmail}`} tabIndex={-1}>
+          <a href={`mailto:${encodeURIComponent(response.respondentEmail)}`} tabIndex={-1}>
             <Button variant="ghost" size="sm" iconLeft={<Mail size={15} strokeWidth={1.8} aria-hidden />}>
               Reply
             </Button>

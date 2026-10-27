@@ -5,6 +5,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { requireRecentAuth, requireUser } from "./model/identity";
+import { SECURITY_KEYS, cleanThanks, webUrl } from "./model/safeInput";
 import { accessOf } from "./model/access";
 import { approvalView, audit, needsApproval, teamTemplate } from "./model/team";
 import { PLANS, planOfId, requireFeature } from "./model/plans";
@@ -418,6 +419,7 @@ export const update = mutation({
       }
     }
     if (patch.theme) await themeAllowed(ctx, form.ownerId, patch.theme, form.theme);
+    if (patch.thanks) patch = { ...patch, thanks: cleanThanks(patch.thanks) };
     await ctx.db.patch(formId, { ...patch, updatedAt: Date.now() });
     return null;
   },
@@ -463,12 +465,12 @@ export const patchSettings = mutation({
   handler: async (ctx, { formId, key, patch }) => {
     const form = await formFor(ctx, formId);
     if (key === "security") {
-      // The password goes through setPassword, which hashes it.
+      // Only the known switches, as true or false. The password goes through
+      // setPassword, which hashes it.
       const p = patch as Record<string, unknown>;
-      delete p.passwordHash;
-      delete p.passwordSalt;
-      delete p.password;
+      patch = Object.fromEntries(SECURITY_KEYS.filter((k) => typeof p[k] === "boolean").map((k) => [k, p[k]]));
     }
+    if (key === "thanks") patch = cleanThanks(patch);
     if (key === "theme") await themeAllowed(ctx, form.ownerId, patch, form.theme);
     const current = ((form as Record<string, unknown>)[key] ?? {}) as Record<string, unknown>;
     await ctx.db.patch(formId, {
@@ -507,8 +509,8 @@ export const setEndings = mutation({
         title: e.title.slice(0, 200),
         message: e.message.slice(0, 2000),
         buttonLabel: e.buttonLabel?.trim() || undefined,
-        buttonUrl: e.buttonUrl?.trim() || undefined,
-        redirect: e.redirect?.trim() || undefined,
+        buttonUrl: webUrl(e.buttonUrl),
+        redirect: webUrl(e.redirect),
       })),
       updatedAt: Date.now(),
     });
