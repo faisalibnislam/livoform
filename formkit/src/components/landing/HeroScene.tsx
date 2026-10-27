@@ -15,14 +15,16 @@ export function HeroScene() {
         <div className="fk-hero-paper" aria-hidden />
 
         <div className="fk-hero-marketing">
-          <p className="fk-hero-eyebrow">
-            <span>Form builder</span>
+          {/* The page's <h1> is the line that names what Formkit is, for search;
+              the big question below it is the headline people read. */}
+          <h1 className="fk-hero-eyebrow">
+            <span>AI form builder</span>
             <span style={{ opacity: 0.82 }}>
               Build with AI, add logic, act on every answer. Free to start.
             </span>
-          </p>
+          </h1>
 
-          <h1 className="fk-hero-head">
+          <h2 className="fk-hero-head">
             What will your next{" "}
             <span className="fk-hero-pill" data-float="16">
               <span>
@@ -31,7 +33,7 @@ export function HeroScene() {
               form
             </span>{" "}
             <span style={{ display: "inline-block", verticalAlign: "middle" }}>do?</span>
-          </h1>
+          </h2>
 
           <p className="fk-hero-sub">
             Describe it and Formkit builds it. Branch the journey. Answer every response.

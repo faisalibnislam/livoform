@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 /**
  * Structured data. Emitted as a plain script tag rather than through the
  * metadata API so a page can ship several graphs at once.
@@ -35,14 +37,37 @@ export function faqPage(faqs: { q: string; a: string }[]) {
   };
 }
 
+/**
+ * Formkit the form builder, made by Airly Studio. Search engines also know a
+ * "FormKit" Vue library and a "Formkit" iOS app; the alternate name, the maker
+ * and the stable @id keep this one apart. Add profile links to `sameAs` as they
+ * go live (LinkedIn, X, Product Hunt, G2, Capterra).
+ */
 export function organization(siteUrl: string) {
   return {
     "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
     name: "Formkit",
+    alternateName: "Formkit form builder",
     url: siteUrl,
     logo: `${siteUrl}/icon.png`,
     description:
       "An online form builder: build with AI, add logic that reads answers, take payments, and reply to every response.",
+    parentOrganization: { "@type": "Organization", name: "Airly Studio", url: "https://airlystudio.com" },
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: `${siteUrl}/contact` },
+  };
+}
+
+/** The site itself, tied to the organization that publishes it. */
+export function website(siteUrl: string) {
+  return {
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: "Formkit",
+    alternateName: "Formkit form builder",
+    url: `${siteUrl}/`,
+    inLanguage: "en-US",
+    publisher: { "@id": `${siteUrl}/#organization` },
   };
 }
 
@@ -78,6 +103,8 @@ export function softwareApp(siteUrl: string) {
     "@type": "SoftwareApplication",
     name: "Formkit",
     applicationCategory: "BusinessApplication",
+    applicationSubCategory: "Online form builder",
+    publisher: { "@id": `${siteUrl}/#organization` },
     operatingSystem: "Web",
     url: `${siteUrl}/`,
     description:
@@ -114,7 +141,7 @@ export function article(a: { headline: string; description: string; url: string;
     url: a.url,
     dateModified: a.updated,
     ...(a.section ? { articleSection: a.section } : {}),
-    author: { "@type": "Organization", name: "Formkit" },
-    publisher: { "@type": "Organization", name: "Formkit" },
+    author: { "@type": "Organization", name: "Formkit", url: SITE_URL },
+    publisher: { "@type": "Organization", name: "Formkit", url: SITE_URL, logo: `${SITE_URL}/icon.png` },
   };
 }

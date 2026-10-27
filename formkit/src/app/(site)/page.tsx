@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { coreOnSale } from "@/lib/onSale";
-import { JsonLd, faqPage, organization, softwareApp } from "@/components/site/JsonLd";
+import { JsonLd, faqPage, organization, softwareApp, website } from "@/components/site/JsonLd";
 import { LANDING_FAQS } from "@/content/landing";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -43,6 +43,7 @@ export default async function Home() {
           "@context": "https://schema.org",
           "@graph": [
             organization(SITE_URL),
+            website(SITE_URL),
             softwareApp(SITE_URL),
             faqPage(LANDING_FAQS),
           ],

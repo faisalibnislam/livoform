@@ -100,7 +100,7 @@ export function SiteFooter() {
       </div>
 
       <div className="fk-foot-bottom">
-        <span>© {new Date().getFullYear()} Formkit</span>
+        <span>© {new Date().getFullYear()} Formkit by Airly Studio</span>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
