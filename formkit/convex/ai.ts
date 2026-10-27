@@ -232,7 +232,7 @@ export const context = internalQuery({
 export const responsesFor = internalQuery({
   args: { formId: v.id("forms") },
   handler: async (ctx, { formId }) => {
-    const form = await formFor(ctx, formId, "read");
+    const form = await formFor(ctx, formId, "responses");
     const blocks = await ctx.db
       .query("blocks")
       .withIndex("by_form_order", (q) => q.eq("formId", formId))

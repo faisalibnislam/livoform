@@ -82,3 +82,21 @@ describe("response changes need edit rights", () => {
     }
   });
 });
+
+describe("reading responses: everyone it's shared with, except Commenters", () => {
+  for (const who of ["owner", "editor", "viewer", "teamViewer", "teamEditor"] as const) {
+    test(`${who} reads a response`, async () => {
+      const t = backend();
+      const { responseId, people } = await setup(t);
+      await expect(people[who].as.query(api.responses.get, { responseId })).resolves.toBeTruthy();
+    });
+  }
+  test("a Commenter sees the form, not its responses", async () => {
+    const t = backend();
+    const { formId, responseId, people } = await setup(t);
+    await expect(people.commenter.as.query(api.responses.get, { responseId })).rejects.toThrow(/not its responses/);
+    const seen = await people.commenter.as.query(api.forms.get, { formId });
+    expect(seen).toMatchObject({ seesResponses: false });
+    expect(await people.viewer.as.query(api.forms.get, { formId })).toMatchObject({ seesResponses: true });
+  });
+});

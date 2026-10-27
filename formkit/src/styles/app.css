@@ -7454,18 +7454,17 @@ html.fk-own-bar::-webkit-scrollbar {
   padding: 5px 10px;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  color: var(--neutral-600, #5b6670);
+  background: #fff;
+  /* Readable at every size: 4.5:1 or better on the white pill. */
+  color: #3b444c;
   font: inherit;
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.75;
-  box-shadow: 0 0 0 1px rgba(10, 30, 60, 0.08);
+  box-shadow: 0 0 0 1px rgba(10, 30, 60, 0.12);
 }
-.fk-live-report:hover,
-.fk-live-report:focus-visible {
-  opacity: 1;
+.fk-live-report:hover {
+  color: #15191c;
 }
 .fk-live-report:focus-visible {
   outline: 2px solid #2d7fd0;

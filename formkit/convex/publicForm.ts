@@ -726,6 +726,8 @@ export async function store(
     ? (await ctx.db.replace(existing._id, searchable), existing._id)
     : await ctx.db.insert("responses", searchable);
   await keepFiles(ctx, answers.map((a) => a.fileId), "response", formFiles(form._id));
+  // The type is the browser's word for it: the file's own first bytes are checked too.
+  if (answers.some((a) => a.fileId)) await ctx.scheduler.runAfter(0, internal.files.sniffAnswers, { responseId });
   if (attempt && !attempt.responseId) await ctx.db.patch(attempt._id, { responseId });
 
   // The form's running totals move by this one response, rather than being
