@@ -1,4 +1,5 @@
 import { moneyText } from "./model/money";
+import { responseById } from "./model/responseById";
 import { isAudio } from "./model/voice";
 import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
@@ -429,7 +430,7 @@ export const recent = query({
 export const get = query({
   args: { responseId: v.id("responses") },
   handler: async (ctx, { responseId }) => {
-    const response = await ctx.db.get(responseId);
+    const response = await responseById(ctx, responseId);
     if (!response) return null;
     const form = await formFor(ctx, response.formId, "responses");
     return shape(ctx, response, form.title);
@@ -772,6 +773,7 @@ export const remove = mutation({
         comments: comments.map((c) => ({ ...withoutSystem(c), was: c._id })),
         deletedBy: me._id,
         deletedAt: Date.now(),
+        originalId: id,
       }));
       await ctx.db.delete(id);
       await countChange(ctx, r.formId, r, null);
@@ -835,6 +837,13 @@ export const restore = mutation({
       await formFor(ctx, row.formId, "write");
       const response = row.response as Omit<Doc<"responses">, "_id" | "_creationTime">;
       const back = await ctx.db.insert("responses", response);
+      // Links to the id it had (and to any ids before that) open it again.
+      if (row.originalId) {
+        for (const a of await ctx.db.query("responseAliases").withIndex("by_response", (q) => q.eq("responseId", row.originalId!)).collect()) {
+          await ctx.db.patch(a._id, { responseId: back });
+        }
+        await ctx.db.insert("responseAliases", { oldId: row.originalId, responseId: back });
+      }
       await countChange(ctx, row.formId, null, (await ctx.db.get(back))!);
       const ids = new Map<string, Id<"comments">>();
       const kept = [...(row.comments as (Omit<Doc<"comments">, "_id" | "_creationTime"> & { was?: string })[])].sort((a, b) => a.createdAt - b.createdAt);

@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { responseById } from "./model/responseById";
 import { httpAction, internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -194,7 +195,7 @@ export const read = internalQuery({
       };
     }
     const responseId = ctx.db.normalizeId("responses", id ?? "");
-    const r = responseId ? await ctx.db.get(responseId) : null;
+    const r = responseId ? await responseById(ctx, responseId) : null;
     if (!r || r.ownerId !== ownerId || r.preview) return notFound;
     const fields = await fieldsOf(ctx, r.formId);
     return { status: 200, body: responseRow(r, new Map(fields.map((b) => [b._id as string, b])), await fileLinks(ctx, [r])) };

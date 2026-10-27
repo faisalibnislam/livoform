@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { responseById } from "./model/responseById";
 import { keysOf, responseRow } from "./model/responseJson";
 import { remember } from "./model/history";
 import { httpAction, internalMutation, internalQuery } from "./_generated/server";
@@ -242,7 +243,7 @@ export const read = internalQuery({
 
     if (route === "response") {
       const responseId = ctx.db.normalizeId("responses", id ?? "");
-      const r = responseId ? await ctx.db.get(responseId) : null;
+      const r = responseId ? await responseById(ctx, responseId) : null;
       if (!r || r.ownerId !== ownerId || r.preview) return NOT_FOUND;
       return ok(await responseRow(ctx, r, await keysOf(ctx, r.formId)));
     }
@@ -416,7 +417,7 @@ export const write = internalMutation({
 
     if (route === "response") {
       const responseId = ctx.db.normalizeId("responses", id ?? "");
-      const r = responseId ? await ctx.db.get(responseId) : null;
+      const r = responseId ? await responseById(ctx, responseId) : null;
       if (!r || r.ownerId !== ownerId || r.preview) return NOT_FOUND;
       const patch: Partial<Doc<"responses">> = {};
       if (body.status !== undefined) {
@@ -685,11 +686,82 @@ export const handle = httpAction(async (ctx, req) => {
  * disconnected: otherwise an app that was removed would go on receiving every
  * response through the webhook it left behind.
  */
-export async function dropHooksOf(ctx: MutationCtx, ownerId: Id<"users">, source: string) {
+export async function dropHooksOf(ctx: MutationCtx, ownerId: Id<"users">, source: string, since: number) {
   for (const hook of await ctx.db
     .query("connections")
     .withIndex("by_source", (q) => q.eq("viaSource", source))
     .collect()) {
     if (hook.ownerId === ownerId) await ctx.db.delete(hook._id);
   }
+  // Webhooks made through the API before it recorded which key or app made
+  // them: any made once this key or app existed could be its, so they are
+  // paused rather than left sending. The owner can turn one back on.
+  for (const tag of [undefined, LEGACY]) {
+    for (const hook of await ctx.db
+      .query("connections")
+      .withIndex("by_source", (q) => q.eq("viaSource", tag))
+      .collect()) {
+      if (hook.ownerId === ownerId && hook.viaApi && hook.enabled && hook.createdAt >= since) await ctx.db.patch(hook._id, { enabled: false });
+    }
+  }
 }
+
+/** viaSource of an API webhook whose maker couldn't be told apart (stampLegacyHooks). */
+const LEGACY = "legacy";
+
+/** When a connected app was first given access: its earliest token. */
+export async function appSince(ctx: QueryCtx, userId: Id<"users">, clientId: string) {
+  const rows = (await ctx.db
+    .query("oauthTokens")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .collect()).filter((r) => r.clientId === clientId);
+  return rows.length ? Math.min(...rows.map((r) => r.createdAt)) : 0;
+}
+
+/**
+ * Once, for API webhooks made before viaSource: each is tied to the key or app
+ * that made it where only one could have (the only key or app the owner had
+ * when it was made), and paused where none of those is left, as whatever made
+ * it has been revoked. The rest are marked LEGACY, and dropHooksOf pauses them
+ * when any key or app that could have made them goes.
+ * npx convex run apiV2:stampLegacyHooks
+ */
+export const stampLegacyHooks = internalMutation({
+  args: {},
+  returns: v.object({ tied: v.number(), paused: v.number(), unclear: v.number() }),
+  handler: async (ctx) => {
+    const out = { tied: 0, paused: 0, unclear: 0 };
+    const hooks = (await ctx.db
+      .query("connections")
+      .withIndex("by_source", (q) => q.eq("viaSource", undefined))
+      .collect()).filter((h) => h.viaApi);
+    for (const hook of hooks) {
+      const keys = (await ctx.db
+        .query("apiKeys")
+        .withIndex("by_owner", (q) => q.eq("ownerId", hook.ownerId))
+        .collect())
+        .filter((k) => k.createdAt <= hook.createdAt)
+        .map((k) => `key:${k._id}`);
+      const tokens = await ctx.db
+        .query("oauthTokens")
+        .withIndex("by_user", (q) => q.eq("userId", hook.ownerId))
+        .collect();
+      const apps = new Set<string>();
+      for (const t of tokens) {
+        if (!t.revokedAt && (await appSince(ctx, hook.ownerId, t.clientId)) <= hook.createdAt) apps.add(`app:${t.clientId}`);
+      }
+      const could = [...keys, ...apps];
+      if (could.length === 1) {
+        await ctx.db.patch(hook._id, { viaSource: could[0] });
+        out.tied++;
+      } else if (could.length === 0) {
+        await ctx.db.patch(hook._id, { viaSource: LEGACY, enabled: false });
+        out.paused++;
+      } else {
+        await ctx.db.patch(hook._id, { viaSource: LEGACY });
+        out.unclear++;
+      }
+    }
+    return out;
+  },
+});

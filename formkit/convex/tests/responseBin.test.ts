@@ -53,3 +53,23 @@ test("someone without edit rights can't restore, and the bin empties after 30 da
     vi.useRealTimers();
   }
 });
+
+test("a link to a response still opens it after it is deleted and restored, even twice", async () => {
+  const t = backend();
+  const owner = await person(t, "owner@example.com");
+  const stranger = await person(t, "stranger@example.com");
+  const formId = await form(t, owner.userId);
+  const first = await response(t, formId, owner.userId, { respondentName: "Sam" });
+
+  await owner.as.mutation(api.responses.restore, { ids: await owner.as.mutation(api.responses.remove, { ids: [first] }) });
+  const second = (await t.run((ctx) => ctx.db.query("responses").collect()))[0]!._id;
+  expect(second).not.toBe(first);
+  expect(await owner.as.query(api.responses.get, { responseId: first })).toMatchObject({ _id: second });
+
+  await owner.as.mutation(api.responses.restore, { ids: await owner.as.mutation(api.responses.remove, { ids: [second] }) });
+  const third = (await t.run((ctx) => ctx.db.query("responses").collect()))[0]!._id;
+  expect(await owner.as.query(api.responses.get, { responseId: first })).toMatchObject({ _id: third });
+  expect(await owner.as.query(api.responses.get, { responseId: second })).toMatchObject({ _id: third });
+  // The old id is no way around access.
+  await expect(stranger.as.query(api.responses.get, { responseId: first })).rejects.toThrow();
+});
