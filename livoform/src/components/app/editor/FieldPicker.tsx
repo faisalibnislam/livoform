@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CirclePlus } from "lucide-react";
+import { CirclePlus, X } from "lucide-react";
 import { Portal } from "@/components/ui";
 import { FIELD_GROUPS, PAID_TYPES, matchFieldTypes } from "./fieldTypes";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { usePlan } from "@/components/plan/usePlan";
 import { FieldIcon } from "./FieldIcon";
+import { focusOnOpen, useVisibleViewport } from "@/lib/viewport";
 
 /**
  * "What do you want to ask?" - the field picker an insert point and the Add
  * question button open. Typing narrows the list; Enter takes the first match.
+ * On a phone it rises from the bottom and waits for a tap, rather than
+ * opening the keyboard over the list.
  */
 export function FieldPicker({
   onPick,
@@ -23,9 +26,10 @@ export function FieldPicker({
   const [term, setTerm] = useState("");
   const input = useRef<HTMLInputElement | null>(null);
   const matches = matchFieldTypes(term);
+  useVisibleViewport();
 
   useEffect(() => {
-    input.current?.focus();
+    if (focusOnOpen()) input.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -60,6 +64,9 @@ export function FieldPicker({
               aria-label="Search field types"
             />
             <span className="lf-kbd">ESC</span>
+            <button type="button" className="lf-picker-close" aria-label="Close" onClick={onClose}>
+              <X size={17} strokeWidth={1.8} aria-hidden />
+            </button>
           </div>
           <div className="lf-picker-body">
             {matches.length === 0 && (

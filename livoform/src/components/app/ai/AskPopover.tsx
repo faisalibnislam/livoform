@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, X } from "lucide-react";
+import { useVisibleViewport } from "@/lib/viewport";
 
 /**
  * Livoform AI's chat, popping out of its launcher in the corner: a panel with
@@ -13,6 +14,9 @@ import { ArrowDown, X } from "lucide-react";
  * The conversation keeps its newest message in view: it follows replies as
  * they arrive while the reader is at the bottom, always goes down when they
  * send something, and offers a button back down once they have scrolled up.
+ *
+ * On a phone it is a sheet over the whole screen, sized to what the keyboard
+ * leaves so the box being typed in is never behind it.
  */
 export function AskPopover({
   title,
@@ -28,6 +32,7 @@ export function AskPopover({
   const body = useRef<HTMLDivElement | null>(null);
   const atEnd = useRef(true);
   const [away, setAway] = useState(false);
+  useVisibleViewport();
   useEffect(() => {
     const el = body.current;
     if (!el) return;

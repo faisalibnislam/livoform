@@ -43,3 +43,46 @@ test("Settings → Notifications offers push for each device, and lists them", a
   await expect(page.getByRole("list", { name: "Signed-up devices" }).getByText("Safari on iOS")).toBeVisible();
   await expectAccessible(page, { include: "main" });
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the builder leads with the questions, and a question's settings open as a sheet", async ({ page }) => {
+    await page.goto("/app/forms/f1");
+    const first = page.locator("[data-block-id]").first();
+    await expect(first).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole("button", { name: /^Undo: / })).toBeVisible({ timeout: 45_000 });
+    // The field library and the empty settings panel are desktop furniture.
+    await expect(page.getByPlaceholder("Search fields")).toBeHidden();
+    await expect(page.getByText("Nothing selected")).toBeHidden();
+
+    await first.click();
+    await first.getByRole("button", { name: "Settings for this question" }).click();
+    const sheet = page.getByRole("dialog", { name: "Question settings" });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await expect(sheet).toBeHidden();
+
+    // Adding a question opens the list without the keyboard over it.
+    await page.getByRole("button", { name: "Add question" }).click();
+    const picker = page.getByRole("dialog", { name: "Add a question" });
+    await expect(picker).toBeVisible();
+    await expect(picker.getByLabel("Search field types")).not.toBeFocused();
+  });
+
+  test("the header's controls do not overlap, from a large phone to a small one", async ({ page }) => {
+    await page.goto("/app");
+    await expect(page.getByRole("button", { name: "Search" })).toBeVisible({ timeout: 45_000 });
+    for (const width of [430, 390, 375]) {
+      await page.setViewportSize({ width, height: 844 });
+      const boxes = await page.locator(".lf-app-bar-left > *, .lf-app-bar-right > *").evaluateAll((els) =>
+        els
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0)
+          .map((r) => [r.left, r.right]),
+      );
+      boxes.sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < boxes.length; i++) expect(boxes[i][0], `at ${width}px`).toBeGreaterThanOrEqual(boxes[i - 1][1] - 0.5);
+    }
+  });
+});
