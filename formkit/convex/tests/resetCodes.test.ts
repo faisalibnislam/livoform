@@ -34,4 +34,5 @@ test("every spelling of an address shares one count of wrong reset codes", async
   const limits = await t.run((ctx) => ctx.db.query("authRateLimits").collect());
   expect(limits.map((l) => l.identifier)).toEqual(["ann@example.com"]);
   expect(Math.floor(limits[0]!.attemptsLeft)).toBe(10 - 4);
-});
+  // Four sign-ins, each hashing a password: about 2s here, past 5s on a slow CI runner.
+}, 20_000);
