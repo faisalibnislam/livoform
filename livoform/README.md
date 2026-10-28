@@ -28,7 +28,7 @@ adding a Convex module.
 
 Two different places hold secrets, and it matters which.
 
-**Vercel** (already set on the `formkit` project, all three targets):
+**Vercel** (already set on the `livoform` project, all three targets):
 
 | Key | Value |
 | --- | --- |
@@ -110,7 +110,7 @@ spends a credit.
 ## Deploying
 
 `main` is the production branch, and Vercel builds every push to it. The
-repository root is not the app root: the Next.js project lives in `formkit/`,
+repository root is not the app root: the Next.js project lives in `livoform/`,
 which is the project's configured root directory.
 
 Convex ships with the same build. The project's build command is
