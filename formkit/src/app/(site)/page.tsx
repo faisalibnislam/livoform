@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@livoformapp",
+    site: "@livoform",
     title: TITLE,
     description: "Build forms with AI, add logic, take payments and reply to every response. Free to start.",
     images: [SHARE_IMAGE],

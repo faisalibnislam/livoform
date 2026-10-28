@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Livoform",
   },
-  twitter: { card: "summary_large_image", site: "@livoformapp", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", site: "@livoform", images: [SHARE_IMAGE] },
 };
 
 /**

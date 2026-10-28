@@ -32,9 +32,8 @@ export type NavKey = (typeof NAV_LINKS)[number]["id"];
  * apart from others with the name.
  */
 export const SOCIAL_PROFILES = [
-  { label: "X", href: "https://x.com/livoformapp" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/livoformapp/" },
-  { label: "Facebook", href: "https://www.facebook.com/people/Livoform/61595603095536/" },
+  { label: "X", href: "https://x.com/livoform" },
+  { label: "Facebook", href: "https://www.facebook.com/livoform" },
 ] as const;
 
 export const FOOTER_COLUMNS = [
