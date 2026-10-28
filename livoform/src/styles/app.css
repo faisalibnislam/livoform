@@ -390,6 +390,7 @@ button.lf-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   margin-bottom: 7px;
   padding: 0;
   border: none;
@@ -1087,6 +1088,7 @@ button.lf-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
   margin-left: 6px;
   font-size: 13.5px;
   color: var(--neutral-0);
@@ -7559,4 +7561,234 @@ html.lf-own-bar::-webkit-scrollbar {
 .lf-live-report-box button[type="submit"]:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* ---------- phones and tablets ---------- */
+
+/* Typing on a phone: iOS zooms into any box set under 16px, and the page stays
+   zoomed after. Touch screens get 16px boxes. */
+@media (pointer: coarse) {
+  :root {
+    --text-input-size: 16px;
+  }
+  .lf-kbd {
+    display: none;
+  }
+  .lf-picker-close {
+    display: inline-grid;
+  }
+}
+/* The picker's close button, for touch, where Escape is not a key. */
+.lf-picker-close {
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--neutral-100);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+/* The header up to a large phone: the wordmark would push into the buttons, so
+   the mark stands in for it, and the company switcher keeps its size. */
+@media (max-width: 560px) {
+  .lf-app-home .lf-app-logo-full {
+    display: none;
+  }
+  .lf-app-home .lf-app-logo-mark {
+    display: block;
+  }
+  .lf-app-bar-left > *,
+  .lf-switcher {
+    flex-shrink: 0;
+  }
+  .lf-switcher[data-loading="true"] {
+    width: 44px;
+  }
+}
+@media (max-width: 400px) {
+  .lf-app-bar-left,
+  .lf-app-bar-right {
+    gap: 6px;
+  }
+  .lf-ring-btn[data-on-sky="true"] {
+    width: 40px;
+    height: 40px;
+  }
+  /* The switcher becomes a round button like the rest: just the mark. */
+  .lf-switcher-btn {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  .lf-switcher-btn > svg:last-child {
+    display: none;
+  }
+}
+
+/* Room under the last card for the Livoform AI button. */
+@media (max-width: 640px) {
+  .lf-app-main {
+    padding-bottom: 104px;
+  }
+}
+
+/* The builder below a wide desktop: the canvas leads. The field library goes
+   (Add question and the insert points open the same list), and the settings
+   sit beside the canvas on a tablet. */
+@media (max-width: 1180px) {
+  .lf-build {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .lf-build > aside.lf-panel {
+    display: none;
+  }
+}
+/* On a phone the settings are a sheet (Builder renders it only there), opened
+   from a question's settings button; the pages list follows the questions. */
+@media (max-width: 860px) {
+  .lf-build {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lf-inspector-sheet {
+  position: fixed;
+  right: 0;
+  bottom: var(--lf-vv-bottom, 0px);
+  left: 0;
+  z-index: 330;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(82dvh, calc(var(--lf-vv-height, 100dvh) - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px max(16px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--color-surface-page, var(--neutral-50));
+  box-shadow: 0 -18px 50px -20px rgba(15, 23, 32, 0.45);
+  animation: lf-sheet-up var(--duration-base, 0.2s) var(--ease-out, ease-out);
+}
+.lf-inspector-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -12px;
+  padding: 14px 16px 10px;
+  background: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lf-inspector-sheet-head > span {
+  flex: 1;
+}
+.lf-inspector-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 325;
+  background: var(--color-surface-overlay, rgba(10, 20, 30, 0.35));
+  animation: lf-pop var(--duration-base) var(--ease-out);
+}
+@media (max-width: 860px) {
+  /* A tap selects a question, so its tools show without hover. */
+  .lf-qcard-actions {
+    top: 10px;
+    right: 10px;
+  }
+}
+@keyframes lf-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* A long welcome or thank-you title wraps instead of running off the card. */
+.lf-inline-edit[data-size="h2"],
+.lf-inline-edit[data-size="h3"] {
+  field-sizing: content;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .lf-inline-edit[data-size="h2"] {
+    font-size: 26px;
+  }
+}
+
+/* The field picker on a phone: a sheet from the bottom, above the keyboard
+   when the search box is in use. */
+@media (max-width: 640px) {
+  .lf-picker-scrim {
+    align-items: flex-end;
+    top: var(--lf-vv-top, 0px);
+    bottom: auto;
+    height: var(--lf-vv-height, 100dvh);
+    padding: 0;
+  }
+  .lf-picker {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--lf-vv-height, 100dvh) - 48px);
+    border-radius: 24px 24px 0 0;
+    animation: lf-sheet-up var(--duration-base, 0.2s) var(--ease-out, ease-out);
+  }
+  .lf-picker-head {
+    padding: 16px 18px;
+  }
+  .lf-picker-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding: 10px 10px max(16px, env(safe-area-inset-bottom));
+  }
+  .lf-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Four counts on a phone are a two-by-two block, not a screen of cards. */
+@media (max-width: 640px) {
+  .lf-grid[data-cols="stats-sm"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A rule's name gets the whole first line on a phone; its switch and delete
+   wrap below. */
+@media (max-width: 640px) {
+  .lf-rule-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .lf-rule-name {
+    flex: 1 1 calc(100% - 40px);
+  }
+  .lf-rule-head > .lf-proprow-hint {
+    margin-left: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-inspector-sheet,
+  .lf-picker {
+    animation: none;
+  }
+}
+
+/* The smallest phones (320px): a fixed-width box or a count's change badge
+   must not widen the page. */
+@media (max-width: 640px) {
+  .lf-app-main .ui-input-wrap {
+    max-width: 100%;
+  }
+  .lf-statcard-value {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
 }

@@ -202,7 +202,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
       <div className="lf-app-hero" style={{ display: "block" }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 24, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 240 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 7 }}>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 10px", marginBottom: 7 }}>
               <Link href="/app/forms" className="lf-app-back" style={{ marginBottom: 0 }}>
                 ← Forms
               </Link>

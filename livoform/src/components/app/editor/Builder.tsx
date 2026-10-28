@@ -4,7 +4,7 @@ import { conditionsOf } from "../../../../convex/model/logicEval";
 import { useSeededQuery } from "@/lib/seed";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { UNDO_EVENT } from "./UndoRedo";
-import type { DragEvent, PointerEvent } from "react";
+import type { DragEvent, PointerEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
   ChevronDown,
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
-import { Button, IconButton, Input, Modal } from "@/components/ui";
+import { Button, IconButton, Input, Modal, Portal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { DraftInput, DraftTextarea } from "./Draft";
 import { FieldIcon } from "./FieldIcon";
@@ -36,6 +36,8 @@ import { openComments, setCurrentBlock, usePresence } from "./collab";
 import { tracked } from "./saveStatus";
 import { openPreview } from "./previewBus";
 import { PageSkeleton } from "../Skeleton";
+import { useNarrow } from "../useNarrow";
+import { useVisibleViewport } from "@/lib/viewport";
 
 /**
  * The builder: field library, canvas, inspector.
@@ -150,6 +152,10 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
   const [libTerm, setLibTerm] = useState("");
   const [selected, setSelected] = useState<Id<"blocks"> | null>(null);
   const [shortcuts, setShortcuts] = useState(false);
+  /** On a phone, the selected question's settings open as a sheet over the canvas. */
+  const [sheet, setSheet] = useState(false);
+  const narrow = useNarrow(860);
+  useVisibleViewport(narrow && sheet);
   /** Where the field picker will insert, when it is open. */
   const [pickerAt, setPickerAt] = useState<number | null>(null);
   const [pageDel, setPageDel] = useState<{ id: Id<"blocks">; title: string; count: number } | null>(
@@ -569,6 +575,27 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
 
   const activeRun = active?.kind === "pagebreak" ? runs.find((r) => r.id === active._id) : null;
 
+  const settings =
+    active?.kind === "field" ? (
+      <FieldSettings block={active} fields={fields} rules={rules ?? []} />
+    ) : active?.kind === "content" ? (
+      <ContentSettings block={active} imageUrl={form.images?.[active._id] ?? null} />
+    ) : active?.kind === "pagebreak" ? (
+      <PageSettings
+        block={active}
+        count={activeRun?.count ?? 0}
+        onDelete={() =>
+          setPageDel({
+            id: active._id,
+            title: activeRun?.title ?? "this page",
+            count: activeRun?.count ?? 0,
+          })
+        }
+      />
+    ) : (
+      <NothingSelected />
+    );
+
   return (
     <div className="lf-build">
       {/* ---------- library ---------- */}
@@ -623,9 +650,11 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
       <div className="lf-canvas">
         <section id="lf-welcome" className="lf-panel lf-screen">
           <div className="lf-screen-label">Welcome screen · what people see first</div>
-          <DraftInput
+          <DraftTextarea
             className="lf-inline-edit"
             data-size="h2"
+            rows={1}
+            onKeyDown={oneLine}
             title="Click to edit"
             aria-label="Welcome title"
             placeholder="Give this form a title"
@@ -857,6 +886,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelected(b._id);
+                      setSheet(true);
                     }}
                   >
                     <Settings2 size={15} strokeWidth={1.8} aria-hidden />
@@ -958,9 +988,11 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
 
         <section className="lf-screen lf-screen-thanks">
           <div className="lf-screen-label">Thank-you screen</div>
-          <DraftInput
+          <DraftTextarea
             className="lf-inline-edit"
             data-size="h3"
+            rows={1}
+            onKeyDown={oneLine}
             title="Click to edit"
             aria-label="Thank-you title"
             placeholder="Thank you"
@@ -1088,24 +1120,22 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
           </Button>
         </section>
 
-        {active?.kind === "field" ? (
-          <FieldSettings block={active} fields={fields} rules={rules ?? []} />
-        ) : active?.kind === "content" ? (
-          <ContentSettings block={active} imageUrl={form.images?.[active._id] ?? null} />
-        ) : active?.kind === "pagebreak" ? (
-          <PageSettings
-            block={active}
-            count={activeRun?.count ?? 0}
-            onDelete={() =>
-              setPageDel({
-                id: active._id,
-                title: activeRun?.title ?? "this page",
-                count: activeRun?.count ?? 0,
-              })
-            }
-          />
-        ) : (
-          <NothingSelected />
+        {/* Beside the canvas on a wide screen. On a phone, a sheet from the
+            bottom, opened by a question's settings button. */}
+        {!narrow && settings}
+        {narrow && sheet && active && (
+          <Portal>
+            <span className="lf-inspector-scrim" onClick={() => setSheet(false)} aria-hidden />
+            <div className="lf-inspector-sheet" role="dialog" aria-modal="true" aria-label="Question settings">
+              <div className="lf-inspector-sheet-head">
+                <span>{active.kind === "pagebreak" ? "Page settings" : "Question settings"}</span>
+                <Button size="sm" onClick={() => setSheet(false)}>
+                  Done
+                </Button>
+              </div>
+              {settings}
+            </div>
+          </Portal>
         )}
       </aside>
 
@@ -1162,4 +1192,12 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
       )}
     </div>
   );
+}
+
+/** A title wraps like a paragraph but stays one line: Enter finishes it. */
+function oneLine(e: ReactKeyboardEvent<HTMLTextAreaElement>) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    e.currentTarget.blur();
+  }
 }

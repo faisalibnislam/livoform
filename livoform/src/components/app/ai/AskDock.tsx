@@ -8,6 +8,7 @@ import { AskPopover } from "./AskPopover";
 import { useAsk } from "./AskProvider";
 import { AskCanvas, AskComposer, AskCredits, AskLimitModal, AskTarget, AskThread } from "./AskParts";
 import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
+import { focusOnOpen } from "@/lib/viewport";
 
 /**
  * Livoform AI, floating over every screen: a launcher in the corner whose chat
@@ -42,6 +43,7 @@ export function AskDock() {
         className="lf-ask-launch"
         aria-label={`Livoform AI ${hint}`}
         aria-expanded={ask.drawerOpen}
+        data-open={ask.drawerOpen ? "true" : undefined}
         onClick={() => ask.setDrawerOpen(!ask.drawerOpen)}
       >
         <span className="lf-ask-launch-mark" aria-hidden>
@@ -55,7 +57,7 @@ export function AskDock() {
       </button>
 
       {ask.drawerOpen && (
-        <AskPopover title="Livoform AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
+        <AskPopover title="Livoform AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus={focusOnOpen()} />}>
           <div className="lf-ask-drawer">
             <div className="lf-ask-drawer-head">
               {inBuilder ? (
