@@ -303,6 +303,7 @@ function CompanyEditor({ company }: { company: Company }) {
   const remove = useMutation(api.companies.remove);
   const [draft, setDraft] = useState<Partial<Record<DetailKey, string>>>({});
   const [confirm, setConfirm] = useState(false);
+  const [typed, setTyped] = useState("");
   const val = (k: DetailKey) => draft[k] ?? ((company as Record<string, unknown>)[k] as string | undefined) ?? "";
   const dirty = Object.keys(draft).length > 0;
 
@@ -456,7 +457,11 @@ function CompanyEditor({ company }: { company: Company }) {
             Save company
           </Button>
           {company.mine && (
-            <Button variant="ghost" iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setConfirm(true)}>
+            <Button variant="ghost" iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />} onClick={() => {
+                setTyped("");
+                setConfirm(true);
+              }}
+            >
               Delete company
             </Button>
           )}
@@ -480,9 +485,10 @@ function CompanyEditor({ company }: { company: Company }) {
               </Button>
               <Button
                 variant="destructive"
+                disabled={typed.trim() !== company.name.trim()}
                 onClick={async () => {
                   try {
-                    await remove({ companyId: company._id });
+                    await remove({ companyId: company._id, confirm: typed });
                   } catch (e) {
                     setConfirm(false);
                     toast(errorText(e, "That company could not be deleted."));
@@ -496,7 +502,15 @@ function CompanyEditor({ company }: { company: Company }) {
             </>
           }
         >
-          {null}
+          <Field label={`Type ${company.name} to confirm`}>
+            <Input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder={company.name}
+              autoComplete="off"
+              autoFocus
+            />
+          </Field>
         </Modal>
       )}
     </>

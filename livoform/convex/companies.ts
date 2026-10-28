@@ -113,14 +113,20 @@ export const update = mutation({
   },
 });
 
-/** Removing a company sends its forms back to the person. */
+/**
+ * Removing a company sends its forms back to the person. The owner types the
+ * company's name to confirm, and it is checked here too, not only in the app.
+ */
 export const remove = mutation({
-  args: { companyId: v.id("companies") },
+  args: { companyId: v.id("companies"), confirm: v.string() },
   returns: v.null(),
-  handler: async (ctx, { companyId }) => {
+  handler: async (ctx, { companyId, confirm }) => {
     const user = await requireUser(ctx);
     const company = await ctx.db.get(companyId);
     if (!company || company.ownerId !== user._id) throw new Error("That company is not yours.");
+    if (confirm.trim() !== company.name.trim()) {
+      throw new ConvexError(`Type the company’s name, ${company.name}, to delete it.`);
+    }
     // A company still paying keeps its subscription running; it is cancelled first.
     if (company.polarSubscriptionId && company.plan && company.plan !== "free" && !company.planCancelAtPeriodEnd) {
       throw new ConvexError("Cancel this company’s plan under Settings → Plan before deleting it.");
