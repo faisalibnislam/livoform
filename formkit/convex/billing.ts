@@ -970,6 +970,38 @@ export const polarOrg = action({
   },
 });
 
+/**
+ * One-off, for the rename: every Polar product whose name starts with
+ * "Formkit" is renamed to start with "Livoform", which is the name buyers see
+ * at checkout. Run it once on each deployment with
+ * `npx convex run --prod billing:renamePolarProducts`; a second run finds
+ * nothing left to change. New products are named by productBody and the
+ * credit packs.
+ */
+export const renamePolarProducts = internalAction({
+  args: {},
+  returns: v.array(v.object({ id: v.string(), from: v.string(), to: v.string() })),
+  handler: async () => {
+    const old = "Formkit";
+    const renamed: { id: string; from: string; to: string }[] = [];
+    for (let page = 1; page <= 20; page++) {
+      const res = await polar<{ items: { id: string; name: string }[]; pagination?: { max_page?: number } }>(
+        `/v1/products/?limit=100&page=${page}`,
+        undefined,
+        "GET",
+      );
+      for (const p of res.items) {
+        if (!p.name.startsWith(old)) continue;
+        const to = `Livoform${p.name.slice(old.length)}`;
+        await polar(`/v1/products/${encodeURIComponent(p.id)}`, { name: to }, "PATCH");
+        renamed.push({ id: p.id, from: p.name, to });
+      }
+      if (page >= (res.pagination?.max_page ?? 1)) break;
+    }
+    return renamed;
+  },
+});
+
 export const recentEvents = query({
   args: {},
   handler: async (ctx) => {
