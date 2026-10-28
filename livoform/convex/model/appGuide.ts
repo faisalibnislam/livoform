@@ -189,7 +189,7 @@ export const GO_SPOTS = Object.keys(SPOTS) as SpotId[];
 export const HOW_TO: { job: string; how: string }[] = [
   {
     job: "Delete a company",
-    how: "Only its owner can, and a personal company can't be deleted. Open the company (Settings → Company, Your companies, Open), then Delete company under Company details, and confirm in the dialog. Its forms move to the owner's own company, its members lose access, and its link is released. A company on a paid plan cancels the plan under Settings → Plan first. Spot: company.delete.",
+    how: "Only its owner can, and a personal company can't be deleted. Open the company (Settings → Company, Your companies, Open), then Delete company under Company details, type the company's name in the dialog and press Delete company. Its forms move to the owner's own company, its members lose access, and its link is released. A company on a paid plan cancels the plan under Settings → Plan first. Spot: company.delete.",
   },
   { job: "Create a company", how: "Settings → Company, Your companies, Create a company, type its name, Create company. It is free, and the app switches to it. Spot: company.create." },
   { job: "Switch company", how: "The company menu in the header (Your companies), or Settings → Company, Your companies, Open." },

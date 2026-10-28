@@ -1661,7 +1661,7 @@ export function aiReply({ text, formId, draft }: { text: string; formId?: string
       steps: [
         `Open Settings → Company for ${name}.`,
         "Press Delete company, under Company details.",
-        "Confirm in the dialog. Its forms move to your own company and its members lose access.",
+        `Type ${name} in the dialog and press Delete company. Its forms move to your own company and its members lose access.`,
       ],
       go: [
         {
