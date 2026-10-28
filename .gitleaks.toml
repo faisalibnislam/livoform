@@ -1,12 +1,13 @@
 # gitleaks (CI's secrets job): the default rules, plus the made-up keys the
-# unit tests use. They're allowed only in the test folder and only in these
-# short shapes; a real key (Stripe's are around 100 characters) still fails.
+# unit tests use. They're allowed only in the test folder (formkit/ is its old
+# name, still in history) and only in these short shapes; a real key (Stripe's
+# are around 100 characters) still fails.
 [extend]
 useDefault = true
 
 [[allowlists]]
 description = "Made-up keys in unit tests"
 condition = "AND"
-paths = ['''^livoform/convex/tests/''']
+paths = ['''^(livoform|formkit)/convex/tests/''']
 regexTarget = "match"
 regexes = ['''abc123def456''', '''rk_(live|test)_[A-Za-z0-9]{1,20}\b''']
