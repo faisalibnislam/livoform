@@ -7,9 +7,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, KeyRound, Lock, Mail, RotateCcw, User } from "lucide-react";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { GoogleG } from "@/components/brand/GoogleG";
+import { useSeededQuery } from "@/lib/seed";
 import { NightSky } from "@/components/brand/NightSky";
 import { SiteNav } from "@/components/site/SiteNav";
 import { Button, Checkbox, Field, Input, ProgressBar } from "@/components/ui";
@@ -73,7 +74,8 @@ function readableError(err: unknown, fallback: string) {
 
 export function AuthCard({ initialView }: { initialView: View }) {
   const { signIn } = useAuthActions();
-  const oauth = useQuery(api.sso.providers, {});
+  // Seeded by the page, so the button is there on first paint.
+  const oauth = useSeededQuery(api.sso.providers, {});
   const router = useRouter();
   const params = useSearchParams();
 

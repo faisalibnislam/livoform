@@ -20,6 +20,8 @@ export async function seedQueries(queries: [AnyQuery, Record<string, unknown>?][
   return out;
 }
 
+export const seedPublic = seedQueries;
+
 export async function seedViewer(): Promise<{ seeds: Seeds; clock: Clock | null }> {
   const now = new Date();
   return {

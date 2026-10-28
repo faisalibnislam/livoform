@@ -40,6 +40,29 @@ export async function seedQueries(queries: [AnyQuery, Record<string, unknown>?][
   return out;
 }
 
+/**
+ * Queries anyone may read, seeded for visitors who are not signed in - the
+ * sign-in card's "Continue with Google", say. A slow answer is not waited on
+ * past a second; the browser fetches it as before.
+ */
+export async function seedPublic(queries: [AnyQuery, Record<string, unknown>?][]): Promise<Seeds> {
+  const out: Seeds = {};
+  await Promise.all(
+    queries.map(async ([ref, args = {}]) => {
+      try {
+        const value = await Promise.race([
+          fetchQuery(ref, args as never),
+          new Promise<never>((_, no) => setTimeout(() => no(new Error("slow")), 1000)),
+        ]);
+        out[seedKey(ref, args)] = JSON.parse(JSON.stringify(value) ?? "null");
+      } catch {
+        /* left to the browser */
+      }
+    }),
+  );
+  return out;
+}
+
 /** The signed-in person, and their hour and date, for every page - once per request. */
 export const seedViewer = cache(async (): Promise<{ seeds: Seeds; clock: Clock | null }> => {
   const t = await token();
