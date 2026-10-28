@@ -31,7 +31,7 @@ export function withMentions(body: string, names: string[]): ReactNode {
   const parts = body.split(new RegExp(`(@(?:${escaped.join("|")}))`, "gi"));
   return parts.map((part, i) =>
     i % 2 === 1 ? (
-      <span key={i} className="fk-mention">
+      <span key={i} className="lf-mention">
         {part}
       </span>
     ) : (
@@ -132,7 +132,7 @@ export function MentionField({
   };
 
   return (
-    <div className="fk-mentionfield">
+    <div className="lf-mentionfield">
       {multiline ? (
         <textarea className="ui-textarea" rows={3} {...common} />
       ) : (
@@ -141,19 +141,19 @@ export function MentionField({
         </span>
       )}
       {open && (
-        <div className="fk-mention-menu" role="listbox" aria-label="People on this form">
+        <div className="lf-mention-menu" role="listbox" aria-label="People on this form">
           {matches.map((p, i) => (
             <button
               key={p._id}
               type="button"
               role="option"
               aria-selected={i === cursor}
-              className="fk-mention-option"
+              className="lf-mention-option"
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setCursor(i)}
               onClick={() => pick(p)}
             >
-              <span className="fk-mention-avatar" style={{ background: p.color }} aria-hidden>
+              <span className="lf-mention-avatar" style={{ background: p.color }} aria-hidden>
                 {p.name
                   .split(/\s+/)
                   .map((w) => w[0] ?? "")
@@ -162,8 +162,8 @@ export function MentionField({
                   .toUpperCase()}
               </span>
               <span style={{ minWidth: 0 }}>
-                <span className="fk-mention-name">{p.name}</span>
-                <span className="fk-mention-mail">{p.email}</span>
+                <span className="lf-mention-name">{p.name}</span>
+                <span className="lf-mention-mail">{p.email}</span>
               </span>
             </button>
           ))}

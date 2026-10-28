@@ -1,13 +1,13 @@
 /**
- * The one design every Formkit email is built from.
+ * The one design every Livoform email is built from.
  *
- * Formkit's own mail wears the landing page: the night sky across the top of
+ * Livoform's own mail wears the landing page: the night sky across the top of
  * the card with the white logo on it, the heading in white beneath, then a
  * white card, ink pill buttons, pale panels and the mark in the footer.
  *
  * Mail sent for a customer - the confirmation somebody gets after answering
  * their form - wears the customer's brand instead: their logo or name, their
- * colour on the buttons, and a small "Made with Formkit" unless their company
+ * colour on the buttons, and a small "Made with Livoform" unless their company
  * has switched that credit off.
  *
  * Email is written like it is 2005 on purpose: tables for layout, inline
@@ -17,7 +17,7 @@
  * public/email/, drawn by scripts/email-assets.mjs.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const ASSETS = `${SITE}/email`;
 
 export const C = {
@@ -67,7 +67,7 @@ export type Brand = {
   name: string;
   logoUrl: string | null;
   color: string | null;
-  /** The "Made with Formkit" credit. */
+  /** The "Made with Livoform" credit. */
   badge: boolean;
 };
 
@@ -121,7 +121,7 @@ function tint(hex: string, amount: number) {
 export function renderShell({ heading, preheader, eyebrow, lede, body, reason, links, brand }: Shell) {
   const accent = safeColor(brand?.color) ?? C.ink;
   const head = brand ? brandHead(brand, accent, { heading, eyebrow, lede }) : skyHead({ heading, eyebrow, lede });
-  const foot = brand ? brandFoot(brand, reason) : formkitFoot(reason, links);
+  const foot = brand ? brandFoot(brand, reason) : livoformFoot(reason, links);
   const preview = preheader ?? lede ?? "";
 
   return `<!doctype html>
@@ -148,12 +148,12 @@ export function renderShell({ heading, preheader, eyebrow, lede, body, reason, l
     font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important;
   }
   @media (max-width: 620px) {
-    .fk-outer { padding: 12px 8px 28px !important; }
-    .fk-pad { padding-left: 24px !important; padding-right: 24px !important; }
-    .fk-h1 { font-size: 26px !important; }
-    .fk-code { font-size: 34px !important; letter-spacing: 8px !important; }
-    .fk-card { border-radius: 22px !important; }
-    .fk-sky { border-radius: 22px 22px 0 0 !important; }
+    .lf-outer { padding: 12px 8px 28px !important; }
+    .lf-pad { padding-left: 24px !important; padding-right: 24px !important; }
+    .lf-h1 { font-size: 26px !important; }
+    .lf-code { font-size: 34px !important; letter-spacing: 8px !important; }
+    .lf-card { border-radius: 22px !important; }
+    .lf-sky { border-radius: 22px 22px 0 0 !important; }
   }
 </style>
 </head>
@@ -161,11 +161,11 @@ export function renderShell({ heading, preheader, eyebrow, lede, body, reason, l
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${C.page};">${e(preview)}${"&#8199;&#65279;&#847; ".repeat(40)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="background:${C.page};">
   <tr>
-    <td align="center" class="fk-outer" style="padding:32px 16px 40px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="fk-card" style="max-width:600px;background:#ffffff;border-radius:28px;border:1px solid ${C.ring};">
+    <td align="center" class="lf-outer" style="padding:32px 16px 40px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="lf-card" style="max-width:600px;background:#ffffff;border-radius:28px;border:1px solid ${C.ring};">
         ${head}
         <tr>
-          <td class="fk-pad" style="padding:30px 40px 40px;font-family:${FONT};font-size:15px;line-height:1.6;color:${C.body};">
+          <td class="lf-pad" style="padding:30px 40px 40px;font-family:${FONT};font-size:15px;line-height:1.6;color:${C.body};">
             ${body}
           </td>
         </tr>
@@ -180,14 +180,14 @@ export function renderShell({ heading, preheader, eyebrow, lede, body, reason, l
 
 function skyHead({ heading, eyebrow, lede }: { heading: string; eyebrow?: string; lede?: string }) {
   return `<tr>
-          <td class="fk-sky fk-pad" background="${ASSETS}/sky.jpg" bgcolor="${C.night}" valign="top" style="padding:30px 40px 36px;border-radius:28px 28px 0 0;background-color:${C.night};background-image:url('${ASSETS}/sky.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;font-family:${FONT};">
-            <a href="${SITE}" style="text-decoration:none;color:#ffffff;"><img src="${ASSETS}/logo-white.png" width="139" height="26" alt="Formkit" style="display:block;width:139px;height:26px;color:#ffffff;font-family:${FONT};font-size:20px;font-weight:600;" /></a>
+          <td class="lf-sky lf-pad" background="${ASSETS}/sky.jpg" bgcolor="${C.night}" valign="top" style="padding:30px 40px 36px;border-radius:28px 28px 0 0;background-color:${C.night};background-image:url('${ASSETS}/sky.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;font-family:${FONT};">
+            <a href="${SITE}" style="text-decoration:none;color:#ffffff;"><img src="${ASSETS}/logo-white.png" width="157" height="26" alt="Livoform" style="display:block;width:157px;height:26px;color:#ffffff;font-family:${FONT};font-size:20px;font-weight:600;" /></a>
             ${
               eyebrow
                 ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:34px;"><tr><td style="padding:6px 13px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.24);font-family:${FONT};font-size:12.5px;font-weight:500;line-height:1.2;color:#ffffff;">${e(eyebrow)}</td></tr></table>`
                 : `<div style="height:22px;line-height:22px;font-size:1px;">&nbsp;</div>`
             }
-            <h1 class="fk-h1" style="margin:${eyebrow ? "16px" : "12px"} 0 0;font-family:${FONT};font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.6px;color:#ffffff;">${withLinks(heading, "#ffffff", 700)}</h1>
+            <h1 class="lf-h1" style="margin:${eyebrow ? "16px" : "12px"} 0 0;font-family:${FONT};font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.6px;color:#ffffff;">${withLinks(heading, "#ffffff", 700)}</h1>
             ${lede ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.55;color:#ffffff;color:rgba(255,255,255,0.84);">${withLinks(lede, "#ffffff")}</p>` : ""}
           </td>
         </tr>`;
@@ -201,26 +201,26 @@ function brandHead(brand: Brand, accent: string, { heading, eyebrow, lede }: { h
   // brand that keeps the heading readable whatever the colour is.
   const wash = brand.color ? tint(accent, 0.9) : C.panel;
   return `<tr>
-          <td class="fk-sky fk-pad" bgcolor="${wash}" style="padding:32px 40px 30px;border-radius:28px 28px 0 0;background:${wash};border-bottom:1px solid ${C.ring};font-family:${FONT};">
+          <td class="lf-sky lf-pad" bgcolor="${wash}" style="padding:32px 40px 30px;border-radius:28px 28px 0 0;background:${wash};border-bottom:1px solid ${C.ring};font-family:${FONT};">
             ${mark}
             ${eyebrow ? `<div style="margin-top:28px;font-size:13px;font-weight:500;color:${C.muted};"><span style="display:inline-block;width:8px;height:8px;border-radius:8px;background:${accent};margin-right:8px;vertical-align:1px;"></span>${e(eyebrow)}</div>` : `<div style="height:14px;line-height:14px;font-size:1px;">&nbsp;</div>`}
-            <h1 class="fk-h1" style="margin:${eyebrow ? "8px" : "12px"} 0 0;font-family:${FONT};font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-0.5px;color:${C.ink};">${withLinks(heading, C.ink, 700)}</h1>
+            <h1 class="lf-h1" style="margin:${eyebrow ? "8px" : "12px"} 0 0;font-family:${FONT};font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-0.5px;color:${C.ink};">${withLinks(heading, C.ink, 700)}</h1>
             ${lede ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.6;color:${C.body};">${withLinks(lede, C.blue600)}</p>` : ""}
           </td>
         </tr>`;
 }
 
-function formkitFoot(reason?: string, links?: { label: string; href: string }[]) {
+function livoformFoot(reason?: string, links?: { label: string; href: string }[]) {
   const all = [...(links ?? []), { label: "Help centre", href: `${SITE}/help` }];
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
         <tr>
           <td align="center" style="padding:28px 24px 0;font-family:${FONT};">
-            <a href="${SITE}" style="text-decoration:none;"><img src="${ASSETS}/mark-ink.png" width="26" height="22" alt="Formkit" style="display:inline-block;width:26px;height:22px;opacity:0.9;font-family:${FONT};font-size:13px;color:${C.ink};" /></a>
+            <a href="${SITE}" style="text-decoration:none;"><img src="${ASSETS}/mark-ink.png" width="26" height="22" alt="Livoform" style="display:inline-block;width:26px;height:22px;opacity:0.9;font-family:${FONT};font-size:13px;color:${C.ink};" /></a>
             ${reason ? `<p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:${C.muted};">${e(reason)}</p>` : ""}
             <p style="margin:${reason ? "8px" : "14px"} 0 0;font-size:13px;line-height:1.6;color:${C.muted};">
               ${all.map((l) => `<a href="${e(l.href)}" style="color:${C.ink};text-decoration:none;font-weight:500;">${e(l.label)}</a>`).join(`<span style="color:${C.faint};">&nbsp;&nbsp;·&nbsp;&nbsp;</span>`)}
             </p>
-            <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:${C.faint};">Formkit: forms people actually finish.</p>
+            <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:${C.faint};">Livoform: forms people actually finish.</p>
           </td>
         </tr>
       </table>`;
@@ -235,7 +235,7 @@ function brandFoot(brand: Brand, reason?: string) {
               brand.badge
                 ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:16px auto 0;"><tr>
                 <td style="padding:7px 14px 7px 12px;border-radius:999px;background:#ffffff;border:1px solid ${C.ring};font-family:${FONT};font-size:12.5px;line-height:1;color:${C.muted};">
-                  <a href="${SITE}" style="text-decoration:none;color:${C.muted};"><img src="${ASSETS}/mark-ink.png" width="16" height="14" alt="" style="display:inline-block;width:16px;height:14px;vertical-align:-3px;margin-right:6px;" />Made with <span style="color:${C.ink};font-weight:600;">Formkit</span></a>
+                  <a href="${SITE}" style="text-decoration:none;color:${C.muted};"><img src="${ASSETS}/mark-ink.png" width="16" height="14" alt="" style="display:inline-block;width:16px;height:14px;vertical-align:-3px;margin-right:6px;" />Made with <span style="color:${C.ink};font-weight:600;">Livoform</span></a>
                 </td></tr></table>`
                 : ""
             }
@@ -329,7 +329,7 @@ export function code(token: string, minutes: number) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
   <tr>
     <td align="center" bgcolor="${C.blue50}" style="padding:26px 16px 22px;border-radius:22px;background:${C.blue50};border:1px solid ${C.blue100};font-family:${FONT};">
-      <div class="fk-code" style="font-size:42px;line-height:1;font-weight:500;letter-spacing:12px;color:${C.ink};padding-left:12px;">${e(token)}</div>
+      <div class="lf-code" style="font-size:42px;line-height:1;font-weight:500;letter-spacing:12px;color:${C.ink};padding-left:12px;">${e(token)}</div>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:18px auto 0;"><tr>
         <td style="padding:6px 12px;border-radius:999px;background:#ffffff;font-family:${FONT};font-size:12.5px;line-height:1.2;color:${C.muted};">Expires in ${minutes} minutes</td>
       </tr></table>

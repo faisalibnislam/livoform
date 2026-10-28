@@ -28,24 +28,24 @@ export function AirtableScene({ compact }: SceneProps) {
       innerRef={ref}
       compact={compact}
       title="Airtable"
-      label="A new Formkit response is added to an Airtable table as a record, with a stage and an attached brief."
+      label="A new Livoform response is added to an Airtable table as a record, with a stage and an attached brief."
       busy={busy}
       onSend={send}
     >
-      <div className="fk-igs fk-igs-at">
-        <div className="fk-igs-at-top">
-          <span className="fk-igs-at-logo">
+      <div className="lf-igs lf-igs-at">
+        <div className="lf-igs-at-top">
+          <span className="lf-igs-at-logo">
             <BrandLogo brand="airtable" size={16} />
           </span>
           <b>Studio CRM</b>
         </div>
-        <div className="fk-igs-at-tabs">
+        <div className="lf-igs-at-tabs">
           <span data-on>Enquiries</span>
           <span>Clients</span>
         </div>
-        <div className="fk-igs-at-grid" role="table" aria-label="Enquiries">
-          <div className="fk-igs-at-row fk-igs-at-head" role="row">
-            <span role="columnheader" className="fk-igs-at-num" />
+        <div className="lf-igs-at-grid" role="table" aria-label="Enquiries">
+          <div className="lf-igs-at-row lf-igs-at-head" role="row">
+            <span role="columnheader" className="lf-igs-at-num" />
             {FIELDS.map((f) => (
               <span role="columnheader" key={f.label} data-tone={f.tone} data-wide={("wide" in f && f.wide) || undefined}>
                 {f.label}
@@ -53,36 +53,36 @@ export function AirtableScene({ compact }: SceneProps) {
             ))}
           </div>
           {ROWS.map((r, i) => (
-            <div className="fk-igs-at-row" role="row" key={r.name}>
-              <span role="cell" className="fk-igs-at-num">{i + 1}</span>
+            <div className="lf-igs-at-row" role="row" key={r.name}>
+              <span role="cell" className="lf-igs-at-num">{i + 1}</span>
               <span role="cell">{r.name}</span>
               <span role="cell">
-                <i className="fk-igs-at-chip" data-tone={r.tone}>{r.stage}</i>
+                <i className="lf-igs-at-chip" data-tone={r.tone}>{r.stage}</i>
               </span>
               <span role="cell" data-wide>{r.budget}</span>
-              <span role="cell">{r.file && <i className="fk-igs-at-file">PDF</i>}</span>
+              <span role="cell">{r.file && <i className="lf-igs-at-file">PDF</i>}</span>
             </div>
           ))}
           {n > 0 && (
-            <div className="fk-igs-at-row fk-igs-at-new" role="row" key={n}>
-              <span role="cell" className="fk-igs-at-num">3</span>
+            <div className="lf-igs-at-row lf-igs-at-new" role="row" key={n}>
+              <span role="cell" className="lf-igs-at-num">3</span>
               <span role="cell">{who.name}</span>
               <span role="cell">
                 {s >= 1 && (
-                  <i className="fk-igs-at-chip" data-tone="red">
+                  <i className="lf-igs-at-chip" data-tone="red">
                     New lead
                   </i>
                 )}
               </span>
               <span role="cell" data-wide>{s >= 2 && <em>{who.budget}</em>}</span>
-              <span role="cell">{s >= 3 && <i className="fk-igs-at-file">PDF</i>}</span>
+              <span role="cell">{s >= 3 && <i className="lf-igs-at-file">PDF</i>}</span>
             </div>
           )}
-          <div className="fk-igs-at-add" aria-hidden>
+          <div className="lf-igs-at-add" aria-hidden>
             +
           </div>
         </div>
-        <div className="fk-igs-at-foot" aria-hidden>
+        <div className="lf-igs-at-foot" aria-hidden>
           {n > 0 ? 3 : 2} records
         </div>
       </div>

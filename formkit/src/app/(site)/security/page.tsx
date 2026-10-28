@@ -6,7 +6,7 @@ import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 const TITLE = "Security";
 const DESCRIPTION =
-  "How Formkit protects your account, your forms and the people who answer them: sign-in, spam checks, email limits, encryption, staff access and how we build it.";
+  "How Livoform protects your account, your forms and the people who answer them: sign-in, spam checks, email limits, encryption, staff access and how we build it.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   openGraph: {
     images: [SHARE_IMAGE],
     type: "article",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/security`,
-    title: `${TITLE} | Formkit`,
+    title: `${TITLE} | Livoform`,
     description: DESCRIPTION,
   },
 };
@@ -30,7 +30,7 @@ export default function SecurityPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: TITLE, url: `${SITE_URL}/security` },
             ]),
           ],

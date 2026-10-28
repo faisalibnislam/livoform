@@ -1,6 +1,6 @@
 /** The canonical origin. Canonicals, Open Graph URLs and the sitemap read this. */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://formkit.app";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://livoform.com";
 
 /**
  * The picture a shared link shows. Every page that sets its own Open Graph or
@@ -12,7 +12,7 @@ export const SHARE_IMAGE = {
   url: "/og-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Formkit: What will your next form do? Describe it and Formkit builds it. Branch the journey. Answer every response.",
+  alt: "Livoform: What will your next form do? Describe it and Livoform builds it. Branch the journey. Answer every response.",
 };
 
 /** Routes the public navigation offers, in order. */
@@ -27,14 +27,14 @@ export const NAV_LINKS = [
 export type NavKey = (typeof NAV_LINKS)[number]["id"];
 
 /**
- * Formkit's own profiles elsewhere. The footer links them and the Organization
- * schema lists them as `sameAs`, which is how search engines tell this Formkit
+ * Livoform's own profiles elsewhere. The footer links them and the Organization
+ * schema lists them as `sameAs`, which is how search engines tell this Livoform
  * apart from others with the name.
  */
 export const SOCIAL_PROFILES = [
-  { label: "X", href: "https://x.com/formkitapp" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/formkitapp/" },
-  { label: "Facebook", href: "https://www.facebook.com/people/Formkit/61595603095536/" },
+  { label: "X", href: "https://x.com/livoform" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/livoform/" },
+  { label: "Facebook", href: "https://www.facebook.com/livoform" },
 ] as const;
 
 export const FOOTER_COLUMNS = [
@@ -67,11 +67,11 @@ export const FOOTER_COLUMNS = [
 ] as const;
 
 /**
- * Formkit's own hosts. Any other host reaching the app is a customer's custom
+ * Livoform's own hosts. Any other host reaching the app is a customer's custom
  * domain (forms.acme.com), which the proxy maps onto their forms.
  */
 const OWN_HOSTS = new Set(
-  ["formkit.app", "www.formkit.app", "localhost", "127.0.0.1", new URL(SITE_URL).hostname].filter(Boolean),
+  ["livoform.com", "www.livoform.com", "localhost", "127.0.0.1", new URL(SITE_URL).hostname].filter(Boolean),
 );
 
 export function isOwnHost(host: string) {

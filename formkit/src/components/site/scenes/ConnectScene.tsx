@@ -53,27 +53,27 @@ export function ConnectScene({ compact }: SceneProps) {
       label="A new response is sent to Slack, Google Sheets, a webhook and HubSpot as soon as it arrives."
       right={
         !compact && (
-          <button type="button" className="fk-sc-btn" onClick={fire} disabled={fired > 0 && !landed}>
+          <button type="button" className="lf-sc-btn" onClick={fire} disabled={fired > 0 && !landed}>
             <Send size={13} strokeWidth={2} aria-hidden /> Send a test
           </button>
         )
       }
     >
-      <div className="fk-cn">
-        <div className="fk-cn-src" key={fired}>
-          <span className="fk-cn-new">New response</span>
+      <div className="lf-cn">
+        <div className="lf-cn-src" key={fired}>
+          <span className="lf-cn-new">New response</span>
           <b>{who[0]}</b>
           <span>{who[1]}</span>
         </div>
 
-        <svg className="fk-cn-wires" viewBox="0 0 90 240" preserveAspectRatio="none" aria-hidden>
+        <svg className="lf-cn-wires" viewBox="0 0 90 240" preserveAspectRatio="none" aria-hidden>
           {DESTS.map((d, i) => {
             const path = `M0 120 C45 120 45 ${ys[i]} 90 ${ys[i]}`;
             return (
               <g key={d.key} data-on={on[d.key] || undefined}>
-                <path d={path} className="fk-cn-wire" />
+                <path d={path} className="lf-cn-wire" />
                 {live && on[d.key] && fired > 0 && !landed && (
-                  <circle key={fired} r="4" className="fk-cn-pulse">
+                  <circle key={fired} r="4" className="lf-cn-pulse">
                     <animateMotion dur="0.85s" fill="freeze" path={path} />
                   </circle>
                 )}
@@ -82,7 +82,7 @@ export function ConnectScene({ compact }: SceneProps) {
           })}
         </svg>
 
-        <ul className="fk-cn-dests">
+        <ul className="lf-cn-dests">
           {DESTS.map((d) => (
             <li key={d.key} data-on={on[d.key] || undefined} data-hit={(on[d.key] && delivered && fired > 0) || (still && on[d.key]) || undefined}>
               <button
@@ -92,14 +92,14 @@ export function ConnectScene({ compact }: SceneProps) {
                 tabIndex={compact ? -1 : undefined}
                 onClick={() => setOn({ ...on, [d.key]: !on[d.key] })}
               >
-                <span className="fk-cn-icon">
+                <span className="lf-cn-icon">
                   <BrandLogo brand={d.brand} size={20} />
                 </span>
-                <span className="fk-cn-name">
+                <span className="lf-cn-name">
                   <b>{d.name}</b>
                   <span>{on[d.key] ? (delivered && fired > 0 ? d.done : d.where) : "Off"}</span>
                 </span>
-                <span className="fk-cn-state">{on[d.key] ? <Check size={13} strokeWidth={2.6} aria-hidden /> : null}</span>
+                <span className="lf-cn-state">{on[d.key] ? <Check size={13} strokeWidth={2.6} aria-hidden /> : null}</span>
               </button>
             </li>
           ))}

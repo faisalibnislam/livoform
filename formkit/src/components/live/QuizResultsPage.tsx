@@ -11,10 +11,10 @@ export function QuizResultsPage({ token }: { token: string }) {
   if (r === undefined) return null;
   if (r === null) {
     return (
-      <div className="fk-live">
-        <div className="fk-live-inner">
+      <div className="lf-live">
+        <div className="lf-live-inner">
           <h1>No results here</h1>
-          <p className="fk-live-lede">That link doesn’t lead to a quiz result. Check it against the one you were sent.</p>
+          <p className="lf-live-lede">That link doesn’t lead to a quiz result. Check it against the one you were sent.</p>
         </div>
       </div>
     );
@@ -23,7 +23,7 @@ export function QuizResultsPage({ token }: { token: string }) {
     <Shell theme={null} brand={r.brand}>
       <div style={{ paddingTop: "4vh", textAlign: "center" }}>
         <h1>{r.title}</h1>
-        <p className="fk-live-lede">
+        <p className="lf-live-lede">
           {r.name ? `${r.name.split(/\s+/)[0]}, here` : "Here"} {r.released ? "are your results." : "is where your results will be."}
         </p>
       </div>

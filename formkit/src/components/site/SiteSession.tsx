@@ -6,7 +6,7 @@ import { convex } from "@/lib/convexClient";
 import { clearViewerHint } from "@/lib/viewerHint";
 import { HINT_KEY } from "@/lib/viewerHintScript";
 
-const CHECKED = "fk_session_checked";
+const CHECKED = "lf_session_checked";
 
 /**
  * Convex for the static marketing pages.

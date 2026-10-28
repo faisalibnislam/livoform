@@ -27,7 +27,7 @@ import { send } from "./notifications";
  * subscription's seat count follows as people join and leave.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const role = v.union(v.literal("admin"), v.literal("editor"), v.literal("viewer"));
 const ROLE_WORD = { admin: "Admin", editor: "Editor", viewer: "Viewer" } as const;
 const AS_ROLE = { admin: "an Admin", editor: "an Editor", viewer: "a Viewer" } as const;
@@ -157,7 +157,7 @@ export const sendInvite = internalAction({
     const job: { ownerId: Id<"users">; to: string; role: string; inviter: string; company: string; key: string } | null =
       await ctx.runQuery(internal.team.forInvite, { memberId });
     if (!job) return null;
-    const subject = `${job.inviter} added you to ${job.company} on Formkit`;
+    const subject = `${job.inviter} added you to ${job.company} on Livoform`;
     const result = await send({
       to: [job.to],
       subject,

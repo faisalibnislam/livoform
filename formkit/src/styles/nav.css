@@ -1,7 +1,7 @@
 /* The shared public navigation: a fixed dark pill above every public page.
-   Ported from Formkit Nav.dc.html. */
+   Ported from Livoform Nav.dc.html. */
 
-.fk-nav {
+.lf-nav {
   position: fixed;
   top: 29px;
   left: 50%;
@@ -25,23 +25,23 @@
 }
 
 /* Past 60px of scroll the bar narrows to the content grid. */
-.fk-nav[data-narrow="true"] {
+.lf-nav[data-narrow="true"] {
   top: 14px;
   width: min(1200px, calc(100% - clamp(24px, 5vw, 56px)));
 }
 
 /* Lifted away while a `data-nav-hide` region sits under its resting footprint. */
-.fk-nav[data-hidden="true"] {
+.lf-nav[data-hidden="true"] {
   transform: translateX(-50%) translateY(calc(-100% - 40px));
 }
 
-.fk-nav a {
+.lf-nav a {
   text-decoration: none;
   border-bottom: none;
   padding-bottom: 0;
 }
 
-.fk-nav-logo {
+.lf-nav-logo {
   display: inline-flex;
   align-items: center;
   height: 44px;
@@ -49,11 +49,11 @@
   border-radius: var(--radius-pill);
   color: #ffffff;
 }
-.fk-nav-logo:hover {
+.lf-nav-logo:hover {
   color: #ffffff;
 }
 
-.fk-nav-links {
+.lf-nav-links {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -62,7 +62,7 @@
   gap: 2px;
 }
 
-.fk-nav-link {
+.lf-nav-link {
   display: inline-flex;
   align-items: center;
   height: 40px;
@@ -74,17 +74,17 @@
   color: rgba(255, 255, 255, 0.86);
   transition: var(--transition-control);
 }
-.fk-nav-link:hover,
-.fk-nav-link[aria-current="page"] {
+.lf-nav-link:hover,
+.lf-nav-link[aria-current="page"] {
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 
-.fk-nav-spacer {
+.lf-nav-spacer {
   flex: 1;
 }
 
-.fk-nav-signin {
+.lf-nav-signin {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -97,12 +97,12 @@
   color: #ffffff;
   transition: background 0.2s ease;
 }
-.fk-nav-signin:hover {
+.lf-nav-signin:hover {
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 
-.fk-nav-signup {
+.lf-nav-signup {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -116,16 +116,16 @@
   font-size: 14.5px;
   font-weight: 500;
 }
-.fk-nav-signup:hover {
+.lf-nav-signup:hover {
   color: var(--neutral-900);
   box-shadow: var(--shadow-md);
 }
 
-.fk-nav-account {
+.lf-nav-account {
   position: relative;
 }
 
-.fk-nav-capsule {
+.lf-nav-capsule {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -140,11 +140,11 @@
   cursor: pointer;
   transition: var(--transition-control);
 }
-.fk-nav-capsule:hover {
+.lf-nav-capsule:hover {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.fk-nav-initials {
+.lf-nav-initials {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -158,22 +158,22 @@
   font-weight: 600;
 }
 
-.fk-nav-name {
+.lf-nav-name {
   max-width: 14ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.fk-nav-caret {
+.lf-nav-caret {
   display: inline-flex;
   transition: transform 0.2s ease;
 }
-.fk-nav-capsule[aria-expanded="true"] .fk-nav-caret {
+.lf-nav-capsule[aria-expanded="true"] .lf-nav-caret {
   transform: rotate(180deg);
 }
 
-.fk-nav-menu {
+.lf-nav-menu {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
@@ -187,20 +187,20 @@
   z-index: 90;
 }
 
-.fk-nav-menu-head {
+.lf-nav-menu-head {
   display: block;
   padding: 8px 12px 10px;
 }
 
-.fk-nav-menu-rule {
+.lf-nav-menu-rule {
   display: block;
   height: 1px;
   background: var(--neutral-200);
   margin: 2px 8px 6px;
 }
 
-.fk-nav-menu-item,
-.fk-nav a.fk-nav-menu-item {
+.lf-nav-menu-item,
+.lf-nav a.lf-nav-menu-item {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -214,27 +214,27 @@
   text-align: left;
   cursor: pointer;
 }
-.fk-nav-menu-item:hover {
+.lf-nav-menu-item:hover {
   background: var(--neutral-100);
   color: var(--neutral-900);
 }
 
-.fk-nav-menu-danger {
+.lf-nav-menu-danger {
   color: var(--red-600);
 }
-.fk-nav-menu-danger:hover {
+.lf-nav-menu-danger:hover {
   background: var(--red-100);
   color: var(--red-600);
 }
 
 @media (max-width: 980px) {
-  .fk-nav-links {
+  .lf-nav-links {
     display: none !important;
   }
 }
 
 @media (max-width: 560px) {
-  .fk-nav {
+  .lf-nav {
     top: 14px !important;
     height: 54px !important;
   }
@@ -242,10 +242,10 @@
 
 /* The section links on a narrow screen: a menu button beside the account
    controls, opening a panel under the bar. */
-.fk-nav-sections {
+.lf-nav-sections {
   display: none;
 }
-.fk-nav-burger {
+.lf-nav-burger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -259,11 +259,11 @@
   cursor: pointer;
   transition: background 0.2s ease;
 }
-.fk-nav-burger:hover,
-.fk-nav-burger[aria-expanded="true"] {
+.lf-nav-burger:hover,
+.lf-nav-burger[aria-expanded="true"] {
   background: rgba(255, 255, 255, 0.2);
 }
-.fk-nav-sheet {
+.lf-nav-sheet {
   position: absolute;
   top: calc(100% + 10px);
   left: 0;
@@ -276,7 +276,7 @@
   background: var(--neutral-0);
   box-shadow: var(--shadow-float);
 }
-.fk-nav-sheet-link {
+.lf-nav-sheet-link {
   display: flex;
   align-items: center;
   min-height: 48px;
@@ -285,99 +285,99 @@
   font-size: 16px;
   color: var(--neutral-900);
 }
-.fk-nav-sheet-link:hover,
-.fk-nav-sheet-link[aria-current="page"] {
+.lf-nav-sheet-link:hover,
+.lf-nav-sheet-link[aria-current="page"] {
   background: var(--blue-50);
   color: var(--neutral-900);
 }
 @media (max-width: 980px) {
-  .fk-nav-sections {
+  .lf-nav-sections {
     display: inline-flex;
   }
 }
 /* Phones: a little less air, so the bar's buttons stay on one line and
    inside the bar. */
 @media (max-width: 440px) {
-  .fk-nav {
+  .lf-nav {
     gap: 4px;
     padding: 0 6px;
   }
-  .fk-nav-logo {
+  .lf-nav-logo {
     padding: 0 6px;
   }
-  .fk-nav-logo svg {
+  .lf-nav-logo svg {
     height: 16px;
     width: auto;
   }
-  .fk-nav-burger {
+  .lf-nav-burger {
     width: 40px;
     height: 40px;
     margin-right: 0;
   }
-  .fk-nav-signin {
+  .lf-nav-signin {
     padding: 0 8px;
     margin-right: 0;
   }
-  .fk-nav-signup {
+  .lf-nav-signup {
     padding: 0 12px;
   }
 }
 /* The smallest phones show the mark without the word. */
-.fk-nav-logo-full,
-.fk-nav-logo-mark {
+.lf-nav-logo-full,
+.lf-nav-logo-mark {
   display: inline-flex;
 }
-.fk-nav-logo-mark {
+.lf-nav-logo-mark {
   display: none;
 }
 @media (max-width: 350px) {
-  .fk-nav-logo-full {
+  .lf-nav-logo-full {
     display: none;
   }
-  .fk-nav-logo-mark {
+  .lf-nav-logo-mark {
     display: inline-flex;
   }
 }
-.fk-nav-avatar {
+.lf-nav-avatar {
   object-fit: cover;
   background: var(--neutral-100);
 }
 
 /* ---------- before the page knows who you are (src/lib/viewerHint.ts) ---------- */
-.fk-nav-out {
+.lf-nav-out {
   display: contents;
 }
-.fk-nav-hint {
+.lf-nav-hint {
   display: none;
 }
-html[data-fk-viewer] .fk-nav-out {
+html[data-lf-viewer] .lf-nav-out {
   display: none;
 }
-html[data-fk-viewer] .fk-nav-hint {
+html[data-lf-viewer] .lf-nav-hint {
   display: inline-flex;
 }
-.fk-nav-hint-face::before {
-  content: var(--fk-hint-initials, "");
+.lf-nav-hint-face::before {
+  content: var(--lf-hint-initials, "");
 }
-html[data-fk-viewer="photo"] .fk-nav-hint-face {
-  background: var(--neutral-100) var(--fk-hint-img) center / cover no-repeat;
+html[data-lf-viewer="photo"] .lf-nav-hint-face {
+  background: var(--neutral-100) var(--lf-hint-img) center / cover no-repeat;
 }
-html[data-fk-viewer="photo"] .fk-nav-hint-face::before {
+html[data-lf-viewer="photo"] .lf-nav-hint-face::before {
   content: none;
 }
-.fk-nav-hint-name::before {
-  content: var(--fk-hint-name, "");
+.lf-nav-hint-name::before {
+  content: var(--lf-hint-name, "");
 }
-.fk-nav-hint .fk-plancoin {
+.lf-nav-hint .lf-plancoin {
   display: none;
 }
-html[data-fk-plan="pro"] .fk-nav-hint .fk-plancoin[data-plan="pro"],
-html[data-fk-plan="business"] .fk-nav-hint .fk-plancoin[data-plan="business"] {
+html[data-lf-plan="pro"] .lf-nav-hint .lf-plancoin[data-plan="pro"],
+html[data-lf-plan="business"] .lf-nav-hint .lf-plancoin[data-plan="business"] {
   display: inline-grid;
 }
-html[data-fk-plan="pro"] .fk-nav-hint-face {
+html[data-lf-plan="pro"] .lf-nav-hint-face {
   box-shadow: 0 0 0 2px var(--neutral-0), 0 0 0 3.5px #5aa9e6;
 }
-html[data-fk-plan="business"] .fk-nav-hint-face {
+html[data-lf-plan="business"] .lf-nav-hint-face {
   box-shadow: 0 0 0 2px var(--neutral-0), 0 0 0 3.5px #d9a13b;
 }

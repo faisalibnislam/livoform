@@ -15,7 +15,7 @@ import { renderDigest } from "./emails/response";
  * sent an email that would only say nothing happened.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 /** Responses (and starts) read per form for one email; a busier form is described from these. */
 const DIGEST_CAP = 4000;
 const DAY = 24 * 60 * 60 * 1000;
@@ -179,8 +179,8 @@ export const content = internalQuery({
       to: to.length ? to : [user.email],
       subject:
         kind === "daily"
-          ? `Yesterday on Formkit: ${total} ${total === 1 ? "response" : "responses"}`
-          : `Your week on Formkit: ${total} ${total === 1 ? "response" : "responses"}`,
+          ? `Yesterday on Livoform: ${total} ${total === 1 ? "response" : "responses"}`
+          : `Your week on Livoform: ${total} ${total === 1 ? "response" : "responses"}`,
       heading: kind === "daily" ? "Yesterday’s responses" : "Your weekly report",
       lede:
         kind === "daily"

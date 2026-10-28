@@ -3,7 +3,7 @@ import type { FormTemplate } from "../templates";
 
 const NOT_RECORDS = {
   q: "Can I use it for medical history or health records?",
-  a: "No. Formkit isn't built for medical or health records and doesn't offer HIPAA compliance, so this template stays at the front desk: details, the general reason for a visit and booking. Your practitioner goes through the rest in person.",
+  a: "No. Livoform isn't built for medical or health records and doesn't offer HIPAA compliance, so this template stays at the front desk: details, the general reason for a visit and booking. Your practitioner goes through the rest in person.",
 };
 
 export const HEALTH_COPY: FormTemplate[] = [
@@ -31,7 +31,7 @@ export const HEALTH_COPY: FormTemplate[] = [
       "The welcome and thank-you screens point anyone who needs urgent help to emergency services.",
     ],
     faqs: [
-      { q: "Can I ask why someone wants therapy?", a: "We'd advise against it. Formkit isn't built for health records and doesn't offer HIPAA compliance, so this template leaves mental-health details for a private first conversation." },
+      { q: "Can I ask why someone wants therapy?", a: "We'd advise against it. Livoform isn't built for health records and doesn't offer HIPAA compliance, so this template leaves mental-health details for a private first conversation." },
       { q: "Will the AI reply say anything about their situation?", a: "Its instructions tell it not to comment on why someone is getting in touch or give advice, and every reply waits for you to approve it. It switches on with Pro." },
       { q: "Can I keep the form private?", a: "Yes. Share it by link only, or password-protect it, and responses are visible only to the people on your team you choose." },
     ],
@@ -102,7 +102,7 @@ export const HEALTH_COPY: FormTemplate[] = [
       "Change the prices on each service to your own and the deposit follows.",
     ],
     faqs: [
-      { q: "Does Formkit take a cut of the deposit?", a: "No. Payments go to your own Stripe account, and Formkit takes nothing. Payments are on Pro." },
+      { q: "Does Livoform take a cut of the deposit?", a: "No. Payments go to your own Stripe account, and Livoform takes nothing. Payments are on Pro." },
       { q: "Can I change the deposit?", a: "Yes. The deposit is a calculation, so you can make it a different share of the total or a fixed amount." },
     ],
     features: ["logic", "payments", "calculations"],
@@ -116,7 +116,7 @@ export const HEALTH_COPY: FormTemplate[] = [
       "The health check stays where it belongs: in person, with the trainer, before the first session.",
     ],
     faqs: [
-      { q: "Can I ask a health questionnaire?", a: "Formkit isn't built for health records and doesn't offer HIPAA compliance, so this template leaves the health check for the first session in person." },
+      { q: "Can I ask a health questionnaire?", a: "Livoform isn't built for health records and doesn't offer HIPAA compliance, so this template leaves the health check for the first session in person." },
       { q: "What if someone only wants the free consultation?", a: "The package comes to zero, so there's nothing to pay and the form finishes as normal. Payments, when they're due, go to your own Stripe account on Pro." },
     ],
     features: ["calculations", "payments", "ai-replies"],
@@ -129,8 +129,8 @@ export const HEALTH_COPY: FormTemplate[] = [
       "Spas, day spas and massage therapists taking bookings online, including gift bookings for two or more.",
     ],
     faqs: [
-      { q: "Can I ask about health conditions before a massage?", a: "Formkit isn't built for health records and doesn't offer HIPAA compliance, so this template leaves that to your therapist, in private, before the treatment." },
-      { q: "Does Formkit take a cut of the deposit?", a: "No. Payments go straight to your own Stripe account. Payments and calculations are on Pro." },
+      { q: "Can I ask about health conditions before a massage?", a: "Livoform isn't built for health records and doesn't offer HIPAA compliance, so this template leaves that to your therapist, in private, before the treatment." },
+      { q: "Does Livoform take a cut of the deposit?", a: "No. Payments go straight to your own Stripe account. Payments and calculations are on Pro." },
     ],
     features: ["calculations", "payments", "ai-replies"],
   }),
@@ -143,7 +143,7 @@ export const HEALTH_COPY: FormTemplate[] = [
       "Add your venue, travel and packing notes to the AI reply and it answers from them in each confirmation.",
     ],
     faqs: [
-      { q: "Does Formkit take a cut of the deposits?", a: "No. Deposits go to your own Stripe account, and Formkit takes nothing. Payments are on Pro." },
+      { q: "Does Livoform take a cut of the deposits?", a: "No. Deposits go to your own Stripe account, and Livoform takes nothing. Payments are on Pro." },
       { q: "Can people pay the balance later?", a: "The form takes the deposit. Send the balance as a Stripe invoice, or share a second form with a fixed payment, nearer the time." },
     ],
     features: ["payments", "calculations", "logic"],

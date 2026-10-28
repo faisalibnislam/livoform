@@ -6,7 +6,7 @@ import { JsonLd, article, breadcrumb } from "@/components/site/JsonLd";
 import { SITE_DATES } from "@/lib/dates";
 
 const TITLE = "API, AI assistants and webhooks";
-const DESCRIPTION = "Build, publish and read forms from your own code or an AI assistant, on every plan, and check that webhooks really came from Formkit.";
+const DESCRIPTION = "Build, publish and read forms from your own code or an AI assistant, on every plan, and check that webhooks really came from Livoform.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   openGraph: {
     images: [SHARE_IMAGE],
     type: "article",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/api-docs`,
-    title: `${TITLE} | Formkit`,
+    title: `${TITLE} | Livoform`,
     description: DESCRIPTION,
   },
 };
@@ -31,7 +31,7 @@ export default function ApiDocsPage() {
           "@graph": [
             article({ headline: TITLE, description: DESCRIPTION, url: `${SITE_URL}/api-docs`, updated: SITE_DATES.apiDocs, section: "Developers" }),
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: TITLE, url: `${SITE_URL}/api-docs` },
             ]),
           ],

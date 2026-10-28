@@ -54,18 +54,18 @@ export function MembersSection() {
         lede="Every form belongs to you. Access is granted one form at a time. Open a form and use Share. Changing someone's role here changes it on every form you have shared with them."
       >
         {data && people.length === 0 ? (
-          <p className="fk-setpanel-empty">Nobody else can see your forms. Open a form and use Share to invite someone.</p>
+          <p className="lf-setpanel-empty">Nobody else can see your forms. Open a form and use Share to invite someone.</p>
         ) : (
-          <div className="fk-people">
+          <div className="lf-people">
             {people.map((p) => (
-              <div key={p.key} className="fk-person">
-                <span className="fk-person-avatar" style={{ background: p.color }} aria-hidden>
+              <div key={p.key} className="lf-person">
+                <span className="lf-person-avatar" style={{ background: p.color }} aria-hidden>
                   {initials(p.name ?? p.email)}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="fk-person-name">{p.name ?? p.email}</div>
-                  {p.name && <div className="fk-person-mail">{p.email}</div>}
-                  <div className="fk-person-forms">
+                  <div className="lf-person-name">{p.name ?? p.email}</div>
+                  {p.name && <div className="lf-person-mail">{p.email}</div>}
+                  <div className="lf-person-forms">
                     <FileText size={14} strokeWidth={1.8} aria-hidden />
                     <span>
                       {p.forms.length} {p.forms.length === 1 ? "form" : "forms"}
@@ -103,7 +103,7 @@ export function MembersSection() {
             ))}
           </div>
         )}
-        <div className="fk-setpanel-actions">
+        <div className="lf-setpanel-actions">
           <Link href="/app/forms">
             <Button iconLeft={<FileText size={16} strokeWidth={1.8} aria-hidden />}>Open a form to share</Button>
           </Link>
@@ -112,15 +112,15 @@ export function MembersSection() {
 
       {pending.length > 0 && (
         <Panel title="Pending invitations" aside={<Badge>{pending.length}</Badge>}>
-          <div className="fk-people">
+          <div className="lf-people">
             {pending.map((i) => (
-              <div key={i._id} className="fk-person">
-                <span className="fk-person-avatar" data-kind="mail" aria-hidden>
+              <div key={i._id} className="lf-person">
+                <span className="lf-person-avatar" data-kind="mail" aria-hidden>
                   <Mail size={16} strokeWidth={1.8} />
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="fk-person-name">{i.email}</div>
-                  <div className="fk-person-mail">
+                  <div className="lf-person-name">{i.email}</div>
+                  <div className="lf-person-mail">
                     {i.role[0]!.toUpperCase() + i.role.slice(1)} on {i.formTitle} · sent {relativeTime(i.invitedAt)}
                   </div>
                 </div>
@@ -151,11 +151,11 @@ export function MembersSection() {
       )}
 
       <Panel title="What each role can do">
-        <div className="fk-roleguide">
+        <div className="lf-roleguide">
           {GUIDE.map((r) => (
             <div key={r.role}>
-              <span className="fk-roleguide-role">{r.role}</span>
-              <span className="fk-roleguide-note">{r.note}</span>
+              <span className="lf-roleguide-role">{r.role}</span>
+              <span className="lf-roleguide-note">{r.note}</span>
             </div>
           ))}
         </div>
@@ -163,15 +163,15 @@ export function MembersSection() {
 
       {(shared ?? []).length > 0 && (
         <Panel title="Forms shared with you" lede="Other people put you on these from their own Share panel.">
-          <div className="fk-people">
+          <div className="lf-people">
             {(shared ?? []).map((s) => (
-              <Link key={s._id} href={`/app/forms/${s.formId}`} className="fk-person" data-link="true">
-                <span className="fk-person-avatar" data-kind="mail" aria-hidden>
+              <Link key={s._id} href={`/app/forms/${s.formId}`} className="lf-person" data-link="true">
+                <span className="lf-person-avatar" data-kind="mail" aria-hidden>
                   <FileText size={16} strokeWidth={1.8} />
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="fk-person-name">{s.title}</div>
-                  <div className="fk-person-mail">
+                  <div className="lf-person-name">{s.title}</div>
+                  <div className="lf-person-mail">
                     {s.owner} · you are {s.role === "editor" ? "an" : "a"} {s.role}
                   </div>
                 </div>

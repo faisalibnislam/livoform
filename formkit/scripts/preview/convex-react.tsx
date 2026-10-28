@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Stands in for `convex/react` while `FK_PREVIEW=1`.
+ * Stands in for `convex/react` while `LF_PREVIEW=1`.
  *
  * Only the hooks the application actually calls are here - `useQuery`,
  * `useMutation`, `useAction` and `useConvex`. Queries read the fixtures;
@@ -34,8 +34,8 @@ export function useQuery(reference: unknown, ...args: unknown[]) {
   const skipped = args[0] === "skip";
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    // ?fk_slow=2000 holds every query back, to see the loading states.
-    const slow = Number(new URLSearchParams(window.location.search).get("fk_slow") ?? 0);
+    // ?lf_slow=2000 holds every query back, to see the loading states.
+    const slow = Number(new URLSearchParams(window.location.search).get("lf_slow") ?? 0);
     const t = window.setTimeout(() => setReady(true), slow);
     return () => window.clearTimeout(t);
   }, []);

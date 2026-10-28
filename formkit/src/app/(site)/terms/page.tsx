@@ -6,7 +6,7 @@ import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 const TITLE = "Terms of service";
 const DESCRIPTION =
-  "The agreement between you and Formkit: your account, your content, what counts as fair use, and how either side can end it.";
+  "The agreement between you and Livoform: your account, your content, what counts as fair use, and how either side can end it.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   openGraph: {
     images: [SHARE_IMAGE],
     type: "article",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/terms`,
-    title: `${TITLE} | Formkit`,
+    title: `${TITLE} | Livoform`,
     description: DESCRIPTION,
   },
 };
@@ -30,7 +30,7 @@ export default function TermsPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Terms of service", url: `${SITE_URL}/terms` },
             ]),
           ],

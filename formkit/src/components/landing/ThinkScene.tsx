@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { SceneFrame, useInView, useReducedMotion, useStep } from "@/components/site/scenes/shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 import { Face } from "@/components/brand/Face";
 import { facePhoto } from "@/lib/people";
 /**
@@ -152,12 +152,12 @@ export function ThinkScene() {
   });
 
   return (
-    <div ref={ref} className="fk-tk">
+    <div ref={ref} className="lf-tk">
       <SceneFrame
         title="Project enquiry · AI logic"
         label="The AI reads a written answer, decides if it is a good fit and sends the person to the right ending"
         right={
-          <span className="fk-tk-people" role="group" aria-label="Pick an answer">
+          <span className="lf-tk-people" role="group" aria-label="Pick an answer">
             {PEOPLE.map((x, i) => (
               <button
                 key={x.id}
@@ -175,10 +175,10 @@ export function ThinkScene() {
           </span>
         }
       >
-        <div className="fk-tk-body">
-          <div className="fk-tk-answer" data-reading={shown === 1 || undefined} key={p.id}>
-            <span className="fk-tk-who">
-              <span className="fk-tk-av">
+        <div className="lf-tk-body">
+          <div className="lf-tk-answer" data-reading={shown === 1 || undefined} key={p.id}>
+            <span className="lf-tk-who">
+              <span className="lf-tk-av">
                 <Face name={p.name} />
               </span>
               <b>{p.name}</b>
@@ -186,53 +186,53 @@ export function ThinkScene() {
             </span>
             <p>
               {body}
-              {shown === 0 && <i className="fk-rs-caret" />}
+              {shown === 0 && <i className="lf-rs-caret" />}
             </p>
-            <span className="fk-tk-scan" aria-hidden />
+            <span className="lf-tk-scan" aria-hidden />
           </div>
 
-          <div className="fk-tk-flow">
+          <div className="lf-tk-flow">
             <svg viewBox="0 0 560 216" aria-hidden>
-              <path d="M280 0 L280 26" className="fk-tk-in" data-on={shown >= 1 || undefined} />
+              <path d="M280 0 L280 26" className="lf-tk-in" data-on={shown >= 1 || undefined} />
               {BRANCH.map((d, i) => (
                 <path
                   key={d}
                   d={d}
-                  className="fk-tk-branch"
+                  className="lf-tk-branch"
                   data-on={(shown >= 3 && i === p.end) || undefined}
                   data-dim={(shown >= 3 && i !== p.end) || undefined}
                 />
               ))}
               {shown === 3 && !still && (
-                <g key={`walk-${at}`} className="fk-tk-walker">
-                  <clipPath id="fk-tk-walk-face">
+                <g key={`walk-${at}`} className="lf-tk-walker">
+                  <clipPath id="lf-tk-walk-face">
                     <circle r="10" />
                   </clipPath>
                   <circle r="11" />
-                  <image href={facePhoto(p.name)} x="-10" y="-10" width="20" height="20" clipPath="url(#fk-tk-walk-face)" />
+                  <image href={facePhoto(p.name)} x="-10" y="-10" width="20" height="20" clipPath="url(#lf-tk-walk-face)" />
                   <animateMotion dur="1s" fill="freeze" path={BRANCH[p.end]} calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.2 1" />
                 </g>
               )}
-              <g className="fk-tk-orb" data-state={shown === 2 ? "think" : shown >= 3 ? "done" : shown === 1 ? "read" : "idle"}>
-                <circle cx="280" cy="52" r="34" className="fk-tk-ring" />
-                {/* Formkit AI itself: it looks down to read, its eyes spin while it
+              <g className="lf-tk-orb" data-state={shown === 2 ? "think" : shown >= 3 ? "done" : shown === 1 ? "read" : "idle"}>
+                <circle cx="280" cy="52" r="34" className="lf-tk-ring" />
+                {/* Livoform AI itself: it looks down to read, its eyes spin while it
                     thinks, and it bounces when it has decided. */}
                 <g transform="translate(254 26)">
-                  <FormkitAiMark
+                  <LivoformAiMark
                     size={52}
                     lively={shown === 0}
                     mood={shown === 1 ? "typing" : shown === 2 ? "thinking" : shown >= 3 ? "replied" : "idle"}
                   />
                 </g>
               </g>
-              <text x="322" y="40" className="fk-tk-ask">
+              <text x="322" y="40" className="lf-tk-ask">
                 AI decides
               </text>
-              <text x="322" y="58" className="fk-tk-q">
+              <text x="322" y="58" className="lf-tk-q">
                 Is this a good fit?
               </text>
               {shown >= 2 && (
-                <g key={`v-${at}`} className="fk-tk-verdict" data-end={p.end}>
+                <g key={`v-${at}`} className="lf-tk-verdict" data-end={p.end}>
                   <rect x="322" y="66" width={p.verdict.length * 9 + 24} height="22" rx="11" />
                   <text x={332} y="81">
                     {p.verdict}
@@ -242,14 +242,14 @@ export function ThinkScene() {
               {ENDINGS.map((e, i) => (
                 <g
                   key={e.id}
-                  className="fk-tk-end"
+                  className="lf-tk-end"
                   data-on={(shown === 4 && i === p.end) || undefined}
                 >
                   <rect x={X[i]! - 82} y="162" width="164" height="50" rx="14" />
-                  <text x={X[i]} y="183" className="fk-tk-end-name">
+                  <text x={X[i]} y="183" className="lf-tk-end-name">
                     {e.label}
                   </text>
-                  <text x={X[i]} y="200" className="fk-tk-end-n" key={counts[i]}>
+                  <text x={X[i]} y="200" className="lf-tk-end-n" key={counts[i]}>
                     {counts[i]} people
                   </text>
                 </g>
@@ -257,12 +257,12 @@ export function ThinkScene() {
             </svg>
           </div>
 
-          <div className="fk-tk-facts" data-on={shown === 4 || undefined}>
-            <span className="fk-tk-facts-label">
+          <div className="lf-tk-facts" data-on={shown === 4 || undefined}>
+            <span className="lf-tk-facts-label">
               <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Kept for later
             </span>
             {p.facts.map(([label, value], i) => (
-              <span key={`${p.id}-${label}`} className="fk-tk-fact" style={{ ["--i" as string]: i }}>
+              <span key={`${p.id}-${label}`} className="lf-tk-fact" style={{ ["--i" as string]: i }}>
                 {label} <b>{value}</b>
               </span>
             ))}

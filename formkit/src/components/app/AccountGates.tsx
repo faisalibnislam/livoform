@@ -20,11 +20,11 @@ import { clearViewerHint } from "@/lib/viewerHint";
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="fk-gate">
+    <div className="lf-gate">
       <NightSky />
-      <div className="fk-gate-inner">
+      <div className="lf-gate-inner">
         <Logo tone="inverse" />
-        <div className="fk-gate-card">{children}</div>
+        <div className="lf-gate-card">{children}</div>
       </div>
     </div>
   );
@@ -33,11 +33,11 @@ function Frame({ children }: { children: ReactNode }) {
 function Head({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <>
-      <span className="fk-gate-mark" aria-hidden>
+      <span className="lf-gate-mark" aria-hidden>
         {icon}
       </span>
-      <h1 className="fk-gate-title">{title}</h1>
-      <p className="fk-gate-lede">{children}</p>
+      <h1 className="lf-gate-title">{title}</h1>
+      <p className="lf-gate-lede">{children}</p>
     </>
   );
 }
@@ -57,7 +57,7 @@ function TwoFactorGate({ email, onSignOut }: { email: string; onSignOut: () => v
       const result = await verify({ code: code.trim() });
       if (!result.ok) setError(result.message ?? "That code did not match.");
     } catch {
-      setError("Formkit could not check the code. Try again in a moment.");
+      setError("Livoform could not check the code. Try again in a moment.");
     } finally {
       setBusy(false);
     }
@@ -68,7 +68,7 @@ function TwoFactorGate({ email, onSignOut }: { email: string; onSignOut: () => v
       <Head icon={<ShieldCheck size={20} strokeWidth={1.8} />} title="One more step">
         {recovery
           ? "Type one of the recovery codes you saved when you turned on two-factor. Each works once."
-          : `Open your authenticator app and type the six-digit code for Formkit${email ? ` (${email})` : ""}.`}
+          : `Open your authenticator app and type the six-digit code for Livoform${email ? ` (${email})` : ""}.`}
       </Head>
       <form
         onSubmit={(e) => {
@@ -93,10 +93,10 @@ function TwoFactorGate({ email, onSignOut }: { email: string; onSignOut: () => v
           {busy ? "Checking…" : "Continue"}
         </Button>
       </form>
-      <div className="fk-gate-foot">
+      <div className="lf-gate-foot">
         <button
           type="button"
-          className="fk-gate-link"
+          className="lf-gate-link"
           onClick={() => {
             setRecovery((r) => !r);
             setCode("");
@@ -105,7 +105,7 @@ function TwoFactorGate({ email, onSignOut }: { email: string; onSignOut: () => v
         >
           {recovery ? "Use the app instead" : "Use a recovery code"}
         </button>
-        <button type="button" className="fk-gate-link" onClick={onSignOut}>
+        <button type="button" className="lf-gate-link" onClick={onSignOut}>
           <LogOut size={14} strokeWidth={1.8} aria-hidden />
           Sign out
         </button>
@@ -126,7 +126,7 @@ function DeactivatedGate({ restoreUntil, onSignOut }: { restoreUntil: number | n
       <Head icon={<RotateCcw size={20} strokeWidth={1.8} />} title="Your account is deactivated">
         Everything is still here: forms, responses and templates.
       </Head>
-      <div className="fk-gate-note">
+      <div className="lf-gate-note">
         <strong>
           {days} {days === 1 ? "day" : "days"} left to restore it.
         </strong>{" "}
@@ -159,12 +159,12 @@ function DeactivatedGate({ restoreUntil, onSignOut }: { restoreUntil: number | n
   );
 }
 
-/** Suspended by Formkit staff: nothing to restore from here. */
+/** Suspended by Livoform staff: nothing to restore from here. */
 function SuspendedGate({ onSignOut }: { onSignOut: () => void }) {
   return (
     <Frame>
       <Head icon={<ShieldCheck size={20} strokeWidth={1.8} />} title="This account is suspended">
-        Formkit has paused this account. If you think this is a mistake, write to support@formkit.app from
+        Livoform has paused this account. If you think this is a mistake, write to support@livoform.com from
         the address you sign in with.
       </Head>
       <Button variant="secondary" fullWidth onClick={onSignOut}>

@@ -23,19 +23,19 @@ export function SceneCard({
   full?: boolean;
 }) {
   return (
-    <Link href={`/${base}/${story.slug}`} className="fk-scard" data-wide={wide || full || undefined} data-half={half || undefined} data-full={full || undefined}>
-      <span className="fk-scard-scene" aria-hidden>
+    <Link href={`/${base}/${story.slug}`} className="lf-scard" data-wide={wide || full || undefined} data-half={half || undefined} data-full={full || undefined}>
+      <span className="lf-scard-scene" aria-hidden>
         <NearView>
           <LazyStoryScene slug={story.slug} compact />
         </NearView>
       </span>
-      <span className="fk-scard-copy">
-        <span className="fk-scard-kicker">
+      <span className="lf-scard-copy">
+        <span className="lf-scard-kicker">
           <StoryMark slug={story.slug} icon={story.icon} size={14} /> {story.name}
         </span>
         <b>{story.title}</b>
-        <span className="fk-scard-foot">
-          <span className="fk-scard-go">
+        <span className="lf-scard-foot">
+          <span className="lf-scard-go">
             Explore <ArrowRight size={14} strokeWidth={2} aria-hidden />
           </span>
         </span>

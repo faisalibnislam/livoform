@@ -42,11 +42,11 @@ async function securityNotice(ctx: MutationCtx, userId: Id<"users">, title: stri
  * Two-factor is real: an authenticator app's six-digit code, checked on every
  * new session before `requireUser` lets that session read anything. Recovery
  * codes are stored hashed and each works once. Sessions are Convex Auth's own;
- * Formkit keeps a note of each one's device and when it was last seen, which
+ * Livoform keeps a note of each one's device and when it was last seen, which
  * is what the sessions list, sign-in alerts and "Sign out everywhere" use.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const DAY = 24 * 60 * 60 * 1000;
 export const RESTORE_DAYS = 30;
 const LOCK_AFTER = 5;
@@ -211,7 +211,7 @@ export const touch = mutation({
   },
 });
 
-/** How long a new session has to open the app before Formkit alerts without it. */
+/** How long a new session has to open the app before Livoform alerts without it. */
 const UNSEEN_MS = 10 * 60_000;
 const UNSEEN_PAGE = 200;
 const UNSEEN_DEVICE = "A sign-in that never opened the app";
@@ -279,7 +279,7 @@ export const sendSignInAlert = internalAction({
     } catch {
       when = new Date(at).toUTCString();
     }
-    const subject = "New sign-in to Formkit";
+    const subject = "New sign-in to Livoform";
     const result = await send({
       to: [to],
       subject,
@@ -693,7 +693,7 @@ export const requestEmailChange = mutation({
         .query("authAccounts")
         .withIndex("providerAndAccountId", (q) => q.eq("provider", "password").eq("providerAccountId", next))
         .first());
-    if (taken) throw new ConvexError("Another Formkit account already uses that email.");
+    if (taken) throw new ConvexError("Another Livoform account already uses that email.");
     if (!(await allow(ctx, `emailChange:${user._id}`, { max: 5, windowMs: 60 * 60_000 }))) {
       throw new ConvexError("You have asked for several codes already. Wait an hour, then try again.");
     }
@@ -718,7 +718,7 @@ export const sendEmailCode = internalAction({
   args: { userId: v.id("users"), to: v.string(), code: v.string(), expiresAt: v.number() },
   returns: v.null(),
   handler: async (ctx, { userId, to, code, expiresAt }) => {
-    const subject = `${code} is your Formkit code`;
+    const subject = `${code} is your Livoform code`;
     const result = await send({
       to: [to],
       subject,
@@ -726,7 +726,7 @@ export const sendEmailCode = internalAction({
         token: code,
         expires: new Date(expiresAt),
         heading: "Confirm your new email",
-        lede: "Enter this code in Settings to make this your Formkit sign-in address.",
+        lede: "Enter this code in Settings to make this your Livoform sign-in address.",
       }),
     });
     await ctx.runMutation(internal.notifications.record, { userId, kind: "security", to, subject, ...result });
@@ -752,7 +752,7 @@ export const confirmEmailChange = mutation({
       .query("authAccounts")
       .withIndex("providerAndAccountId", (q) => q.eq("provider", "password").eq("providerAccountId", pending.email))
       .first();
-    if (clash) return { ok: false, message: "Another Formkit account took that email in the meantime." };
+    if (clash) return { ok: false, message: "Another Livoform account took that email in the meantime." };
     const accounts = await ctx.db
       .query("authAccounts")
       .withIndex("userIdAndProvider", (q) => q.eq("userId", user._id).eq("provider", "password"))

@@ -11,12 +11,12 @@ import { useToast } from "@/components/ui/Toast";
 import { Panel } from "./bits";
 import { useFlags } from "../useFlags";
 import { PageSkeleton } from "../Skeleton";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 import { useAskMaybe } from "../ai/AskProvider";
 
 /**
  * Settings → Preferences. The AI card exists only for an account that has
- * been allowed Formkit AI - nobody else sees a word about it here.
+ * been allowed Livoform AI - nobody else sees a word about it here.
  */
 
 type Pref = "sync" | SkyPeriod;
@@ -53,12 +53,12 @@ export function GeneralSection() {
       {viewer.ai.allowed && (
         <Panel
           title="Form building with AI"
-          lede={`Describe a form in a sentence and Formkit writes it. ${left} of ${viewer.ai.limit} left this month. Rewriting questions, logic rules and themes are free.`}
+          lede={`Describe a form in a sentence and Livoform writes it. ${left} of ${viewer.ai.limit} left this month. Rewriting questions, logic rules and themes are free.`}
           aside={<Badge tone="success">On</Badge>}
         >
-          <div className="fk-setpanel-actions">
-            <Button variant="secondary" iconLeft={<FormkitAiMark size={18} />} onClick={() => ask?.setDrawerOpen(true)}>
-              Open Formkit AI
+          <div className="lf-setpanel-actions">
+            <Button variant="secondary" iconLeft={<LivoformAiMark size={18} />} onClick={() => ask?.setDrawerOpen(true)}>
+              Open Livoform AI
             </Button>
           </div>
         </Panel>
@@ -103,7 +103,7 @@ export function GeneralSection() {
             { value: "evening", label: "Evening" },
           ]}
         />
-        <p className="fk-setpanel-note">
+        <p className="lf-setpanel-note">
           <Clock size={15} strokeWidth={1.8} aria-hidden />
           <span>
             {pref === "sync"

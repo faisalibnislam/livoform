@@ -122,7 +122,7 @@ export function StatusManager({
           </div>
         )}
         {gone.map((g) => (
-          <div key={g.key} className="fk-amber" style={{ marginTop: 6 }}>
+          <div key={g.key} className="lf-amber" style={{ marginTop: 6 }}>
             <span style={{ flex: 1, minWidth: 0 }}>Responses that are {g.label} move to</span>
             <div style={{ width: 160 }}>
               <Select

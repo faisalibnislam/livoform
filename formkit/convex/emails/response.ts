@@ -6,7 +6,7 @@ import { answers, button, C, EMAIL_SITE, facts, linkLine, list, paragraph, quote
  *
  * The notification and confirmation text is the customer's own, written in
  * Settings → Notifications, and arrives here with `{{variables}}` still in it.
- * The design around it is Formkit's.
+ * The design around it is Livoform's.
  */
 
 const SETTINGS = `${EMAIL_SITE}/app/settings?tab=notifications`;
@@ -48,7 +48,7 @@ export function renderNotification({
         ? `<div style="font-size:13px;font-weight:500;color:${C.muted};margin:0 0 10px;">${answered} of ${rows.length} ${rows.length === 1 ? "question" : "questions"} answered</div>${answers(rows)}`
         : ""
     }${link ? button("Open the response", link) : ""}`,
-    reason: "You are getting this because you own this form in Formkit.",
+    reason: "You are getting this because you own this form in Livoform.",
     links: [{ label: "Notification settings", href: SETTINGS }],
   });
 }
@@ -116,7 +116,7 @@ export function renderExport({
       muted: true,
       top: 18,
     })}`,
-    reason: "You asked Formkit to email this export.",
+    reason: "You asked Livoform to email this export.",
   });
 }
 
@@ -149,7 +149,7 @@ export function renderInvite({
       "Sign in, or make an account, with this email address, and the form is waiting in your list.",
       { top: note ? 22 : 0 },
     )}${button("Open the form", link)}`,
-    reason: `${inviter} shared a form with this address on Formkit.`,
+    reason: `${inviter} shared a form with this address on Livoform.`,
   });
 }
 
@@ -166,7 +166,7 @@ export function renderSignInAlert({ device, when, link }: { device: string; when
       "If it was not you, change your password now and sign out every other device from Settings → Account.",
       { top: 20 },
     )}${button("Review your sessions", link)}`,
-    reason: "Sign-in alerts are on for your Formkit account.",
+    reason: "Sign-in alerts are on for your Livoform account.",
     links: [{ label: "Security settings", href: `${EMAIL_SITE}/app/settings` }],
   });
 }
@@ -203,7 +203,7 @@ export function renderDigest({
             .join("")}`
         : ""
     }${button("Open your responses", link)}`,
-    reason: "You chose to get this summary in Formkit.",
+    reason: "You chose to get this summary in Livoform.",
     links: [{ label: "Notification settings", href: SETTINGS }],
   });
 }
@@ -213,7 +213,7 @@ export function renderCommentEmail({ heading, quote: text, link }: { heading: st
   return renderShell({
     eyebrow: "Comment",
     heading,
-    lede: "You have not seen this in Formkit yet.",
+    lede: "You have not seen this in Livoform yet.",
     body: `${text ? quote(text.slice(0, 1200)) : ""}${button("Open the comment", link)}`,
     reason: "Sent because you were mentioned or replied to on a form.",
     links: [{ label: "Turn these emails off", href: SETTINGS }],
@@ -244,9 +244,9 @@ export function renderTeamInvite({
     heading: `${inviter} added you to ${company}`,
     lede: `As ${as}. ${can}`,
     body: `${paragraph(
-      `Sign in, or make an account, with this email address, and ${company} is in the company menu at the top of Formkit.`,
-    )}${button("Open Formkit", link)}`,
-    reason: `${inviter} added this address to ${company} on Formkit.`,
+      `Sign in, or make an account, with this email address, and ${company} is in the company menu at the top of Livoform.`,
+    )}${button("Open Livoform", link)}`,
+    reason: `${inviter} added this address to ${company} on Livoform.`,
   });
 }
 
@@ -291,7 +291,7 @@ export function renderSecurityChange({ heading, lede, link }: { heading: string;
       "If this was you, there is nothing to do. If it was not, reset your password now and sign out every other device from Settings → Account.",
       { top: 4 },
     )}${button("Review security", link)}`,
-    reason: "Formkit always tells you about changes to how your account is reached.",
+    reason: "Livoform always tells you about changes to how your account is reached.",
     links: [{ label: "Security settings", href: `${EMAIL_SITE}/app/settings` }],
   });
 }
@@ -303,7 +303,7 @@ export function renderReportAlert({ formTitle, reason, link }: { formTitle: stri
     heading: `A form needs a look: ${formTitle}`,
     lede: "Someone reported it, or it was held when it was published.",
     body: `${paragraph(reason.slice(0, 600), { top: 4 })}${button("Open the moderation queue", link)}`,
-    reason: "You have the moderation permission on the Formkit console.",
+    reason: "You have the moderation permission on the Livoform console.",
     links: [{ label: "Admin console", href: `${EMAIL_SITE}/admin` }],
   });
 }

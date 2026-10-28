@@ -47,7 +47,7 @@ const raw = (over: Partial<RawDraft> = {}): RawDraft => ({
 
 const fieldsOf = (items: ReturnType<typeof toDraft>) => items!.draft.items.filter((i): i is DraftField => i.kind === "field");
 
-test("Formkit AI builds with grids, ordering, NPS, hidden values and content", () => {
+test("Livoform AI builds with grids, ordering, NPS, hidden values and content", () => {
   const d = toDraft(raw())!.draft;
   const f = fieldsOf(toDraft(raw()));
   expect(f.map((i) => i.type)).toEqual(["single-choice", "single-choice", "matrix", "ranking", "scale", "hidden", "long-text"]);
@@ -184,7 +184,7 @@ test("with the page in view, what the page can answer or do goes to it", () => {
   expect(screenIntent("Make a booking form", "create", on)).toBe("create");
 });
 
-test("Formkit AI in the console is staff-only, and every question is audited", async () => {
+test("Livoform AI in the console is staff-only, and every question is audited", async () => {
   const t = backend();
   const customer = await person(t, "customer@example.com");
   const staff = await person(t, "staff@example.com");
@@ -195,7 +195,7 @@ test("Formkit AI in the console is staff-only, and every question is audited", a
   // No model key in tests: the answer says so, and the question is still on record.
   await staff.as.action(api.adminAsk.ask, ask);
   const log = await t.run((ctx) => ctx.db.query("auditLog").collect());
-  expect(log.filter((l) => l.action === "Asked Formkit AI on the console").map((l) => [l.actorId, l.subject])).toEqual([[staff.userId, "ai"]]);
+  expect(log.filter((l) => l.action === "Asked Livoform AI on the console").map((l) => [l.actorId, l.subject])).toEqual([[staff.userId, "ai"]]);
 });
 
 test("the helper on a live form is off until a Pro owner turns it on, and costs nothing when it cannot answer", async () => {

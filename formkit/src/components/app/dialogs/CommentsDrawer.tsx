@@ -88,7 +88,7 @@ export function CommentsDrawer({
           >
             All comments
           </Button>
-          <div className="fk-comment-q">{question?.title || "Untitled question"}</div>
+          <div className="lf-comment-q">{question?.title || "Untitled question"}</div>
         </>
       )}
 
@@ -100,9 +100,9 @@ export function CommentsDrawer({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {shown.map((c) => (
-          <div key={c._id} className="fk-thread" data-resolved={c.resolved ? "true" : undefined}>
+          <div key={c._id} className="lf-thread" data-resolved={c.resolved ? "true" : undefined}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
-              <span className="fk-thread-avatar" style={{ background: c.color }}>
+              <span className="lf-thread-avatar" style={{ background: c.color }}>
                 {initials(c.author)}
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -111,7 +111,7 @@ export function CommentsDrawer({
                   <span style={{ fontSize: 13, color: "var(--color-text-tertiary)" }}>{ago(c.createdAt)}</span>
                 </div>
                 {!blockId && (
-                  <button type="button" className="fk-thread-where" onClick={() => onScope(c.blockId)}>
+                  <button type="button" className="lf-thread-where" onClick={() => onScope(c.blockId)}>
                     {c.blockId ? `On ${label(c.blockId)}` : "On the whole form"}
                   </button>
                 )}
@@ -127,11 +127,11 @@ export function CommentsDrawer({
             </p>
 
             {c.replies.length > 0 && (
-              <div className="fk-thread-replies">
+              <div className="lf-thread-replies">
                 {c.replies.map((r) => (
                   <div key={r._id}>
                     <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 6 }}>
-                      <span className="fk-thread-avatar" data-size="sm" style={{ background: r.color }}>
+                      <span className="lf-thread-avatar" data-size="sm" style={{ background: r.color }}>
                         {initials(r.author)}
                       </span>
                       <span style={{ fontSize: 14, fontWeight: 500 }}>{r.author}</span>
@@ -230,7 +230,7 @@ export function CommentsDrawer({
 
       {data?.canComment ? (
         <form
-          className="fk-comment-compose"
+          className="lf-comment-compose"
           onSubmit={async (e) => {
             e.preventDefault();
             const body = draft.trim();
@@ -262,7 +262,7 @@ export function CommentsDrawer({
             people={people}
             value={draft}
             onChange={setDraft}
-            onSubmitShortcut={() => document.querySelector<HTMLFormElement>(".fk-comment-compose")?.requestSubmit()}
+            onSubmitShortcut={() => document.querySelector<HTMLFormElement>(".lf-comment-compose")?.requestSubmit()}
           />
           <div>
             <Button type="submit" size="sm" disabled={!draft.trim()} iconLeft={<Send size={15} strokeWidth={1.8} aria-hidden />}>

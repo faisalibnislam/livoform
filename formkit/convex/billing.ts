@@ -34,7 +34,7 @@ import { reportError } from "./model/sentry";
  * POLAR_SERVER=sandbox while testing (production otherwise).
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 
 type PlanKey = `${Exclude<PlanId, "free">}_${Interval}`;
 type SaleKey = `${PlanKey}_seat` | `${PlanKey}_flat`;
@@ -74,7 +74,7 @@ function productBody(plan: Exclude<PlanId, "free">, interval: Interval) {
   const cents = PLANS[plan].price[interval] * 100;
   const every = interval === "month" ? "monthly" : "yearly";
   return {
-    name: `Formkit ${PLANS[plan].name} (${every}${perSeat(plan) ? ", per seat" : ""})`,
+    name: `Livoform ${PLANS[plan].name} (${every}${perSeat(plan) ? ", per seat" : ""})`,
     description: PLANS[plan].tagline,
     recurring_interval: interval,
     prices: [
@@ -235,7 +235,7 @@ export const checkout = action({
   handler: async (ctx, { plan, interval }): Promise<{ url?: string; changed?: string }> => {
     let me: Me = await ctx.runQuery(internal.billing.me, {});
     if (!me.manage) throw new ConvexError("Only the company’s owner and admins can change its plan.");
-    if (me.comped) throw new ConvexError("This company has a plan from Formkit. Ask support to change it.");
+    if (me.comped) throw new ConvexError("This company has a plan from Livoform. Ask support to change it.");
     if (!me.products[saleKey(plan, interval)]) throw new ConvexError("That plan is not on sale yet. Try again soon.");
     // Core is sold only while its flag is on; a company already on it can still switch monthly and yearly.
     if (plan === "core" && !me.coreOn && me.current?.plan !== "core") throw new ConvexError("That plan is not on sale yet. Try again soon.");
@@ -253,7 +253,7 @@ export const checkout = action({
       },
     );
     me = await ctx.runQuery(internal.billing.me, {});
-    // A subscription Formkit had missed: it is on the plan it paid for now.
+    // A subscription Livoform had missed: it is on the plan it paid for now.
     if (!wasLive && me.live && me.current) return { changed: `found:${me.current.plan}` };
     const taken = new Set((running ?? []).filter((x) => x.id !== me.subscription).map((x) => x.product_id ?? x.product?.id ?? ""));
 
@@ -622,7 +622,7 @@ async function verified(req: Request, body: string): Promise<string | null> {
   }
   // Enough to compare with Polar's without showing the secret: its prefix and length.
   const prefix = /^[a-z]+(_[a-z]+)*_/.exec(secret)?.[0] ?? "";
-  return `The signature did not match. Formkit's POLAR_WEBHOOK_SECRET is ${prefix ? `"${prefix}…", ` : ""}${secret.length} characters${
+  return `The signature did not match. Livoform's POLAR_WEBHOOK_SECRET is ${prefix ? `"${prefix}…", ` : ""}${secret.length} characters${
     raw !== secret ? " (after trimming spaces)" : ""
   }: copy the secret again from this endpoint in Polar → Settings → Webhooks.`;
 }
@@ -778,7 +778,7 @@ export const applySubscription = internalMutation({
     endedAt: v.optional(v.number()),
     seats: v.optional(v.number()),
     space: v.optional(v.string()),
-    /** Where it came from: "webhook", or why Formkit asked Polar. */
+    /** Where it came from: "webhook", or why Livoform asked Polar. */
     via: v.optional(v.string()),
   },
   returns: v.null(),
@@ -791,14 +791,14 @@ export const applySubscription = internalMutation({
     if (via === "webhook") await setPlatformValue(ctx, "polarLastEvent", { type: a.type, at: Date.now(), matched: !!user });
     if (!user) {
       console.warn(`Polar ${a.type}: no account for customer ${a.customerId}`);
-      await log(false, `No Formkit account for Polar customer ${a.customerId || "(none)"}${a.email ? ` (${a.email})` : ""}.`);
+      await log(false, `No Livoform account for Polar customer ${a.customerId || "(none)"}${a.email ? ` (${a.email})` : ""}.`);
       return null;
     }
     const products = (await platformValue<Products>(ctx, "polarProducts")) ?? {};
     const known = planOfProduct(products, a.productId);
     const plan = known?.plan ?? "pro";
     const interval = known?.interval ?? "month";
-    if (!known) await log(false, `Product ${a.productId} is not one of Formkit's saved products; treated as Pro monthly.`);
+    if (!known) await log(false, `Product ${a.productId} is not one of Livoform's saved products; treated as Pro monthly.`);
 
     // The company it pays for: named at checkout, else the one already on this
     // subscription, else the payer's own (subscriptions from before companies).
@@ -931,7 +931,7 @@ export const applySubscription = internalMutation({
   },
 });
 
-/** Keeps the last 200 things Polar told Formkit, for Admin → Billing. */
+/** Keeps the last 200 things Polar told Livoform, for Admin → Billing. */
 async function logPolar(
   ctx: import("./_generated/server").MutationCtx,
   e: { type: string; ok: boolean; note: string; subscriptionId?: string; space?: string; plan?: string },
@@ -951,7 +951,7 @@ export const logEvent = internalMutation({
 });
 
 /**
- * Admin: the Polar organization Formkit's token belongs to, and whether it
+ * Admin: the Polar organization Livoform's token belongs to, and whether it
  * lets one customer hold several subscriptions (each company is its own).
  */
 export const polarOrg = action({
@@ -967,6 +967,38 @@ export const polarOrg = action({
       slug: o.slug,
       multiple: o.subscription_settings?.allow_multiple_subscriptions ?? null,
     }));
+  },
+});
+
+/**
+ * One-off, for the rename: every Polar product whose name starts with
+ * "Formkit" is renamed to start with "Livoform", which is the name buyers see
+ * at checkout. Run it once on each deployment with
+ * `npx convex run --prod billing:renamePolarProducts`; a second run finds
+ * nothing left to change. New products are named by productBody and the
+ * credit packs.
+ */
+export const renamePolarProducts = internalAction({
+  args: {},
+  returns: v.array(v.object({ id: v.string(), from: v.string(), to: v.string() })),
+  handler: async () => {
+    const old = "Formkit";
+    const renamed: { id: string; from: string; to: string }[] = [];
+    for (let page = 1; page <= 20; page++) {
+      const res = await polar<{ items: { id: string; name: string }[]; pagination?: { max_page?: number } }>(
+        `/v1/products/?limit=100&page=${page}`,
+        undefined,
+        "GET",
+      );
+      for (const p of res.items) {
+        if (!p.name.startsWith(old)) continue;
+        const to = `Livoform${p.name.slice(old.length)}`;
+        await polar(`/v1/products/${encodeURIComponent(p.id)}`, { name: to }, "PATCH");
+        renamed.push({ id: p.id, from: p.name, to });
+      }
+      if (page >= (res.pagination?.max_page ?? 1)) break;
+    }
+    return renamed;
   },
 });
 
@@ -1067,7 +1099,7 @@ export const createProducts = action({
     for (const pack of CREDIT_PACKS) {
       if (have[pack.key]) continue;
       const res = await polar<{ id: string }>("/v1/products/", {
-        name: `Formkit AI credits: ${pack.credits.toLocaleString("en-US")}`,
+        name: `Livoform AI credits: ${pack.credits.toLocaleString("en-US")}`,
         description: `${pack.credits.toLocaleString("en-US")} AI credits for one company, used once its monthly AI allowance runs out. They last a year.`,
         prices: [{ amount_type: "fixed", price_amount: pack.price * 100, price_currency: "usd" }],
       });

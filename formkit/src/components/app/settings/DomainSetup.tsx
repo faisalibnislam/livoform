@@ -144,7 +144,7 @@ function CopyCell({ text, label }: { text: string; label: string }) {
   return (
     <button
       type="button"
-      className="fk-dns-cell"
+      className="lf-dns-cell"
       title={`Copy ${label}`}
       aria-label={`Copy ${label}: ${text}`}
       onClick={async () => {
@@ -222,7 +222,7 @@ export function DomainSetup({
 
   const seen: { tone: "ok" | "wait" | "bad"; text: string } = !dns
     ? { tone: "wait", text: reading ? "Looking up your domain…" : "We could not read public DNS just now." }
-    : dns.pointsHere && dns.servedHere === false && detail?.startsWith("Formkit is connected to the wrong Vercel project")
+    : dns.pointsHere && dns.servedHere === false && detail?.startsWith("Livoform is connected to the wrong Vercel project")
       ? { tone: "bad", text: detail }
     : dns.pointsHere && dns.servedHere === false
       ? {
@@ -235,7 +235,7 @@ export function DomainSetup({
           text:
             status === "active"
               ? "Your record is in place and the domain is connected."
-              : "We can see your record. Formkit is now confirming it and setting up the secure (https) certificate. This usually takes a few minutes.",
+              : "We can see your record. Livoform is now confirming it and setting up the secure (https) certificate. This usually takes a few minutes.",
         }
       : dns.proxied
         ? { tone: "bad", text: "Cloudflare's proxy is on for this name. Set the record's Proxy status to DNS only (grey cloud)." }
@@ -251,18 +251,18 @@ export function DomainSetup({
             : { tone: "wait", text: `We can't see a record for ${host} yet. Add it using step 2 above.` };
 
   return (
-    <div className="fk-dsetup">
+    <div className="lf-dsetup">
       {!configured && (
-        <p className="fk-dsetup-note">
+        <p className="lf-dsetup-note">
           <AlertTriangle size={15} strokeWidth={1.8} aria-hidden />
-          Formkit&rsquo;s connection to its hosting isn&rsquo;t switched on yet. Add your record now and the domain connects as soon as it is.
+          Livoform&rsquo;s connection to its hosting isn&rsquo;t switched on yet. Add your record now and the domain connects as soon as it is.
         </p>
       )}
 
-      <ol className="fk-dsetup-steps">
+      <ol className="lf-dsetup-steps">
         <li>
-          <div className="fk-dsetup-num">1</div>
-          <div className="fk-dsetup-body">
+          <div className="lf-dsetup-num">1</div>
+          <div className="lf-dsetup-body">
             <h4>Open your domain&rsquo;s DNS settings</h4>
             <p>
               {dns?.provider ? (
@@ -277,7 +277,7 @@ export function DomainSetup({
               )}
             </p>
             {provider.url && (
-              <a className="fk-dsetup-link" href={provider.url} target="_blank" rel="noreferrer">
+              <a className="lf-dsetup-link" href={provider.url} target="_blank" rel="noreferrer">
                 Open {provider.name.replace(/ \(.*\)$/, "")}
                 <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
               </a>
@@ -286,20 +286,20 @@ export function DomainSetup({
         </li>
 
         <li>
-          <div className="fk-dsetup-num">2</div>
-          <div className="fk-dsetup-body">
+          <div className="lf-dsetup-num">2</div>
+          <div className="lf-dsetup-body">
             <h4>Add {records.length > 1 ? "these records" : "this record"}</h4>
             <p>Click a box to copy it.</p>
-            <div className="fk-dsetup-table" role="table" aria-label="DNS records to add">
-              <div className="fk-dsetup-tr fk-dsetup-th" role="row">
+            <div className="lf-dsetup-table" role="table" aria-label="DNS records to add">
+              <div className="lf-dsetup-tr lf-dsetup-th" role="row">
                 <span role="columnheader">Type</span>
                 <span role="columnheader">Host / Name</span>
                 <span role="columnheader">Value / Target</span>
                 <span role="columnheader">TTL</span>
               </div>
               {records.map((r, i) => (
-                <div key={i} className="fk-dsetup-tr" role="row">
-                  <span className="fk-dsetup-type" role="cell">
+                <div key={i} className="lf-dsetup-tr" role="row">
+                  <span className="lf-dsetup-type" role="cell">
                     {r.type}
                   </span>
                   <span role="cell">
@@ -308,14 +308,14 @@ export function DomainSetup({
                   <span role="cell">
                     <CopyCell text={r.value} label="value" />
                   </span>
-                  <span className="fk-dsetup-ttl" role="cell">
+                  <span className="lf-dsetup-ttl" role="cell">
                     Automatic
                   </span>
                 </div>
               ))}
             </div>
             {main && (
-              <p className="fk-dsetup-tip">
+              <p className="lf-dsetup-tip">
                 {subdomain ? (
                   <>
                     In Host, type only <code>{hostOf(main)}</code>, not the full <code>{host}</code>. Your provider adds{" "}
@@ -330,9 +330,9 @@ export function DomainSetup({
               </p>
             )}
 
-            <div className="fk-dsetup-provider">
+            <div className="lf-dsetup-provider">
               <span id={`prov-${domainId}`}>Steps for</span>
-              <span className="fk-dsetup-select">
+              <span className="lf-dsetup-select">
                 <Select
                   size="sm"
                   value={provider.id}
@@ -346,7 +346,7 @@ export function DomainSetup({
               </span>
             </div>
             {main && (
-              <ol className="fk-dsetup-howto">
+              <ol className="lf-dsetup-howto">
                 {provider.steps(apex, main, hostOf(main)).map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -361,25 +361,25 @@ export function DomainSetup({
         </li>
 
         <li>
-          <div className="fk-dsetup-num">3</div>
-          <div className="fk-dsetup-body">
+          <div className="lf-dsetup-num">3</div>
+          <div className="lf-dsetup-body">
             <h4>Check it</h4>
-            <p className="fk-dsetup-seen" data-tone={seen.tone}>
+            <p className="lf-dsetup-seen" data-tone={seen.tone}>
               {seen.tone === "ok" ? (
                 <CheckCircle2 size={16} strokeWidth={1.8} aria-hidden />
               ) : seen.tone === "bad" ? (
                 <AlertTriangle size={16} strokeWidth={1.8} aria-hidden />
               ) : reading ? (
-                <Loader2 size={16} strokeWidth={1.8} aria-hidden className="fk-spin" />
+                <Loader2 size={16} strokeWidth={1.8} aria-hidden className="lf-spin" />
               ) : (
                 <RefreshCw size={16} strokeWidth={1.8} aria-hidden />
               )}
               <span>{seen.text}</span>
             </p>
             {configured && detail && status !== "active" && !/Waiting for the DNS record|Another website on Vercel|wrong Vercel project/.test(detail) && (
-              <p className="fk-dsetup-detail">{detail}</p>
+              <p className="lf-dsetup-detail">{detail}</p>
             )}
-            <div className="fk-dsetup-actions">
+            <div className="lf-dsetup-actions">
               <Button
                 size="sm"
                 iconLeft={<RefreshCw size={14} strokeWidth={1.8} aria-hidden />}
@@ -391,8 +391,8 @@ export function DomainSetup({
               >
                 {checking || reading ? "Checking…" : "Check now"}
               </Button>
-              <span className="fk-proprow-hint" style={{ margin: 0 }}>
-                New records usually show up in 5 to 30 minutes, sometimes a few hours. Formkit also checks by itself every
+              <span className="lf-proprow-hint" style={{ margin: 0 }}>
+                New records usually show up in 5 to 30 minutes, sometimes a few hours. Livoform also checks by itself every
                 ten minutes{checkedAt ? `; last checked ${new Date(checkedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : ""}.
               </span>
             </div>
@@ -400,12 +400,12 @@ export function DomainSetup({
         </li>
       </ol>
 
-      <button type="button" className="fk-dsetup-help" aria-expanded={help} onClick={() => setHelp((h) => !h)}>
+      <button type="button" className="lf-dsetup-help" aria-expanded={help} onClick={() => setHelp((h) => !h)}>
         Not working?
         <ChevronDown size={15} strokeWidth={1.8} aria-hidden />
       </button>
       {help && (
-        <ul className="fk-dsetup-faq">
+        <ul className="lf-dsetup-faq">
           <li>
             <strong>You typed the whole domain in Host.</strong> Most providers add <code>.{apex}</code> for you, so{" "}
             <code>{host}</code> in Host becomes <code>{host}.{apex}</code>. Use only <code>{main ? hostOf(main) : "@"}</code>.
@@ -416,7 +416,7 @@ export function DomainSetup({
           </li>
           <li>
             <strong>Your DNS is on Cloudflare.</strong> Set the record to DNS only (grey cloud). The orange proxy hides the
-            record from Formkit.
+            record from Livoform.
           </li>
           <li>
             <strong>You changed nameservers recently.</strong> Add the record where the domain&rsquo;s nameservers point now

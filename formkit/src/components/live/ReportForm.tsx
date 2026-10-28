@@ -12,7 +12,7 @@ import { solve } from "./puzzle";
 /**
  * "Report this form": a quiet link in the corner of every live form, for
  * anyone who thinks it is phishing, a scam or harmful. The report goes to
- * Formkit's staff (publicForm.report, the console's moderation queue), not to
+ * Livoform's staff (publicForm.report, the console's moderation queue), not to
  * the form's owner. It passes the same small puzzle as a submission.
  */
 
@@ -57,15 +57,15 @@ export function ReportForm({ formId, lang }: { formId: Id<"forms">; lang: Lang }
 
   return (
     <>
-      <button type="button" className="fk-live-report" onClick={() => setOpen(true)}>
+      <button type="button" className="lf-live-report" onClick={() => setOpen(true)}>
         <Flag size={12} strokeWidth={2} aria-hidden />
         {t("reportLink")}
       </button>
       {open && (
-        <div className="fk-live-report-scrim" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="fk-live-report-box" role="dialog" aria-modal="true" aria-labelledby="fk-report-title">
-            <div className="fk-live-report-head">
-              <h2 id="fk-report-title">{t("reportTitle")}</h2>
+        <div className="lf-live-report-scrim" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <div className="lf-live-report-box" role="dialog" aria-modal="true" aria-labelledby="lf-report-title">
+            <div className="lf-live-report-head">
+              <h2 id="lf-report-title">{t("reportTitle")}</h2>
               <button type="button" aria-label={t("close")} onClick={() => setOpen(false)}>
                 <X size={18} strokeWidth={1.8} aria-hidden />
               </button>
@@ -85,15 +85,15 @@ export function ReportForm({ formId, lang }: { formId: Id<"forms">; lang: Lang }
                   <legend>{t("reportWhat")}</legend>
                   {REASONS.map((r) => (
                     <label key={r.value}>
-                      <input type="radio" id={`fk-report-${r.value}`} name="fk-report-reason" checked={reason === r.value} onChange={() => setReason(r.value)} />
+                      <input type="radio" id={`lf-report-${r.value}`} name="lf-report-reason" checked={reason === r.value} onChange={() => setReason(r.value)} />
                       {t(r.key)}
                     </label>
                   ))}
                 </fieldset>
-                <label htmlFor="fk-report-detail">{t("reportDetail")}</label>
-                <textarea id="fk-report-detail" maxLength={1000} rows={3} value={detail} onChange={(e) => setDetail(e.target.value)} />
-                <label htmlFor="fk-report-contact">{t("reportContact")}</label>
-                <input id="fk-report-contact" type="email" autoComplete="email" value={contact} onChange={(e) => setContact(e.target.value)} />
+                <label htmlFor="lf-report-detail">{t("reportDetail")}</label>
+                <textarea id="lf-report-detail" maxLength={1000} rows={3} value={detail} onChange={(e) => setDetail(e.target.value)} />
+                <label htmlFor="lf-report-contact">{t("reportContact")}</label>
+                <input id="lf-report-contact" type="email" autoComplete="email" value={contact} onChange={(e) => setContact(e.target.value)} />
                 {state === "error" && <p role="alert">{t("reportFailed")}</p>}
                 <button type="submit" disabled={!reason || state === "sending"}>
                   {state === "sending" ? t("sending") : t("reportSend")}

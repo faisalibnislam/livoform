@@ -11,23 +11,23 @@ export function AdminAudit() {
 
   if (rows && rows.length === 0) {
     return (
-      <section className="fk-panel">
+      <section className="lf-panel">
         <EmptyState title="Nothing yet" description="Actions taken here are recorded as they happen." />
       </section>
     );
   }
 
   return (
-    <section className="fk-panel" data-pad="none">
-      <div className="fk-rows">
+    <section className="lf-panel" data-pad="none">
+      <div className="lf-rows">
         {(rows ?? []).map((a) => (
-          <div key={a._id} className="fk-row" data-static="true">
-            <span className="fk-row-main">
-              <span className="fk-row-title">
+          <div key={a._id} className="lf-row" data-static="true">
+            <span className="lf-row-main">
+              <span className="lf-row-title">
                 {a.actorName}: {a.action}
                 {a.subject ? `: ${a.subject}` : ""}
               </span>
-              <span className="fk-row-meta">
+              <span className="lf-row-meta">
                 {fullTime(a.at)}
                 {a.detail ? ` · ${a.detail}` : ""}
               </span>

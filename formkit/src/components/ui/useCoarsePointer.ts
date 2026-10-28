@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 /**
  * Whether the main pointer is a finger. Phones and tablets keep their own
  * date, time and option pickers, which are made for thumbs; a mouse gets
- * Formkit's. The server cannot know, so it - and the first render in the
+ * Livoform's. The server cannot know, so it - and the first render in the
  * browser - assume a mouse, and a touch screen switches to its own picker
  * straight after: a desktop never sees a native control flash up.
  */

@@ -77,21 +77,21 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
 
   return (
     <>
-      <section className="fk-panel">
+      <section className="lf-panel">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
           <h3 style={{ flex: 1, margin: 0 }}>AI replies</h3>
           {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "ai.reply" })} />}
         </div>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           Everyone who answers gets a reply written for them, from your instructions and what they told you. Without it,
           they get your usual confirmation, as set under Notifications.
         </p>
 
-        <div className="fk-proprow">
+        <div className="lf-proprow">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14 }}>Write a reply to every response</div>
-            <div className="fk-proprow-hint">
+            <div className="lf-proprow-hint">
               {usage && usage.pool.responses > 0
                 ? `${Math.min(usage.used.responses, usage.pool.responses)} of ${usage.pool.responses} AI responses used this month${usage.credits ? ` · ${usage.credits} credits` : ""}. Out of both, people get your usual confirmation.`
                 : "Pro includes 20 AI responses a month for each seat, then AI credits."}
@@ -135,10 +135,10 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
           </Field>
         </div>
 
-        <div className="fk-proprow" style={{ marginTop: 10 }}>
+        <div className="lf-proprow" style={{ marginTop: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14 }}>Where the reply goes</div>
-            <div className="fk-proprow-hint">
+            <div className="lf-proprow-hint">
               {emails && !hasEmailQuestion
                 ? "Email needs an email question on the form. Add one under Build."
                 : stored.delivery === "form"
@@ -160,10 +160,10 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
             ]}
           />
         </div>
-        <div className="fk-proprow" style={{ marginTop: 10 }}>
+        <div className="lf-proprow" style={{ marginTop: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14 }}>Before it goes out</div>
-            <div className="fk-proprow-hint">
+            <div className="lf-proprow-hint">
               {(stored.review ?? "unsure") === "auto"
                 ? "Every reply goes out as soon as it’s written."
                 : (stored.review ?? "unsure") === "unsure"
@@ -186,15 +186,15 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
       </section>
 
       {emails && (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <h3 style={{ margin: "0 0 6px" }}>The email</h3>
-          <p className="fk-panel-lede">
-            Sent from your own address when you’ve set one up under Settings → Email, and from Formkit’s otherwise.
+          <p className="lf-panel-lede">
+            Sent from your own address when you’ve set one up under Settings → Email, and from Livoform’s otherwise.
           </p>
-          <div className="fk-proprow">
+          <div className="lf-proprow">
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14 }}>Look</div>
-              <div className="fk-proprow-hint">
+              <div className="lf-proprow-hint">
                 {stored.style === "plain"
                   ? "A plain-text email, like one you’d write yourself."
                   : "Your template, with the form’s logo and brand colour."}
@@ -211,7 +211,7 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
               ]}
             />
           </div>
-          <div className="fk-aireply-grid">
+          <div className="lf-aireply-grid">
             <Field label="Sender name">
               <DraftPill
                 size="md"
@@ -242,11 +242,11 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
         </section>
       )}
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 220 }}>
             <h3 style={{ margin: "0 0 6px" }}>Try it</h3>
-            <p className="fk-panel-lede" style={{ margin: 0 }}>
+            <p className="lf-panel-lede" style={{ margin: 0 }}>
               Writes a reply to your latest response, or to made-up answers if there isn’t one yet. Nothing is sent, and it
               doesn’t use this month’s replies.
             </p>
@@ -261,22 +261,22 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
           </Button>
         </div>
         {tried && (
-          <div className="fk-aireply-try">
-            <div className="fk-aireply-letter">
-              <div className="fk-aireply-subject">{tried.subject}</div>
-              <div className="fk-aireply-body">{tried.reply}</div>
-              {stored.signature && <div className="fk-aireply-body fk-aireply-sig">{stored.signature}</div>}
+          <div className="lf-aireply-try">
+            <div className="lf-aireply-letter">
+              <div className="lf-aireply-subject">{tried.subject}</div>
+              <div className="lf-aireply-body">{tried.reply}</div>
+              {stored.signature && <div className="lf-aireply-body lf-aireply-sig">{stored.signature}</div>}
             </div>
-            <div className="fk-aireply-side">
+            <div className="lf-aireply-side">
               {tried.needsHuman && (
-                <p className="fk-aireply-flag">
+                <p className="lf-aireply-flag">
                   <AlertTriangle size={14} strokeWidth={1.8} aria-hidden /> The AI would flag this one for a person.
                 </p>
               )}
               {tried.insight && <InsightChips insight={tried.insight} />}
               <details>
                 <summary>{tried.made ? "Made-up answers it replied to" : "The response it replied to"}</summary>
-                <dl className="fk-aireply-sample">
+                <dl className="lf-aireply-sample">
                   {tried.sample.map((r, i) => (
                     <div key={i}>
                       <dt>{r.question}</dt>
@@ -305,21 +305,21 @@ type Insight = {
 /** What the AI read in a response: its mood, what they want, how promising it is. */
 export function InsightChips({ insight }: { insight: Insight }) {
   return (
-    <div className="fk-insight">
-      {insight.summary && <p className="fk-insight-summary">{insight.summary}</p>}
-      <div className="fk-insight-chips">
-        <span className="fk-insight-chip" data-tone={insight.sentiment}>
+    <div className="lf-insight">
+      {insight.summary && <p className="lf-insight-summary">{insight.summary}</p>}
+      <div className="lf-insight-chips">
+        <span className="lf-insight-chip" data-tone={insight.sentiment}>
           {insight.sentiment === "positive" ? "Positive" : insight.sentiment === "negative" ? "Negative" : "Neutral"}
         </span>
         {insight.urgency && (
-          <span className="fk-insight-chip" data-tone={insight.urgency === "high" ? "negative" : undefined}>
+          <span className="lf-insight-chip" data-tone={insight.urgency === "high" ? "negative" : undefined}>
             {insight.urgency === "high" ? "Urgent" : insight.urgency === "medium" ? "Soon" : "Not urgent"}
           </span>
         )}
-        {typeof insight.score === "number" && <span className="fk-insight-chip">Score {insight.score}</span>}
-        {insight.intent && <span className="fk-insight-chip">{insight.intent}</span>}
+        {typeof insight.score === "number" && <span className="lf-insight-chip">Score {insight.score}</span>}
+        {insight.intent && <span className="lf-insight-chip">{insight.intent}</span>}
         {insight.topics.map((t) => (
-          <span key={t} className="fk-insight-chip" data-tone="topic">
+          <span key={t} className="lf-insight-chip" data-tone="topic">
             {t}
           </span>
         ))}

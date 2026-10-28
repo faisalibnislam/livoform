@@ -55,19 +55,19 @@ export function AdminBilling() {
 
   return (
     <>
-      <div className="fk-grid" data-cols="stats-sm">
+      <div className="lf-grid" data-cols="stats-sm">
         <StatCard label="Paying accounts" value={status?.counts ? status.counts.paying.toLocaleString() : "-"} />
         <StatCard label="Monthly revenue" value={status?.mrr != null ? `$${status.mrr.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "-"} caption={status?.asOf ? `Yearly plans counted by the month · counted ${relativeTime(status.asOf)}` : "Yearly plans counted by the month"} />
         <StatCard label="On Pro" value={status?.counts ? status.counts.pro.toLocaleString() : "-"} caption={status?.counts?.core ? `and ${status.counts.core} on Core` : undefined} />
         <StatCard label="On Business" value={status?.counts ? status.counts.business.toLocaleString() : "-"} caption={status?.counts?.comped ? `${status.counts.comped} given free` : undefined} />
       </div>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3 style={{ display: "flex", alignItems: "center", gap: 10 }}>
           Polar {status && <Badge tone={ready ? "success" : "warning"}>{ready ? "Ready to sell" : "Not set up yet"}</Badge>}
         </h3>
-        <p className="fk-panel-lede">
-          Formkit bills through Polar, which handles payment, tax and receipts. The secrets go in the Convex dashboard,
+        <p className="lf-panel-lede">
+          Livoform bills through Polar, which handles payment, tax and receipts. The secrets go in the Convex dashboard,
           under the production deployment&rsquo;s Settings → Environment Variables, never here.
           {status?.server === "sandbox"
             ? " Running against Polar’s sandbox: remove POLAR_SERVER when you are ready to take real payments."
@@ -76,15 +76,15 @@ export function AdminBilling() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <Step done={!!status?.token} title="1. An access token">
             In Polar: Settings → Developers → New token, with every scope. Add it in Convex as{" "}
-            <code className="fk-admin-code">POLAR_ACCESS_TOKEN</code>
+            <code className="lf-admin-code">POLAR_ACCESS_TOKEN</code>
           </Step>
           <Step done={!!status?.secret} title="2. The webhook">
             In Polar: Settings → Webhooks → Add endpoint, format Raw, with the <em>subscription</em> events and{" "}
             <em>order.paid</em> (reply packs are one-off orders), and this URL:
-            <code className="fk-admin-code" style={{ display: "block", margin: "8px 0" }}>
+            <code className="lf-admin-code" style={{ display: "block", margin: "8px 0" }}>
               {status?.webhookUrl ?? "…"}
             </code>
-            Add the secret Polar shows in Convex as <code className="fk-admin-code">POLAR_WEBHOOK_SECRET</code>
+            Add the secret Polar shows in Convex as <code className="lf-admin-code">POLAR_WEBHOOK_SECRET</code>
           </Step>
           <Step done={KEYS.every(([k]) => products[k])} title="3. The products">
             Once the token is in, “Create them in Polar” below makes any that are missing (the three plans, each
@@ -93,16 +93,16 @@ export function AdminBilling() {
           </Step>
         </div>
         {status?.lastEvent && (
-          <p className="fk-admin-quiet" style={{ margin: "16px 0 0" }}>
+          <p className="lf-admin-quiet" style={{ margin: "16px 0 0" }}>
             Last webhook: {status.lastEvent.type}, {new Date(status.lastEvent.at).toLocaleString("en-US")}
             {status.lastEvent.matched ? "" : ". No account matched it."}
           </p>
         )}
       </section>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Products</h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           A monthly and a yearly seat-based product for each paid plan, and the credit packs. Business is billed for
           every member; Core and Pro for one seat, so they are one price for the company. Polar cannot switch a
           subscription between seat-based and fixed-price products, so every plan is seat-based. Core is sold once both its products are here and the “Sell the Core plan” flag is on
@@ -121,7 +121,7 @@ export function AdminBilling() {
         </div>
         {OLDER.some(([k]) => products[k]) && (
           <details style={{ marginTop: 16 }}>
-            <summary className="fk-admin-quiet">Older products</summary>
+            <summary className="lf-admin-quiet">Older products</summary>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 12 }}>
               {OLDER.map(([k, label]) => (
                 <Field key={k} label={label}>
@@ -210,9 +210,9 @@ function MoveProPanel({ ready }: { ready: boolean }) {
     }
   };
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <h3>Pro, from per seat to one price</h3>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         Brings every Pro subscription billed for more than one seat down to one, which is Pro&rsquo;s one price, now.
         Polar prorates, so anyone who paid for several seats gets the difference back as credit on their next bill. Look
         first to see who would move.
@@ -225,15 +225,15 @@ function MoveProPanel({ ready }: { ready: boolean }) {
           {busy === "move" ? "Moving…" : result?.dryRun ? `Move ${result.moved}` : "Move them"}
         </Button>
       </div>
-      {!ready && <p className="fk-admin-quiet" style={{ margin: "12px 0 0" }}>Add the Polar access token first.</p>}
+      {!ready && <p className="lf-admin-quiet" style={{ margin: "12px 0 0" }}>Add the Polar access token first.</p>}
       {result && (
         <div style={{ marginTop: 12 }}>
-          <p className="fk-admin-quiet" style={{ margin: 0 }}>
+          <p className="lf-admin-quiet" style={{ margin: 0 }}>
             {result.dryRun ? `${result.moved} would move` : `${result.moved} moved`}, {result.skipped} need nothing
             {result.failed ? `, ${result.failed} failed` : ""}.
           </p>
           {result.notes.length > 0 && (
-            <ul className="fk-admin-quiet" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+            <ul className="lf-admin-quiet" style={{ margin: "8px 0 0", paddingLeft: 18 }}>
               {result.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
@@ -246,7 +246,7 @@ function MoveProPanel({ ready }: { ready: boolean }) {
 }
 
 /**
- * What Polar told Formkit lately, and what came of each: the first place to
+ * What Polar told Livoform lately, and what came of each: the first place to
  * look when someone paid and their company still says Free.
  */
 /** Which Polar organization the token is for, and whether several subscriptions are allowed there. */
@@ -256,17 +256,17 @@ function PolarOrg() {
   const [orgs, setOrgs] = useState<{ name: string; slug: string; multiple: boolean | null }[] | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <h3>Polar organization</h3>
-      <p className="fk-panel-lede">
-        Each company is its own subscription, so the organization Formkit’s token belongs to must allow multiple
+      <p className="lf-panel-lede">
+        Each company is its own subscription, so the organization Livoform’s token belongs to must allow multiple
         subscriptions (Polar → Settings → Subscriptions).
       </p>
       {(orgs ?? []).map((o) => (
-        <div key={o.slug} className="fk-admin-row" style={{ fontSize: 13.5 }}>
+        <div key={o.slug} className="lf-admin-row" style={{ fontSize: 13.5 }}>
           <span style={{ flex: 1 }}>
             {o.name}
-            <span className="fk-admin-sub">polar.sh/dashboard/{o.slug}</span>
+            <span className="lf-admin-sub">polar.sh/dashboard/{o.slug}</span>
           </span>
           <Badge tone={o.multiple ? "success" : o.multiple === false ? "error" : "neutral"}>
             {o.multiple ? "Multiple subscriptions on" : o.multiple === false ? "Multiple subscriptions off" : "Setting not reported"}
@@ -299,20 +299,20 @@ function PolarOrg() {
 function PolarLog() {
   const rows = useQuery(api.billing.recentEvents, {});
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <h3>What Polar sent</h3>
-      <p className="fk-panel-lede">
-        Webhooks and checks with Polar, newest first. None at all after a payment means Polar is not reaching Formkit:
+      <p className="lf-panel-lede">
+        Webhooks and checks with Polar, newest first. None at all after a payment means Polar is not reaching Livoform:
         check the webhook address and secret above, and that it sends subscription and order events.
       </p>
       {rows && rows.length === 0 ? (
-        <p className="fk-admin-quiet" style={{ margin: 0 }}>Nothing yet.</p>
+        <p className="lf-admin-quiet" style={{ margin: 0 }}>Nothing yet.</p>
       ) : (
         (rows ?? []).map((r) => (
-          <div key={r._id} className="fk-admin-row" style={{ fontSize: 13.5, alignItems: "flex-start" }}>
+          <div key={r._id} className="lf-admin-row" style={{ fontSize: 13.5, alignItems: "flex-start" }}>
             <span style={{ flex: 1, minWidth: 0 }}>
               {r.note}
-              <span className="fk-admin-sub">
+              <span className="lf-admin-sub">
                 {r.type} · {new Date(r.at).toLocaleString("en-US")}
                 {r.subscriptionId ? ` · ${r.subscriptionId}` : ""}
               </span>
@@ -327,10 +327,10 @@ function PolarLog() {
 
 function Step({ done, title, children }: { done: boolean; title: string; children: React.ReactNode }) {
   return (
-    <div className="fk-admin-row" style={{ alignItems: "flex-start" }}>
+    <div className="lf-admin-row" style={{ alignItems: "flex-start" }}>
       <span style={{ flex: 1 }}>
         {title}
-        <span className="fk-admin-sub" style={{ whiteSpace: "normal", lineHeight: 1.6 }}>
+        <span className="lf-admin-sub" style={{ whiteSpace: "normal", lineHeight: 1.6 }}>
           {children}
         </span>
       </span>

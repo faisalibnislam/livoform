@@ -36,12 +36,12 @@ export const FLOATIES = [
 
 export const LANDING_FAQS = [
   {
-    q: "Is Formkit free?",
+    q: "Is Livoform free?",
     a: "Yes. Unlimited forms, responses and members, free for as long as you like, with AI for 3 new forms and 10 edits a month. Pro is $6 a month for the whole company, and Business $19 a seat a month, paid for each company on its own.",
   },
   {
     q: "What can the AI do?",
-    a: "Formkit AI sits in the corner of every screen. It builds a form from a sentence (or, on Pro, a brief or a document), edits questions, logic and themes when you ask, answers about the page you have open and acts on it once you confirm, in any language. On Pro it also decides where someone goes next from what they wrote, writes a personal reply to every response, reports on what your responses say, and can answer people's questions on your live forms.",
+    a: "Livoform AI sits in the corner of every screen. It builds a form from a sentence (or, on Pro, a brief or a document), edits questions, logic and themes when you ask, answers about the page you have open and acts on it once you confirm, in any language. On Pro it also decides where someone goes next from what they wrote, writes a personal reply to every response, reports on what your responses say, and can answer people's questions on your live forms.",
   },
   {
     q: "What happens when the AI allowance runs out?",
@@ -53,11 +53,11 @@ export const LANDING_FAQS = [
   },
   {
     q: "Can I take payments?",
-    a: "On Pro, through your own Stripe account: a fixed amount, the total your form works out, or what people choose to pay, with quantities, promotion codes and Stripe Tax. Answers arrive once they are paid for, the money goes straight to you, and Formkit takes no cut.",
+    a: "On Pro, through your own Stripe account: a fixed amount, the total your form works out, or what people choose to pay, with quantities, promotion codes and Stripe Tax. Answers arrive once they are paid for, the money goes straight to you, and Livoform takes no cut.",
   },
   {
     q: "Does it work with Claude or ChatGPT?",
-    a: "Yes, on every plan. Connect Formkit and your assistant can build forms, publish them when you say, and show you your forms and responses right in the chat. You can also let people's AI agents fill in the forms you choose.",
+    a: "Yes, on every plan. Connect Livoform and your assistant can build forms, publish them when you say, and show you your forms and responses right in the chat. You can also let people's AI agents fill in the forms you choose.",
   },
   {
     q: "Can my team work on forms together?",
@@ -76,7 +76,7 @@ export const LANDING_FAQS = [
 /** Things people want to know before they trust a form builder with their answers. */
 export const TRUST_POINTS: { icon: string; title: string; body: string; href?: string }[] = [
   { icon: "receipt", title: "Billing by Polar", body: "Polar is the merchant of record: they take the card, add the tax and send the receipt." },
-  { icon: "credit-card", title: "Your money, your Stripe", body: "Payments go straight to your own Stripe account. Formkit never holds them and takes no cut." },
+  { icon: "credit-card", title: "Your money, your Stripe", body: "Payments go straight to your own Stripe account. Livoform never holds them and takes no cut." },
   { icon: "check", title: "Cancel in one click", body: "Turn off auto-renew and the plan runs to the end of what you paid for. No survey, no call." },
   {
     icon: "shield",

@@ -257,23 +257,23 @@ export function FormsList() {
 
   return (
     <>
-      <div className="fk-toolbar-panel">
-        <div className="fk-filters" role="group" aria-label="Which forms">
+      <div className="lf-toolbar-panel">
+        <div className="lf-filters" role="group" aria-label="Which forms">
           {FILTERS.filter((f) => f.value !== "shared" || filter === "shared" || (counts?.shared ?? 0) > 0).map((f) => (
             <button
               key={f.value}
               type="button"
-              className="fk-filter"
+              className="lf-filter"
               aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
             >
               {f.label}
-              {counts && counts[f.value] > 0 && <span className="fk-filter-count">{counts[f.value]}</span>}
+              {counts && counts[f.value] > 0 && <span className="lf-filter-count">{counts[f.value]}</span>}
             </button>
           ))}
         </div>
 
-        <span className="fk-section-spacer" />
+        <span className="lf-section-spacer" />
 
         <Input
           value={term}
@@ -288,7 +288,7 @@ export function FormsList() {
           <Select value={sort} onChange={(next) => setSort(next as Sort)} options={SORTS} ariaLabel="Sort forms" />
         </div>
 
-        <div className="fk-viewtoggle" role="group" aria-label="How to show the forms">
+        <div className="lf-viewtoggle" role="group" aria-label="How to show the forms">
           <button type="button" aria-pressed={view === "list"} aria-label="As a list" onClick={() => setView("list")}>
             <List size={17} strokeWidth={1.8} aria-hidden />
           </button>
@@ -303,7 +303,7 @@ export function FormsList() {
       </div>
 
       {inBin && (
-        <div className="fk-panel" data-pad="tight">
+        <div className="lf-panel" data-pad="tight">
           <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <Trash2 size={18} strokeWidth={1.8} aria-hidden />
             <span style={{ flex: 1, minWidth: 220 }}>
@@ -314,7 +314,7 @@ export function FormsList() {
                     : `${counts.deleted} deleted forms`
                   : "Nothing deleted"}
               </span>
-              <span className="fk-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
+              <span className="lf-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
                 Forms here are kept for 60 days with their responses, then deleted automatically.
                 Restoring puts a form back in your drafts.
               </span>
@@ -333,7 +333,7 @@ export function FormsList() {
       )}
 
       {data && forms.length === 0 ? (
-        <div className="fk-panel">
+        <div className="lf-panel">
           <EmptyState
             title={term ? `Nothing matches “${term}”` : EMPTY[filter].title}
             description={term ? "Try a shorter search, or another filter." : EMPTY[filter].description}
@@ -347,7 +347,7 @@ export function FormsList() {
           />
         </div>
       ) : view === "grid" ? (
-        <div className="fk-grid" data-cols="cards">
+        <div className="lf-grid" data-cols="cards">
           {forms.map((f) => (
             <FormCard
               key={f._id}
@@ -374,42 +374,42 @@ export function FormsList() {
           {forms.map((f) => {
             const sched = schedule(f);
             return (
-              <div key={f._id} className="fk-formrow">
+              <div key={f._id} className="lf-formrow">
                 <FormMark accent={markFor(f.status)} />
 
-                <Link href={inBin ? "#" : `/app/forms/${f._id}`} className="fk-formrow-main" aria-disabled={inBin}>
-                  <span className="fk-formrow-title">{f.title}</span>
-                  <span className="fk-formrow-sub">
+                <Link href={inBin ? "#" : `/app/forms/${f._id}`} className="lf-formrow-main" aria-disabled={inBin}>
+                  <span className="lf-formrow-title">{f.title}</span>
+                  <span className="lf-formrow-sub">
                     {f.sharedAs
                       ? `${ROLE_WORD[f.sharedAs.role] ?? "Shared"} · ${f.sharedAs.owner}’s form`
                       : f.description || f.url}
                   </span>
                 </Link>
 
-                <div className="fk-formrow-figures">
-                  <span className="fk-formrow-figure">
+                <div className="lf-formrow-figures">
+                  <span className="lf-formrow-figure">
                     {f.questions}
                     <span>{f.questions === 1 ? "question" : "questions"}</span>
                   </span>
-                  <span className="fk-formrow-figure">
+                  <span className="lf-formrow-figure">
                     {f.responses.toLocaleString()}
                     <span>{f.responses === 1 ? "response" : "responses"}</span>
                   </span>
-                  <span className="fk-formrow-figure">
+                  <span className="lf-formrow-figure">
                     {f.completionRate}%<span>completion</span>
                   </span>
-                  <span className="fk-formrow-figure" style={{ minWidth: 120 }}>
+                  <span className="lf-formrow-figure" style={{ minWidth: 120 }}>
                     {relativeTime(f.updatedAt)}
                     <span>last updated</span>
                   </span>
                   {inBin && f.daysLeft !== null && (
-                    <span className="fk-chip" style={{ background: "var(--red-100)" }}>
+                    <span className="lf-chip" style={{ background: "var(--red-100)" }}>
                       <Clock size={13} strokeWidth={1.8} aria-hidden style={{ marginRight: 6, verticalAlign: -2 }} />
                       Deleted {relativeTime(f.deletedAt ?? f.updatedAt)} · {f.daysLeft} {f.daysLeft === 1 ? "day" : "days"} left
                     </span>
                   )}
                   {sched && (
-                    <span className="fk-chip" style={{ background: "var(--yellow-100)" }} data-tip={sched.tip} tabIndex={0}>
+                    <span className="lf-chip" style={{ background: "var(--yellow-100)" }} data-tip={sched.tip} tabIndex={0}>
                       <Clock size={13} strokeWidth={1.8} aria-hidden style={{ marginRight: 6, verticalAlign: -2 }} />
                       {sched.chip}
                     </span>
@@ -418,7 +418,7 @@ export function FormsList() {
 
                 {statusBadge(f.status)}
 
-                <div className="fk-formrow-actions">{actionsFor(f)}</div>
+                <div className="lf-formrow-actions">{actionsFor(f)}</div>
               </div>
             );
           })}

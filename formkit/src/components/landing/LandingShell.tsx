@@ -21,7 +21,7 @@ export function LandingShell({ children }: { children: ReactNode }) {
 
   // The hero skies twinkle in CSS; pause them once they are off screen.
   useEffect(() => {
-    const skies = root.current?.querySelectorAll<HTMLElement>(".fk-sky");
+    const skies = root.current?.querySelectorAll<HTMLElement>(".lf-sky");
     if (!skies?.length) return;
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) e.target.toggleAttribute("data-still", !e.isIntersecting);
@@ -31,7 +31,7 @@ export function LandingShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={root} className="fk-landing">
+    <div ref={root} className="lf-landing">
       {children}
     </div>
   );

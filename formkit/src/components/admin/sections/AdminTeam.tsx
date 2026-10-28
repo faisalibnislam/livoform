@@ -30,10 +30,10 @@ export function AdminTeam({ meId }: { meId: Id<"users"> }) {
 
   return (
     <>
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Add somebody</h3>
-        <p className="fk-panel-lede">
-          They need a Formkit account first. Owners are only ever made from the list below, never invited.
+        <p className="lf-panel-lede">
+          They need a Livoform account first. Owners are only ever made from the list below, never invited.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
           <Field label="Email">
@@ -41,7 +41,7 @@ export function AdminTeam({ meId }: { meId: Id<"users"> }) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@formkit.app"
+              placeholder="name@livoform.com"
               style={{ width: 280 }}
             />
           </Field>
@@ -75,15 +75,15 @@ export function AdminTeam({ meId }: { meId: Id<"users"> }) {
         </div>
       </section>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>People</h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           Everyone who can reach this console. Owners hold every permission, always.
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           {data.members.map((m) => (
-            <div key={m._id} className="fk-subrow" style={{ display: "block" }}>
+            <div key={m._id} className="lf-subrow" style={{ display: "block" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ fontSize: 15.5, fontWeight: 500 }}>{m.name}</div>
@@ -178,14 +178,14 @@ export function AdminTeam({ meId }: { meId: Id<"users"> }) {
         </div>
       </section>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>What each role can do</h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           This applies to everyone on the role. Anyone given their own permissions above keeps
           those instead.
         </p>
-        <div className="fk-scroll-x">
-          <table className="fk-matrix">
+        <div className="lf-scroll-x">
+          <table className="lf-matrix">
             <thead>
               <tr>
                 <th>Permission</th>
@@ -201,7 +201,7 @@ export function AdminTeam({ meId }: { meId: Id<"users"> }) {
                 <tr key={p.key}>
                   <th scope="row" style={{ fontWeight: 400 }}>
                     {p.label}
-                    <span className="fk-matrix-detail">{p.detail}</span>
+                    <span className="lf-matrix-detail">{p.detail}</span>
                   </th>
                   {data.roles.map((r) => (
                     <td key={r.role} data-center="true">

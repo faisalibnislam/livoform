@@ -30,7 +30,7 @@ import {
 import { builtinTemplate, type BuiltinTemplate } from "./model/builtinTemplates";
 import { applyTemplate } from "./model/templateSetup";
 import { closedReason, nameOf, notify, tellFormTeam } from "./model/inbox";
-import { formkitUrl, formUrl } from "./model/handles";
+import { livoformUrl, formUrl } from "./model/handles";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
 import { keepExisting, keepFiles, themeFiles, userFiles } from "./model/keptFiles";
 
@@ -75,7 +75,7 @@ async function decorate(ctx: Parameters<typeof formUrl>[0], form: Doc<"forms">) 
     closesAt: form.closing?.closeAt ?? null,
     opensAt: form.opensAt ?? null,
     remindHours: form.remind?.hours ?? null,
-    /** Formkit AI answers people's questions on the live form. */
+    /** Livoform AI answers people's questions on the live form. */
     helper: !!form.helper,
     closesAfter: form.closing?.closeAfter ?? null,
     deletedAt: form.deletedAt ?? null,
@@ -218,7 +218,7 @@ export const summary = query({
   },
 });
 
-/** Titles to pick from - Formkit AI's menus - without reading any questions. */
+/** Titles to pick from - Livoform AI's menus - without reading any questions. */
 export const picker = query({
   args: {},
   handler: async (ctx) => {
@@ -266,8 +266,8 @@ export const get = query({
       /** Every address the form answers at: its own domain first, when it has one. */
       links: await (async () => {
         const primary = await formUrl(ctx, form);
-        const fallback = await formkitUrl(ctx, form);
-        return { primary, formkit: fallback === primary ? null : fallback };
+        const fallback = await livoformUrl(ctx, form);
+        return { primary, livoform: fallback === primary ? null : fallback };
       })(),
       /** The person whose account the form sits in, whoever is editing it. */
       ownerName: (await ctx.db.get(form.ownerId))?.name?.trim() || null,
@@ -311,7 +311,7 @@ export const create = mutation({
     const user = await requireUser(ctx);
     const now = Date.now();
 
-    // A saved template is a row; the six Formkit ships with live in code, so
+    // A saved template is a row; the six Livoform ships with live in code, so
     // they exist on a brand-new deployment with nothing seeded.
     // The person's own saved templates, one shared on their team, or a built-in one.
     const own = args.templateSlug
@@ -552,7 +552,7 @@ export const setCalc = mutation({
 });
 
 /** Set, change or clear the password a form asks for. Only its hash is kept. */
-/** Pro: Formkit AI on the live form, for people answering it. Off unless switched on. */
+/** Pro: Livoform AI on the live form, for people answering it. Off unless switched on. */
 export const setHelper = mutation({
   args: { formId: v.id("forms"), on: v.boolean() },
   returns: v.null(),
@@ -705,12 +705,12 @@ async function checkForPhishing(ctx: MutationCtx, formId: Id<"forms">) {
   if (!hold) return;
   await ctx.db.patch(formId, {
     status: "closed",
-    closing: { ...(form.closing ?? {}), message: "This form is waiting for a quick check by Formkit before it collects answers.", closedBy: "Formkit", closedAt: now },
+    closing: { ...(form.closing ?? {}), message: "This form is waiting for a quick check by Livoform before it collects answers.", closedBy: "Livoform", closedAt: now },
   });
   await notify(ctx, form.ownerId, {
     kind: "locked",
-    title: `Formkit is checking ${form.title} before it goes live`,
-    body: "It asks for things like passwords or card details, so a person at Formkit looks first, usually within a day. You'll hear when it opens.",
+    title: `Livoform is checking ${form.title} before it goes live`,
+    body: "It asks for things like passwords or card details, so a person at Livoform looks first, usually within a day. You'll hear when it opens.",
     href: `/app/forms/${formId}`,
     action: "Open the form",
     icon: "shield-alert",
@@ -1134,7 +1134,7 @@ export const snapshotLiveForms = internalMutation({
           label: "Live when publishing began to freeze versions",
           ...(await snapshotOf(ctx, form)),
           publishedAt: Date.now(),
-          publishedBy: "Formkit",
+          publishedBy: "Livoform",
         });
         await ctx.db.patch(form._id, { liveVersion: number });
         done++;

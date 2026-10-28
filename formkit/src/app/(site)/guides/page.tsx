@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: `${SITE_URL}/guides` },
-  openGraph: { type: "website", siteName: "Formkit", url: `${SITE_URL}/guides`, title: `${title} | Formkit`, description },
-  twitter: { card: "summary_large_image", title: `${title} | Formkit`, description },
+  openGraph: { type: "website", siteName: "Livoform", url: `${SITE_URL}/guides`, title: `${title} | Livoform`, description },
+  twitter: { card: "summary_large_image", title: `${title} | Livoform`, description },
 };
 
 export default function GuidesPage() {
@@ -24,7 +24,7 @@ export default function GuidesPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Guides", url: `${SITE_URL}/guides` },
             ]),
             {

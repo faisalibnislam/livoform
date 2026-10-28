@@ -105,30 +105,30 @@ export function SiteNav({ current }: { current?: NavKey }) {
   return (
     <header
       ref={bar}
-      className="fk-nav"
+      className="lf-nav"
       data-narrow={narrow}
       data-hidden={hidden}
-      aria-label="Formkit form builder"
+      aria-label="Livoform form builder"
     >
       <Link
         href={signedIn ? "/app" : "/"}
-        className="fk-nav-logo"
-        aria-label={signedIn ? "Formkit, go to your dashboard" : "Formkit home"}
+        className="lf-nav-logo"
+        aria-label={signedIn ? "Livoform, go to your dashboard" : "Livoform home"}
       >
-        <span className="fk-nav-logo-full">
+        <span className="lf-nav-logo-full">
           <Logo size={19} tone="current" />
         </span>
-        <span className="fk-nav-logo-mark">
+        <span className="lf-nav-logo-mark">
           <Logo size={19} tone="current" wordmark={false} />
         </span>
       </Link>
 
-      <nav className="fk-nav-links" aria-label="Sections">
+      <nav className="lf-nav-links" aria-label="Sections">
         {NAV_LINKS.map((l) => (
           <Link
             key={l.id}
             href={l.href}
-            className="fk-nav-link"
+            className="lf-nav-link"
             aria-current={current === l.id ? "page" : undefined}
           >
             {l.label}
@@ -136,15 +136,15 @@ export function SiteNav({ current }: { current?: NavKey }) {
         ))}
       </nav>
 
-      <span className="fk-nav-spacer" />
+      <span className="lf-nav-spacer" />
 
-      <span className="fk-nav-sections">
+      <span className="lf-nav-sections">
         <button
           type="button"
-          className="fk-nav-burger"
+          className="lf-nav-burger"
           aria-label={sectionsOpen ? "Close the menu" : "Menu"}
           aria-expanded={sectionsOpen}
-          aria-controls="fk-nav-sheet"
+          aria-controls="lf-nav-sheet"
           onClick={() => {
             setMenuOpen(false);
             setSectionsOpen((o) => !o);
@@ -153,12 +153,12 @@ export function SiteNav({ current }: { current?: NavKey }) {
           {sectionsOpen ? <X size={19} strokeWidth={1.8} aria-hidden /> : <Menu size={19} strokeWidth={1.8} aria-hidden />}
         </button>
         {sectionsOpen && (
-          <nav id="fk-nav-sheet" className="fk-nav-sheet" aria-label="Sections">
+          <nav id="lf-nav-sheet" className="lf-nav-sheet" aria-label="Sections">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.id}
                 href={l.href}
-                className="fk-nav-sheet-link"
+                className="lf-nav-sheet-link"
                 aria-current={current === l.id ? "page" : undefined}
                 onClick={() => setSectionsOpen(false)}
               >
@@ -170,10 +170,10 @@ export function SiteNav({ current }: { current?: NavKey }) {
       </span>
 
       {signedIn ? (
-        <span className="fk-nav-account">
+        <span className="lf-nav-account">
           <button
             type="button"
-            className="fk-nav-capsule"
+            className="lf-nav-capsule"
             onClick={() => setMenuOpen((o) => !o)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
@@ -182,22 +182,22 @@ export function SiteNav({ current }: { current?: NavKey }) {
             <PlanAvatar plan={viewer.plan}>
               {viewer.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="fk-nav-initials fk-nav-avatar" src={viewer.image} alt="" />
+                <img className="lf-nav-initials lf-nav-avatar" src={viewer.image} alt="" />
               ) : (
-                <span className="fk-nav-initials" aria-hidden>
+                <span className="lf-nav-initials" aria-hidden>
                   {viewer.initials}
                 </span>
               )}
             </PlanAvatar>
-            <span className="fk-nav-name">{viewer.name}</span>
-            <span className="fk-nav-caret">
+            <span className="lf-nav-name">{viewer.name}</span>
+            <span className="lf-nav-caret">
               <ChevronDown size={15} strokeWidth={1.8} aria-hidden />
             </span>
           </button>
 
           {menuOpen && (
-            <span role="menu" className="fk-nav-menu">
-              <span className="fk-nav-menu-head">
+            <span role="menu" className="lf-nav-menu">
+              <span className="lf-nav-menu-head">
                 <span
                   style={{
                     display: "block",
@@ -223,24 +223,24 @@ export function SiteNav({ current }: { current?: NavKey }) {
                 </span>
                 <PlanChip plan={viewer.plan} />
               </span>
-              <span className="fk-nav-menu-rule" />
-              <Link href="/app" role="menuitem" className="fk-nav-menu-item">
+              <span className="lf-nav-menu-rule" />
+              <Link href="/app" role="menuitem" className="lf-nav-menu-item">
                 <LayoutGrid size={16} strokeWidth={1.8} aria-hidden />
                 Dashboard
               </Link>
-              <Link href="/help" role="menuitem" className="fk-nav-menu-item">
+              <Link href="/help" role="menuitem" className="lf-nav-menu-item">
                 <LifeBuoy size={16} strokeWidth={1.8} aria-hidden />
                 Help center
               </Link>
-              <Link href="/contact" role="menuitem" className="fk-nav-menu-item">
+              <Link href="/contact" role="menuitem" className="lf-nav-menu-item">
                 <Mail size={16} strokeWidth={1.8} aria-hidden />
                 Contact
               </Link>
-              <span className="fk-nav-menu-rule" style={{ margin: "6px 8px" }} />
+              <span className="lf-nav-menu-rule" style={{ margin: "6px 8px" }} />
               <button
                 type="button"
                 role="menuitem"
-                className="fk-nav-menu-item fk-nav-menu-danger"
+                className="lf-nav-menu-item lf-nav-menu-danger"
                 onClick={onSignOut}
               >
                 <LogOut size={16} strokeWidth={1.8} aria-hidden />
@@ -255,18 +255,18 @@ export function SiteNav({ current }: { current?: NavKey }) {
         // remembered as signed in, "Sign in" for everyone else. No flash
         // either way. See src/lib/viewerHint.ts.
         <>
-          <span className="fk-nav-out">
+          <span className="lf-nav-out">
             <SignedOutLinks />
           </span>
-          <span className="fk-nav-account fk-nav-hint">
-            <Link href="/app" className="fk-nav-capsule" aria-label="Your dashboard">
-              <span className="fk-planavatar">
-                <span className="fk-nav-initials fk-nav-hint-face" />
+          <span className="lf-nav-account lf-nav-hint">
+            <Link href="/app" className="lf-nav-capsule" aria-label="Your dashboard">
+              <span className="lf-planavatar">
+                <span className="lf-nav-initials lf-nav-hint-face" />
                 <PlanBadge plan="pro" />
                 <PlanBadge plan="business" />
               </span>
-              <span className="fk-nav-name fk-nav-hint-name" />
-              <span className="fk-nav-caret">
+              <span className="lf-nav-name lf-nav-hint-name" />
+              <span className="lf-nav-caret">
                 <ChevronDown size={15} strokeWidth={1.8} aria-hidden />
               </span>
             </Link>
@@ -282,10 +282,10 @@ export function SiteNav({ current }: { current?: NavKey }) {
 function SignedOutLinks() {
   return (
     <>
-      <Link href="/signin" className="fk-nav-signin">
+      <Link href="/signin" className="lf-nav-signin">
         Sign in
       </Link>
-      <Link href="/signup" className="fk-nav-signup">
+      <Link href="/signup" className="lf-nav-signup">
         Sign up
       </Link>
     </>

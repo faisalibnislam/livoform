@@ -28,21 +28,21 @@ const FULL = 8;
 
 export function LandingFeatures() {
   return (
-    <section id="every-feature" className="fk-lf" aria-labelledby="lf-title">
-      <Reveal className="fk-lf-inner">
-        <div className="fk-lf-head" data-rise>
-          <span className="fk-more-kicker">Every feature</span>
-          <h2 id="lf-title" className="fk-lp-h2">
+    <section id="every-feature" className="lf-lf" aria-labelledby="lf-title">
+      <Reveal className="lf-lf-inner">
+        <div className="lf-lf-head" data-rise>
+          <span className="lf-more-kicker">Every feature</span>
+          <h2 id="lf-title" className="lf-lp-h2">
             Everything a form can do here.
           </h2>
-          <p className="fk-lp-lede">
+          <p className="lf-lp-lede">
             Build a form by describing it, send each person down the right path, and act on
             every answer. Every feature below is live: click around and see how it works.
           </p>
         </div>
 
         <div data-rise>
-          <div className="fk-bento">
+          <div className="lf-bento">
             {ORDER.map((s, i) => (
               <SceneCard key={s.slug} story={s} base="features" wide={WIDE.has(i)} full={i === FULL} />
             ))}

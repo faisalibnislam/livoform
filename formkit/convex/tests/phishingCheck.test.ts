@@ -29,12 +29,12 @@ test("a new free account's phishing form is held until staff look, and dismissin
   await owner.as.mutation(api.forms.publish, { formId });
 
   const held = await t.run((ctx) => ctx.db.get(formId));
-  expect(held).toMatchObject({ status: "closed", closing: expect.objectContaining({ closedBy: "Formkit" }) });
+  expect(held).toMatchObject({ status: "closed", closing: expect.objectContaining({ closedBy: "Livoform" }) });
   const [row] = await t.run((ctx) => ctx.db.query("moderation").collect());
   expect(row).toMatchObject({ formId, state: "locked", statusBeforeLock: "published" });
   expect(row!.reason).toMatch(/held: asks for .*password/);
 
-  const staff = await person(t, "staff@formkit.app");
+  const staff = await person(t, "staff@livoform.com");
   await makeStaff(t, staff, "owner");
   await staff.as.mutation(api.admin.resolveReport, { reportId: row!._id, state: "dismissed" });
   expect((await t.run((ctx) => ctx.db.get(formId)))!.status).toBe("published");

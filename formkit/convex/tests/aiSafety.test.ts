@@ -6,13 +6,13 @@ import { CRISIS_REPLY, isRefusal, policyFor, REFUSAL, REFUSED_MARK, STRIKES, typ
 import { backend, form, makeStaff, person, response, type Backend } from "./fixtures.helpers";
 
 /**
- * Formkit AI's content policy: in every prompt, after the owner's own text;
+ * Livoform AI's content policy: in every prompt, after the owner's own text;
  * a refusal costs nothing and comes back as a flag, not prose; three serious
  * refusals in a day turn AI off until staff look, and only a person's own
  * requests count; someone in danger is pointed to help and the owner told.
  */
 
-const POLICY_HEAD = "Formkit's content policy.";
+const POLICY_HEAD = "Livoform's content policy.";
 
 type Sent = { systemInstruction: { parts: { text: string }[] }; safetySettings?: { category: string; threshold: string }[]; generationConfig: { responseSchema?: { properties?: Record<string, unknown> } } };
 

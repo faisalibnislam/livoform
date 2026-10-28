@@ -21,7 +21,7 @@ import { takesPayment } from "./payments";
  * appointment or sends the enquiry without driving a browser.
  *
  * Off unless the owner switches it on for the form (every plan). Then
- * formkit.app/api/agent/forms/{slug} describes the questions (GET) and takes
+ * livoform.com/api/agent/forms/{slug} describes the questions (GET) and takes
  * answers (POST). The answers go through the same checks as the form in a
  * browser - rules, required questions, places left, one answer per person -
  * plus a spam check, and limits per form and per caller. The response is
@@ -31,7 +31,7 @@ import { takesPayment } from "./payments";
  * required upload, signature or recording.
  */
 
-const SITE = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
 const endpoint = (slug: string) => `${SITE}/api/agent/forms/${encodeURIComponent(slug)}`;
 
 /** Questions an agent can't answer for someone: they need the person's hand or voice. */

@@ -15,7 +15,7 @@ import { STRICT_PATHS, strictCsp } from "@/lib/csp";
  * Next.js 16 renamed the `middleware` convention to `proxy`; the named export
  * must be `proxy`, and the runtime is Node, not Edge.
  *
- * formkit.app/admin is unlinked and gated by who you are: staff get the
+ * livoform.com/admin is unlinked and gated by who you are: staff get the
  * console, a signed-in customer is sent to their dashboard, and a stranger to
  * the marketing site. The customer-versus-staff half of that is decided inside
  * the admin route itself, since only Convex knows the staff role - here we only
@@ -37,13 +37,13 @@ const VIEWS: Record<string, string> = {
 
 /* ---------- Custom domains (Pro) ----------
 
-   A request to a host that is not Formkit's own is a customer's domain.
+   A request to a host that is not Livoform's own is a customer's domain.
    forms.acme.com/<slug> shows that identity's form at <slug>; the root
    lists its open forms; resume links work as they are; anything else goes
-   to formkit.app. When the owner's plan no longer has custom domains, every
-   request is sent on to their formkit.app link so nothing shared breaks. */
+   to livoform.com. When the owner's plan no longer has custom domains, every
+   request is sent on to their livoform.com link so nothing shared breaks. */
 
-const MAIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://formkit.app";
+const MAIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://livoform.com";
 
 type Resolved = { handle: string; live: boolean } | null;
 const seen = new Map<string, { at: number; value: Resolved }>();
@@ -68,10 +68,10 @@ async function customDomain(request: NextRequest) {
   const host = (request.headers.get("host") ?? request.nextUrl.host).split(":")[0]!.toLowerCase();
   if (isOwnHost(host)) return null;
   const path = request.nextUrl.pathname;
-  // Formkit's domain check asks for this to be sure it is Formkit answering,
+  // Livoform's domain check asks for this to be sure it is Livoform answering,
   // not another site on Vercel that also claims the name.
-  if (path === "/api/formkit-domain") {
-    return new NextResponse("formkit", { headers: { "x-formkit": "1", "cache-control": "no-store" } });
+  if (path === "/api/livoform-domain") {
+    return new NextResponse("livoform", { headers: { "x-livoform": "1", "cache-control": "no-store" } });
   }
   const found = await resolveHost(host);
   if (!found) return NextResponse.redirect(new URL(MAIN));
@@ -109,7 +109,7 @@ export const proxy = convexAuthNextjsMiddleware(async (request, { convexAuth }) 
 
   // The app layout reads this to fetch the page's first data on the server
   // (src/lib/seedServer.ts). The auth middleware passes these headers on.
-  request.headers.set("x-fk-path", request.nextUrl.pathname);
+  request.headers.set("x-lf-path", request.nextUrl.pathname);
 
   const view = request.nextUrl.searchParams.get("view");
   if (view && VIEWS[view] && request.nextUrl.pathname.startsWith("/app")) {

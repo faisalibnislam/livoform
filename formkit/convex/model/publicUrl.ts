@@ -1,5 +1,5 @@
 /**
- * Addresses Formkit fetches on someone's behalf (webhooks, an app's sign-in
+ * Addresses Livoform fetches on someone's behalf (webhooks, an app's sign-in
  * document, a browser's push endpoint) must be public: never this machine,
  * a private network, or a cloud's metadata address. The address is checked
  * when it is saved (publicHttps) and again, after a DNS lookup, just before

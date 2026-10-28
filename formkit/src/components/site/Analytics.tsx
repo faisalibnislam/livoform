@@ -18,7 +18,7 @@ import {
  *
  * gtag.js is not requested at all until the visitor accepts, so a visitor who
  * declines, or never answers, sends Google nothing and gets no cookie. Ad
- * features stay denied either way: Formkit runs no advertising.
+ * features stay denied either way: Livoform runs no advertising.
  *
  * Mounted only by the (site) layout - the app, admin, sign-in and customers'
  * published forms never load it. Renders nothing when NEXT_PUBLIC_GA_ID is
@@ -60,7 +60,7 @@ function ConsentedAnalytics({ id }: { id: string }) {
             src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`}
             strategy="afterInteractive"
           />
-          <Script id="fk-gtag" strategy="afterInteractive">
+          <Script id="lf-gtag" strategy="afterInteractive">
             {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 gtag('js',new Date());gtag('config',${JSON.stringify(id)});`}
@@ -69,13 +69,13 @@ gtag('js',new Date());gtag('config',${JSON.stringify(id)});`}
       )}
 
       {showBanner && (
-        <section className="fk-consent" role="region" aria-label="Cookie choice">
+        <section className="lf-consent" role="region" aria-label="Cookie choice">
           <p>
             Can we use Google Analytics to count visits to these pages? It sets a few cookies. Nothing is
             loaded unless you say yes, and the app and your forms are never tracked.{" "}
             <Link href="/privacy#cookies">Privacy</Link>
           </p>
-          <div className="fk-consent-actions">
+          <div className="lf-consent-actions">
             <button type="button" className="ui-btn" data-variant="secondary" data-size="sm" onClick={() => choose("denied")}>
               Decline
             </button>

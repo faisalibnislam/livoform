@@ -17,8 +17,8 @@ export async function generateMetadata(props: PageProps<"/guides/[slug]">): Prom
     title: p.seo,
     description: p.meta,
     alternates: { canonical: url },
-    openGraph: { type: "article", siteName: "Formkit", url, title: `${p.seo} | Formkit`, description: p.meta },
-    twitter: { card: "summary_large_image", title: `${p.seo} | Formkit`, description: p.meta },
+    openGraph: { type: "article", siteName: "Livoform", url, title: `${p.seo} | Livoform`, description: p.meta },
+    twitter: { card: "summary_large_image", title: `${p.seo} | Livoform`, description: p.meta },
   };
 }
 

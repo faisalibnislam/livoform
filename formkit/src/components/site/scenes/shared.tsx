@@ -78,22 +78,22 @@ export function SceneFrame({
   return (
     <div
       ref={innerRef}
-      className="fk-sc"
+      className="lf-sc"
       data-compact={compact || undefined}
       data-tone={tone}
       role="figure"
       aria-label={label}
     >
-      <div className="fk-sc-bar">
-        <span className="fk-sc-dots" aria-hidden>
+      <div className="lf-sc-bar">
+        <span className="lf-sc-dots" aria-hidden>
           <i />
           <i />
           <i />
         </span>
-        <span className="fk-sc-title">{title}</span>
-        {right && <span className="fk-sc-right">{right}</span>}
+        <span className="lf-sc-title">{title}</span>
+        {right && <span className="lf-sc-right">{right}</span>}
       </div>
-      <div className="fk-sc-body">{children}</div>
+      <div className="lf-sc-body">{children}</div>
     </div>
   );
 }
@@ -113,7 +113,7 @@ export function Chips<T extends string>({
   disabled?: boolean;
 }) {
   return (
-    <div className="fk-sc-chips" role="radiogroup" aria-label={label}>
+    <div className="lf-sc-chips" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}

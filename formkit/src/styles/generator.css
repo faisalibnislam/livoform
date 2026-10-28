@@ -2,12 +2,12 @@
    The ask box, then the draft drawn as the form would look. Its fields are
    pictures of fields, not inputs: the real form is built after sign-up. */
 
-.fk-gen {
+.lf-gen {
   display: grid;
   gap: 16px;
 }
 
-.fk-gen-ask {
+.lf-gen-ask {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -17,10 +17,10 @@
   background: var(--neutral-0);
   box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--neutral-150);
 }
-.fk-gen-ask:focus-within {
+.lf-gen-ask:focus-within {
   box-shadow: var(--shadow-lg), inset 0 0 0 2px var(--blue-400);
 }
-.fk-gen-ask textarea {
+.lf-gen-ask textarea {
   width: 100%;
   min-width: 0;
   resize: none;
@@ -32,19 +32,19 @@
   line-height: 1.5;
   color: var(--neutral-900);
 }
-.fk-gen-ask textarea::placeholder {
+.lf-gen-ask textarea::placeholder {
   color: var(--neutral-500);
 }
-.fk-gen-ask button:disabled {
+.lf-gen-ask button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.fk-gen-mark {
+.lf-gen-mark {
   display: inline-grid;
   place-items: center;
 }
 
-.fk-gen-examples {
+.lf-gen-examples {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -52,7 +52,7 @@
   font-size: 14px;
   color: var(--neutral-600);
 }
-.fk-gen-examples button {
+.lf-gen-examples button {
   padding: 7px 12px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -63,11 +63,11 @@
   color: var(--neutral-800);
   cursor: pointer;
 }
-.fk-gen-examples button:hover {
+.lf-gen-examples button:hover {
   background: var(--neutral-100);
 }
 
-.fk-gen-notice {
+.lf-gen-notice {
   margin: 0;
   padding: 12px 16px;
   border-radius: 12px;
@@ -76,13 +76,13 @@
   color: var(--neutral-800);
 }
 
-.fk-gen-result {
+.lf-gen-result {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: start;
   gap: 24px;
 }
-.fk-gen-form {
+.lf-gen-form {
   display: grid;
   gap: 18px;
   padding: clamp(20px, 3vw, 32px);
@@ -90,7 +90,7 @@
   background: var(--neutral-0);
   box-shadow: var(--shadow-card), var(--shadow-inset-hairline);
 }
-.fk-gen-form h3 {
+.lf-gen-form h3 {
   margin: 0;
   font-size: 22px;
   font-weight: 650;
@@ -98,23 +98,23 @@
   color: var(--neutral-900);
   text-wrap: balance;
 }
-.fk-gen-form ol {
+.lf-gen-form ol {
   display: grid;
   gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.fk-gen-form li {
+.lf-gen-form li {
   display: grid;
   gap: 8px;
 }
-.fk-gen-q {
+.lf-gen-q {
   font-size: 15px;
   font-weight: 600;
   color: var(--neutral-900);
 }
-.fk-gen-input {
+.lf-gen-input {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -125,25 +125,25 @@
   font-size: 14px;
   color: var(--neutral-500);
 }
-.fk-gen-input[data-tall] {
+.lf-gen-input[data-tall] {
   height: 84px;
 }
-.fk-gen-input[data-icon] {
+.lf-gen-input[data-icon] {
   justify-content: space-between;
 }
-.fk-gen-input[data-drop] {
+.lf-gen-input[data-drop] {
   justify-content: center;
   border-style: dashed;
 }
-.fk-gen-options {
+.lf-gen-options {
   display: grid;
   gap: 8px;
 }
-.fk-gen-options[data-row] {
+.lf-gen-options[data-row] {
   display: flex;
   gap: 8px;
 }
-.fk-gen-option {
+.lf-gen-option {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -154,22 +154,22 @@
   font-size: 14px;
   color: var(--neutral-800);
 }
-.fk-gen-option i {
+.lf-gen-option i {
   flex: none;
   width: 16px;
   height: 16px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--neutral-400);
 }
-.fk-gen-option[data-multi] i {
+.lf-gen-option[data-multi] i {
   border-radius: 4px;
 }
-.fk-gen-stars {
+.lf-gen-stars {
   display: flex;
   gap: 6px;
   color: var(--neutral-400);
 }
-.fk-gen-submit {
+.lf-gen-submit {
   justify-self: start;
   padding: 10px 22px;
   border-radius: var(--radius-pill);
@@ -179,23 +179,23 @@
   color: var(--neutral-0);
 }
 
-.fk-gen-next {
+.lf-gen-next {
   position: sticky;
   top: 96px;
   display: grid;
   gap: 14px;
   justify-items: start;
 }
-.fk-gen-next p {
+.lf-gen-next p {
   margin: 0;
   font-size: 15.5px;
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
-.fk-gen-next b {
+.lf-gen-next b {
   color: var(--neutral-900);
 }
-.fk-gen-again {
+.lf-gen-again {
   padding: 0;
   border: 0;
   background: none;
@@ -207,7 +207,7 @@
 }
 
 /* How it works: a real sequence, so the steps are numbered. */
-.fk-gen-steps {
+.lf-gen-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
@@ -215,7 +215,7 @@
   padding: 0;
   list-style: none;
 }
-.fk-gen-steps li {
+.lf-gen-steps li {
   display: grid;
   align-content: start;
   gap: 8px;
@@ -223,7 +223,7 @@
   border-radius: var(--radius-card);
   background: var(--neutral-50);
 }
-.fk-gen-step-n {
+.lf-gen-step-n {
   display: inline-grid;
   place-items: center;
   width: 30px;
@@ -234,20 +234,20 @@
   font-weight: 700;
   color: var(--neutral-0);
 }
-.fk-gen-steps h3 {
+.lf-gen-steps h3 {
   margin: 0;
   font-size: 17px;
   font-weight: 650;
   color: var(--neutral-900);
 }
-.fk-gen-steps p {
+.lf-gen-steps p {
   margin: 0;
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--color-text-secondary);
 }
 
-.fk-gen-starters {
+.lf-gen-starters {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 10px 24px;
@@ -255,7 +255,7 @@
   padding: 0;
   list-style: none;
 }
-.fk-gen-starters a {
+.lf-gen-starters a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -265,21 +265,21 @@
 }
 
 @media (max-width: 760px) {
-  .fk-gen-ask {
+  .lf-gen-ask {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-gen-mark {
+  .lf-gen-mark {
     display: none;
   }
-  .fk-gen-ask button {
+  .lf-gen-ask button {
     justify-self: stretch;
     justify-content: center;
   }
-  .fk-gen-result,
-  .fk-gen-steps {
+  .lf-gen-result,
+  .lf-gen-steps {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-gen-next {
+  .lf-gen-next {
     position: static;
   }
 }

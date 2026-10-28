@@ -128,44 +128,44 @@ export function AnalyticsSection() {
   const neverStart = Math.round((1 - d.started / d.views) * 100);
 
   return (
-    <section id="analytics" className="fk-an" aria-labelledby="an-title">
-      <div className="fk-an-head">
-        <span className="fk-more-kicker">Analytics</span>
-        <h2 id="an-title" className="fk-lp-h2">
+    <section id="analytics" className="lf-an" aria-labelledby="an-title">
+      <div className="lf-an-head">
+        <span className="lf-more-kicker">Analytics</span>
+        <h2 id="an-title" className="lf-lp-h2">
           See where people give up, not just who finished.
         </h2>
-        <p className="fk-lp-lede">
+        <p className="lf-lp-lede">
           How many looked, how many started, how many finished, how long it took, and the
           question they quit on. On every plan.
         </p>
       </div>
 
-      <div ref={ref} className="fk-an-board" data-in={on || undefined}>
-        <div className="fk-an-bar">
-          <div className="fk-an-ranges" role="radiogroup" aria-label="Date range">
+      <div ref={ref} className="lf-an-board" data-in={on || undefined}>
+        <div className="lf-an-bar">
+          <div className="lf-an-ranges" role="radiogroup" aria-label="Date range">
             {RANGES.map((r) => (
               <button key={r.id} type="button" role="radio" aria-checked={r.id === range} onClick={() => setRange(r.id)}>
                 {r.label}
               </button>
             ))}
           </div>
-          <span className="fk-an-note">Last {range} days, to today.</span>
-          <span className="fk-an-spacer" />
-          <span className="fk-an-export">
+          <span className="lf-an-note">Last {range} days, to today.</span>
+          <span className="lf-an-spacer" />
+          <span className="lf-an-export">
             <FileSpreadsheet size={15} strokeWidth={1.8} aria-hidden /> Export Excel
           </span>
-          <span className="fk-an-export">
+          <span className="lf-an-export">
             <FileText size={15} strokeWidth={1.8} aria-hidden /> Export CSV
           </span>
         </div>
 
-        <div className="fk-an-stats">
+        <div className="lf-an-stats">
           {stats.map((s, i) => (
-            <div key={s.label} className="fk-an-stat" data-tone={s.tone}>
-              <span className="fk-an-stat-label">
+            <div key={s.label} className="lf-an-stat" data-tone={s.tone}>
+              <span className="lf-an-stat-label">
                 <s.icon size={15} strokeWidth={1.8} aria-hidden /> {s.label}
               </span>
-              <span className="fk-an-stat-row">
+              <span className="lf-an-stat-row">
                 <b>
                   <Count value={s.value} on={on} format={s.format} />
                 </b>
@@ -178,12 +178,12 @@ export function AnalyticsSection() {
           ))}
         </div>
 
-        <div className="fk-an-charts">
-          <div className="fk-an-card">
-            <b className="fk-an-card-title">Responses over time</b>
-            <div className="fk-an-cols" key={range}>
+        <div className="lf-an-charts">
+          <div className="lf-an-card">
+            <b className="lf-an-card-title">Responses over time</b>
+            <div className="lf-an-cols" key={range}>
               {d.bars.map((v, i) => (
-                <span key={i} className="fk-an-col">
+                <span key={i} className="lf-an-col">
                   <small>{v}</small>
                   <i
                     data-last={i === d.bars.length - 1 || undefined}
@@ -195,18 +195,18 @@ export function AnalyticsSection() {
             </div>
           </div>
 
-          <div className="fk-an-card">
-            <b className="fk-an-card-title">Completion funnel</b>
-            <div className="fk-an-funnel">
+          <div className="lf-an-card">
+            <b className="lf-an-card-title">Completion funnel</b>
+            <div className="lf-an-funnel">
               {funnel.map((f) => {
                 const pct = Math.round((f.n / d.views) * 100);
                 const filled = Math.round((f.n / d.views) * TICKS);
                 return (
                   <div key={f.label}>
-                    <span className="fk-an-fhead">
+                    <span className="lf-an-fhead">
                       <b>{pct}%</b> {f.label}
                     </span>
-                    <span className="fk-an-ticks" aria-hidden>
+                    <span className="lf-an-ticks" aria-hidden>
                       {Array.from({ length: TICKS }, (_, i) => (
                         <i
                           key={i}
@@ -217,7 +217,7 @@ export function AnalyticsSection() {
                         />
                       ))}
                     </span>
-                    <span className="fk-an-ffoot">
+                    <span className="lf-an-ffoot">
                       <span>{whole(f.n)}</span>
                       <span>{pct}%</span>
                     </span>
@@ -225,7 +225,7 @@ export function AnalyticsSection() {
                 );
               })}
             </div>
-            <p className="fk-an-insight">
+            <p className="lf-an-insight">
               {neverStart}% of people who open this form never start it. The funnel shows it
               before anyone has to guess.
             </p>

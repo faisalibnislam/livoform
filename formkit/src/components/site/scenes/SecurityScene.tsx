@@ -44,14 +44,14 @@ export function SecurityScene({ compact }: SceneProps) {
       label="Submissions arrive at a form: two real people are kept, and a spam submission, a flood from one device and a web page uploaded as a file are stopped."
       right={
         !compact && (
-          <button type="button" className="fk-sc-btn" onClick={again} disabled={live && count < n}>
+          <button type="button" className="lf-sc-btn" onClick={again} disabled={live && count < n}>
             <Play size={13} strokeWidth={2} aria-hidden /> Run again
           </button>
         )
       }
     >
-      <div className="fk-sg">
-        <div className="fk-sg-tally" aria-hidden>
+      <div className="lf-sg">
+        <div className="lf-sg-tally" aria-hidden>
           <span data-kind="kept">
             <b>{kept}</b> kept
           </span>
@@ -59,18 +59,18 @@ export function SecurityScene({ compact }: SceneProps) {
             <b>{shown - kept}</b> stopped
           </span>
         </div>
-        <ul className="fk-sg-feed">
+        <ul className="lf-sg-feed">
           {list
             .map((a) => (
               <li key={`${run}-${a.who}-${a.what}`} data-kept={a.kept || undefined}>
-                <span className="fk-sg-icon">
+                <span className="lf-sg-icon">
                   <a.Icon size={15} strokeWidth={2} aria-hidden />
                 </span>
-                <span className="fk-sg-text">
+                <span className="lf-sg-text">
                   <b>{a.who}</b>
                   <span>{a.what}</span>
                 </span>
-                <span className="fk-sg-verdict">
+                <span className="lf-sg-verdict">
                   {a.kept ? <Check size={12} strokeWidth={2.6} aria-hidden /> : null}
                   {a.kept ? "Kept" : a.why}
                 </span>

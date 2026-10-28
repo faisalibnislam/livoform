@@ -19,7 +19,7 @@ import { formUrl } from "./model/handles";
  *   GET /api/v1/forms/{id}/responses?after=<ms>&limit=<1-100>
  *   GET /api/v1/responses/{id}
  *
- * Authorization: Bearer fk_live_… - a key made in Settings → Developers. Keys
+ * Authorization: Bearer lf_live_… - a key made in Settings → Developers. Keys
  * belong to one account and read only that account's forms.
  */
 
@@ -216,7 +216,7 @@ export const handle = httpAction(async (ctx, req) => {
   }
   const auth = req.headers.get("authorization") ?? "";
   const token = auth.replace(/^Bearer\s+/i, "").trim();
-  if (!/^fk_live_[0-9a-f]{48}$/.test(token)) return fail(401, "Send your API key as: Authorization: Bearer fk_live_…");
+  if (!/^lf_live_[0-9a-f]{48}$/.test(token)) return fail(401, "Send your API key as: Authorization: Bearer lf_live_…");
   const key: { keyId: Id<"apiKeys">; ownerId: Id<"users">; allowed: boolean; lastUsedAt: number; scopes: Scope[] } | null =
     await ctx.runQuery(internal.restApi.keyOwner, { hash: await sha256Hex(token) });
   if (!key) return fail(401, "That API key is not valid. It may have been revoked.");
@@ -233,7 +233,7 @@ export const handle = httpAction(async (ctx, req) => {
   else if (parts[0] === "forms" && parts.length === 2) [route, id] = ["form", parts[1]];
   else if (parts[0] === "forms" && parts.length === 3 && parts[2] === "responses") [route, id] = ["responses", parts[1]];
   else if (parts[0] === "responses" && parts.length === 2) [route, id] = ["response", parts[1]];
-  if (!route) return fail(404, "No such endpoint. See formkit.app/api-docs.");
+  if (!route) return fail(404, "No such endpoint. See livoform.com/api-docs.");
   // A key reads only what its permissions allow, as in v2.
   const needs: Scope = route === "forms" || route === "form" ? "forms:read" : "responses:read";
   if (!key.scopes.includes(needs)) return fail(403, `This API key does not have the "${needs}" permission. Make a key that does.`);

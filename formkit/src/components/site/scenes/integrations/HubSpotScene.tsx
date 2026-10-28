@@ -17,34 +17,34 @@ export function HubSpotScene({ compact }: SceneProps) {
       innerRef={ref}
       compact={compact}
       title="HubSpot"
-      label="A Formkit response creates a HubSpot contact with lifecycle stage Lead, and the answers appear in its activity timeline."
+      label="A Livoform response creates a HubSpot contact with lifecycle stage Lead, and the answers appear in its activity timeline."
       busy={busy}
       onSend={send}
     >
-      <div className="fk-igs fk-igs-hs">
-        <div className="fk-igs-hs-nav">
+      <div className="lf-igs lf-igs-hs">
+        <div className="lf-igs-hs-nav">
           <BrandLogo brand="hubspot" size={16} />
           <span>Contacts</span>
           {n > 0 && (
-            <i className="fk-igs-hs-toast" key={n}>
+            <i className="lf-igs-hs-toast" key={n}>
               Contact created
             </i>
           )}
         </div>
         {n === 0 ? (
-          <div className="fk-igs-hs-empty">Waiting for a response</div>
+          <div className="lf-igs-hs-empty">Waiting for a response</div>
         ) : (
-          <div className="fk-igs-hs-body" key={n}>
-            <div className="fk-igs-hs-card">
+          <div className="lf-igs-hs-body" key={n}>
+            <div className="lf-igs-hs-card">
               <Avatar name={who.name} size={40} />
-              <div className="fk-igs-hs-who">
+              <div className="lf-igs-hs-who">
                 <b>{who.name}</b>
                 <span>{who.email}</span>
               </div>
-              <dl className="fk-igs-hs-props">
+              <dl className="lf-igs-hs-props">
                 <div>
                   <dt>Lifecycle stage</dt>
-                  <dd>{s >= 1 ? <i className="fk-igs-hs-stage">Lead</i> : <span className="fk-igs-hs-dash">-</span>}</dd>
+                  <dd>{s >= 1 ? <i className="lf-igs-hs-stage">Lead</i> : <span className="lf-igs-hs-dash">-</span>}</dd>
                 </div>
                 <div data-wide>
                   <dt>Owner</dt>
@@ -52,21 +52,21 @@ export function HubSpotScene({ compact }: SceneProps) {
                 </div>
               </dl>
             </div>
-            <div className="fk-igs-hs-tl">
-              <div className="fk-igs-hs-tabs">
+            <div className="lf-igs-hs-tl">
+              <div className="lf-igs-hs-tabs">
                 <span data-on>Activity</span>
                 <span>Notes</span>
                 <span>Emails</span>
               </div>
               {s >= 2 && (
-                <div className="fk-igs-hs-event">
-                  <span className="fk-igs-hs-ico">
+                <div className="lf-igs-hs-event">
+                  <span className="lf-igs-hs-ico">
                     <FileText size={13} strokeWidth={2} aria-hidden />
                   </span>
                   <div>
                     <b>Form submission</b>
-                    <span className="fk-igs-hs-sub">Project enquiry on Formkit</span>
-                    <dl className="fk-igs-hs-ans">
+                    <span className="lf-igs-hs-sub">Project enquiry on Livoform</span>
+                    <dl className="lf-igs-hs-ans">
                       <div>
                         <dt>Project</dt>
                         <dd>{who.project}</dd>

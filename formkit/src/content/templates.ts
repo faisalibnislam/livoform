@@ -265,7 +265,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "How do tickets get paid for?",
-        a: "On Pro, once your Stripe account is connected, people pay for the number of tickets they asked for, up to ten, when they send the form. The money goes to your own Stripe account and Formkit takes no cut. Change the price, or remove the payment for a free event, in the form's settings.",
+        a: "On Pro, once your Stripe account is connected, people pay for the number of tickets they asked for, up to ten, when they send the form. The money goes to your own Stripe account and Livoform takes no cut. Change the price, or remove the payment for a free event, in the form's settings.",
       },
       {
         q: "Do attendees get a confirmation?",
@@ -313,7 +313,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I summarise the responses?",
-        a: "Open the responses and ask Formkit AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. AI insights are set up in the template and switch on with Pro: they read each response for sentiment and topics and write a report across all of them.",
+        a: "Open the responses and ask Livoform AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. AI insights are set up in the template and switch on with Pro: they read each response for sentiment and topics and write a report across all of them.",
       },
       {
         q: "What if somebody abandons it halfway?",
@@ -342,7 +342,7 @@ export function templateTitle(t: { name: string }) {
 
 /**
  * The search title: people look for "free … template". "Free" is dropped from
- * the longest names so the title, with " | Formkit", still fits in a result.
+ * the longest names so the title, with " | Livoform", still fits in a result.
  */
 export function templateSeoTitle(t: { name: string }) {
   const free = `Free ${templateTitle(t).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`;

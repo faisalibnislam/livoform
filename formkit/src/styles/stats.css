@@ -1,24 +1,24 @@
 /* The landing page's analytics section, drawn from the app's own screen. */
-.fk-an {
+.lf-an {
   padding: clamp(64px, 8vw, 120px) clamp(20px, 6vw, 96px);
   background: var(--blue-50);
 }
-.fk-an-head,
-.fk-an-board {
+.lf-an-head,
+.lf-an-board {
   max-width: 1240px;
   margin: 0 auto;
 }
-.fk-an-head .fk-lp-h2 {
+.lf-an-head .lf-lp-h2 {
   max-width: 22ch;
 }
-.fk-an-bar {
+.lf-an-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: clamp(28px, 4vw, 46px);
 }
-.fk-an-ranges {
+.lf-an-ranges {
   display: flex;
   gap: 2px;
   padding: 4px;
@@ -26,7 +26,7 @@
   /* A step darker than the section's blue-50, so the switch reads on it. */
   background: var(--blue-100);
 }
-.fk-an-ranges button {
+.lf-an-ranges button {
   height: 34px;
   padding: 0 15px;
   border: 0;
@@ -38,22 +38,22 @@
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
-.fk-an-ranges button:hover {
+.lf-an-ranges button:hover {
   color: var(--neutral-900);
 }
-.fk-an-ranges button[aria-checked="true"] {
+.lf-an-ranges button[aria-checked="true"] {
   background: #ffffff;
   color: var(--neutral-900);
   box-shadow: var(--shadow-sm);
 }
-.fk-an-note {
+.lf-an-note {
   font-size: 13.5px;
   color: var(--color-text-tertiary);
 }
-.fk-an-spacer {
+.lf-an-spacer {
   flex: 1;
 }
-.fk-an-export {
+.lf-an-export {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -64,7 +64,7 @@
   box-shadow: var(--shadow-card);
   font-size: 13.5px;
 }
-.fk-an-export em {
+.lf-an-export em {
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--blue-100);
@@ -73,54 +73,54 @@
   font-size: 11px;
   font-weight: 600;
 }
-.fk-an-stats {
+.lf-an-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 14px;
   margin-top: 16px;
 }
-.fk-an-stat {
+.lf-an-stat {
   padding: clamp(18px, 2.2vw, 26px);
   border-radius: var(--radius-card);
   background: #ffffff;
   box-shadow: var(--shadow-card);
 }
-.fk-an-stat[data-tone="blue"] {
+.lf-an-stat[data-tone="blue"] {
   background: var(--blue-300);
 }
-.fk-an-stat[data-tone="dark"] {
+.lf-an-stat[data-tone="dark"] {
   background: var(--neutral-900);
   color: #ffffff;
 }
-.fk-an-stat-label {
+.lf-an-stat-label {
   display: flex;
   align-items: center;
   gap: 9px;
   font-size: 13.5px;
   color: var(--neutral-700);
 }
-[data-tone="dark"] .fk-an-stat-label,
-[data-tone="dark"] .fk-an-stat-row small {
+[data-tone="dark"] .lf-an-stat-label,
+[data-tone="dark"] .lf-an-stat-row small {
   color: rgba(255, 255, 255, 0.62);
 }
 /* On the sky card the body grey falls under 4.5:1; one step darker clears it. */
-[data-tone="blue"] .fk-an-stat-label,
-[data-tone="blue"] .fk-an-stat-row small {
+[data-tone="blue"] .lf-an-stat-label,
+[data-tone="blue"] .lf-an-stat-row small {
   color: var(--neutral-800);
 }
-.fk-an-stat-row {
+.lf-an-stat-row {
   display: flex;
   align-items: center;
   gap: 11px;
   margin-top: 12px;
 }
-.fk-an-stat-row b {
+.lf-an-stat-row b {
   font-size: clamp(26px, 3vw, 38px);
   font-weight: 300;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.fk-an-stat-row i {
+.lf-an-stat-row i {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -130,20 +130,20 @@
   background: var(--green-400);
   color: var(--neutral-900);
 }
-.fk-an-stat-row i[data-down] {
+.lf-an-stat-row i[data-down] {
   background: var(--green-400);
 }
-.fk-an-stat-row small {
+.lf-an-stat-row small {
   font-size: 13px;
   color: var(--neutral-700);
 }
-.fk-an-charts {
+.lf-an-charts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 18px;
   margin-top: 18px;
 }
-.fk-an-card {
+.lf-an-card {
   display: flex;
   flex-direction: column;
   padding: clamp(20px, 2.6vw, 30px);
@@ -152,19 +152,19 @@
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
-.fk-an-card-title {
+.lf-an-card-title {
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
-.fk-an-cols {
+.lf-an-cols {
   display: flex;
   align-items: flex-end;
   gap: clamp(4px, 1vw, 12px);
   height: clamp(280px, 32vw, 400px);
   margin-top: 26px;
 }
-.fk-an-col {
+.lf-an-col {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -174,51 +174,51 @@
   gap: 8px;
   height: 100%;
 }
-.fk-an-col small {
+.lf-an-col small {
   font-size: 11px;
   color: var(--neutral-600);
 }
-.fk-an-col i {
+.lf-an-col i {
   width: clamp(7px, 1.1vw, 13px);
   border-radius: 999px;
   background: var(--green-400);
   transition: height 0.7s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.fk-an-col i[data-last] {
+.lf-an-col i[data-last] {
   background: var(--yellow-400);
 }
-.fk-an-col em {
+.lf-an-col em {
   font-style: normal;
   font-size: 11px;
   color: var(--color-text-tertiary);
 }
-.fk-an-funnel {
+.lf-an-funnel {
   display: flex;
   flex-direction: column;
   gap: 20px;
   margin-top: 22px;
 }
-.fk-an-fhead {
+.lf-an-fhead {
   display: flex;
   align-items: baseline;
   gap: 10px;
   font-size: 14px;
   color: var(--neutral-700);
 }
-.fk-an-fhead b {
+.lf-an-fhead b {
   font-size: clamp(22px, 2.4vw, 30px);
   font-weight: 300;
   letter-spacing: -0.03em;
   color: var(--neutral-900);
 }
-.fk-an-ticks {
+.lf-an-ticks {
   display: flex;
   justify-content: space-between;
   gap: 3px;
   height: 34px;
   margin-top: 11px;
 }
-.fk-an-ticks i {
+.lf-an-ticks i {
   flex: 1 1 0;
   min-width: 0;
   max-width: 3px;
@@ -226,14 +226,14 @@
   background: var(--neutral-200);
   transition: background 0.3s ease;
 }
-.fk-an-ffoot {
+.lf-an-ffoot {
   display: flex;
   justify-content: space-between;
   margin-top: 7px;
   font-size: 11.5px;
   color: var(--color-text-tertiary);
 }
-.fk-an-insight {
+.lf-an-insight {
   margin: auto 0 0;
   padding-top: 20px;
   font-size: 14px;
@@ -241,25 +241,25 @@
   color: var(--neutral-700);
 }
 @media (max-width: 560px) {
-  .fk-an-spacer {
+  .lf-an-spacer {
     display: none;
   }
-  .fk-an-col small {
+  .lf-an-col small {
     display: none;
   }
-  .fk-an-col em {
+  .lf-an-col em {
     font-size: 9.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fk-an-col i,
-  .fk-an-ticks i {
+  .lf-an-col i,
+  .lf-an-ticks i {
     transition: none;
   }
 }
-.fk-an-stat-row {
+.lf-an-stat-row {
   flex-wrap: wrap;
 }
-.fk-an-stat-row b {
+.lf-an-stat-row b {
   white-space: nowrap;
 }

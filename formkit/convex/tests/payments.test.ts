@@ -192,7 +192,7 @@ test("one account's Stripe can't mark another account's response paid", async ()
   );
   const event = JSON.stringify({
     type: "checkout.session.completed",
-    data: { object: { id: "cs_x", client_reference_id: responseId, payment_status: "paid", metadata: { formkit_response: responseId } } },
+    data: { object: { id: "cs_x", client_reference_id: responseId, payment_status: "paid", metadata: { livoform_response: responseId } } },
   });
   const res = await t.fetch(`/stripe/webhook/${theirs}`, { method: "POST", headers: { "stripe-signature": await signed(event, theirSecret) }, body: event });
   expect(res.status).toBe(200);

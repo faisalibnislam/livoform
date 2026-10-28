@@ -20,10 +20,10 @@ export function ResumeForm({ token }: { token: string }) {
 
   if (found === null) {
     return (
-      <div className="fk-live">
-        <div className="fk-live-inner">
+      <div className="lf-live">
+        <div className="lf-live-inner">
           <h1>That link has already been used</h1>
-          <p className="fk-live-lede">
+          <p className="lf-live-lede">
             Either the form was finished, or it is no longer collecting. Ask whoever sent it for a
             fresh link.
           </p>

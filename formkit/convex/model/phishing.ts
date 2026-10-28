@@ -50,8 +50,8 @@ export function describeSignals(s: Signals) {
 /**
  * Text with its web addresses taken out, with or without https://, keeping
  * email addresses. For confirmation emails from free accounts, which go out
- * from Formkit's own address to whatever address a respondent typed: without
- * links they can't carry someone to a fake sign-in page under Formkit's name.
+ * from Livoform's own address to whatever address a respondent typed: without
+ * links they can't carry someone to a fake sign-in page under Livoform's name.
  */
 export function stripLinks(text: string) {
   return text

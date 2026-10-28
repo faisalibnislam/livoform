@@ -1,7 +1,7 @@
 import { signedIpHeaders } from "@/lib/signedIp";
 
 /**
- * formkit.app/api/assistant: Formkit AI on the marketing site. The work is
+ * livoform.com/api/assistant: Livoform AI on the marketing site. The work is
  * done by the Convex deployment (convex/siteAssistant.ts); this passes each
  * request through with the caller's address, signed, which its limits count
  * against. Same-origin fetches only.

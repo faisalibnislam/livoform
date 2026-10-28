@@ -25,7 +25,7 @@ test("a required question stops the form, and says so", async ({ page }) => {
 });
 
 test("a form offered in Spanish speaks Spanish for ?lang=es", async ({ page }) => {
-  await page.goto(`${FORM}?fk_lang=1&lang=es`);
+  await page.goto(`${FORM}?lf_lang=1&lang=es`);
   await expect(page.getByText("Empecemos tu proyecto")).toBeVisible();
   await expect(page.getByRole("button", { name: "Siguiente" })).toBeVisible();
   await expect(page.getByText("Página 1 de 2")).toBeVisible();

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { StarField } from "./StarField";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 import dynamic from "next/dynamic";
 import { NearView } from "@/components/site/NearView";
 
@@ -16,7 +16,7 @@ const ThinkScene = dynamic(() => import("./ThinkScene").then((m) => m.ThinkScene
 const ActScene = dynamic(() => import("./ActScene").then((m) => m.ActScene), { ssr: false });
 
 /**
- * AI, the third thing on the page and the reason to pick Formkit: it builds
+ * AI, the third thing on the page and the reason to pick Livoform: it builds
  * the form, decides where each person goes, and acts on every answer. Each
  * row is a scene people can play with. Rows rise in as they are reached.
  */
@@ -26,8 +26,8 @@ const ROWS = [
     id: "ai-build",
     n: "01",
     kicker: "Build with AI",
-    title: "Describe it. Formkit builds it.",
-    body: "Say what you need in a sentence. Formkit AI drafts the questions, pages and logic, then changes anything you ask.",
+    title: "Describe it. Livoform builds it.",
+    body: "Say what you need in a sentence. Livoform AI drafts the questions, pages and logic, then changes anything you ask.",
     points: [
       "3 AI-built forms a month on Free, 50 on Pro",
       "On Pro, build from a brief, a document or an old form",
@@ -140,23 +140,23 @@ export function AiBand() {
   }, []);
 
   return (
-    <section ref={root} id="ai" className="fk-aib" aria-labelledby="ai-title">
+    <section ref={root} id="ai" className="lf-aib" aria-labelledby="ai-title">
       <StarField />
-      <div className="fk-aib-glow" aria-hidden />
-      <div className="fk-aib-glow fk-aib-glow-2" aria-hidden />
-      <div className="fk-aib-glow fk-aib-glow-3" aria-hidden />
-      <header className="fk-aib-head" data-rise>
-        <span className="fk-aib-badge">
-          <FormkitAiMark size={20} /> Formkit AI
+      <div className="lf-aib-glow" aria-hidden />
+      <div className="lf-aib-glow lf-aib-glow-2" aria-hidden />
+      <div className="lf-aib-glow lf-aib-glow-3" aria-hidden />
+      <header className="lf-aib-head" data-rise>
+        <span className="lf-aib-badge">
+          <LivoformAiMark size={20} /> Livoform AI
         </span>
         <h2 id="ai-title">
           AI that builds the form, <span>runs it, and answers for you.</span>
         </h2>
         <p>
-          Writing the form, sorting the people who fill it in, and getting back to each of them. Formkit takes the
+          Writing the form, sorting the people who fill it in, and getting back to each of them. Livoform takes the
           first pass at all three, and you stay in charge of every word.
         </p>
-        <nav className="fk-aib-jump" aria-label="AI features">
+        <nav className="lf-aib-jump" aria-label="AI features">
           {ROWS.map((r, i) => (
             <a
               key={r.id}
@@ -174,19 +174,19 @@ export function AiBand() {
       </header>
 
       {/* On a desktop the three stay pinned and slide sideways, one per stretch of scroll. */}
-      <div ref={rail} className="fk-aib-rail">
-        <div className="fk-aib-pin">
-          <div className="fk-aib-stage" data-rise>
-            <div className="fk-aib-track" style={{ ["--slide" as string]: slide }}>
+      <div ref={rail} className="lf-aib-rail">
+        <div className="lf-aib-pin">
+          <div className="lf-aib-stage" data-rise>
+            <div className="lf-aib-track" style={{ ["--slide" as string]: slide }}>
               {ROWS.map((r, i) => (
-                <div key={r.id} className="fk-aib-slide" aria-hidden={pinned && i !== slide ? true : undefined}>
-                  <div id={r.id} className="fk-aib-row" data-flip={i % 2 === 1 || undefined}>
-                    <div className="fk-aib-copy">
-                      <span className="fk-aib-powered">
-                        <FormkitAiMark size={18} />
-                        <span>Powered by</span> <b>Formkit AI</b>
+                <div key={r.id} className="lf-aib-slide" aria-hidden={pinned && i !== slide ? true : undefined}>
+                  <div id={r.id} className="lf-aib-row" data-flip={i % 2 === 1 || undefined}>
+                    <div className="lf-aib-copy">
+                      <span className="lf-aib-powered">
+                        <LivoformAiMark size={18} />
+                        <span>Powered by</span> <b>Livoform AI</b>
                       </span>
-                      <span className="fk-aib-kicker">{r.kicker}</span>
+                      <span className="lf-aib-kicker">{r.kicker}</span>
                       <h3>{r.title}</h3>
                       <p>{r.body}</p>
                       <ul>
@@ -196,11 +196,11 @@ export function AiBand() {
                           </li>
                         ))}
                       </ul>
-                      <Link href={r.href} className="fk-aib-link" tabIndex={pinned && i !== slide ? -1 : undefined}>
+                      <Link href={r.href} className="lf-aib-link" tabIndex={pinned && i !== slide ? -1 : undefined}>
                         {r.link} <ArrowRight size={15} strokeWidth={2} aria-hidden />
                       </Link>
                     </div>
-                    <div className="fk-aib-scene">
+                    <div className="lf-aib-scene">
                       <NearView>
                         {r.id === "ai-build" && <AiBuildScene />}
                         {r.id === "ai-think" && <ThinkScene />}
@@ -211,7 +211,7 @@ export function AiBand() {
                 </div>
               ))}
             </div>
-            <div className="fk-aib-steps" aria-label="AI features">
+            <div className="lf-aib-steps" aria-label="AI features">
               {ROWS.map((r, i) => (
                 <button
                   key={r.id}

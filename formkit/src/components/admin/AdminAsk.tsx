@@ -6,12 +6,12 @@ import { ArrowUp } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { IconButton, Textarea } from "@/components/ui";
 import { AskPopover } from "@/components/app/ai/AskPopover";
-import { FormkitAiMark, useAiMood } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark, useAiMood } from "@/components/brand/LivoformAiMark";
 
 type Message = { from: "user" | "fk"; text: string };
 
 /**
- * Formkit AI in the admin console: the same launcher as the app, reading the
+ * Livoform AI in the admin console: the same launcher as the app, reading the
  * section that is open. Staff only, read-only, and every question audited
  * (convex/adminAsk.ts). The conversation lasts as long as the page does.
  */
@@ -26,7 +26,7 @@ export function AdminAsk({ section }: { section: string }) {
   async function send() {
     const question = text.trim();
     if (!question || busy) return;
-    const page = (document.querySelector(".fk-admin-main") as HTMLElement | null)?.innerText ?? "";
+    const page = (document.querySelector(".lf-admin-main") as HTMLElement | null)?.innerText ?? "";
     const history = thread.slice(-12);
     setThread((t) => [...t, { from: "user", text: question }]);
     setText("");
@@ -56,26 +56,26 @@ export function AdminAsk({ section }: { section: string }) {
     <>
       <button
         type="button"
-        className="fk-ask-launch"
-        aria-label="Formkit AI Ask about this page"
+        className="lf-ask-launch"
+        aria-label="Livoform AI Ask about this page"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span className="fk-ask-launch-mark" aria-hidden>
-          <FormkitAiMark size={36} mood={face.mood} lively />
+        <span className="lf-ask-launch-mark" aria-hidden>
+          <LivoformAiMark size={36} mood={face.mood} lively />
         </span>
-        <span className="fk-ask-launch-label">
-          <strong>Formkit AI</strong>
+        <span className="lf-ask-launch-label">
+          <strong>Livoform AI</strong>
 {" "}
           <span>Ask about this page</span>
         </span>
       </button>
       {open && (
         <AskPopover
-          title="Formkit AI"
+          title="Livoform AI"
           onClose={() => setOpen(false)}
           footer={
-            <div className="fk-ask-composer">
+            <div className="lf-ask-composer">
               <Textarea
                 value={text}
                 onChange={(e) => {
@@ -84,7 +84,7 @@ export function AdminAsk({ section }: { section: string }) {
                 }}
                 onKeyDown={onKey}
                 placeholder="Ask about this page"
-                aria-label="Ask Formkit AI about this page"
+                aria-label="Ask Livoform AI about this page"
                 rows={2}
                 autoFocus
               />
@@ -94,16 +94,16 @@ export function AdminAsk({ section }: { section: string }) {
             </div>
           }
         >
-          <div className="fk-ask-drawer">
-            <p className="fk-ask-quiet" style={{ margin: 0 }}>
+          <div className="lf-ask-drawer">
+            <p className="lf-ask-quiet" style={{ margin: 0 }}>
               I can read this page and answer about it. I change nothing, and your questions are kept in the audit log.
             </p>
-            <div className="fk-ask-thread" aria-live="polite">
+            <div className="lf-ask-thread" aria-live="polite">
               {thread.map((m, i) => (
-                <div key={i} className="fk-ask-msg" data-from={m.from}>
+                <div key={i} className="lf-ask-msg" data-from={m.from}>
                   {m.from === "fk" && (
-                    <span className="fk-ask-mark" aria-hidden>
-                      <FormkitAiMark size={26} />
+                    <span className="lf-ask-mark" aria-hidden>
+                      <LivoformAiMark size={26} />
                     </span>
                   )}
                   <div>
@@ -112,12 +112,12 @@ export function AdminAsk({ section }: { section: string }) {
                 </div>
               ))}
               {busy && (
-                <div className="fk-ask-msg" data-from="fk">
-                  <span className="fk-ask-mark" aria-hidden>
-                    <FormkitAiMark size={26} />
+                <div className="lf-ask-msg" data-from="fk">
+                  <span className="lf-ask-mark" aria-hidden>
+                    <LivoformAiMark size={26} />
                   </span>
                   <div>
-                    <p className="fk-ask-typing" aria-label="Formkit AI is writing">
+                    <p className="lf-ask-typing" aria-label="Livoform AI is writing">
                       <span />
                       <span />
                       <span />

@@ -12,7 +12,7 @@ import { send } from "./notifications";
  * reports about the same form add to it without another email.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 
 export const whoToTell = internalQuery({
   args: { reportId: v.id("moderation") },
@@ -37,7 +37,7 @@ export const tellStaff = internalAction({
     if (!job?.to.length) return null;
     await send({
       to: job.to,
-      subject: `Reported on Formkit: ${job.formTitle.slice(0, 80)}`,
+      subject: `Reported on Livoform: ${job.formTitle.slice(0, 80)}`,
       html: renderReportAlert({ formTitle: job.formTitle, reason: job.reason, link: `${SITE}/admin` }),
     });
     return null;

@@ -1,5 +1,5 @@
 /**
- * Faces for the made-up people in Formkit's demos: the marketing scenes and
+ * Faces for the made-up people in Livoform's demos: the marketing scenes and
  * the app's sample data. Never for real accounts, which keep their own
  * picture or initials.
  *

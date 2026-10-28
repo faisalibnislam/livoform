@@ -21,7 +21,7 @@ import { CursorPager, useCursorPages } from "./CursorPager";
 
 import { AiIcon } from "@/components/brand/AiIcon";
 /**
- * Companies. Every company on Formkit, personal ones included: who owns it,
+ * Companies. Every company on Livoform, personal ones included: who owns it,
  * its plan and how it is had, its seats and forms. Open one for its members,
  * forms, AI and billing, and, with billing access, to give it Pro or Business
  * free of charge (for a while or for good), end that, or give it AI credits.
@@ -78,7 +78,7 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
   return (
     <>
       <Counted asOf={data?.asOf} />
-      <div className="fk-grid" data-cols="stats-sm">
+      <div className="lf-grid" data-cols="stats-sm">
         <StatCard
           label="Companies"
           value={s ? s.companies.toLocaleString() : "…"}
@@ -101,8 +101,8 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
         />
       </div>
 
-      <div className="fk-panel" data-pad="tight">
-        <div className="fk-toolbar" style={{ flexWrap: "wrap" }}>
+      <div className="lf-panel" data-pad="tight">
+        <div className="lf-toolbar" style={{ flexWrap: "wrap" }}>
           <PillTabs
             ariaLabel="Kind"
             value={kind}
@@ -144,13 +144,13 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
             <Badge tone="info">
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 Owned by {ownerName?.name || ownerName?.email || "one person"}
-                <button type="button" className="fk-admin-chipx" aria-label="Show every owner" onClick={() => filter({ owner: null })}>
+                <button type="button" className="lf-admin-chipx" aria-label="Show every owner" onClick={() => filter({ owner: null })}>
                   <X size={12} strokeWidth={2} aria-hidden />
                 </button>
               </span>
             </Badge>
           )}
-          <span className="fk-toolbar-spacer" />
+          <span className="lf-toolbar-spacer" />
           <Input
             value={term}
             onChange={(e) => setTerm(e.target.value)}
@@ -174,8 +174,8 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
         </div>
       </div>
 
-      <div className="fk-resp-layout">
-        <section className="fk-panel" data-pad="none">
+      <div className="lf-resp-layout">
+        <section className="lf-panel" data-pad="none">
           {data && data.rows.length === 0 && !data.next && !pages.canBack ? (
             <div style={{ padding: 24 }}>
               <EmptyState
@@ -185,7 +185,7 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
             </div>
           ) : (
             <>
-              <table className="fk-admin-table">
+              <table className="lf-admin-table">
                 <thead>
                   <tr>
                     <th scope="col">Company</th>
@@ -207,50 +207,50 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
                       }}
                     >
                       <td>
-                        <span className="fk-admin-co">
+                        <span className="lf-admin-co">
                           <OwnerMark owner={{ key: c.key, kind: c.kind, name: c.name, imageUrl: c.imageUrl }} size={28} />
                           <span style={{ minWidth: 0 }}>
                             {c.name}
-                            <span className="fk-admin-sub">
-                              {c.kind === "me" ? "Personal" : c.handle ? `formkit.app/${c.handle}` : "Company"} · {relativeTime(c.createdAt)}
+                            <span className="lf-admin-sub">
+                              {c.kind === "me" ? "Personal" : c.handle ? `livoform.com/${c.handle}` : "Company"} · {relativeTime(c.createdAt)}
                             </span>
                           </span>
                         </span>
                       </td>
                       <td>
                         {c.owner.name || c.owner.email}
-                        <span className="fk-admin-sub">{c.owner.suspended ? "Suspended" : c.owner.email}</span>
+                        <span className="lf-admin-sub">{c.owner.suspended ? "Suspended" : c.owner.email}</span>
                       </td>
                       <td>
                         <PlanBadge plan={c.plan} source={c.source} comp={c.comp} interval={c.billing?.interval ?? null} />
                       </td>
                       <td>
                         {c.seats}
-                        {c.pending > 0 && <span className="fk-admin-sub">+{c.pending} invited</span>}
+                        {c.pending > 0 && <span className="lf-admin-sub">+{c.pending} invited</span>}
                       </td>
                       <td>
                         {c.forms.toLocaleString()}
                         {c.formsMore ? "+" : ""}
-                        <span className="fk-admin-sub">{c.responses.toLocaleString()} responses</span>
+                        <span className="lf-admin-sub">{c.responses.toLocaleString()} responses</span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
 
-              <div className="fk-rows fk-admin-cards">
+              <div className="lf-rows lf-admin-cards">
                 {(data?.rows ?? []).map((c) => (
                   <button
                     key={c.key}
                     type="button"
-                    className="fk-row"
+                    className="lf-row"
                     onClick={() => setParam({ open: c.key })}
                     style={open === c.key ? { background: "var(--blue-50)" } : undefined}
                   >
                     <OwnerMark owner={{ key: c.key, kind: c.kind, name: c.name, imageUrl: c.imageUrl }} size={32} />
-                    <span className="fk-row-main">
-                      <span className="fk-row-title">{c.name}</span>
-                      <span className="fk-row-meta">
+                    <span className="lf-row-main">
+                      <span className="lf-row-title">{c.name}</span>
+                      <span className="lf-row-meta">
                         {c.owner.name || c.owner.email} · {c.seats} {c.seats === 1 ? "seat" : "seats"} · {c.forms} forms
                       </span>
                     </span>
@@ -264,7 +264,7 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
           )}
         </section>
 
-        <aside className="fk-panel fk-admin-aside">
+        <aside className="lf-panel lf-admin-aside">
           {open ? (
             <CompanyPanel
               key={open}
@@ -308,7 +308,7 @@ function PlanBadge({
             : "monthly"
           : null;
   return (
-    <span className="fk-planbadge" data-plan={plan} data-given={source === "given" ? "true" : undefined}>
+    <span className="lf-planbadge" data-plan={plan} data-given={source === "given" ? "true" : undefined}>
       {source === "given" && <Gift size={11} strokeWidth={2} aria-hidden style={{ alignSelf: "center" }} />}
       {PLANS[plan].name}
       {how && <span>{how}</span>}
@@ -333,24 +333,24 @@ function CompanyPanel({
   const [now] = useState(() => Date.now());
 
   if (c === undefined) return null;
-  if (c === null) return <p className="fk-admin-quiet">That company no longer exists.</p>;
+  if (c === null) return <p className="lf-admin-quiet">That company no longer exists.</p>;
   const billing = permissions.includes("billing");
   const ownerLabel = c.owner.name || c.owner.email || "The owner";
 
   return (
     <>
-      <div className="fk-admin-cohead">
+      <div className="lf-admin-cohead">
         <OwnerMark owner={{ key: c.key, kind: c.kind, name: c.name, imageUrl: c.imageUrl }} size={44} />
         <div style={{ minWidth: 0 }}>
           <h3 style={{ margin: 0 }}>{c.name}</h3>
-          <p className="fk-panel-lede" style={{ margin: "2px 0 0" }}>
+          <p className="lf-panel-lede" style={{ margin: "2px 0 0" }}>
             {c.kind === "me" ? `${ownerLabel}’s personal company` : `Company · created ${date(c.createdAt)}`}
-            {c.handle ? ` · formkit.app/${c.handle}` : ""}
+            {c.handle ? ` · livoform.com/${c.handle}` : ""}
           </p>
         </div>
       </div>
 
-      <div className="fk-admin-stats">
+      <div className="lf-admin-stats">
         <div>
           <strong>{c.seats}</strong>
           <span>{c.seats === 1 ? "Seat" : "Seats"}</span>
@@ -367,13 +367,13 @@ function CompanyPanel({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {/* Plan */}
-        <div className="fk-admin-block">
-          <div className="fk-admin-row">
+        <div className="lf-admin-block">
+          <div className="lf-admin-row">
             <span style={{ flex: 1 }}>
               <PlanBadge plan={c.plan} source={c.source} comp={c.comp} interval={c.billing?.interval ?? null} />
             </span>
           </div>
-          <p className="fk-admin-plantext">
+          <p className="lf-admin-plantext">
             {c.source === "given" && c.comp
               ? `Given free of charge${c.comp.by ? ` by ${c.comp.by}` : ""}${c.comp.at ? ` on ${date(c.comp.at)}` : ""}. ${
                   c.comp.endsAt
@@ -392,9 +392,9 @@ function CompanyPanel({
                   ? `Covered by ${ownerLabel}’s own subscription, which began before each company had its own plan.`
                   : "On Free. Nothing paid, nothing given."}
           </p>
-          {c.source === "given" && c.comp?.note && <blockquote className="fk-admin-note">{c.comp.note}</blockquote>}
+          {c.source === "given" && c.comp?.note && <blockquote className="lf-admin-note">{c.comp.note}</blockquote>}
           {c.source === "given" && c.billing?.live && !c.billing.cancelAtPeriodEnd && (
-            <div className="fk-note" data-tone="warning" style={{ display: "block", fontSize: 13.5 }}>
+            <div className="lf-note" data-tone="warning" style={{ display: "block", fontSize: 13.5 }}>
               They also pay {usd(c.billing.monthly)} a month for {PLANS[c.billing.plan].name} through Polar. The free plan
               wins while it lasts, but Polar keeps charging until that subscription is cancelled in Polar.
             </div>
@@ -415,7 +415,7 @@ function CompanyPanel({
         </div>
 
         {/* AI */}
-        <div className="fk-admin-block">
+        <div className="lf-admin-block">
           <h4>AI this month</h4>
           {(
             [
@@ -425,7 +425,7 @@ function CompanyPanel({
               ["reports", "Insights reports"],
             ] as const
           ).map(([k, label]) => (
-            <div key={k} className="fk-admin-meter">
+            <div key={k} className="lf-admin-meter">
               <span>
                 {label}
                 <em>
@@ -435,10 +435,10 @@ function CompanyPanel({
               <ProgressBar value={c.ai.pool[k] ? Math.min(100, (c.ai.used[k] / c.ai.pool[k]) * 100) : 0} />
             </div>
           ))}
-          <div className="fk-admin-row" style={{ flexWrap: "wrap" }}>
+          <div className="lf-admin-row" style={{ flexWrap: "wrap" }}>
             <span style={{ flex: "1 1 160px" }}>
               {c.ai.credits.toLocaleString()} AI credits
-              <span className="fk-admin-sub">Used once the month’s allowance runs out.</span>
+              <span className="lf-admin-sub">Used once the month’s allowance runs out.</span>
             </span>
             {billing && (
               <Button
@@ -454,20 +454,20 @@ function CompanyPanel({
         </div>
 
         {/* People */}
-        <div className="fk-admin-block">
+        <div className="lf-admin-block">
           <h4>People</h4>
-          <div className="fk-admin-row" style={{ fontSize: 13.5 }}>
+          <div className="lf-admin-row" style={{ fontSize: 13.5 }}>
             <span style={{ flex: 1, minWidth: 0 }}>
               {ownerLabel}
-              <span className="fk-admin-sub">{c.owner.suspended ? "Suspended" : c.owner.email}</span>
+              <span className="lf-admin-sub">{c.owner.suspended ? "Suspended" : c.owner.email}</span>
             </span>
             <Badge tone="info">Owner</Badge>
           </div>
           {c.members.map((m) => (
-            <div key={m._id} className="fk-admin-row" style={{ fontSize: 13.5 }}>
+            <div key={m._id} className="lf-admin-row" style={{ fontSize: 13.5 }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 {m.name || m.email}
-                <span className="fk-admin-sub">{m.name ? m.email : m.status === "active" ? "Joined" : "Invited, not joined yet"}</span>
+                <span className="lf-admin-sub">{m.name ? m.email : m.status === "active" ? "Joined" : "Invited, not joined yet"}</span>
               </span>
               <Badge tone={m.status === "active" ? "neutral" : "warning"}>
                 {m.status === "active" ? m.role[0]!.toUpperCase() + m.role.slice(1) : "Invited"}
@@ -492,16 +492,16 @@ function CompanyPanel({
         </div>
 
         {/* Forms */}
-        <div className="fk-admin-block">
+        <div className="lf-admin-block">
           <h4>Recent forms</h4>
           {c.forms.recent.length === 0 ? (
-            <p className="fk-admin-quiet" style={{ margin: 0 }}>No forms yet.</p>
+            <p className="lf-admin-quiet" style={{ margin: 0 }}>No forms yet.</p>
           ) : (
             c.forms.recent.map((f) => (
-              <div key={f._id} className="fk-admin-row" style={{ fontSize: 13.5 }}>
+              <div key={f._id} className="lf-admin-row" style={{ fontSize: 13.5 }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   {f.title || "Untitled form"}
-                  <span className="fk-admin-sub">{f.responses.toLocaleString()} responses</span>
+                  <span className="lf-admin-sub">{f.responses.toLocaleString()} responses</span>
                 </span>
                 <Badge tone={f.status === "published" ? "success" : "draft"}>
                   {f.status === "published" ? "Live" : f.status[0]!.toUpperCase() + f.status.slice(1)}
@@ -512,12 +512,12 @@ function CompanyPanel({
         </div>
 
         {/* History */}
-        <div className="fk-admin-block">
-          <h4>What Formkit gave</h4>
+        <div className="lf-admin-block">
+          <h4>What Livoform gave</h4>
           {c.history.length === 0 ? (
-            <p className="fk-admin-quiet" style={{ margin: 0 }}>Nothing yet.</p>
+            <p className="lf-admin-quiet" style={{ margin: 0 }}>Nothing yet.</p>
           ) : (
-            <ol className="fk-admin-history">
+            <ol className="lf-admin-history">
               {c.history.map((h) => (
                 <li key={h._id}>
                   <span>
@@ -531,10 +531,10 @@ function CompanyPanel({
                             ? `Free ${PLANS[h.plan!].name} reached its end date`
                             : `Ended free ${PLANS[h.plan!].name}`}
                   </span>
-                  <span className="fk-admin-sub" title={fullTime(h.at)}>
+                  <span className="lf-admin-sub" title={fullTime(h.at)}>
                     {h.byName} · {relativeTime(h.at)}
                   </span>
-                  {h.note && <span className="fk-admin-historynote">{h.note}</span>}
+                  {h.note && <span className="lf-admin-historynote">{h.note}</span>}
                 </li>
               ))}
             </ol>
@@ -683,15 +683,15 @@ function GiveModal({ company: c, onClose }: { company: Detail; onClose: () => vo
         <Field label="Why" help="Only staff see this, here and in the audit log.">
           <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Partner programme, support gesture, press…" />
         </Field>
-        <div className="fk-admin-row">
+        <div className="lf-admin-row">
           <span style={{ flex: 1 }}>
             Tell {c.owner.name || "the owner"}
-            <span className="fk-admin-sub">A note in their bell, with a link to the plan.</span>
+            <span className="lf-admin-sub">A note in their bell, with a link to the plan.</span>
           </span>
           <Switch checked={tell} onChange={setTell} label="Tell the owner" />
         </div>
         {c.billing?.live && !c.billing.cancelAtPeriodEnd && (
-          <div className="fk-note" data-tone="warning" style={{ display: "block", fontSize: 13.5 }}>
+          <div className="lf-note" data-tone="warning" style={{ display: "block", fontSize: 13.5 }}>
             {c.name} pays {usd(c.billing.monthly)} a month through Polar. Giving a plan does not stop that: cancel the
             subscription in Polar if they should stop paying.
           </div>
@@ -744,7 +744,7 @@ function EndModal({ company: c, onClose }: { company: Detail; onClose: () => voi
         <Field label="Why" help="Only staff see this.">
           <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
-        <div className="fk-admin-row">
+        <div className="lf-admin-row">
           <span style={{ flex: 1 }}>Tell {c.owner.name || "the owner"}</span>
           <Switch checked={tell} onChange={setTell} label="Tell the owner" />
         </div>
@@ -817,7 +817,7 @@ function CreditsModal({ company: c, onClose }: { company: Detail; onClose: () =>
         <Field label="Why" help="Only staff see this.">
           <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
-        <div className="fk-admin-row">
+        <div className="lf-admin-row">
           <span style={{ flex: 1 }}>Tell {c.owner.name || "the owner"}</span>
           <Switch checked={tell} onChange={setTell} label="Tell the owner" />
         </div>

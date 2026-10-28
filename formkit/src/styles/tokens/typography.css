@@ -1,6 +1,6 @@
 :root{
 --font-sans:'Outfit','Helvetica Neue',Arial,sans-serif;
-/* No monospace anywhere in Formkit: --font-mono resolves to the sans stack so
+/* No monospace anywhere in Livoform: --font-mono resolves to the sans stack so
    every existing var(--font-mono) reference renders in Outfit. */
 --font-mono:'Outfit','Helvetica Neue',Arial,sans-serif;
 

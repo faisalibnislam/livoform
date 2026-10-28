@@ -20,7 +20,7 @@ import { renderCommentEmail } from "./emails/response";
  * audience they were written for until each person has seen them.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const DAY = 24 * 60 * 60 * 1000;
 const SHOW = 50;
 

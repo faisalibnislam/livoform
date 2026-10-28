@@ -6,7 +6,7 @@ import { PLANS, planOf, type PlanId } from "./model/plans";
 import { readReport, type AccountsReport } from "./adminReports";
 
 /**
- * What the AI costs Formkit. Every Gemini call is added into a daily row per
+ * What the AI costs Livoform. Every Gemini call is added into a daily row per
  * account, feature and model (see model/gemini.ts); the admin console reads
  * the rows back as totals, breakdowns and cost per plan.
  */

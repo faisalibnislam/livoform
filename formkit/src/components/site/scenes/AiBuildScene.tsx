@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { RotateCcw, } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 
 import { AiIcon } from "@/components/brand/AiIcon";
 /** A sentence goes in; a form comes out, one question at a time. */
@@ -110,11 +110,11 @@ export function AiBuildScene({ compact }: SceneProps) {
     <SceneFrame
       innerRef={ref}
       compact={compact}
-      title="Formkit AI"
-      label={`Formkit AI turns “${d.prompt}” into a form with ${d.questions.length} questions.`}
+      title="Livoform AI"
+      label={`Livoform AI turns “${d.prompt}” into a form with ${d.questions.length} questions.`}
       right={
         !compact && (
-          <button type="button" className="fk-sc-icon" onClick={() => restart(pick)} aria-label="Play again">
+          <button type="button" className="lf-sc-icon" onClick={() => restart(pick)} aria-label="Play again">
             <RotateCcw size={14} strokeWidth={2} />
           </button>
         )
@@ -128,20 +128,20 @@ export function AiBuildScene({ compact }: SceneProps) {
           onChange={(k) => restart(DRAFTS.findIndex((x) => x.key === k))}
         />
       )}
-      <div className="fk-ai-prompt">
-        <FormkitAiMark size={18} />
+      <div className="lf-ai-prompt">
+        <LivoformAiMark size={18} />
         <span>
           {typed}
-          {!done && phase === "typing" && <i className="fk-ai-caret" aria-hidden />}
+          {!done && phase === "typing" && <i className="lf-ai-caret" aria-hidden />}
         </span>
       </div>
 
-      <div className="fk-ai-draft" data-phase={still ? "done" : phase}>
-        <div className="fk-ai-head">
+      <div className="lf-ai-draft" data-phase={still ? "done" : phase}>
+        <div className="lf-ai-head">
           <b>{d.title}</b>
           <span>
             {phase === "thinking" && !still ? (
-              <span className="fk-ai-think">
+              <span className="lf-ai-think">
                 <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Drafting
                 <i />
                 <i />
@@ -152,16 +152,16 @@ export function AiBuildScene({ compact }: SceneProps) {
             )}
           </span>
         </div>
-        <ol className="fk-ai-qs">
+        <ol className="lf-ai-qs">
           {d.questions.map(([q, type], i) => (
             <li key={q} data-on={i < count || undefined}>
-              <span className="fk-ai-n">{i + 1}</span>
-              <span className="fk-ai-q">{q}</span>
-              <span className="fk-ai-type">{type}</span>
+              <span className="lf-ai-n">{i + 1}</span>
+              <span className="lf-ai-q">{q}</span>
+              <span className="lf-ai-type">{type}</span>
             </li>
           ))}
         </ol>
-        <div className="fk-ai-rule" data-on={done || undefined}>
+        <div className="lf-ai-rule" data-on={done || undefined}>
           <span>Logic</span> {d.rule}
         </div>
       </div>

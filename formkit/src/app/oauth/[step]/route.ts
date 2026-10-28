@@ -1,7 +1,7 @@
 import { signedIpHeaders } from "@/lib/signedIp";
 
 /**
- * formkit.app/oauth/token, /register and /revoke. The work is done by the
+ * livoform.com/oauth/token, /register and /revoke. The work is done by the
  * Convex deployment's HTTP routes (convex/oauth.ts); this passes requests
  * through, with the caller's address for rate limits.
  */

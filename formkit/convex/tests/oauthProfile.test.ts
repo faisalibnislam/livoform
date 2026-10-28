@@ -14,8 +14,8 @@ describe("Google sign-in only vouches for verified addresses", () => {
 
 describe("STAFF_EMAILS bootstrap", () => {
   const now = 1_000_000_000_000;
-  const base = { email: "boss@formkit.app", _creationTime: now - 1000 };
-  const listed = "boss@formkit.app, other@formkit.app";
+  const base = { email: "boss@livoform.com", _creationTime: now - 1000 };
+  const listed = "boss@livoform.com, other@livoform.com";
 
   test("grants owner once the address is verified", () => {
     expect(bootstrapStaffRole({ ...base, emailVerificationTime: now }, listed, now)).toBe("owner");

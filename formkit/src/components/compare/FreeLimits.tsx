@@ -24,14 +24,14 @@ export function FreeLimits() {
   const known = FREE_LIMITS.filter((l) => l.limit !== null).length;
 
   return (
-    <div className="fk-lim">
-      <div className="fk-lim-control">
-        <label htmlFor="fk-lim-range">
+    <div className="lf-lim">
+      <div className="lf-lim-control">
+        <label htmlFor="lf-lim-range">
           Answers a month, on one form
           <b>{want.toLocaleString("en-US")}</b>
         </label>
         <input
-          id="fk-lim-range"
+          id="lf-lim-range"
           type="range"
           min={0}
           max={STEPS.length - 1}
@@ -40,35 +40,35 @@ export function FreeLimits() {
           aria-valuetext={`${want.toLocaleString("en-US")} answers`}
           style={{ ["--fill" as string]: `${(step / (STEPS.length - 1)) * 100}%` }}
         />
-        <span className="fk-lim-ticks" aria-hidden>
+        <span className="lf-lim-ticks" aria-hidden>
           <span>10</span>
           <span>100</span>
           <span>1,000</span>
           <span>10,000</span>
         </span>
-        <p className="fk-lim-sum" aria-live="polite">
+        <p className="lf-lim-sum" aria-live="polite">
           <b>{fits}</b> of the {known} free plans with a published figure hold {want.toLocaleString("en-US")} answers.
         </p>
       </div>
 
-      <ul className="fk-lim-rows" style={{ ["--want" as string]: `${at(want)}%` }}>
+      <ul className="lf-lim-rows" style={{ ["--want" as string]: `${at(want)}%` }}>
         {FREE_LIMITS.map((l) => {
           const state = l.limit === null ? "unknown" : l.limit >= want ? "fits" : "over";
-          const ours = l.name === "Formkit";
+          const ours = l.name === "Livoform";
           const name = l.slug ? <Link href={`/compare/${l.slug}`}>{l.name}</Link> : <b>{l.name}</b>;
           return (
             <li key={l.name} data-state={state} data-ours={ours || undefined}>
-              <span className="fk-lim-name">{name}</span>
-              <span className="fk-lim-track" aria-hidden>
+              <span className="lf-lim-name">{name}</span>
+              <span className="lf-lim-track" aria-hidden>
                 {l.limit !== null && (
                   <i style={{ width: l.limit === Infinity ? "100%" : `${Math.max(4, at(l.limit))}%` }}>
                     {l.limit === Infinity && <Endless size={14} strokeWidth={2.2} />}
                   </i>
                 )}
-                <em className="fk-lim-mark" />
+                <em className="lf-lim-mark" />
               </span>
-              <span className="fk-lim-note">
-                <span className="fk-lim-icon" aria-hidden>
+              <span className="lf-lim-note">
+                <span className="lf-lim-icon" aria-hidden>
                   {state === "fits" ? (
                     <Check size={13} strokeWidth={2.6} />
                   ) : state === "over" ? (

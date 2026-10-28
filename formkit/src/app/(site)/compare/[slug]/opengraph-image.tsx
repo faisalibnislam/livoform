@@ -1,7 +1,7 @@
 import { OG_SIZE, OG_TYPE, ogImage } from "@/lib/og";
 import { pairBySlug, rivalBySlug } from "@/content/compare";
 
-export const alt = "Formkit compared";
+export const alt = "Livoform compared";
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 
@@ -13,5 +13,5 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     return ogImage({ kicker: "Compare", title: `${a} vs ${b}`, sub: "Which one to pick, and when. Free plans compared." });
   }
   const r = rivalBySlug(slug);
-  return ogImage(r ? { kicker: "Compare", title: `Formkit vs ${r.name}`, sub: r.line } : { kicker: "Compare", title: "Compare Formkit" });
+  return ogImage(r ? { kicker: "Compare", title: `Livoform vs ${r.name}`, sub: r.line } : { kicker: "Compare", title: "Compare Livoform" });
 }

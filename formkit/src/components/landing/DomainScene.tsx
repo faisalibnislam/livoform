@@ -6,8 +6,8 @@ import { SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } fro
 
 /**
  * A custom domain being connected, playing by itself: the subdomain is
- * typed in, Formkit shows the one CNAME record to add, checks it, and the
- * form's link moves from formkit.app to the company's own domain.
+ * typed in, Livoform shows the one CNAME record to add, checks it, and the
+ * form's link moves from livoform.com to the company's own domain.
  */
 
 const DOMAIN = "forms.acme.com";
@@ -35,18 +35,18 @@ export function DomainScene({ compact }: SceneProps) {
   const status = live ? "Live" : shown === 2 ? "Checking…" : "Waiting for DNS";
 
   return (
-    <div ref={ref} className="fk-cd" data-compact={compact || undefined}>
-      <SceneFrame title="Settings · Custom domains" label="Connecting forms.acme.com to Formkit with one DNS record">
-        <div className="fk-cd-body">
-          <div className="fk-cd-pane">
-            <span className="fk-cd-input" data-live={shown === 0 || undefined}>
+    <div ref={ref} className="lf-cd" data-compact={compact || undefined}>
+      <SceneFrame title="Settings · Custom domains" label="Connecting forms.acme.com to Livoform with one DNS record">
+        <div className="lf-cd-body">
+          <div className="lf-cd-pane">
+            <span className="lf-cd-input" data-live={shown === 0 || undefined}>
               <Globe size={13} strokeWidth={2} aria-hidden />
               <span>
                 {DOMAIN.slice(0, chars)}
-                {shown === 0 && <i className="fk-rs-caret" />}
+                {shown === 0 && <i className="lf-rs-caret" />}
               </span>
               {shown > 0 && (
-                <span className="fk-cd-status" data-state={live ? "live" : shown === 2 ? "check" : "wait"}>
+                <span className="lf-cd-status" data-state={live ? "live" : shown === 2 ? "check" : "wait"}>
                   {live ? (
                     <Check size={11} strokeWidth={2.6} aria-hidden />
                   ) : shown === 2 ? (
@@ -56,13 +56,13 @@ export function DomainScene({ compact }: SceneProps) {
                 </span>
               )}
             </span>
-            <span className="fk-cd-record" data-on={shown >= 1 || undefined}>
-              <span className="fk-cd-rhead">
+            <span className="lf-cd-record" data-on={shown >= 1 || undefined}>
+              <span className="lf-cd-rhead">
                 <span>Type</span>
                 <span>Name</span>
                 <span>Value</span>
               </span>
-              <span className="fk-cd-rrow">
+              <span className="lf-cd-rrow">
                 <b>CNAME</b>
                 <span>forms</span>
                 <span>cname.vercel-dns.com</span>
@@ -70,16 +70,16 @@ export function DomainScene({ compact }: SceneProps) {
             </span>
           </div>
 
-          <div className="fk-cd-browser" data-live={live || undefined}>
-            <span className="fk-cd-url">
+          <div className="lf-cd-browser" data-live={live || undefined}>
+            <span className="lf-cd-url">
               <Lock size={11} strokeWidth={2.4} aria-hidden />
-              <span key={live ? "own" : "fk"}>{live ? `${DOMAIN}/intake` : "formkit.app/acme/intake"}</span>
+              <span key={live ? "own" : "fk"}>{live ? `${DOMAIN}/intake` : "livoform.com/acme/intake"}</span>
             </span>
-            <span className="fk-cd-form">
-              <span className="fk-cd-logo">A</span>
+            <span className="lf-cd-form">
+              <span className="lf-cd-logo">A</span>
               <b>Tell us about your project</b>
-              <span className="fk-cd-field" />
-              <span className="fk-cd-btn">Continue</span>
+              <span className="lf-cd-field" />
+              <span className="lf-cd-btn">Continue</span>
             </span>
           </div>
         </div>

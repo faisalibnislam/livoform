@@ -10,11 +10,11 @@ import { signTicket } from "../../convex/model/visitor";
  * here, where Vercel says which address asked (x-real-ip), and hands the
  * browser this ticket; Convex checks the signature and counts by address.
  *
- * Signed with FORMKIT_PROXY_SECRET, which Convex holds too. Without it there
+ * Signed with LIVOFORM_PROXY_SECRET, which Convex holds too. Without it there
  * is no ticket, and Convex counts as it always did.
  */
 export async function visitorTicket(): Promise<string | null> {
-  const secret = process.env.FORMKIT_PROXY_SECRET;
+  const secret = process.env.LIVOFORM_PROXY_SECRET;
   if (!secret) return null;
   const h = await headers();
   const ip = (h.get("x-real-ip") ?? h.get("x-forwarded-for") ?? "").split(",")[0]!.trim().slice(0, 64);

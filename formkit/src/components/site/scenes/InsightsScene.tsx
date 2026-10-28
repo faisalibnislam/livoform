@@ -79,8 +79,8 @@ export function InsightsScene({ compact }: SceneProps) {
         )
       }
     >
-      <div className="fk-in" data-grown={grown || undefined}>
-        <div className="fk-in-tiles">
+      <div className="lf-in" data-grown={grown || undefined}>
+        <div className="lf-in-tiles">
           <div>
             <span>Responses</span>
             <b>{d.total}</b>
@@ -95,29 +95,29 @@ export function InsightsScene({ compact }: SceneProps) {
           </div>
         </div>
 
-        <div className="fk-in-sent" aria-hidden>
+        <div className="lf-in-sent" aria-hidden>
           <i style={{ flexBasis: grown ? `${d.sentiment[0]}%` : 0 }} data-tone="pos" />
           <i style={{ flexBasis: grown ? `${d.sentiment[1]}%` : 0 }} data-tone="neu" />
           <i style={{ flexBasis: grown ? `${d.sentiment[2]}%` : 0 }} data-tone="neg" />
         </div>
-        <div className="fk-in-legend" aria-hidden>
+        <div className="lf-in-legend" aria-hidden>
           <span data-tone="pos">Positive</span>
           <span data-tone="neu">Neutral</span>
           <span data-tone="neg">Negative</span>
         </div>
 
-        <div className="fk-in-cols">
+        <div className="lf-in-cols">
           <div>
-            <span className="fk-in-h">Topics · average lead score</span>
-            <ul className="fk-in-topics">
+            <span className="lf-in-h">Topics · average lead score</span>
+            <ul className="lf-in-topics">
               {d.topics.map(([name, n, score]) => (
                 <li key={name}>
-                  <span className="fk-in-tname">{name}</span>
-                  <span className="fk-in-bar">
+                  <span className="lf-in-tname">{name}</span>
+                  <span className="lf-in-bar">
                     <i style={{ width: grown ? `${(n / max) * 100}%` : 0 }} />
                   </span>
-                  <span className="fk-in-n">{n}</span>
-                  <span className="fk-in-score" data-hi={score >= 75 || undefined}>
+                  <span className="lf-in-n">{n}</span>
+                  <span className="lf-in-score" data-hi={score >= 75 || undefined}>
                     {score}
                   </span>
                 </li>
@@ -126,8 +126,8 @@ export function InsightsScene({ compact }: SceneProps) {
           </div>
           {!compact && (
             <div>
-              <span className="fk-in-h">Most promising, and worth a reply</span>
-              <ul className="fk-in-people">
+              <span className="lf-in-h">Most promising, and worth a reply</span>
+              <ul className="lf-in-people">
                 {PEOPLE.map((p) => (
                   <li key={p.name}>
                     <b>{p.name}</b>
@@ -141,11 +141,11 @@ export function InsightsScene({ compact }: SceneProps) {
         </div>
 
         {!compact && (
-          <div className="fk-in-report">
+          <div className="lf-in-report">
             {report === "off" ? (
               <button
                 type="button"
-                className="fk-sc-btn"
+                className="lf-sc-btn"
                 onClick={() => {
                   setChars(still ? REPORT.length : 0);
                   setReport(still ? "done" : "writing");
@@ -157,7 +157,7 @@ export function InsightsScene({ compact }: SceneProps) {
               <p>
                 <AiIcon lively size={14} strokeWidth={2} aria-hidden />
                 {REPORT.slice(0, chars)}
-                {report === "writing" && <i className="fk-ai-caret" aria-hidden />}
+                {report === "writing" && <i className="lf-ai-caret" aria-hidden />}
               </p>
             )}
           </div>

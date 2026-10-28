@@ -183,43 +183,43 @@ export function VoiceRecorder({
   const done = saved && status !== "recording" && status !== "asking";
   const left = Math.max(0, maxSeconds - elapsed);
   const style = {
-    ["--fk-voice" as string]: accent,
-    ["--fk-voice-ink" as string]: buttonInk(accent),
+    ["--lf-voice" as string]: accent,
+    ["--lf-voice-ink" as string]: buttonInk(accent),
     borderRadius: radius,
   } as React.CSSProperties;
 
   return (
-    <div className="fk-voice" style={style} data-state={done ? "done" : status}>
+    <div className="lf-voice" style={style} data-state={done ? "done" : status}>
       {status === "recording" ? (
         <>
-          <button type="button" className="fk-voice-btn" data-stop onClick={stop} aria-label="Stop recording">
+          <button type="button" className="lf-voice-btn" data-stop onClick={stop} aria-label="Stop recording">
             <Square size={16} strokeWidth={0} fill="currentColor" aria-hidden />
           </button>
-          <span className="fk-voice-wave" aria-hidden>
+          <span className="lf-voice-wave" aria-hidden>
             {levels.map((l, i) => (
               <i key={i} style={{ transform: `scaleY(${0.12 + l * 0.88})` }} />
             ))}
           </span>
-          <span className="fk-voice-time" aria-live="off">
+          <span className="lf-voice-time" aria-live="off">
             <b>{clock(elapsed)}</b> / {clock(maxSeconds)}
             {left <= 10 && <small>{Math.ceil(left)}s left</small>}
           </span>
-          <span className="fk-voice-bar" aria-hidden>
+          <span className="lf-voice-bar" aria-hidden>
             <i style={{ width: `${Math.min(100, (elapsed / maxSeconds) * 100)}%` }} />
           </span>
         </>
       ) : done || status === "saving" ? (
         <>
           {preview ? (
-            <audio className="fk-voice-play" controls src={preview.url} aria-label={`Your recording for ${label}`} />
+            <audio className="lf-voice-play" controls src={preview.url} aria-label={`Your recording for ${label}`} />
           ) : (
-            <span className="fk-voice-note">Your recording is saved.</span>
+            <span className="lf-voice-note">Your recording is saved.</span>
           )}
-          <span className="fk-voice-status" data-failed={failed || undefined}>
+          <span className="lf-voice-status" data-failed={failed || undefined}>
             {done ? "Saved" : failed ? "Not saved" : "Saving…"}
             {preview && <small>{clock(preview.seconds)} recorded</small>}
           </span>
-          <button type="button" className="fk-voice-again" onClick={again} disabled={!done && !failed}>
+          <button type="button" className="lf-voice-again" onClick={again} disabled={!done && !failed}>
             <RotateCcw size={14} strokeWidth={2} aria-hidden /> Record again
           </button>
         </>
@@ -227,14 +227,14 @@ export function VoiceRecorder({
         <>
           <button
             type="button"
-            className="fk-voice-btn"
+            className="lf-voice-btn"
             onClick={() => void start()}
             disabled={status === "asking"}
             aria-label={`Record your answer to ${label}`}
           >
             <Mic size={20} strokeWidth={2} aria-hidden />
           </button>
-          <span className="fk-voice-copy">
+          <span className="lf-voice-copy">
             <b>{status === "asking" ? "Allow the microphone to start…" : "Press to record"}</b>
             <small>Up to {voiceLabel(maxSeconds)}. You can listen back before you send it.</small>
           </span>
@@ -242,7 +242,7 @@ export function VoiceRecorder({
       )}
 
       {problem && (
-        <span className="fk-voice-problem" role="alert">
+        <span className="lf-voice-problem" role="alert">
           {problem}
           {status === "error" && (
             <button type="button" onClick={() => fallback.current?.click()}>

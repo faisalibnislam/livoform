@@ -13,14 +13,14 @@ export const COMPARE_ASOF = "October 2026";
 export type CellKind = "yes" | "part" | "no";
 export type Cell = { kind: CellKind; note: string };
 
-/** Column order: Google Forms, Typeform, Formkit. */
+/** Column order: Google Forms, Typeform, Livoform. */
 export type CompareRow = { label: string; cells: [Cell, Cell, Cell] };
 
 const y = (note: string): Cell => ({ kind: "yes", note });
 const p = (note: string): Cell => ({ kind: "part", note });
 const n = (note: string): Cell => ({ kind: "no", note });
 
-export const COLUMNS = ["Google Forms", "Typeform", "Formkit"] as const;
+export const COLUMNS = ["Google Forms", "Typeform", "Livoform"] as const;
 
 export const COMPARE_ROWS: CompareRow[] = [
   {
@@ -78,16 +78,16 @@ export type Rival = {
   column?: 0 | 1;
   /**
    * The rest have their own rows: only what we could check on their pricing
-   * page, set against Formkit's free plan unless the label says otherwise.
+   * page, set against Livoform's free plan unless the label says otherwise.
    */
   rows?: { label: string; them: Cell; us: Cell }[];
-  /** Formkit imports this product's forms from a link: what such a link looks like. */
+  /** Livoform imports this product's forms from a link: what such a link looks like. */
   importExample?: string;
   line: string;
   meta: string;
   /** "Pick <them> when …" */
   when: string;
-  /** "Pick Formkit when …" */
+  /** "Pick Livoform when …" */
   ourWhen: string;
   faqs: { q: string; a: string }[];
 };
@@ -99,26 +99,26 @@ export const RIVALS: Rival[] = [
     name: "Google Forms",
     column: 0,
     line: "Fast, familiar and practical. If you have a Google account you already have it, and for straightforward internal collection that is often the whole argument.",
-    meta: "Formkit compared with Google Forms on the free tier: branding, conditional logic, partial responses, analytics and publishing under your own link.",
+    meta: "Livoform compared with Google Forms on the free tier: branding, conditional logic, partial responses, analytics and publishing under your own link.",
     when: "the form is internal, the look does not matter, and you want the answers in a spreadsheet in the next five minutes.",
     ourWhen:
       "the form goes to a client and carries your name, or you need to know which question people stop on.",
     faqs: [
       {
-        q: "Is Formkit a replacement for Google Forms?",
+        q: "Is Livoform a replacement for Google Forms?",
         a: "For client-facing work, yes. For a quick internal poll, Google Forms is genuinely hard to beat on speed. You are already signed in.",
       },
       {
         q: "Can I move my existing forms across?",
-        a: "Yes. Paste the form’s link on this page and Formkit imports it as a draft you can edit.",
+        a: "Yes. Paste the form’s link on this page and Livoform imports it as a draft you can edit.",
       },
       {
-        q: "Does Formkit export to Sheets?",
-        a: "Formkit exports CSV, which Sheets opens directly. On Pro, new responses also flow into a Google Sheet as they arrive.",
+        q: "Does Livoform export to Sheets?",
+        a: "Livoform exports CSV, which Sheets opens directly. On Pro, new responses also flow into a Google Sheet as they arrive.",
       },
       {
         q: "Which one is better for a long form?",
-        a: "Both support pages. On every plan, Formkit keeps partial responses and shows you the question people abandon on, which matters more the longer the form gets.",
+        a: "Both support pages. On every plan, Livoform keeps partial responses and shows you the question people abandon on, which matters more the longer the form gets.",
       },
     ],
   },
@@ -128,26 +128,26 @@ export const RIVALS: Rival[] = [
     name: "Typeform",
     column: 1,
     line: "Conversation-led forms with a polished respondent experience. It made one-question-at-a-time the default expectation for a considered form.",
-    meta: "Formkit compared with Typeform on the free tier: response limits, conversational mode, branding, custom links, version history and collaborator cost.",
+    meta: "Livoform compared with Typeform on the free tier: response limits, conversational mode, branding, custom links, version history and collaborator cost.",
     when: "the conversational format is the point and you are happy within the free tier response cap.",
     ourWhen:
       "you need unlimited responses, your own link, or several people working on the form without paying per seat.",
     faqs: [
       {
-        q: "Does Formkit do one question at a time?",
+        q: "Does Livoform do one question at a time?",
         a: "Yes. Conversational mode presents one question per screen with a sticky submit; classic mode puts everything on one page. It is a setting on the form.",
       },
       {
         q: "What about response limits?",
-        a: "Formkit does not cap responses. Typeform's free tier does. Check their current figure, as it changes.",
+        a: "Livoform does not cap responses. Typeform's free tier does. Check their current figure, as it changes.",
       },
       {
         q: "Can I publish under my own domain?",
-        a: "Formkit gives you formkit.app/your-name free. A fully custom domain, like forms.acme.com, is on Formkit Pro from $6 a month; neither product offers one on a free tier.",
+        a: "Livoform gives you livoform.com/your-name free. A fully custom domain, like forms.acme.com, is on Livoform Pro from $6 a month; neither product offers one on a free tier.",
       },
       {
         q: "How many people can work on a form?",
-        a: "Three guests per form on Formkit's free plan, as Editor, Commenter or Viewer, plus unlimited members in each company. Pro and Business allow unlimited guests.",
+        a: "Three guests per form on Livoform's free plan, as Editor, Commenter or Viewer, plus unlimited members in each company. Pro and Business allow unlimited guests.",
       },
     ],
   },
@@ -157,14 +157,14 @@ export const RIVALS: Rival[] = [
     updated: "2026-10-15",
     name: "Jotform",
     line: "A huge form builder with thousands of templates, widgets and integrations. It has been around for years and covers almost every kind of form.",
-    meta: "Formkit compared with Jotform on the free plan: form and submission limits, logic, AI building, collaborators and publishing under your own link.",
+    meta: "Livoform compared with Jotform on the free plan: form and submission limits, logic, AI building, collaborators and publishing under your own link.",
     when: "you need a very specific widget or integration from its large catalogue and a few forms with modest traffic will do.",
     ourWhen: "you need more than five forms or a hundred answers a month without paying, or a team working on the same forms.",
     rows: [
       { label: "Forms and responses", them: p("5 forms, 100 submissions a month"), us: y("Unlimited") },
       { label: "Conditional logic", them: y("Conditions"), us: y("Skip, show, hide") },
       { label: "Build a form with AI", them: y("AI form builder"), us: y("3 builds and 10 edits a month") },
-      { label: "Publish under your own link", them: n("Shared domain"), us: y("formkit.app/your-name") },
+      { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
       { label: "People working on a form", them: p("One user on Starter"), us: y("Unlimited members, 3 guests per form") },
       { label: "Take payments", them: y("10 payments a month free"), us: p("Pro, with your own Stripe") },
       { label: "Price of the first paid plan", them: p("Bronze, $39 a month"), us: y("Pro, $6 a month") },
@@ -175,20 +175,20 @@ export const RIVALS: Rival[] = [
     ],
     faqs: [
       {
-        q: "Is Formkit as big as Jotform?",
-        a: "No. Jotform has far more widgets, templates and integrations. Formkit covers the forms most teams run and keeps the builder simpler.",
+        q: "Is Livoform as big as Jotform?",
+        a: "No. Jotform has far more widgets, templates and integrations. Livoform covers the forms most teams run and keeps the builder simpler.",
       },
       {
         q: "Why does the response limit matter?",
-        a: "Jotform's free Starter plan allows 100 submissions a month across 5 active forms. Formkit's free plan has no cap on forms or responses.",
+        a: "Jotform's free Starter plan allows 100 submissions a month across 5 active forms. Livoform's free plan has no cap on forms or responses.",
       },
       {
         q: "Can I take payments on the free plan?",
-        a: "Not on Formkit. Payments through your own Stripe account are on Pro. Jotform lets you take a small number of payments on its free plan.",
+        a: "Not on Livoform. Payments through your own Stripe account are on Pro. Jotform lets you take a small number of payments on its free plan.",
       },
       {
         q: "Can I move my Jotform forms across?",
-        a: "Yes. Paste the form’s link on this page and Formkit imports it as a draft you can edit.",
+        a: "Yes. Paste the form’s link on this page and Livoform imports it as a draft you can edit.",
       },
     ],
   },
@@ -198,7 +198,7 @@ export const RIVALS: Rival[] = [
     updated: "2026-10-15",
     name: "Tally",
     line: "A generous free form builder that feels like writing a document. Type your questions and it becomes a form.",
-    meta: "Formkit compared with Tally on the free plan: logic, partial responses, drop-off analytics, collaborators, version history and your own link.",
+    meta: "Livoform compared with Tally on the free plan: logic, partial responses, drop-off analytics, collaborators, version history and your own link.",
     when: "you work alone, you like the document-style editor, and you want many integrations on the free plan.",
     ourWhen: "several people work on your forms, or you want partial responses, drop-off by question and version history without paying.",
     rows: [
@@ -209,26 +209,26 @@ export const RIVALS: Rival[] = [
       { label: "Version history with restore", them: n("Pro"), us: y("30 days on Free") },
       { label: "People working on a form", them: n("Pro"), us: y("Unlimited members, 3 guests per form") },
       { label: "Sheets, Notion, Airtable and webhooks", them: y("On the free plan"), us: p("Pro") },
-      { label: "Publish under your own link", them: n("Custom domain on Pro"), us: y("formkit.app/your-name") },
+      { label: "Publish under your own link", them: n("Custom domain on Pro"), us: y("livoform.com/your-name") },
       { label: "Works in Claude and ChatGPT (MCP)", them: y("Free on all plans, in beta"), us: y("Every plan, with in-chat views") },
       { label: "Responses as JSON", them: p("Through the API"), us: y("A download, or the API") },
     ],
     faqs: [
       {
         q: "Tally is free too. Why switch?",
-        a: "If you work alone and your forms are simple, you may not need to. Formkit's free plan adds things Tally keeps for Pro: partial responses, drop-off by question, version history and people working together.",
+        a: "If you work alone and your forms are simple, you may not need to. Livoform's free plan adds things Tally keeps for Pro: partial responses, drop-off by question, version history and people working together.",
       },
       {
         q: "Which one has more integrations for free?",
-        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Formkit, Google Sheets, Slack, Discord, Teams, Notion, Airtable, HubSpot and webhooks are on Pro, and any automation tool's webhook trigger can catch those webhooks.",
+        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Livoform, Google Sheets, Slack, Discord, Teams, Notion, Airtable, HubSpot and webhooks are on Pro, and any automation tool's webhook trigger can catch those webhooks.",
       },
       {
         q: "How do the paid plans compare?",
-        a: "Tally Pro is $24 a month. Formkit Pro is $6 a month for the whole company, however many members it has, so it costs less on Formkit at any size.",
+        a: "Tally Pro is $24 a month. Livoform Pro is $6 a month for the whole company, however many members it has, so it costs less on Livoform at any size.",
       },
       {
-        q: "Does Formkit build forms with AI?",
-        a: "Yes. Describe the form and Formkit writes the questions. The free plan includes 3 builds and 10 edits a month, and Pro can also build from a brief or a document.",
+        q: "Does Livoform build forms with AI?",
+        a: "Yes. Describe the form and Livoform writes the questions. The free plan includes 3 builds and 10 edits a month, and Pro can also build from a brief or a document.",
       },
     ],
   },
@@ -237,7 +237,7 @@ export const RIVALS: Rival[] = [
     updated: "2026-10-15",
     name: "Fillout",
     line: "A capable form builder with a generous free response limit and strong ties to Airtable, Notion and other databases.",
-    meta: "Formkit compared with Fillout on the free plan: response limits, logic, partial responses, collaborators and custom domains.",
+    meta: "Livoform compared with Fillout on the free plan: response limits, logic, partial responses, collaborators and custom domains.",
     when: "your forms read from or write to Airtable or Notion and a thousand responses a month is enough.",
     ourWhen: "you want unlimited responses, partial responses on the free plan, and a custom domain without the top plan.",
     rows: [
@@ -245,7 +245,7 @@ export const RIVALS: Rival[] = [
       { label: "Conditional logic", them: y("Included"), us: y("Skip, show, hide") },
       { label: "People working on a form", them: y("Unlimited seats"), us: y("Unlimited members, 3 guests per form") },
       { label: "Partial responses kept", them: n("Paid plans"), us: y("On every plan") },
-      { label: "Publish under your own link", them: n("Shared domain"), us: y("formkit.app/your-name") },
+      { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
       { label: "Custom domain", them: p("Business plan, $75 a month"), us: p("Pro, $6 a month") },
       { label: "Works in Claude and ChatGPT (MCP)", them: n("Not offered for forms"), us: y("Every plan") },
       { label: "Pay what you want", them: y("Included"), us: p("Pro, with a minimum") },
@@ -254,18 +254,18 @@ export const RIVALS: Rival[] = [
     faqs: [
       {
         q: "Which is better with Airtable or Notion?",
-        a: "Fillout. It is built around those tools. Formkit connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
+        a: "Fillout. It is built around those tools. Livoform connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
       },
       {
         q: "What happens after 1,000 responses?",
-        a: "On Fillout's free plan, that is the monthly limit. Formkit does not cap responses on any plan.",
+        a: "On Fillout's free plan, that is the monthly limit. Livoform does not cap responses on any plan.",
       },
       {
         q: "Can I use my own domain?",
-        a: "On Formkit, a domain like forms.acme.com is on Pro from $6 a month. On Fillout, custom domains are on the Business plan.",
+        a: "On Livoform, a domain like forms.acme.com is on Pro from $6 a month. On Fillout, custom domains are on the Business plan.",
       },
       {
-        q: "Does Formkit do one question at a time?",
+        q: "Does Livoform do one question at a time?",
         a: "Yes. Conversational mode shows one question per screen, and classic mode shows the whole page. It is a setting on each form.",
       },
     ],
@@ -275,29 +275,29 @@ export const RIVALS: Rival[] = [
     updated: "2026-10-15",
     name: "Microsoft Forms",
     line: "Simple forms and quizzes built into Microsoft 365. If your school or company runs on Microsoft, it is already there.",
-    meta: "Formkit compared with Microsoft Forms for personal accounts: response limits, branching, themes, your own link and export.",
+    meta: "Livoform compared with Microsoft Forms for personal accounts: response limits, branching, themes, your own link and export.",
     when: "everyone filling it in is inside your Microsoft 365 organisation and the answers belong in Excel.",
     ourWhen: "the form goes outside your organisation, carries your brand, or needs more than a couple of hundred answers on a personal account.",
     rows: [
       { label: "Responses", them: p("200 per form on personal accounts"), us: y("Unlimited") },
       { label: "Conditional logic", them: y("Branching"), us: y("Skip, show, hide") },
       { label: "Your own colours, type and logo", them: p("Built-in themes"), us: y("Full theme editor") },
-      { label: "Publish under your own link", them: n("Shared domain"), us: y("formkit.app/your-name") },
+      { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
       { label: "Export", them: y("Excel"), us: y("CSV, JSON and PDF; Excel on Pro") },
       { label: "Logic that jumps back", them: n("Branching goes forward only"), us: y("With loop protection") },
     ],
     faqs: [
       {
         q: "Microsoft Forms comes with our subscription. Why pay for anything else?",
-        a: "For internal forms you may not need to. Formkit is for forms people outside your organisation see: your brand, your link, and logic that sends each person down the right path.",
+        a: "For internal forms you may not need to. Livoform is for forms people outside your organisation see: your brand, your link, and logic that sends each person down the right path.",
       },
       {
-        q: "Does Formkit do quizzes?",
+        q: "Does Livoform do quizzes?",
         a: "Yes, on Pro: marking, a timer and results. See the quizzes page for how it works.",
       },
       {
         q: "Are there response limits?",
-        a: "Microsoft Forms on a personal account allows 200 responses per form. Work and school accounts allow far more. Formkit does not cap responses on any plan.",
+        a: "Microsoft Forms on a personal account allows 200 responses per form. Work and school accounts allow far more. Livoform does not cap responses on any plan.",
       },
       {
         q: "Can I get the answers into Excel?",
@@ -310,7 +310,7 @@ export const RIVALS: Rival[] = [
     updated: "2026-10-15",
     name: "SurveyMonkey",
     line: "A long-standing survey tool with deep analysis, benchmarks and panels for research at scale.",
-    meta: "Formkit compared with SurveyMonkey's free Basic plan: questions per survey, responses you can see, logic and export.",
+    meta: "Livoform compared with SurveyMonkey's free Basic plan: questions per survey, responses you can see, logic and export.",
     when: "you run large research surveys and need statistical analysis, benchmarks or a panel of respondents.",
     ourWhen: "you want every answer you collect, logic and export without a paid plan, and a form that looks like your brand.",
     rows: [
@@ -318,26 +318,26 @@ export const RIVALS: Rival[] = [
       { label: "Responses you can see", them: p("A limited number per survey"), us: y("All of them") },
       { label: "Conditional logic", them: n("Paid plans"), us: y("Skip, show, hide") },
       { label: "Export", them: n("Paid plans"), us: y("CSV, JSON and PDF on every plan") },
-      { label: "Publish under your own link", them: n("Shared domain"), us: y("formkit.app/your-name") },
+      { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
       { label: "Logic that jumps back", them: n("Skip logic goes forward only"), us: y("With loop protection") },
       { label: "Many responses as PDFs", them: p("Paid plans"), us: y("Every plan") },
     ],
     faqs: [
       {
-        q: "Is Formkit a survey tool?",
+        q: "Is Livoform a survey tool?",
         a: "It works well for surveys: NPS, satisfaction, event and course feedback all have templates. For panels, benchmarks and statistical tests, SurveyMonkey goes further.",
       },
       {
         q: "Can I see every response on the free plan?",
-        a: "On Formkit, yes, however many come in. SurveyMonkey's Basic plan collects responses but only shows a limited number per survey.",
+        a: "On Livoform, yes, however many come in. SurveyMonkey's Basic plan collects responses but only shows a limited number per survey.",
       },
       {
         q: "How do the prices compare?",
-        a: "SurveyMonkey's team plans start at $30 a user a month, billed yearly, with a minimum of three users. Formkit Pro is $6 a month for the whole company, however many members it has.",
+        a: "SurveyMonkey's team plans start at $30 a user a month, billed yearly, with a minimum of three users. Livoform Pro is $6 a month for the whole company, however many members it has.",
       },
       {
         q: "Can AI read the responses for me?",
-        a: "Yes, on Pro. Turn on Read every response with AI, or AI replies, and Formkit sums up what people said and what they want. See the AI insights page.",
+        a: "Yes, on Pro. Turn on Read every response with AI, or AI replies, and Livoform sums up what people said and what they want. See the AI insights page.",
       },
     ],
   },
@@ -346,7 +346,7 @@ export const RIVALS: Rival[] = [
     updated: "2026-09-30",
     name: "Paperform",
     line: "A form builder that works like a page editor, with rich layouts, payments and bookings, aimed at small businesses.",
-    meta: "Formkit compared with Paperform on the free plan: submission limits, logic, users and building with AI.",
+    meta: "Livoform compared with Paperform on the free plan: submission limits, logic, users and building with AI.",
     when: "the form is really a landing page with products or bookings on it and you have a paid plan in the budget.",
     ourWhen: "you need more than 30 answers a month for free, or a paid plan from $6 a month for the whole company.",
     rows: [
@@ -359,19 +359,19 @@ export const RIVALS: Rival[] = [
     faqs: [
       {
         q: "Which one is better for selling things?",
-        a: "Paperform has more for products, bookings and page-style layouts. Formkit takes payments through your own Stripe account on Pro, which covers deposits, fees and simple orders.",
+        a: "Paperform has more for products, bookings and page-style layouts. Livoform takes payments through your own Stripe account on Pro, which covers deposits, fees and simple orders.",
       },
       {
         q: "How many answers can I collect for free?",
-        a: "Paperform's free plan allows 30 submissions a month. Formkit's free plan does not cap them.",
+        a: "Paperform's free plan allows 30 submissions a month. Livoform's free plan does not cap them.",
       },
       {
         q: "Do both build forms with AI?",
-        a: "Yes. On Formkit you describe the form and it writes the questions. The free plan includes 3 AI builds and 10 AI edits a month, and Pro can also build from a brief or a document.",
+        a: "Yes. On Livoform you describe the form and it writes the questions. The free plan includes 3 AI builds and 10 AI edits a month, and Pro can also build from a brief or a document.",
       },
       {
         q: "Can I remove the badge?",
-        a: "Neither free plan removes it. On Formkit, Pro removes “Powered by Formkit” from $6 a month.",
+        a: "Neither free plan removes it. On Livoform, Pro removes “Powered by Livoform” from $6 a month.",
       },
     ],
   },
@@ -395,7 +395,7 @@ export type FreeLimit = {
 };
 
 export const FREE_LIMITS: FreeLimit[] = [
-  { name: "Formkit", limit: Infinity, note: "No cap on forms or responses" },
+  { name: "Livoform", limit: Infinity, note: "No cap on forms or responses" },
   { name: "Google Forms", slug: "google-forms", limit: Infinity, note: "No cap" },
   { name: "Tally", slug: "tally", limit: Infinity, note: "No cap, within fair use" },
   { name: "Fillout", slug: "fillout", limit: 1000, note: "1,000 a month" },
@@ -406,7 +406,7 @@ export const FREE_LIMITS: FreeLimit[] = [
   { name: "SurveyMonkey", slug: "surveymonkey", limit: null, note: "Collects them all, shows a limited number" },
 ];
 
-/** The row where a rival and Formkit differ first: the headline for its card. */
+/** The row where a rival and Livoform differ first: the headline for its card. */
 export function keyDifference(r: Rival): { label: string; them: Cell; us: Cell } | null {
   if (r.rows) return r.rows.find((x) => x.them.kind !== x.us.kind) ?? r.rows[0] ?? null;
   if (r.column === undefined) return null;
@@ -419,11 +419,11 @@ export function keyDifference(r: Rival): { label: string; them: Cell; us: Cell }
 
    "Best <product> alternatives": one page per product people search to
    replace. Same standing rule as above: every fact about a product is one
-   already stated in its rows, FAQs or FREE_LIMITS, and Formkit is listed
+   already stated in its rows, FAQs or FREE_LIMITS, and Livoform is listed
    first because it is our page, which the intro says plainly. */
 
 export type RoundupPick = {
-  /** "formkit", or a rival's slug. */
+  /** "livoform", or a rival's slug. */
   slug: string;
   bestFor: string;
   why: string;
@@ -437,7 +437,7 @@ export type Roundup = {
   /** The product being replaced: a rival's slug, and the page's own slug. */
   slug: string;
   updated: string;
-  /** Under 50 characters; " | Formkit" is added after it. */
+  /** Under 50 characters; " | Livoform" is added after it. */
   seo: string;
   meta: string;
   intro: string;
@@ -447,17 +447,17 @@ export type Roundup = {
   faqs: { q: string; a: string }[];
 };
 
-const FORMKIT_FREE = "Unlimited forms and responses";
-const FORMKIT_PAID = "Pro, $6 a month for the whole company";
+const LIVOFORM_FREE = "Unlimited forms and responses";
+const LIVOFORM_PAID = "Pro, $6 a month for the whole company";
 
 export const ROUNDUPS: Roundup[] = [
   {
     slug: "typeform",
     updated: "2026-10-27",
     seo: "Best Typeform alternatives in 2026",
-    meta: "The best Typeform alternatives in 2026, free and paid: Formkit, Tally, Fillout, Jotform, Google Forms and more, compared on response limits, logic and price.",
+    meta: "The best Typeform alternatives in 2026, free and paid: Livoform, Tally, Fillout, Jotform, Google Forms and more, compared on response limits, logic and price.",
     intro:
-      "Typeform made one question at a time the standard for a considered form, and it is still a polished choice. People look elsewhere mostly for three reasons: the free plan caps responses each month, publishing under your own link needs a paid plan, and every extra person working on a form costs a seat. These are the tools worth trying instead, and what each is best at. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Typeform made one question at a time the standard for a considered form, and it is still a polished choice. People look elsewhere mostly for three reasons: the free plan caps responses each month, publishing under your own link needs a paid plan, and every extra person working on a form costs a seat. These are the tools worth trying instead, and what each is best at. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "How many responses the free plan collects",
       "One question at a time, for the Typeform feel",
@@ -467,11 +467,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "A free Typeform alternative with no response cap",
-        why: "Formkit has a conversational mode that shows one question per screen, or a classic one-page mode, set per form. The free plan has no cap on forms or responses, keeps partial responses, shows drop-off by question and publishes at formkit.app/your-name. Describe a form and Formkit AI writes it. Paste a Typeform link and it imports as a draft.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform has a conversational mode that shows one question per screen, or a classic one-page mode, set per form. The free plan has no cap on forms or responses, keeps partial responses, shows drop-off by question and publishes at livoform.com/your-name. Describe a form and Livoform AI writes it. Paste a Typeform link and it imports as a draft.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "tally",
@@ -517,19 +517,19 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best free alternative to Typeform?",
-        a: "For most people, Formkit or Tally. Both have no cap on responses. Formkit adds one question at a time, partial responses and drop-off on the free plan; Tally has more integrations for free.",
+        a: "For most people, Livoform or Tally. Both have no cap on responses. Livoform adds one question at a time, partial responses and drop-off on the free plan; Tally has more integrations for free.",
       },
       {
         q: "Which Typeform alternative does one question at a time?",
-        a: "Formkit has a conversational mode that shows one question per screen with a sticky submit, or a classic mode with the whole page. It is a setting on each form.",
+        a: "Livoform has a conversational mode that shows one question per screen with a sticky submit, or a classic mode with the whole page. It is a setting on each form.",
       },
       {
         q: "Can I move my Typeform forms to another tool?",
-        a: "Into Formkit, yes. Paste the form's link and it imports as a draft you can edit, with anything that couldn't come across listed.",
+        a: "Into Livoform, yes. Paste the form's link and it imports as a draft you can edit, with anything that couldn't come across listed.",
       },
       {
         q: "Is there a cheaper alternative to Typeform for teams?",
-        a: "Formkit Pro is $6 a month for the whole company, however many members it has, and the free plan already allows unlimited members.",
+        a: "Livoform Pro is $6 a month for the whole company, however many members it has, and the free plan already allows unlimited members.",
       },
     ],
   },
@@ -537,9 +537,9 @@ export const ROUNDUPS: Roundup[] = [
     slug: "google-forms",
     updated: "2026-10-27",
     seo: "Best Google Forms alternatives in 2026",
-    meta: "The best Google Forms alternatives in 2026: Formkit, Tally, Typeform, Fillout, Jotform and more, compared on branding, logic, your own link and price.",
+    meta: "The best Google Forms alternatives in 2026: Livoform, Tally, Typeform, Fillout, Jotform and more, compared on branding, logic, your own link and price.",
     intro:
-      "Google Forms is fast, free and familiar, and for a quick internal poll it is hard to beat. People outgrow it when the form goes to clients or customers: the look stops at a colour and a header, forms live on a shared domain, and there is no way to see which question people stop on. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Google Forms is fast, free and familiar, and for a quick internal poll it is hard to beat. People outgrow it when the form goes to clients or customers: the look stops at a colour and a header, forms live on a shared domain, and there is no way to see which question people stop on. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Free with no response cap, like Google Forms",
       "Your own colours, type and logo",
@@ -549,11 +549,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "A free Google Forms alternative that carries your brand",
-        why: "Formkit is free with no cap on forms or responses, like Google Forms, and adds a full theme editor, publishing at formkit.app/your-name, skip, show and hide logic, partial responses and drop-off by question. Paste a Google Forms link and it imports as a draft. Responses export as CSV, and on Pro they flow into a Google Sheet as they arrive.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform is free with no cap on forms or responses, like Google Forms, and adds a full theme editor, publishing at livoform.com/your-name, skip, show and hide logic, partial responses and drop-off by question. Paste a Google Forms link and it imports as a draft. Responses export as CSV, and on Pro they flow into a Google Sheet as they arrive.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "tally",
@@ -598,15 +598,15 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best free alternative to Google Forms?",
-        a: "Formkit and Tally are both free with no cap on responses. Formkit adds a full theme editor, your own link, partial responses and drop-off by question on the free plan.",
+        a: "Livoform and Tally are both free with no cap on responses. Livoform adds a full theme editor, your own link, partial responses and drop-off by question on the free plan.",
       },
       {
         q: "Can I move my Google Forms across?",
-        a: "Into Formkit, yes. Paste the form's link and it imports as a draft you can edit.",
+        a: "Into Livoform, yes. Paste the form's link and it imports as a draft you can edit.",
       },
       {
         q: "Which alternative still sends answers to Google Sheets?",
-        a: "Tally does on its free plan. Formkit exports CSV on every plan, which Sheets opens directly, and on Pro new responses flow into a Google Sheet as they arrive.",
+        a: "Tally does on its free plan. Livoform exports CSV on every plan, which Sheets opens directly, and on Pro new responses flow into a Google Sheet as they arrive.",
       },
       {
         q: "Should I switch for internal forms?",
@@ -618,9 +618,9 @@ export const ROUNDUPS: Roundup[] = [
     slug: "tally",
     updated: "2026-10-27",
     seo: "Best Tally alternatives in 2026",
-    meta: "The best Tally alternatives in 2026: Formkit, Fillout, Typeform, Jotform, Google Forms and more, compared on teamwork, partial responses, analytics and price.",
+    meta: "The best Tally alternatives in 2026: Livoform, Fillout, Typeform, Jotform, Google Forms and more, compared on teamwork, partial responses, analytics and price.",
     intro:
-      "Tally is one of the most generous free form builders, and its document-style editor is a pleasure to use. People look elsewhere when more than one person works on the forms, or when they need partial responses, drop-off by question or version history, which Tally keeps for Pro. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Tally is one of the most generous free form builders, and its document-style editor is a pleasure to use. People look elsewhere when more than one person works on the forms, or when they need partial responses, drop-off by question or version history, which Tally keeps for Pro. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Free with no response cap, like Tally",
       "Several people working on the same forms",
@@ -630,11 +630,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "Teams who want Tally's free plan and more",
-        why: "Formkit is free with no cap on forms or responses, and its free plan includes things Tally keeps for Pro: partial responses, drop-off by question, 30 days of version history, unlimited members and three guests per form. Pro is $6 a month for the whole company. Paste a Tally link and it imports as a draft.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform is free with no cap on forms or responses, and its free plan includes things Tally keeps for Pro: partial responses, drop-off by question, 30 days of version history, unlimited members and three guests per form. Pro is $6 a month for the whole company. Paste a Tally link and it imports as a draft.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "fillout",
@@ -672,19 +672,19 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best free alternative to Tally?",
-        a: "Formkit. Both are free with no cap on responses, and Formkit's free plan adds partial responses, drop-off by question, version history and people working together.",
+        a: "Livoform. Both are free with no cap on responses, and Livoform's free plan adds partial responses, drop-off by question, version history and people working together.",
       },
       {
-        q: "Which has more integrations for free, Tally or Formkit?",
-        a: "Tally. It connects to Google Sheets, Notion, Airtable and webhooks on its free plan. On Formkit those are on Pro, at $6 a month for the whole company.",
+        q: "Which has more integrations for free, Tally or Livoform?",
+        a: "Tally. It connects to Google Sheets, Notion, Airtable and webhooks on its free plan. On Livoform those are on Pro, at $6 a month for the whole company.",
       },
       {
         q: "Is there a cheaper alternative to Tally Pro?",
-        a: "Formkit Pro is $6 a month for the whole company, however many members it has. Tally Pro is $24 a month.",
+        a: "Livoform Pro is $6 a month for the whole company, however many members it has. Tally Pro is $24 a month.",
       },
       {
         q: "Can I move my Tally forms?",
-        a: "Into Formkit, yes. Paste the form's link and it imports as a draft you can edit.",
+        a: "Into Livoform, yes. Paste the form's link and it imports as a draft you can edit.",
       },
     ],
   },
@@ -692,9 +692,9 @@ export const ROUNDUPS: Roundup[] = [
     slug: "jotform",
     updated: "2026-10-27",
     seo: "Best Jotform alternatives in 2026",
-    meta: "The best Jotform alternatives in 2026: Formkit, Tally, Fillout, Typeform, Google Forms and more, compared on form and submission limits, teams and price.",
+    meta: "The best Jotform alternatives in 2026: Livoform, Tally, Fillout, Typeform, Google Forms and more, compared on form and submission limits, teams and price.",
     intro:
-      "Jotform covers almost every kind of form, with thousands of templates, widgets and integrations. People look elsewhere when they hit the free Starter plan's limits of 5 forms and 100 submissions a month, when more than one person needs to work on the forms, or when the first paid plan, Bronze at $39 a month, is more than they need. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Jotform covers almost every kind of form, with thousands of templates, widgets and integrations. People look elsewhere when they hit the free Starter plan's limits of 5 forms and 100 submissions a month, when more than one person needs to work on the forms, or when the first paid plan, Bronze at $39 a month, is more than they need. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "How many forms and responses the free plan allows",
       "Several people working on the same forms",
@@ -704,11 +704,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "Unlimited forms and responses without paying",
-        why: "Formkit's free plan has no cap on forms or responses, unlimited members and three guests per form, AI that builds a form from a sentence (3 builds and 10 edits a month), and publishing at formkit.app/your-name. Pro is $6 a month for the whole company. Paste a Jotform link and it imports as a draft.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform's free plan has no cap on forms or responses, unlimited members and three guests per form, AI that builds a form from a sentence (3 builds and 10 edits a month), and publishing at livoform.com/your-name. Pro is $6 a month for the whole company. Paste a Jotform link and it imports as a draft.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "tally",
@@ -746,19 +746,19 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best free alternative to Jotform?",
-        a: "Formkit or Tally. Both have no cap on forms or responses on the free plan. Formkit adds unlimited members and AI form building; Tally has more integrations for free.",
+        a: "Livoform or Tally. Both have no cap on forms or responses on the free plan. Livoform adds unlimited members and AI form building; Tally has more integrations for free.",
       },
       {
         q: "Is there anything as big as Jotform?",
-        a: "Not really. Jotform has far more widgets and templates than most. Formkit covers the forms most teams run and keeps the builder simpler.",
+        a: "Not really. Jotform has far more widgets and templates than most. Livoform covers the forms most teams run and keeps the builder simpler.",
       },
       {
         q: "Can I move my Jotform forms?",
-        a: "Into Formkit, yes. Paste the form's link and it imports as a draft you can edit.",
+        a: "Into Livoform, yes. Paste the form's link and it imports as a draft you can edit.",
       },
       {
         q: "Which alternative takes payments for free?",
-        a: "Jotform lets you take a small number of payments on its free plan. On Formkit, payments through your own Stripe account are on Pro, from $6 a month.",
+        a: "Jotform lets you take a small number of payments on its free plan. On Livoform, payments through your own Stripe account are on Pro, from $6 a month.",
       },
     ],
   },
@@ -766,9 +766,9 @@ export const ROUNDUPS: Roundup[] = [
     slug: "fillout",
     updated: "2026-10-27",
     seo: "Best Fillout alternatives in 2026",
-    meta: "The best Fillout alternatives in 2026: Formkit, Tally, Typeform, Jotform and more, compared on response limits, partial responses and custom domains.",
+    meta: "The best Fillout alternatives in 2026: Livoform, Tally, Typeform, Jotform and more, compared on response limits, partial responses and custom domains.",
     intro:
-      "Fillout is a capable form builder with strong ties to Airtable and Notion and unlimited seats on its free plan. People look elsewhere when they pass 1,000 responses a month, want partial responses without paying, or need a custom domain without moving to the Business plan. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Fillout is a capable form builder with strong ties to Airtable and Notion and unlimited seats on its free plan. People look elsewhere when they pass 1,000 responses a month, want partial responses without paying, or need a custom domain without moving to the Business plan. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Responses on the free plan",
       "Partial responses kept",
@@ -778,11 +778,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "Unlimited responses and a custom domain from $6",
-        why: "Formkit's free plan has no cap on responses and keeps partial responses. It publishes at formkit.app/your-name for free, and a domain like forms.acme.com is on Pro at $6 a month for the whole company. On Pro, responses also go to Notion, Airtable, HubSpot, Google Sheets and Slack.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform's free plan has no cap on responses and keeps partial responses. It publishes at livoform.com/your-name for free, and a domain like forms.acme.com is on Pro at $6 a month for the whole company. On Pro, responses also go to Notion, Airtable, HubSpot, Google Sheets and Slack.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "tally",
@@ -821,18 +821,18 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best Fillout alternative with no response limit?",
-        a: "Formkit and Tally both have no response cap on the free plan. Formkit also keeps partial responses for free; Tally keeps them for Pro.",
+        a: "Livoform and Tally both have no response cap on the free plan. Livoform also keeps partial responses for free; Tally keeps them for Pro.",
       },
       {
         q: "Which alternative works with Airtable and Notion?",
-        a: "Tally connects to both on its free plan. Formkit connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
+        a: "Tally connects to both on its free plan. Livoform connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
       },
       {
         q: "Where can I get a custom domain for less?",
-        a: "Formkit Pro includes a custom domain like forms.acme.com for $6 a month for the whole company. On Fillout, custom domains are on the Business plan.",
+        a: "Livoform Pro includes a custom domain like forms.acme.com for $6 a month for the whole company. On Fillout, custom domains are on the Business plan.",
       },
       {
-        q: "Does Formkit do one question at a time?",
+        q: "Does Livoform do one question at a time?",
         a: "Yes. Conversational mode shows one question per screen, and classic mode shows the whole page. It is a setting on each form.",
       },
     ],
@@ -841,9 +841,9 @@ export const ROUNDUPS: Roundup[] = [
     slug: "surveymonkey",
     updated: "2026-10-27",
     seo: "Best SurveyMonkey alternatives in 2026",
-    meta: "The best SurveyMonkey alternatives in 2026: Formkit, Google Forms, Tally, Typeform and more, compared on question limits, logic, export and price.",
+    meta: "The best SurveyMonkey alternatives in 2026: Livoform, Google Forms, Tally, Typeform and more, compared on question limits, logic, export and price.",
     intro:
-      "SurveyMonkey is a long-standing survey tool with deep analysis, benchmarks and respondent panels. People look elsewhere when the free Basic plan's limits get in the way: 10 questions per survey, a limited number of responses you can see, and logic and export only on paid plans that start at $30 a user a month with three users minimum. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "SurveyMonkey is a long-standing survey tool with deep analysis, benchmarks and respondent panels. People look elsewhere when the free Basic plan's limits get in the way: 10 questions per survey, a limited number of responses you can see, and logic and export only on paid plans that start at $30 a user a month with three users minimum. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Questions per survey on the free plan",
       "Seeing every response you collect",
@@ -853,11 +853,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "Free surveys with every response, logic and export",
-        why: "Formkit's free plan has no limit on questions or responses, shows every answer, includes skip, show and hide logic, and exports CSV, JSON and PDF. There are templates for NPS, satisfaction, event and course feedback. On Pro, at $6 a month for the whole company, AI reads every response and sums up what people said.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform's free plan has no limit on questions or responses, shows every answer, includes skip, show and hide logic, and exports CSV, JSON and PDF. There are templates for NPS, satisfaction, event and course feedback. On Pro, at $6 a month for the whole company, AI reads every response and sums up what people said.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "google-forms",
@@ -895,11 +895,11 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best free alternative to SurveyMonkey?",
-        a: "For most surveys, Formkit or Google Forms. Both are free with no cap on responses. Formkit adds branding, your own link, partial responses and drop-off by question.",
+        a: "For most surveys, Livoform or Google Forms. Both are free with no cap on responses. Livoform adds branding, your own link, partial responses and drop-off by question.",
       },
       {
         q: "Which alternative lets me see every response for free?",
-        a: "Formkit, Google Forms and Tally all show every response on the free plan. SurveyMonkey's Basic plan shows a limited number per survey.",
+        a: "Livoform, Google Forms and Tally all show every response on the free plan. SurveyMonkey's Basic plan shows a limited number per survey.",
       },
       {
         q: "Do I still need SurveyMonkey for research?",
@@ -907,7 +907,7 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Can AI summarise survey responses?",
-        a: "On Formkit Pro, yes. AI reads each response and sums up how people feel and what they want.",
+        a: "On Livoform Pro, yes. AI reads each response and sums up how people feel and what they want.",
       },
     ],
   },
@@ -915,9 +915,9 @@ export const ROUNDUPS: Roundup[] = [
     slug: "microsoft-forms",
     updated: "2026-10-27",
     seo: "Best Microsoft Forms alternatives in 2026",
-    meta: "The best Microsoft Forms alternatives in 2026: Formkit, Google Forms, Tally, Typeform, Jotform and more, compared on response limits, branding and logic.",
+    meta: "The best Microsoft Forms alternatives in 2026: Livoform, Google Forms, Tally, Typeform, Jotform and more, compared on response limits, branding and logic.",
     intro:
-      "Microsoft Forms is simple and already there if your school or company runs on Microsoft 365, with answers going straight to Excel. People look elsewhere when the form goes outside their organisation, needs to carry their brand, or needs more than 200 responses on a personal account. These are the tools worth trying instead. We make Formkit, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Microsoft Forms is simple and already there if your school or company runs on Microsoft 365, with answers going straight to Excel. People look elsewhere when the form goes outside their organisation, needs to carry their brand, or needs more than 200 responses on a personal account. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Responses on the free plan",
       "Your own colours, type and logo",
@@ -927,11 +927,11 @@ export const ROUNDUPS: Roundup[] = [
     ],
     picks: [
       {
-        slug: "formkit",
+        slug: "livoform",
         bestFor: "Branded forms for people outside your organisation",
-        why: "Formkit's free plan has no cap on responses, a full theme editor for colours, type and logo, and publishing at formkit.app/your-name. Logic can jump back as well as forward, with loop protection. Every plan exports CSV, which Excel opens, and Pro adds a native Excel export.",
-        free: FORMKIT_FREE,
-        paid: FORMKIT_PAID,
+        why: "Livoform's free plan has no cap on responses, a full theme editor for colours, type and logo, and publishing at livoform.com/your-name. Logic can jump back as well as forward, with loop protection. Every plan exports CSV, which Excel opens, and Pro adds a native Excel export.",
+        free: LIVOFORM_FREE,
+        paid: LIVOFORM_PAID,
       },
       {
         slug: "google-forms",
@@ -970,14 +970,14 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best free alternative to Microsoft Forms?",
-        a: "Formkit or Google Forms. Both are free with no cap on responses. Formkit adds a full theme editor, your own link, partial responses and drop-off by question.",
+        a: "Livoform or Google Forms. Both are free with no cap on responses. Livoform adds a full theme editor, your own link, partial responses and drop-off by question.",
       },
       {
         q: "Can I still get answers into Excel?",
-        a: "Yes. Formkit exports CSV on every plan, which Excel opens, and Pro adds a native Excel export.",
+        a: "Yes. Livoform exports CSV on every plan, which Excel opens, and Pro adds a native Excel export.",
       },
       {
-        q: "Does Formkit do quizzes like Microsoft Forms?",
+        q: "Does Livoform do quizzes like Microsoft Forms?",
         a: "Yes, on Pro: marking, a timer and results.",
       },
       {
@@ -996,7 +996,7 @@ export function roundupBySlug(slug: string) {
 
    "<A> vs <B>" pages, at /compare/<a>-vs-<b>. The table is built from the
    facts already checked above: each product's rows are matched up by what
-   they describe, and a row appears only when both products have it. Formkit
+   they describe, and a row appears only when both products have it. Livoform
    is the third column, as the option to consider if neither fits. */
 
 export type FactKey =
@@ -1051,12 +1051,12 @@ const PAID_NOTES: Record<string, Cell> = {
   surveymonkey: p("From $30 a user a month, three users minimum"),
 };
 
-/** What we have checked about one product (or Formkit), by fact. */
+/** What we have checked about one product (or Livoform), by fact. */
 export function factsOf(slug: string): Partial<Record<FactKey, Cell>> {
   const out: Partial<Record<FactKey, Cell>> = {};
-  const limit = FREE_LIMITS.find((l) => (slug === "formkit" ? l.name === "Formkit" : l.slug === slug));
+  const limit = FREE_LIMITS.find((l) => (slug === "livoform" ? l.name === "Livoform" : l.slug === slug));
   if (limit) out.responses = limit.limit === Infinity ? y(limit.note) : p(limit.note);
-  if (slug === "formkit") {
+  if (slug === "livoform") {
     for (const row of COMPARE_ROWS) {
       const key = ROW_FACT[row.label];
       if (key) out[key] = row.cells[2];
@@ -1085,7 +1085,7 @@ export type Pair = {
   a: string;
   b: string;
   updated: string;
-  /** Under 50 characters; " | Formkit" is added after it. */
+  /** Under 50 characters; " | Livoform" is added after it. */
   seo: string;
   meta: string;
   intro: string;
@@ -1104,7 +1104,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Google Forms and Typeform sit at two ends of the form world. Google Forms is free, fast and already in your Google account. Typeform is polished and conversational, showing one question at a time. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Google Forms for quick internal forms where the look doesn't matter and the answers belong in a spreadsheet. Pick Typeform when the conversational feel is the point and its monthly response cap is enough. If you want both, a branded one-question-at-a-time form with no response cap, Formkit does that on its free plan.",
+      "Pick Google Forms for quick internal forms where the look doesn't matter and the answers belong in a spreadsheet. Pick Typeform when the conversational feel is the point and its monthly response cap is enough. If you want both, a branded one-question-at-a-time form with no response cap, Livoform does that on its free plan.",
     faqs: [
       {
         q: "Is Typeform better than Google Forms?",
@@ -1112,11 +1112,11 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which one keeps partial responses?",
-        a: "Typeform shows partial responses. Google Forms keeps submitted responses only. Formkit keeps partial responses on every plan.",
+        a: "Typeform shows partial responses. Google Forms keeps submitted responses only. Livoform keeps partial responses on every plan.",
       },
       {
         q: "Which is better for branding?",
-        a: "Typeform, with themes. Google Forms lets you change a colour and a header. Formkit has a full theme editor and publishes at your own link for free.",
+        a: "Typeform, with themes. Google Forms lets you change a colour and a header. Livoform has a full theme editor and publishes at your own link for free.",
       },
     ],
   },
@@ -1129,7 +1129,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Tally and Typeform are two of the most popular form builders for people who care how a form feels. Tally writes like a document and is generous for free. Typeform is conversational and polished. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Tally if you work alone and want unlimited responses and free integrations with Sheets, Notion and Airtable. Pick Typeform when the conversational format matters and its monthly response cap is enough. If you want one question at a time, no response cap and a team working together for free, Formkit does that.",
+      "Pick Tally if you work alone and want unlimited responses and free integrations with Sheets, Notion and Airtable. Pick Typeform when the conversational format matters and its monthly response cap is enough. If you want one question at a time, no response cap and a team working together for free, Livoform does that.",
     faqs: [
       {
         q: "Is Tally a good Typeform alternative?",
@@ -1137,11 +1137,11 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which is cheaper, Tally or Typeform?",
-        a: "Tally Pro is $24 a month. Formkit Pro is $6 a month for the whole company, however many members it has.",
+        a: "Tally Pro is $24 a month. Livoform Pro is $6 a month for the whole company, however many members it has.",
       },
       {
         q: "Do both work in Claude and ChatGPT?",
-        a: "Both have MCP servers: Tally's is free and in beta, and Typeform has one. Formkit's works on every plan, with in-chat views.",
+        a: "Both have MCP servers: Tally's is free and in beta, and Typeform has one. Livoform's works on every plan, with in-chat views.",
       },
     ],
   },
@@ -1154,19 +1154,19 @@ export const PAIRS: Pair[] = [
     intro:
       "Jotform and Google Forms are both used by millions. Jotform is a huge builder with thousands of templates and widgets. Google Forms is free, simple and already in your Google account. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Google Forms for free, unlimited internal forms with answers in Sheets. Pick Jotform when you need a specific widget or integration from its catalogue and 5 forms with 100 submissions a month will do. If you want no limits plus your own branding and link for free, Formkit does that.",
+      "Pick Google Forms for free, unlimited internal forms with answers in Sheets. Pick Jotform when you need a specific widget or integration from its catalogue and 5 forms with 100 submissions a month will do. If you want no limits plus your own branding and link for free, Livoform does that.",
     faqs: [
       {
         q: "Is Jotform free like Google Forms?",
-        a: "Jotform has a free Starter plan with 5 forms and 100 submissions a month. Google Forms has no cap. Formkit's free plan has no cap either.",
+        a: "Jotform has a free Starter plan with 5 forms and 100 submissions a month. Google Forms has no cap. Livoform's free plan has no cap either.",
       },
       {
         q: "Which takes payments for free?",
-        a: "Jotform lets you take 10 payments a month on its free plan. On Formkit, payments through your own Stripe account are on Pro, from $6 a month.",
+        a: "Jotform lets you take 10 payments a month on its free plan. On Livoform, payments through your own Stripe account are on Pro, from $6 a month.",
       },
       {
         q: "Which is better for teams?",
-        a: "Google Forms lets you add editors for free. Jotform's Starter plan has one user. Formkit's free plan has unlimited members and three guests per form.",
+        a: "Google Forms lets you add editors for free. Jotform's Starter plan has one user. Livoform's free plan has unlimited members and three guests per form.",
       },
     ],
   },
@@ -1179,19 +1179,19 @@ export const PAIRS: Pair[] = [
     intro:
       "Typeform and Jotform take different routes to a good form. Typeform is conversational and polished, one question at a time. Jotform is a huge catalogue of templates, widgets and integrations. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Typeform when the respondent's experience is the point. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Formkit does that, with Pro at $6 a month for the whole company.",
+      "Pick Typeform when the respondent's experience is the point. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Livoform does that, with Pro at $6 a month for the whole company.",
     faqs: [
       {
         q: "Which is more expensive, Typeform or Jotform?",
-        a: "Jotform's first paid plan, Bronze, is $39 a month. Formkit Pro is $6 a month for the whole company.",
+        a: "Jotform's first paid plan, Bronze, is $39 a month. Livoform Pro is $6 a month for the whole company.",
       },
       {
         q: "Which has more responses for free?",
-        a: "Jotform's free plan allows 100 submissions a month across 5 forms, and Typeform's free plan caps responses each month. Formkit's free plan has no cap.",
+        a: "Jotform's free plan allows 100 submissions a month across 5 forms, and Typeform's free plan caps responses each month. Livoform's free plan has no cap.",
       },
       {
         q: "Do both build forms with AI?",
-        a: "Jotform has an AI form builder. Formkit builds a form from a sentence too, with 3 builds and 10 edits a month on the free plan.",
+        a: "Jotform has an AI form builder. Livoform builds a form from a sentence too, with 3 builds and 10 edits a month on the free plan.",
       },
     ],
   },
@@ -1204,7 +1204,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Tally and Google Forms are both free with no response cap, which makes them the two most common choices for people who don't want to pay for a form. Here is how they compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Google Forms for quick internal forms inside Google Workspace. Pick Tally for a nicer-looking form, logic with calculations and free integrations with Notion and Airtable. If several people work on your forms, or you want partial responses and drop-off for free, Formkit does that.",
+      "Pick Google Forms for quick internal forms inside Google Workspace. Pick Tally for a nicer-looking form, logic with calculations and free integrations with Notion and Airtable. If several people work on your forms, or you want partial responses and drop-off for free, Livoform does that.",
     faqs: [
       {
         q: "Is Tally better than Google Forms?",
@@ -1212,11 +1212,11 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Can several people edit a Tally form for free?",
-        a: "Collaborators are on Tally Pro. Google Forms lets you add editors for free, and Formkit's free plan has unlimited members and three guests per form.",
+        a: "Collaborators are on Tally Pro. Google Forms lets you add editors for free, and Livoform's free plan has unlimited members and three guests per form.",
       },
       {
         q: "Which keeps partial responses?",
-        a: "Neither does on the free plan: Tally keeps them for Pro, and Google Forms keeps submitted responses only. Formkit keeps them on every plan.",
+        a: "Neither does on the free plan: Tally keeps them for Pro, and Google Forms keeps submitted responses only. Livoform keeps them on every plan.",
       },
     ],
   },
@@ -1229,7 +1229,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Fillout and Typeform both make polished forms. Fillout leans on databases like Airtable and Notion, with unlimited seats for free. Typeform leans on a conversational, one-question-at-a-time feel. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when the conversational format is the point. If you want no response cap, partial responses for free and a custom domain for $6 a month, Formkit does that.",
+      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when the conversational format is the point. If you want no response cap, partial responses for free and a custom domain for $6 a month, Livoform does that.",
     faqs: [
       {
         q: "Is Fillout a good Typeform alternative?",
@@ -1237,11 +1237,11 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which keeps partial responses for free?",
-        a: "Typeform shows partial responses. Fillout keeps them for paid plans. Formkit keeps them on every plan.",
+        a: "Typeform shows partial responses. Fillout keeps them for paid plans. Livoform keeps them on every plan.",
       },
       {
         q: "Which works with Claude and ChatGPT?",
-        a: "Typeform has an MCP server. Fillout doesn't offer one for forms. Formkit's works on every plan.",
+        a: "Typeform has an MCP server. Fillout doesn't offer one for forms. Livoform's works on every plan.",
       },
     ],
   },
@@ -1254,19 +1254,19 @@ export const PAIRS: Pair[] = [
     intro:
       "Google Forms and Microsoft Forms come free with the two big office suites. Most people use whichever their school or company already pays for. Here is how they compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Google Forms if you work in Google Workspace and want answers in Sheets. Pick Microsoft Forms if everyone is inside your Microsoft 365 organisation and answers belong in Excel. If the form goes outside your organisation and should carry your brand, Formkit does that for free.",
+      "Pick Google Forms if you work in Google Workspace and want answers in Sheets. Pick Microsoft Forms if everyone is inside your Microsoft 365 organisation and answers belong in Excel. If the form goes outside your organisation and should carry your brand, Livoform does that for free.",
     faqs: [
       {
         q: "Which has more responses for free?",
-        a: "Google Forms has no cap. Microsoft Forms on a personal account allows 200 responses per form; work and school accounts allow far more. Formkit has no cap.",
+        a: "Google Forms has no cap. Microsoft Forms on a personal account allows 200 responses per form; work and school accounts allow far more. Livoform has no cap.",
       },
       {
         q: "Which is better for quizzes?",
-        a: "Microsoft Forms is built for simple forms and quizzes. Formkit does quizzes on Pro, with marking, a timer and results.",
+        a: "Microsoft Forms is built for simple forms and quizzes. Livoform does quizzes on Pro, with marking, a timer and results.",
       },
       {
         q: "Can I brand either one?",
-        a: "Google Forms changes a colour and a header, and Microsoft Forms has built-in themes. Formkit has a full theme editor for your colours, type and logo.",
+        a: "Google Forms changes a colour and a header, and Microsoft Forms has built-in themes. Livoform has a full theme editor for your colours, type and logo.",
       },
     ],
   },
@@ -1279,7 +1279,7 @@ export const PAIRS: Pair[] = [
     intro:
       "SurveyMonkey and Google Forms are the two names people know for surveys. SurveyMonkey is built for research, with analysis, benchmarks and panels. Google Forms is free and simple. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick SurveyMonkey for large research surveys with statistical analysis, benchmarks or a respondent panel, on a paid plan. Pick Google Forms for free surveys with no cap and answers in Sheets. If you want free surveys that carry your brand, with drop-off by question, Formkit does that.",
+      "Pick SurveyMonkey for large research surveys with statistical analysis, benchmarks or a respondent panel, on a paid plan. Pick Google Forms for free surveys with no cap and answers in Sheets. If you want free surveys that carry your brand, with drop-off by question, Livoform does that.",
     faqs: [
       {
         q: "Is Google Forms better than SurveyMonkey's free plan?",
@@ -1287,11 +1287,11 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which has logic for free?",
-        a: "Google Forms has section skipping for free. SurveyMonkey's logic is on paid plans. Formkit has skip, show and hide logic on every plan.",
+        a: "Google Forms has section skipping for free. SurveyMonkey's logic is on paid plans. Livoform has skip, show and hide logic on every plan.",
       },
       {
         q: "How much does SurveyMonkey cost for a team?",
-        a: "Team plans start at $30 a user a month, billed yearly, with three users minimum. Formkit Pro is $6 a month for the whole company.",
+        a: "Team plans start at $30 a user a month, billed yearly, with three users minimum. Livoform Pro is $6 a month for the whole company.",
       },
     ],
   },
@@ -1303,9 +1303,9 @@ export function pairBySlug(slug: string) {
   return PAIRS.find((p) => pairSlug(p) === slug) ?? null;
 }
 
-/** The pair's table: every fact both products have, with Formkit alongside. */
+/** The pair's table: every fact both products have, with Livoform alongside. */
 export function pairRows(p: Pair) {
-  const [fa, fb, fk] = [factsOf(p.a), factsOf(p.b), factsOf("formkit")];
+  const [fa, fb, fk] = [factsOf(p.a), factsOf(p.b), factsOf("livoform")];
   return (Object.keys(FACT_LABELS) as FactKey[]).flatMap((k) => {
     const a = fa[k];
     const b = fb[k];

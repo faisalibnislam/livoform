@@ -64,7 +64,7 @@ export function PasskeysPanel() {
   const hint = !supported
     ? "This browser can't make passkeys."
     : !here
-      ? `Passkeys are made on ${RP_ID}. Open Formkit there to add one.`
+      ? `Passkeys are made on ${RP_ID}. Open Livoform there to add one.`
       : "Sign in with Face ID, a fingerprint or your device's PIN. Your password still works, and a passkey counts as two-factor.";
 
   return (
@@ -78,16 +78,16 @@ export function PasskeysPanel() {
       }
     >
       {keys && keys.length > 0 ? (
-        <div className="fk-sessions">
+        <div className="lf-sessions">
           {keys.map((k) => (
-            <div key={k._id} className="fk-session">
-              <span className="fk-session-mark" aria-hidden>
+            <div key={k._id} className="lf-session">
+              <span className="lf-session-mark" aria-hidden>
                 <KeyRound size={18} strokeWidth={1.7} />
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 {naming?.id === k._id ? (
                   <input
-                    className="fk-passkey-name"
+                    className="lf-passkey-name"
                     aria-label="Passkey name"
                     autoFocus
                     value={naming.name}
@@ -103,9 +103,9 @@ export function PasskeysPanel() {
                     }}
                   />
                 ) : (
-                  <span className="fk-session-name">{k.name}</span>
+                  <span className="lf-session-name">{k.name}</span>
                 )}
-                <span className="fk-session-meta">
+                <span className="lf-session-meta">
                   Added {day(k.createdAt)}
                   {k.lastUsedAt ? ` · last used ${day(k.lastUsedAt)}` : " · not used yet"}
                 </span>
@@ -127,7 +127,7 @@ export function PasskeysPanel() {
           ))}
         </div>
       ) : (
-        keys && <p className="fk-setpanel-text">No passkeys yet.</p>
+        keys && <p className="lf-setpanel-text">No passkeys yet.</p>
       )}
     </Panel>
   );

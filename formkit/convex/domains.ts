@@ -10,12 +10,12 @@ import { canManage, currentSpace, roleIn } from "./model/spaces";
 /**
  * Custom domains (Pro): forms.acme.com for one identity - the person, or one
  * of their companies. The domain is added to the Vercel project that serves
- * Formkit, and checked until its DNS points here. From then on
+ * Livoform, and checked until its DNS points here. From then on
  * forms.acme.com/<slug> is that identity's form at <slug>, and its share
  * link uses the domain.
  *
  * If the owner's plan lapses, the domain keeps answering but sends every
- * request on to the identity's formkit.app link, so nothing already shared
+ * request on to the identity's livoform.com link, so nothing already shared
  * breaks.
  *
  * Environment (Convex): VERCEL_API_TOKEN, VERCEL_PROJECT_ID, and
@@ -23,7 +23,7 @@ import { canManage, currentSpace, roleIn } from "./model/spaces";
  */
 
 const HOST = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
-const OURS = ["formkit.app", "vercel.app", "vercel.com", "localhost"];
+const OURS = ["livoform.com", "vercel.app", "vercel.com", "localhost"];
 
 export function cleanHost(raw: string) {
   return raw
@@ -171,8 +171,8 @@ export const add = mutation({
     if (!identity.handle) {
       throw new ConvexError(
         owner === "me"
-          ? "Claim your own Formkit link first. The domain shows the forms published under it."
-          : `Claim a Formkit link for ${identity.name} first. The domain shows the forms published under it.`,
+          ? "Claim your own Livoform link first. The domain shows the forms published under it."
+          : `Claim a Livoform link for ${identity.name} first. The domain shows the forms published under it.`,
       );
     }
     const taken = await ctx.db
@@ -237,21 +237,21 @@ const PROVIDERS: [RegExp, string, string][] = [
   [/digitalocean\.com$/, "digitalocean", "DigitalOcean"],
 ];
 
-/** Whether the configured Vercel project is the one serving Formkit itself. */
-async function servesFormkit(project: string) {
-  const own = new URL(process.env.SITE_URL ?? "https://formkit.app").hostname.replace(/^www\./, "");
+/** Whether the configured Vercel project is the one serving Livoform itself. */
+async function servesLivoform(project: string) {
+  const own = new URL(process.env.SITE_URL ?? "https://livoform.com").hostname.replace(/^www\./, "");
   const res = await vercelCall<{ domains?: { name: string }[] }>("GET", `/v9/projects/${project}/domains?limit=100`);
   if (!res.ok) return true; // can't tell; don't blame the setup
   return (res.data.domains ?? []).some((d) => d.name === own || d.name === `www.${own}`);
 }
 
-/** Whether Formkit answers on the domain: true, false, or null when it can't be reached yet. */
+/** Whether Livoform answers on the domain: true, false, or null when it can't be reached yet. */
 async function servedHere(host: string): Promise<boolean | null> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 8000);
   try {
-    const res = await fetch(`https://${host}/api/formkit-domain`, { signal: abort.signal, redirect: "manual" });
-    return res.headers.get("x-formkit") === "1";
+    const res = await fetch(`https://${host}/api/livoform-domain`, { signal: abort.signal, redirect: "manual" });
+    return res.headers.get("x-livoform") === "1";
   } catch {
     return null;
   } finally {
@@ -266,7 +266,7 @@ type Inspected = {
   a: string[];
   pointsHere: boolean;
   proxied: boolean;
-  /** Formkit is what answers on the name: true, false, or null when unreachable. */
+  /** Livoform is what answers on the name: true, false, or null when unreachable. */
   servedHere: boolean | null;
 };
 
@@ -432,11 +432,11 @@ async function check(
   const dnsOk = pd.data.verified !== false && cfg.ok && cfg.data.misconfigured === false;
   // Vercel can call a name valid while another of its projects answers it
   // (a *.example.com wildcard on the customer's own site, say). Only count it
-  // live once Formkit itself is what answers.
+  // live once Livoform itself is what answers.
   const answer = dnsOk ? await servedHere(row.host) : null;
-  // A domain belongs to one Vercel project, so if Formkit's project holds it
+  // A domain belongs to one Vercel project, so if Livoform's project holds it
   // and something else answers, VERCEL_PROJECT_ID names the wrong project.
-  const wrongProject = dnsOk && answer === false ? !(await servesFormkit(project!)) : false;
+  const wrongProject = dnsOk && answer === false ? !(await servesLivoform(project!)) : false;
   const live = dnsOk && answer === true;
   const apexName = apexOf(row.host);
   await ctx.runMutation(internal.domains.record, {
@@ -446,7 +446,7 @@ async function check(
     detail: live
       ? undefined
       : wrongProject
-        ? `Formkit is connected to the wrong Vercel project, so ${row.host} was added to that project instead. An admin needs to set VERCEL_PROJECT_ID (in Convex) to the project that serves Formkit, then remove ${row.host} from the other project and check again.`
+        ? `Livoform is connected to the wrong Vercel project, so ${row.host} was added to that project instead. An admin needs to set VERCEL_PROJECT_ID (in Convex) to the project that serves Livoform, then remove ${row.host} from the other project and check again.`
         : dnsOk && answer === false
         ? `Another website on Vercel is answering ${row.host}, probably your ${apexName} site. In Vercel, open that project → Settings → Domains and remove ${row.host}, or the *.${apexName} wildcard, from it.`
         : dnsOk
@@ -532,7 +532,7 @@ export const release = internalMutation({
       releasedAt: Date.now(),
       checkedAt: Date.now(),
       detail:
-        "No DNS record pointed here within a week, so Formkit stopped waiting and released the domain. Add the record shown, then press Check now to connect it again.",
+        "No DNS record pointed here within a week, so Livoform stopped waiting and released the domain. Add the record shown, then press Check now to connect it again.",
     });
     return null;
   },
@@ -566,7 +566,7 @@ export const recheckPending = internalAction({
 
 /**
  * What a request to a custom host should see. Asked by the site's proxy on
- * every request to a host that is not Formkit's own, so it reads little.
+ * every request to a host that is not Livoform's own, so it reads little.
  */
 export const resolve = query({
   args: { host: v.string() },

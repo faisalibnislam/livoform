@@ -1,5 +1,5 @@
 {
-  "name": "formkit",
+  "name": "livoform",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit -p . && tsc --noEmit -p convex",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "FK_PREVIEW=1 next dev --port 3001",
+    "preview": "LF_PREVIEW=1 next dev --port 3001",
     "shots": "node scripts/shots.mjs",
     "drag-check": "node scripts/drag-check.mjs",
     "menu-check": "node scripts/menu-check.mjs",

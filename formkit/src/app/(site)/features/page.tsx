@@ -7,14 +7,14 @@ import { FEATURE_PAGES } from "@/content/features";
 import { SITE_URL } from "@/lib/site";
 
 const description =
-  "Every Formkit feature: AI form building, drag and drop, logic, quizzes, AI replies, payments, Google Sheets and other integrations, teams and security.";
+  "Every Livoform feature: AI form building, drag and drop, logic, quizzes, AI replies, payments, Google Sheets and other integrations, teams and security.";
 
 export const metadata: Metadata = {
   title: "Form builder features",
   description,
   alternates: { canonical: `${SITE_URL}/features` },
-  openGraph: { type: "website", siteName: "Formkit", url: `${SITE_URL}/features`, title: "Form builder features | Formkit", description },
-  twitter: { card: "summary_large_image", title: "Formkit features", description },
+  openGraph: { type: "website", siteName: "Livoform", url: `${SITE_URL}/features`, title: "Form builder features | Livoform", description },
+  twitter: { card: "summary_large_image", title: "Livoform features", description },
 };
 
 export default function FeaturesPage() {
@@ -25,7 +25,7 @@ export default function FeaturesPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Features", url: `${SITE_URL}/features` },
             ]),
           ],

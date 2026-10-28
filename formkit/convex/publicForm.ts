@@ -272,7 +272,7 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
     }))),
     /** Business: the quiz's settings the form itself needs - never the answers. */
     quiz: quizPublic,
-    /** Pro: Formkit AI answers questions about the form, when the owner turned it on. */
+    /** Pro: Livoform AI answers questions about the form, when the owner turned it on. */
     helper: live.helper && (await hasFeature(ctx, live, "forms.helper")) ? true : null,
     /** Business: an AI-written reply follows, and where it goes. */
     aiReply:
@@ -846,7 +846,7 @@ export const report = mutation({
   handler: async (ctx, { formId, reason, detail, contact, pass, deviceId, ticket }) => {
     const form = await ctx.db.get(formId);
     if (!form || form.deletedAt) throw new ConvexError("That form is no longer here.");
-    if (!(await spendPass(ctx, pass, formId))) throw new ConvexError("Formkit couldn't check that you're a person. Try again.");
+    if (!(await spendPass(ctx, pass, formId))) throw new ConvexError("Livoform couldn't check that you're a person. Try again.");
     if (!(await allowForm(ctx, "report", formId, deviceId, RULES.reportsPerForm, RULES.reportsPerDevice, ticket))) return "slow";
     if (!(await allow(ctx, "report", RULES.reportsEveryone))) return "slow";
 
@@ -945,8 +945,8 @@ export const puzzle = mutation({
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     const challenge = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    // Tests make it easier (FORMKIT_PUZZLE_BITS), so solving one stays quick on a slow machine.
-    const bits = Math.min(PUZZLE_BITS, Number(process.env.FORMKIT_PUZZLE_BITS) || PUZZLE_BITS);
+    // Tests make it easier (LIVOFORM_PUZZLE_BITS), so solving one stays quick on a slow machine.
+    const bits = Math.min(PUZZLE_BITS, Number(process.env.LIVOFORM_PUZZLE_BITS) || PUZZLE_BITS);
     const id = await ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: challenge, bits });
     return { id, challenge, bits };
   },
@@ -1362,7 +1362,7 @@ export const mailResumeLink = internalAction({
       formId: Id<"forms">;
     } | null = await ctx.runQuery(internal.publicForm.resumeMail, { responseId });
     if (!m) return null;
-    const site = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+    const site = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
     const link = `${site}/r/${m.token}`;
     const subject = reminder ? `You started ${m.title}` : `Finish ${m.title} when you are ready`;
     const result = await sendToRespondent(ctx, m.ownerId, {

@@ -45,5 +45,5 @@ export function NearView({
   }, [margin]);
 
   if (near) return <>{children}</>;
-  return <span ref={spot} className="fk-near" style={{ display: "block", minHeight }} aria-hidden />;
+  return <span ref={spot} className="lf-near" style={{ display: "block", minHeight }} aria-hidden />;
 }

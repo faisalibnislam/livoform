@@ -9,9 +9,9 @@ import { useAsk } from "./ai/AskProvider";
 
 /**
  * Someone signed up wanting a template or a form they described (on a
- * template page, the landing page or Formkit AI on the website): on reaching
+ * template page, the landing page or Livoform AI on the website): on reaching
  * the app, a template becomes their first form, and a description goes to
- * Formkit AI to build.
+ * Livoform AI to build.
  */
 export function PendingStart() {
   const router = useRouter();
@@ -29,7 +29,7 @@ export function PendingStart() {
         .catch(() => {});
       return;
     }
-    // After the first paint, so the app is on screen behind Formkit AI.
+    // After the first paint, so the app is on screen behind Livoform AI.
     let fired = false;
     const t = window.setTimeout(() => {
       fired = true;

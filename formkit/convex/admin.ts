@@ -31,7 +31,7 @@ import {
  * Nothing here is reachable without a staff role, and every destructive or
  * account-touching action is written to the audit log with who did it. The
  * console is unlinked from the product - `who()` is what decides whether
- * formkit.app/admin shows anything at all.
+ * livoform.com/admin shows anything at all.
  */
 
 export const PERM_LABELS: Record<string, { label: string; detail: string }> = {
@@ -49,10 +49,10 @@ export const PERM_LABELS: Record<string, { label: string; detail: string }> = {
   },
   "ai.access": {
     label: "Manage AI access",
-    detail: "Turn Formkit AI off for one person, set their limit and grant extra credits.",
+    detail: "Turn Livoform AI off for one person, set their limit and grant extra credits.",
   },
   moderation: { label: "Moderate forms", detail: "Lock a reported form or dismiss the report." },
-  support: { label: "Reply to support", detail: "Answer tickets as Formkit and close them." },
+  support: { label: "Reply to support", detail: "Answer tickets as Livoform and close them." },
   announcements: {
     label: "Publish announcements",
     detail: "Push a message to every customer dashboard.",
@@ -261,7 +261,7 @@ export const usersPage = query({
   handler: async (ctx, { search, status = "all", ai = "all", plan = "all", cursor = null }) => {
     await requireStaff(ctx, "users.view");
     const term = search?.trim().toLowerCase();
-    // Formkit AI is on unless staff turned it off for someone.
+    // Livoform AI is on unless staff turned it off for someone.
     const aiOff = async (u: Doc<"users">) =>
       (
         await ctx.db
@@ -380,7 +380,7 @@ export const user = query({
   },
 });
 
-/** A note from Formkit, into one person's bell. */
+/** A note from Livoform, into one person's bell. */
 export const messageUser = mutation({
   args: { userId: v.id("users"), title: v.string(), body: v.string() },
   returns: v.null(),
@@ -440,7 +440,7 @@ export const deleteUser = mutation({
     if (subscriptions.length) {
       await ctx.scheduler.runAfter(0, internal.billing.endForDeletion, {
         userId,
-        why: "was deleted by Formkit staff",
+        why: "was deleted by Livoform staff",
         subscriptions,
       });
     }
@@ -498,19 +498,19 @@ export const setAiAccess = mutation({
     if (enabled === true && !row?.enabled) {
       await notify(ctx, userId, {
         kind: "ai",
-        title: "Formkit AI is on for your account",
-        body: "Describe a form in a sentence and Formkit writes it.",
+        title: "Livoform AI is on for your account",
+        body: "Describe a form in a sentence and Livoform writes it.",
         href: "/app/ask",
-        action: "Open Formkit AI",
+        action: "Open Livoform AI",
         icon: "sparkles",
       });
     } else if (grant && (row?.enabled ?? false)) {
       await notify(ctx, userId, {
         kind: "ai",
         title: `${grant} more AI form builds`,
-        body: "Formkit added them to this month.",
+        body: "Livoform added them to this month.",
         href: "/app/ask",
-        action: "Open Formkit AI",
+        action: "Open Livoform AI",
         icon: "sparkles",
       });
     }
@@ -525,9 +525,9 @@ export const setAiAccess = mutation({
 
     const what =
       enabled === true
-        ? "Turned on Formkit AI"
+        ? "Turned on Livoform AI"
         : enabled === false
-          ? "Turned off Formkit AI"
+          ? "Turned off Livoform AI"
           : grant
             ? `Granted ${grant} extra credits`
             : resetUsage
@@ -555,7 +555,7 @@ export const setAiPlatform = mutation({
     const staff = await requireStaff(ctx, "ai.access");
     if (paused !== undefined) {
       await setPlatformValue(ctx, "aiPaused", paused);
-      await writeAudit(ctx, staff, paused ? "Paused Formkit AI everywhere" : "Resumed Formkit AI");
+      await writeAudit(ctx, staff, paused ? "Paused Livoform AI everywhere" : "Resumed Livoform AI");
     }
     const current = (await platformValue<number>(ctx, "aiDefault")) ?? 5;
     const next = revert ? await platformValue<number>(ctx, "aiDefaultPrevious") : defaultLimit;
@@ -607,8 +607,8 @@ export const clearAiOverridesRest = internalMutation({
 const AI_SET = 2000;
 
 /**
- * Who has Formkit AI, how much they use, and who is on a limit of their own.
- * "on": everyone who has used Formkit AI this month. "off": accounts staff
+ * Who has Livoform AI, how much they use, and who is on a limit of their own.
+ * "on": everyone who has used Livoform AI this month. "off": accounts staff
  * turned it off for. "all": both, plus anyone with a personal limit or grant.
  */
 export const aiStats = query({
@@ -723,7 +723,7 @@ export const resolveReport = mutation({
     });
 
     // Unlocking puts the form back the way the lock found it.
-    if (report.state === "locked" && state !== "locked" && form && form.status === "closed" && form.closing?.closedBy === "Formkit") {
+    if (report.state === "locked" && state !== "locked" && form && form.status === "closed" && form.closing?.closedBy === "Livoform") {
       const back = report.statusBeforeLock === "published" ? "published" : report.statusBeforeLock === "draft" ? "draft" : "closed";
       // The lock's own closing note goes; any schedule the owner set stays.
       const { closedBy: _by, closedAt: _at, message: _msg, ...kept } = form.closing;
@@ -733,7 +733,7 @@ export const resolveReport = mutation({
       await ctx.db.patch(form._id, { status: back, closing: kept });
       await notify(ctx, form.ownerId, {
         kind: "locked",
-        title: `Formkit reopened ${form.title}`,
+        title: `Livoform reopened ${form.title}`,
         body: back === "published" ? "The review is done and it is collecting again." : "The review is done.",
         href: `/app/forms/${form._id}`,
         action: "Open the form",
@@ -748,8 +748,8 @@ export const resolveReport = mutation({
       if (locked) {
         await notify(ctx, locked.ownerId, {
           kind: "locked",
-          title: `Formkit closed ${locked.title}`,
-          body: "It was reported, and it stays closed while Formkit reviews the report. Its responses are kept.",
+          title: `Livoform closed ${locked.title}`,
+          body: "It was reported, and it stays closed while Livoform reviews the report. Its responses are kept.",
           href: `/app/forms/${locked._id}`,
           action: "Open the form",
           icon: "shield-alert",
@@ -759,8 +759,8 @@ export const resolveReport = mutation({
       await ctx.db.patch(report.formId, {
         status: "closed",
         closing: {
-          message: "This form has been closed while Formkit reviews a report about it.",
-          closedBy: "Formkit",
+          message: "This form has been closed while Livoform reviews a report about it.",
+          closedBy: "Livoform",
           closedAt: Date.now(),
         },
       });
@@ -808,14 +808,14 @@ export const replyToTicket = mutation({
     await ctx.db.patch(ticketId, {
       messages: [
         ...ticket.messages,
-        { who: staff.name ?? "Formkit", body: body.trim(), at: Date.now() },
+        { who: staff.name ?? "Livoform", body: body.trim(), at: Date.now() },
       ],
       state: close ? "closed" : "answered",
     });
     if (ticket.userId) {
       await notify(ctx, ticket.userId, {
         kind: "support",
-        title: `Formkit replied: ${ticket.subject}`,
+        title: `Livoform replied: ${ticket.subject}`,
         body: body.trim().length > 160 ? `${body.trim().slice(0, 157)}…` : body.trim(),
         icon: "life-buoy",
       });
@@ -963,7 +963,7 @@ export const setStaffRole = mutation({
   },
 });
 
-/** Bring an existing Formkit account onto the team by its email. */
+/** Bring an existing Livoform account onto the team by its email. */
 export const inviteStaff = mutation({
   args: { email: v.string(), role: v.union(v.literal("admin"), v.literal("support")) },
   returns: v.null(),
@@ -977,13 +977,13 @@ export const inviteStaff = mutation({
         .withIndex("email", (q) => q.eq("email", address))
         .first();
     const target = (await byEmail(wanted)) ?? (await byEmail(email.trim()));
-    if (!target) throw new Error("There is no Formkit account with that email. They need to sign up first.");
+    if (!target) throw new Error("There is no Livoform account with that email. They need to sign up first.");
     if (target.staffRole) throw new Error(`They are already on the team as ${target.staffRole}.`);
     await ctx.db.patch(target._id, { staffRole: role });
     await notify(ctx, target._id, {
       kind: "support",
-      title: "You have been added to the Formkit team",
-      body: `As ${role === "admin" ? "an admin" : "support"}. The console is at formkit.app/admin.`,
+      title: "You have been added to the Livoform team",
+      body: `As ${role === "admin" ? "an admin" : "support"}. The console is at livoform.com/admin.`,
       icon: "shield-check",
     });
     await writeAudit(ctx, staff, `Added somebody to the team as ${role}`, target.email ?? target.name);
@@ -1180,8 +1180,8 @@ export const openSupportView = mutation({
     if (!recent) {
       await notify(ctx, userId, {
         kind: "security",
-        title: "Formkit support looked at your account",
-        body: `${staff.name?.split(/\s+/)[0] ?? "Someone"} from Formkit opened a read-only view of your account, to help with a ticket or a report. Nothing was changed.`,
+        title: "Livoform support looked at your account",
+        body: `${staff.name?.split(/\s+/)[0] ?? "Someone"} from Livoform opened a read-only view of your account, to help with a ticket or a report. Nothing was changed.`,
         icon: "shield-check",
       });
     }

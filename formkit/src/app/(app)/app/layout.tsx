@@ -11,7 +11,7 @@ import { FIRST_ROWS } from "@/lib/inbox";
 import { APP_THEME_SCRIPT } from "@/lib/csp";
 
 export const metadata: Metadata = {
-  title: { default: "Formkit", template: "%s | Formkit" },
+  title: { default: "Livoform", template: "%s | Livoform" },
   robots: { index: false, follow: false },
 };
 
@@ -37,7 +37,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   // What the header, its tabs and the page being opened show, fetched before
   // anything is sent so the first paint is already the real screen. Moving
   // between pages later loads in the browser, behind the page loader.
-  const path = (await headers()).get("x-fk-path") ?? "";
+  const path = (await headers()).get("x-lf-path") ?? "";
   const clock = path === "/app/analytics" ? (await seedViewer()).clock : null;
   const seeds = await seedQueries([
     [api.flags.mine],

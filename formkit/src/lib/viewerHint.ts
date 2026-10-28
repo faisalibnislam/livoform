@@ -26,7 +26,7 @@ export type ViewerHint = {
   plan: string | null;
 };
 
-const EVENT = "fk-viewer-hint";
+const EVENT = "lf-viewer-hint";
 
 export function initialsOf(name: string | null | undefined) {
   return (
@@ -62,13 +62,13 @@ function read(): ViewerHint | null {
 function apply(hint: ViewerHint | null) {
   const root = document.documentElement;
   if (!hint) {
-    root.removeAttribute("data-fk-viewer");
-    root.removeAttribute("data-fk-plan");
+    root.removeAttribute("data-lf-viewer");
+    root.removeAttribute("data-lf-plan");
     return;
   }
-  root.setAttribute("data-fk-viewer", hint.image ? "photo" : "");
-  if (hint.plan) root.setAttribute("data-fk-plan", hint.plan);
-  else root.removeAttribute("data-fk-plan");
+  root.setAttribute("data-lf-viewer", hint.image ? "photo" : "");
+  if (hint.plan) root.setAttribute("data-lf-plan", hint.plan);
+  else root.removeAttribute("data-lf-plan");
 }
 
 export function writeViewerHint(v: { name?: string | null; email?: string | null; image?: string | null; plan?: { id?: string | null } | null }) {

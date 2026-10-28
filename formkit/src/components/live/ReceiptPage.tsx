@@ -16,10 +16,10 @@ export function ReceiptPage({ token }: { token: string }) {
   if (r === undefined) return null;
   if (r === null) {
     return (
-      <div className="fk-live">
-        <div className="fk-live-inner">
+      <div className="lf-live">
+        <div className="lf-live-inner">
           <h1>No receipt here</h1>
-          <p className="fk-live-lede">That link does not lead to a receipt. Check it against the one in your email.</p>
+          <p className="lf-live-lede">That link does not lead to a receipt. Check it against the one in your email.</p>
         </div>
       </div>
     );
@@ -27,13 +27,13 @@ export function ReceiptPage({ token }: { token: string }) {
   const when = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" }).format(new Date(r.submittedAt));
   return (
     <Shell theme={themeOf(r.theme)} brand={r.brand} logos={r.logos}>
-      <div className="fk-receipt">
-        <p className="fk-receipt-eyebrow">Receipt</p>
+      <div className="lf-receipt">
+        <p className="lf-receipt-eyebrow">Receipt</p>
         <h1 style={{ margin: "4px 0 6px" }}>{r.title}</h1>
-        <p className="fk-live-lede" style={{ margin: 0 }}>
+        <p className="lf-live-lede" style={{ margin: 0 }}>
           Sent {when} · Reference {r.reference}
         </p>
-        <dl className="fk-receipt-answers">
+        <dl className="lf-receipt-answers">
           {r.answers.map((a, i) => (
             <div key={i}>
               <dt>{a.question}</dt>
@@ -41,7 +41,7 @@ export function ReceiptPage({ token }: { token: string }) {
             </div>
           ))}
         </dl>
-        <button type="button" className="fk-receipt-print" onClick={() => window.print()}>
+        <button type="button" className="lf-receipt-print" onClick={() => window.print()}>
           <Printer size={16} strokeWidth={1.8} aria-hidden />
           Print or save as PDF
         </button>

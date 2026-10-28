@@ -28,9 +28,9 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           textAlign: "center",
         }}
       >
-        <title>Something went wrong | Formkit</title>
+        <title>Something went wrong | Livoform</title>
         <main role="alert" style={{ maxWidth: 420 }}>
-          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Formkit could not load</h1>
+          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Livoform could not load</h1>
           <p style={{ margin: "10px 0 22px", color: "#5f666c" }}>
             Try again in a moment{error.digest ? ` (reference ${error.digest})` : ""}.
           </p>

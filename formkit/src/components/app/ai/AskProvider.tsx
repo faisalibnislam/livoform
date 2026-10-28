@@ -17,10 +17,10 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { aiIntent, aiPlan } from "../../../../convex/model/aiIntent";
 import { useToast } from "@/components/ui/Toast";
-import type { AiMood } from "@/components/brand/FormkitAiMark";
+import type { AiMood } from "@/components/brand/LivoformAiMark";
 
 /**
- * Formkit AI's working state: one conversation, in the drawer that floats over
+ * Livoform AI's working state: one conversation, in the drawer that floats over
  * every screen. The thread, the canvas and a pending draft are kept in this
  * browser per person, so a reload or a trip to the builder does not lose them.
  *
@@ -51,7 +51,7 @@ export type Attachment = {
   mime?: string;
 };
 
-/** Something a page lets Formkit AI do, described for the model and run by the page. */
+/** Something a page lets Livoform AI do, described for the model and run by the page. */
 export type ScreenAction = {
   name: string;
   /** One sentence for the model: what it does. */
@@ -64,7 +64,7 @@ export type ScreenAction = {
   run: (args: Record<string, unknown>) => Promise<string | void> | string | void;
 };
 
-/** What a page tells Formkit AI about itself. */
+/** What a page tells Livoform AI about itself. */
 export type Screen = {
   /** The launcher's line on this page, like "Ask about these responses". */
   hint?: string;
@@ -122,7 +122,7 @@ export function useAsk() {
   return ask;
 }
 
-/** Null when the account does not have Formkit AI. */
+/** Null when the account does not have Livoform AI. */
 export function useAskMaybe() {
   return useContext(AskContext);
 }
@@ -130,7 +130,7 @@ export function useAskMaybe() {
 let screenSeq = 0;
 
 /**
- * A page telling Formkit AI what it shows and what it can do. Called on every
+ * A page telling Livoform AI what it shows and what it can do. Called on every
  * render with the page's current state; the AI reads it only when a request
  * goes out, so nothing re-renders for it.
  */
@@ -152,7 +152,7 @@ export function useAskScreen(screen: Screen | null) {
 
 /** The page as the person sees it, without the drawer or the launcher. */
 function pageText() {
-  const main = document.getElementById("fk-app-main") ?? document.querySelector("main");
+  const main = document.getElementById("lf-app-main") ?? document.querySelector("main");
   return (main?.innerText ?? "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 14000);
 }
 
@@ -187,7 +187,7 @@ export function nextMonthLabel() {
 }
 
 /**
- * Always in the tree, whether or not the account has Formkit AI: with no
+ * Always in the tree, whether or not the account has Livoform AI: with no
  * userId it provides nothing. Wrapping the app only once the account had
  * loaded would change the tree's shape and rebuild the whole page - the
  * tabs visibly blinking a moment after every load.
@@ -402,7 +402,7 @@ export function AskProvider({
             setLimitOpen(true);
             say(
               result.what === "edits"
-                ? `That is this month's ${result.limit} AI edits for this company. AI credits keep Formkit AI going, under Settings → Plan.`
+                ? `That is this month's ${result.limit} AI edits for this company. AI credits keep Livoform AI going, under Settings → Plan.`
                 : `That is this month's ${result.limit} AI-built forms for this company. AI credits keep it going (2 a form), under Settings → Plan.`,
             );
             break;

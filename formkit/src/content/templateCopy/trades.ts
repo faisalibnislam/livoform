@@ -36,7 +36,7 @@ export const TRADES_COPY: FormTemplate[] = [
       "Plumbers and small plumbing firms who want call-outs booked with the details and the fee in hand, and emergencies plain to see in the inbox.",
     ],
     faqs: [
-      { q: "Where does the call-out fee go?", a: "On Pro, straight to your own Stripe account, with no cut taken by Formkit. Until you connect Stripe the form takes bookings without payment." },
+      { q: "Where does the call-out fee go?", a: "On Pro, straight to your own Stripe account, with no cut taken by Livoform. Until you connect Stripe the form takes bookings without payment." },
       { q: "How does it spot an emergency?", a: "On Pro, an AI condition reads the description and asks whether it sounds like an emergency, such as a burst pipe. If it does, the phone number is required. A plain rule does the same on any plan when someone picks “Water is leaking now”." },
       { q: "What does the reply say?", a: "On Pro, an AI reply tells people with water escaping how to turn the stopcock off, and gives everyone else a likely cost from your prices, called an estimate. It is written and ready; it switches on with Pro." },
     ],
@@ -62,7 +62,7 @@ export const TRADES_COPY: FormTemplate[] = [
       "The deposit holds the date, so the people who book are the people who are moving.",
     ],
     faqs: [
-      { q: "Where does the deposit go?", a: "On Pro, to your own Stripe account, with no cut taken by Formkit. It is worked out from the estimate, with a minimum you set." },
+      { q: "Where does the deposit go?", a: "On Pro, to your own Stripe account, with no cut taken by Livoform. It is worked out from the estimate, with a minimum you set." },
       { q: "Can I change the van sizes and prices?", a: "Yes. The points on each answer, the price per van load and the deposit are plain formulas you can edit, and the AI reply follows the guide you write." },
     ],
     features: ["logic", "calculations", "payments"],
@@ -106,7 +106,7 @@ export const TRADES_COPY: FormTemplate[] = [
     lead: "What to look at, the roof type, when it was last checked and photos taken from the ground. The leak questions appear only for leaks, a phone number is required when water is coming in, and on Pro an AI check does the same when the notes describe storm damage. The inspection fee is taken at booking.",
     who: ["Roofers and gutter cleaners who book paid inspections and want the urgent leaks to stand out from the routine checks."],
     faqs: [
-      { q: "Where does the inspection fee go?", a: "On Pro, to your own Stripe account, with no cut taken by Formkit. Change the amount, or remove the payment, in the form's settings." },
+      { q: "Where does the inspection fee go?", a: "On Pro, to your own Stripe account, with no cut taken by Livoform. Change the amount, or remove the payment, in the form's settings." },
       { q: "Will it tell people to climb up?", a: "No. The photo question asks for pictures from the ground, and the AI reply, on Pro, is told never to suggest a ladder. It is written and ready; it switches on with Pro." },
     ],
     features: ["payments", "logic", "ai-replies"],
@@ -117,7 +117,7 @@ export const TRADES_COPY: FormTemplate[] = [
     lead: "A yearly service, a repair or a new system, the kind and age of the unit, and a photo of its label. The fault question appears only for repairs, the number of units only for services, and on Pro an AI check requires a phone number when the fault sounds urgent. The fee follows the job: per unit for a service, a call-out for a repair, nothing for a survey.",
     who: ["Heating, ventilation and air conditioning engineers who book services and repairs for boilers, furnaces, heat pumps and air conditioning."],
     faqs: [
-      { q: "How is the fee worked out?", a: "On Pro, a calculation charges your service price per unit, or the call-out for a repair, and nothing for a new-system survey. It goes to your own Stripe account, with no cut taken by Formkit." },
+      { q: "How is the fee worked out?", a: "On Pro, a calculation charges your service price per unit, or the call-out for a repair, and nothing for a new-system survey. It goes to your own Stripe account, with no cut taken by Livoform." },
       { q: "What happens if someone mentions a gas smell?", a: "On Pro, an AI condition makes the phone number required, and the AI reply starts by telling them to leave the house and call the gas emergency line. The welcome screen says the same on any plan." },
     ],
     features: ["payments", "calculations", "logic"],

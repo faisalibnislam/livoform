@@ -39,15 +39,15 @@ function Bars({ data, label }: { data: { month: string; value: number; show: str
   const last = data[data.length - 1];
   return (
     <>
-      <div className="fk-rev-bars" role="img" aria-label={`${label}. ${data.map((d) => `${monthLabel(d.month, true)}: ${d.show}`).join("; ")}`}>
+      <div className="lf-rev-bars" role="img" aria-label={`${label}. ${data.map((d) => `${monthLabel(d.month, true)}: ${d.show}`).join("; ")}`}>
         {data.map((d, i) => (
-          <span key={d.month} className="fk-rev-bar" data-rev-tip={`${monthLabel(d.month, true)} · ${d.show}`}>
+          <span key={d.month} className="lf-rev-bar" data-rev-tip={`${monthLabel(d.month, true)} · ${d.show}`}>
             {i === data.length - 1 && d.value > 0 && <em>{d.show}</em>}
             <i style={{ height: `${d.value ? Math.max(3, (d.value / peak) * 100) : 0}%`, background: SERIES }} />
           </span>
         ))}
       </div>
-      <div className="fk-admin-axis">
+      <div className="lf-admin-axis">
         <span>{monthLabel(data[0]!.month, true)}</span>
         <span>{last ? monthLabel(last.month, true) : ""}</span>
       </div>
@@ -60,7 +60,7 @@ function StackedSignups({ data }: { data: { month: string; free: number; pro: nu
   const peak = Math.max(1, ...data.map((d) => d.free + d.pro + d.business));
   return (
     <>
-      <div className="fk-rev-legend">
+      <div className="lf-rev-legend">
         {(["free", "pro", "business"] as const).map((p) => (
           <span key={p}>
             <i style={{ background: PLAN_COLOR[p] }} />
@@ -69,7 +69,7 @@ function StackedSignups({ data }: { data: { month: string; free: number; pro: nu
         ))}
       </div>
       <div
-        className="fk-rev-bars"
+        className="lf-rev-bars"
         role="img"
         aria-label={`Sign-ups a month by plan. ${data.map((d) => `${monthLabel(d.month, true)}: ${d.free} Free, ${d.pro} Pro, ${d.business} Business`).join("; ")}`}
       >
@@ -78,10 +78,10 @@ function StackedSignups({ data }: { data: { month: string; free: number; pro: nu
           return (
             <span
               key={d.month}
-              className="fk-rev-bar"
+              className="lf-rev-bar"
               data-rev-tip={`${monthLabel(d.month, true)} · ${total} sign-ups: ${d.free} Free, ${d.pro} Pro, ${d.business} Business`}
             >
-              <span className="fk-rev-stack" style={{ height: `${total ? Math.max(3, (total / peak) * 100) : 0}%` }}>
+              <span className="lf-rev-stack" style={{ height: `${total ? Math.max(3, (total / peak) * 100) : 0}%` }}>
                 {(["business", "pro", "free"] as const).map((p) =>
                   d[p] ? <i key={p} style={{ flex: d[p], background: PLAN_COLOR[p] }} /> : null,
                 )}
@@ -90,7 +90,7 @@ function StackedSignups({ data }: { data: { month: string; free: number; pro: nu
           );
         })}
       </div>
-      <div className="fk-admin-axis">
+      <div className="lf-admin-axis">
         <span>{monthLabel(data[0]!.month, true)}</span>
         <span>{monthLabel(data[data.length - 1]!.month, true)}</span>
       </div>
@@ -123,7 +123,7 @@ export function AdminRevenue() {
   return (
     <>
       <Counted asOf={data.asOf} />
-      <div className="fk-grid" data-cols="stats-sm">
+      <div className="lf-grid" data-cols="stats-sm">
         <StatCard
           label="Monthly recurring revenue"
           value={usd(t.mrr)}
@@ -134,18 +134,18 @@ export function AdminRevenue() {
         <StatCard label="Collected, last 30 days" value={usd(t.collected30)} caption={`${usd(t.collectedAll)} since billing began`} />
       </div>
 
-      <div className="fk-grid" data-cols="two">
-        <section className="fk-panel">
+      <div className="lf-grid" data-cols="two">
+        <section className="lf-panel">
           <h3>Accounts by plan</h3>
-          <p className="fk-panel-lede">
+          <p className="lf-panel-lede">
             {t.paying} paying, {t.comped} given a plan by staff, the rest on Free.
           </p>
-          <div className="fk-rev-split" role="img" aria-label={data.byPlan.map((p) => `${PLAN_NAME[p.plan]}: ${p.total}`).join(", ")}>
+          <div className="lf-rev-split" role="img" aria-label={data.byPlan.map((p) => `${PLAN_NAME[p.plan]}: ${p.total}`).join(", ")}>
             {data.byPlan.map((p) =>
               p.total ? <i key={p.plan} style={{ flex: p.total, background: PLAN_COLOR[p.plan] }} title={`${PLAN_NAME[p.plan]} · ${p.total}`} /> : null,
             )}
           </div>
-          <table className="fk-rev-table">
+          <table className="lf-rev-table">
             <thead>
               <tr>
                 <th scope="col">Plan</th>
@@ -160,7 +160,7 @@ export function AdminRevenue() {
               {data.byPlan.map((p) => (
                 <tr key={p.plan}>
                   <th scope="row">
-                    <i className="fk-rev-dot" style={{ background: PLAN_COLOR[p.plan] }} />
+                    <i className="lf-rev-dot" style={{ background: PLAN_COLOR[p.plan] }} />
                     {PLAN_NAME[p.plan]}
                   </th>
                   <td>{p.total.toLocaleString()}</td>
@@ -174,10 +174,10 @@ export function AdminRevenue() {
           </table>
         </section>
 
-        <section className="fk-panel">
+        <section className="lf-panel">
           <h3>Monthly and yearly payers</h3>
-          <p className="fk-panel-lede">Yearly payers pay up front and rarely leave mid-year.</p>
-          <div className="fk-rev-pair">
+          <p className="lf-panel-lede">Yearly payers pay up front and rarely leave mid-year.</p>
+          <div className="lf-rev-pair">
             <div>
               <strong>{t.monthlyPayers}</strong>
               <span>pay monthly</span>
@@ -187,20 +187,20 @@ export function AdminRevenue() {
               <span>pay yearly</span>
             </div>
           </div>
-          <div className="fk-rev-split" aria-hidden>
+          <div className="lf-rev-split" aria-hidden>
             {t.monthlyPayers ? <i style={{ flex: t.monthlyPayers, background: "#86b6ef" }} /> : null}
             {t.yearlyPayers ? <i style={{ flex: t.yearlyPayers, background: "#104281" }} /> : null}
             {!t.monthlyPayers && !t.yearlyPayers && <i style={{ flex: 1, background: "var(--neutral-150)" }} />}
           </div>
-          <div className="fk-rev-callouts">
-            <div className="fk-rev-callout" data-tone={t.cancelling ? "warn" : undefined}>
+          <div className="lf-rev-callouts">
+            <div className="lf-rev-callout" data-tone={t.cancelling ? "warn" : undefined}>
               <CalendarClock size={16} strokeWidth={1.8} aria-hidden />
               <span>
                 <b>{t.cancelling} set to cancel</b>
                 {usd(t.cancellingMrr)} a month ends with their period
               </span>
             </div>
-            <div className="fk-rev-callout" data-tone={t.pastDue ? "bad" : undefined}>
+            <div className="lf-rev-callout" data-tone={t.pastDue ? "bad" : undefined}>
               <AlertTriangle size={16} strokeWidth={1.8} aria-hidden />
               <span>
                 <b>{t.pastDue} payment{t.pastDue === 1 ? "" : "s"} failing</b>
@@ -211,32 +211,32 @@ export function AdminRevenue() {
         </section>
       </div>
 
-      <div className="fk-grid" data-cols="two">
-        <section className="fk-panel">
+      <div className="lf-grid" data-cols="two">
+        <section className="lf-panel">
           <h3>Monthly recurring revenue</h3>
-          <p className="fk-panel-lede">At the end of each month, from plan changes as they happened.</p>
+          <p className="lf-panel-lede">At the end of each month, from plan changes as they happened.</p>
           <Bars label="Monthly recurring revenue" data={data.mrrSeries.map((d) => ({ month: d.month, value: d.mrr, show: usd(d.mrr) }))} />
         </section>
-        <section className="fk-panel">
+        <section className="lf-panel">
           <h3>Money collected</h3>
-          <p className="fk-panel-lede">Paid Polar orders each month, before tax.</p>
+          <p className="lf-panel-lede">Paid Polar orders each month, before tax.</p>
           <Bars label="Money collected" data={data.revenueSeries.map((d) => ({ month: d.month, value: d.amount, show: usd(d.amount) }))} />
         </section>
       </div>
 
-      <div className="fk-grid" data-cols="two">
-        <section className="fk-panel">
+      <div className="lf-grid" data-cols="two">
+        <section className="lf-panel">
           <h3>Sign-ups, by the plan they are on now</h3>
-          <p className="fk-panel-lede">Each month&rsquo;s new accounts, and how many of them have gone on to pay.</p>
+          <p className="lf-panel-lede">Each month&rsquo;s new accounts, and how many of them have gone on to pay.</p>
           <StackedSignups data={data.signups} />
         </section>
-        <section className="fk-panel">
+        <section className="lf-panel">
           <h3>Movement</h3>
-          <p className="fk-panel-lede">
+          <p className="lf-panel-lede">
             This month: {thisMonth.started} started, {thisMonth.upgraded} upgraded, {thisMonth.downgraded} downgraded,{" "}
             {thisMonth.ended} stopped.
           </p>
-          <table className="fk-rev-table">
+          <table className="lf-rev-table">
             <thead>
               <tr>
                 <th scope="col">Month</th>
@@ -266,16 +266,16 @@ export function AdminRevenue() {
         </section>
       </div>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>
           <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", verticalAlign: -2, marginRight: 8 }} />
           Revenue possibilities
         </h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           {data.potential.activeFree.toLocaleString()} of {data.potential.freeTotal.toLocaleString()} Free accounts are
           active: a live form or an edit in the last 30 days.
         </p>
-        <div className="fk-rev-scenarios">
+        <div className="lf-rev-scenarios">
           {data.potential.scenarios.map((s) => (
             <div key={s.pct}>
               <span>If {s.pct}% of active Free took Pro</span>
@@ -300,26 +300,26 @@ export function AdminRevenue() {
         </div>
       </section>
 
-      <div className="fk-grid" data-cols="two">
-        <section className="fk-panel" data-pad="none">
+      <div className="lf-grid" data-cols="two">
+        <section className="lf-panel" data-pad="none">
           <div style={{ padding: "22px 24px 6px" }}>
             <h3>
               <TrendingUp size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", verticalAlign: -2, marginRight: 8 }} />
               Free accounts ready for Pro
             </h3>
-            <p className="fk-panel-lede">Busy Free accounts, and what makes them look ready.</p>
+            <p className="lf-panel-lede">Busy Free accounts, and what makes them look ready.</p>
           </div>
           {data.leads.length === 0 ? (
-            <p className="fk-admin-quiet" style={{ padding: "0 24px 22px" }}>
+            <p className="lf-admin-quiet" style={{ padding: "0 24px 22px" }}>
               Nobody stands out yet.
             </p>
           ) : (
-            <div className="fk-rows">
+            <div className="lf-rows">
               {data.leads.map((l) => (
-                <button key={l._id} type="button" className="fk-row" onClick={() => open(l._id)}>
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">{l.name || l.email}</span>
-                    <span className="fk-row-meta">
+                <button key={l._id} type="button" className="lf-row" onClick={() => open(l._id)}>
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">{l.name || l.email}</span>
+                    <span className="lf-row-meta">
                       {l.email} · {l.reasons.join(" · ")}
                     </span>
                   </span>
@@ -332,12 +332,12 @@ export function AdminRevenue() {
               <div style={{ padding: "18px 24px 6px" }}>
                 <h3 style={{ fontSize: 15 }}>Pro accounts that look like teams</h3>
               </div>
-              <div className="fk-rows">
+              <div className="lf-rows">
                 {data.businessLeads.map((l) => (
-                  <button key={l._id} type="button" className="fk-row" onClick={() => open(l._id)}>
-                    <span className="fk-row-main">
-                      <span className="fk-row-title">{l.name || l.email}</span>
-                      <span className="fk-row-meta">
+                  <button key={l._id} type="button" className="lf-row" onClick={() => open(l._id)}>
+                    <span className="lf-row-main">
+                      <span className="lf-row-title">{l.name || l.email}</span>
+                      <span className="lf-row-meta">
                         {l.forms} forms · {l.responses.toLocaleString()} responses
                       </span>
                     </span>
@@ -348,30 +348,30 @@ export function AdminRevenue() {
           )}
         </section>
 
-        <section className="fk-panel" data-pad="none">
+        <section className="lf-panel" data-pad="none">
           <div style={{ padding: "22px 24px 6px" }}>
             <h3>
               <AlertTriangle size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", verticalAlign: -2, marginRight: 8 }} />
               Revenue at risk
             </h3>
-            <p className="fk-panel-lede">Customers set to cancel, and payments Polar is still retrying.</p>
+            <p className="lf-panel-lede">Customers set to cancel, and payments Polar is still retrying.</p>
           </div>
           {data.risk.length === 0 ? (
-            <p className="fk-admin-quiet" style={{ padding: "0 24px 22px" }}>
+            <p className="lf-admin-quiet" style={{ padding: "0 24px 22px" }}>
               Nothing at risk right now.
             </p>
           ) : (
-            <div className="fk-rows">
+            <div className="lf-rows">
               {data.risk.map((r) => (
-                <button key={r._id} type="button" className="fk-row" onClick={() => open(r._id)}>
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">{r.name || r.email}</span>
-                    <span className="fk-row-meta">
+                <button key={r._id} type="button" className="lf-row" onClick={() => open(r._id)}>
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">{r.name || r.email}</span>
+                    <span className="lf-row-meta">
                       {r.why} · {PLAN_NAME[r.plan]} {r.interval === "year" ? "yearly" : "monthly"}
                       {r.endsAt ? ` · ends ${new Date(r.endsAt).toLocaleDateString("en-US", { day: "numeric", month: "short" })}` : ""}
                     </span>
                   </span>
-                  <span className="fk-row-side">{usd(r.mrr)}/mo</span>
+                  <span className="lf-row-side">{usd(r.mrr)}/mo</span>
                 </button>
               ))}
             </div>
@@ -381,23 +381,23 @@ export function AdminRevenue() {
             <h3 style={{ fontSize: 15 }}>Latest plan changes</h3>
           </div>
           {data.recent.length === 0 ? (
-            <p className="fk-admin-quiet" style={{ padding: "0 24px 22px" }}>
+            <p className="lf-admin-quiet" style={{ padding: "0 24px 22px" }}>
               Plan changes appear here as Polar reports them.
             </p>
           ) : (
-            <div className="fk-rows">
+            <div className="lf-rows">
               {data.recent.map((e, i) => (
-                <div key={i} className="fk-row" data-static="true">
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">
+                <div key={i} className="lf-row" data-static="true">
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">
                       {MOVE_LABEL[e.kind]} · {PLAN_NAME[e.plan]}
                       {e.interval ? ` ${e.interval === "year" ? "yearly" : "monthly"}` : ""}
                     </span>
-                    <span className="fk-row-meta">
+                    <span className="lf-row-meta">
                       {e.who} · {relativeTime(e.at)}
                     </span>
                   </span>
-                  <span className="fk-row-side fk-rev-delta" data-dir={e.delta > 0 ? "up" : e.delta < 0 ? "down" : undefined}>
+                  <span className="lf-row-side lf-rev-delta" data-dir={e.delta > 0 ? "up" : e.delta < 0 ? "down" : undefined}>
                     {e.delta > 0 ? <ArrowUpRight size={14} aria-hidden /> : e.delta < 0 ? <ArrowDownRight size={14} aria-hidden /> : null}
                     {e.delta === 0 ? "-" : `${usd(Math.abs(e.delta))}/mo`}
                   </span>

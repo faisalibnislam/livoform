@@ -70,7 +70,7 @@ export function CreateFormDialog({
       router.push(`/app/forms/${formId}`);
     } catch (e) {
       setBusy(false);
-      toast("Formkit could not create the form", {
+      toast("Livoform could not create the form", {
         detail: e instanceof Error ? e.message : undefined,
         tone: "error",
       });
@@ -106,7 +106,7 @@ export function CreateFormDialog({
         </>
       }
     >
-      <div className="fk-create-top">
+      <div className="lf-create-top">
         <Field label="Form name">
           <Input
             value={title}
@@ -128,35 +128,35 @@ export function CreateFormDialog({
         </Field>
       </div>
 
-      <div className="fk-create-cats">
+      <div className="lf-create-cats">
         {cats.map((c) => (
-          <button key={c} type="button" className="fk-filter" aria-pressed={cat === c} onClick={() => setCat(c)}>
+          <button key={c} type="button" className="lf-filter" aria-pressed={cat === c} onClick={() => setCat(c)}>
             {c}
           </button>
         ))}
-        <span className="fk-create-count">
+        <span className="lf-create-count">
           {list.length} {list.length === 1 ? "template" : "templates"}
         </span>
       </div>
 
-      <div className="fk-create-tiles" role="radiogroup" aria-label="Start from">
+      <div className="lf-create-tiles" role="radiogroup" aria-label="Start from">
         {tiles.map((t) => (
           <button
             key={t.slug}
             type="button"
             role="radio"
             aria-checked={pick === t.slug}
-            className="fk-create-tile"
+            className="lf-create-tile"
             onClick={() => {
               setPick(t.slug);
               setName(null);
             }}
             onDoubleClick={() => void go()}
           >
-            <span className="fk-create-plate" style={{ background: t.accent }}>
+            <span className="lf-create-plate" style={{ background: t.accent }}>
               <TemplateIcon name={t.icon} size={22} />
               {pick === t.slug && (
-                <span className="fk-create-check">
+                <span className="lf-create-check">
                   <Check size={14} strokeWidth={2.2} aria-hidden />
                 </span>
               )}

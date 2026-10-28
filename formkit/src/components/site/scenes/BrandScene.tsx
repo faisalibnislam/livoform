@@ -6,8 +6,8 @@ import { THEME_PRESETS } from "../../../../convex/model/themePresets";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
 /**
- * The same form in each of Formkit's ten themes, in sans or serif, on a
- * formkit.app link or on the company's own domain (Pro, which also drops
+ * The same form in each of Livoform's ten themes, in sans or serif, on a
+ * livoform.com link or on the company's own domain (Pro, which also drops
  * the badge).
  */
 
@@ -35,7 +35,7 @@ export function BrandScene({ compact }: SceneProps) {
   }, [theme]);
 
   const dark = t.text === "#ffffff";
-  const url = domain ? "forms.northstar.studio/intake" : "formkit.app/northstar/intake";
+  const url = domain ? "forms.northstar.studio/intake" : "livoform.com/northstar/intake";
 
   return (
     <SceneFrame
@@ -44,28 +44,28 @@ export function BrandScene({ compact }: SceneProps) {
       title="Design · Branding"
       label={`The same form in the ${t.name} theme, at ${url}.`}
     >
-      <div className="fk-br">
-        <div className="fk-br-url" data-own={domain || undefined}>
+      <div className="lf-br">
+        <div className="lf-br-url" data-own={domain || undefined}>
           <Lock size={12} strokeWidth={2.2} aria-hidden />
           <span key={url}>{url}</span>
         </div>
 
         <div
-          className="fk-br-page"
+          className="lf-br-page"
           style={{
             background: t.bg,
             color: t.text,
             fontFamily: FONTS[font],
           }}
         >
-          <div className="fk-br-card" style={{ background: t.surface, borderRadius: t.radius * 0.7 }}>
-            <span className="fk-br-logo" style={{ color: dark ? "#ffffff" : t.primary }}>
+          <div className="lf-br-card" style={{ background: t.surface, borderRadius: t.radius * 0.7 }}>
+            <span className="lf-br-logo" style={{ color: dark ? "#ffffff" : t.primary }}>
               <i style={{ background: dark ? "#ffffff" : t.primary }} /> Northstar
             </span>
-            <b className="fk-br-title">Tell us about your project</b>
-            <span className="fk-br-label">Your name</span>
+            <b className="lf-br-title">Tell us about your project</b>
+            <span className="lf-br-label">Your name</span>
             <span
-              className="fk-br-input"
+              className="lf-br-input"
               style={{
                 borderRadius: Math.min(14, t.radius * 0.5),
                 background: dark ? "rgba(255,255,255,0.08)" : "#ffffff",
@@ -74,8 +74,8 @@ export function BrandScene({ compact }: SceneProps) {
             >
               Priya Shah
             </span>
-            <span className="fk-br-label">What do you need?</span>
-            <span className="fk-br-opts">
+            <span className="lf-br-label">What do you need?</span>
+            <span className="lf-br-opts">
               {["Website", "Branding", "Both"].map((o, i) => (
                 <span
                   key={o}
@@ -91,7 +91,7 @@ export function BrandScene({ compact }: SceneProps) {
               ))}
             </span>
             <span
-              className="fk-br-btn"
+              className="lf-br-btn"
               style={{
                 background: t.primary,
                 color: dark ? "#21282E" : "#ffffff",
@@ -101,14 +101,14 @@ export function BrandScene({ compact }: SceneProps) {
               Continue
             </span>
           </div>
-          <span className="fk-br-badge" data-hide={domain || undefined} style={{ color: t.text }}>
-            Powered by Formkit
+          <span className="lf-br-badge" data-hide={domain || undefined} style={{ color: t.text }}>
+            Powered by Livoform
           </span>
         </div>
 
         {!compact && (
-          <div className="fk-br-controls">
-            <div className="fk-br-swatches" role="radiogroup" aria-label="Theme">
+          <div className="lf-br-controls">
+            <div className="lf-br-swatches" role="radiogroup" aria-label="Theme">
               {THEME_PRESETS.map((p, i) => (
                 <button
                   key={p.id}
@@ -124,9 +124,9 @@ export function BrandScene({ compact }: SceneProps) {
                   style={{ background: `linear-gradient(135deg, ${p.bg} 0 55%, ${p.primary} 55% 100%)` }}
                 />
               ))}
-              <span className="fk-br-name">{t.name}</span>
+              <span className="lf-br-name">{t.name}</span>
             </div>
-            <div className="fk-br-row">
+            <div className="lf-br-row">
               <Chips
                 label="Font"
                 value={font}
@@ -139,7 +139,7 @@ export function BrandScene({ compact }: SceneProps) {
                   { value: "serif", label: "Serif" },
                 ]}
               />
-              <label className="fk-br-toggle">
+              <label className="lf-br-toggle">
                 <input
                   type="checkbox"
                   checked={domain}

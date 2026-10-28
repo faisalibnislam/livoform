@@ -3,7 +3,7 @@ import { templateSetsUp } from "../../convex/model/templateKit";
 import type { FormTemplate, TemplateQuestion } from "./templates";
 
 /**
- * Site copy for the rest of Formkit's templates. The questions, pages and
+ * Site copy for the rest of Livoform's templates. The questions, pages and
  * time come from the app's own definition of each (convex/model), so the page
  * always shows the form "Use this template" actually builds.
  */
@@ -140,7 +140,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Small shops, makers and caterers taking orders without a full online store."],
     faqs: [
       { q: "How is the total worked out?", a: "Each product carries a price per item and each paper stock a multiplier, and the total is price times quantity times paper. The prices it comes with are examples: set your own. A custom job comes to nothing, so nobody pays until you send a quote. Calculations and payments are on Pro." },
-      { q: "Does Formkit take a cut of payments?", a: "No. Payments go straight to your own Stripe account, and nothing is charged until you connect it." },
+      { q: "Does Livoform take a cut of payments?", a: "No. Payments go straight to your own Stripe account, and nothing is charged until you connect it." },
     ],
     features: ["payments", "calculations", "logic"],
   }),
@@ -240,7 +240,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "A date, an experience level and up to six places. Anyone booking more than one place is asked who else is coming, and a payment of $45 a place is set up for your own Stripe on Pro.",
     who: ["Trainers, studios, teachers and coaches running paid sessions."],
     faqs: [
-      { q: "Does it charge per place?", a: "Yes. The payment is set up at $45 a place, times the number of places booked; change the price to yours. It works on Pro, once you connect your own Stripe account, and Formkit takes no cut." },
+      { q: "Does it charge per place?", a: "Yes. The payment is set up at $45 a place, times the number of places booked; change the price to yours. It works on Pro, once you connect your own Stripe account, and Livoform takes no cut." },
       { q: "Can dates close when full?", a: "On Pro, limited places close a date once it is booked out." },
     ],
     features: ["payments", "logic"],
@@ -306,9 +306,9 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Requests for an appointment, with the details you need to confirm it by email. Follow-ups are asked when the last visit was, and a $20 deposit is set up for when they book.",
     who: ["Salons, clinics, coaches and consultants who confirm bookings by hand."],
     faqs: [
-      { q: "Can people pay a deposit?", a: "Yes. A $20 deposit is set up; change it to yours. It works on Pro once you connect your own Stripe account, and the money goes straight to you, with no cut taken by Formkit." },
+      { q: "Can people pay a deposit?", a: "Yes. A $20 deposit is set up; change it to yours. It works on Pro once you connect your own Stripe account, and the money goes straight to you, with no cut taken by Livoform." },
       { q: "Can the confirmation be personal?", a: "An AI reply is written and ready to acknowledge each request in your voice, repeating the service and time asked for. It switches on with Pro." },
-      { q: "Is it suitable for a clinic?", a: "For booking, yes. Formkit is not built for medical records, so the form asks for no health details; the practitioner goes through those in person." },
+      { q: "Is it suitable for a clinic?", a: "For booking, yes. Livoform is not built for medical records, so the form asks for no health details; the practitioner goes through those in person." },
     ],
     features: ["payments", "ai-replies", "logic"],
   }),
@@ -341,7 +341,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Agencies and in-house creative teams taking briefs from clients or colleagues."],
     faqs: [
       { q: "Can clients attach guidelines?", a: "Yes, files up to 20 MB on Free, 150 MB on Pro and 250 MB on Business." },
-      { q: "Can I brand it as my agency?", a: "Yes. Your logo and colours on any plan; your domain and no Formkit badge on Pro." },
+      { q: "Can I brand it as my agency?", a: "Yes. Your logo and colours on any plan; your domain and no Livoform badge on Pro." },
     ],
     features: ["branding", "logic"],
   }),
@@ -362,7 +362,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "The questions that tell you enough to confirm availability and send a quote. Weddings and events are asked roughly how many guests, and a $100 deposit to hold the date is set up.",
     who: ["Photographers and videographers taking bookings from their website or Instagram."],
     faqs: [
-      { q: "Can I take a deposit?", a: "Yes. A $100 deposit is set up; change it to yours. It works on Pro once you connect your own Stripe account, and Formkit takes no cut." },
+      { q: "Can I take a deposit?", a: "Yes. A $100 deposit is set up; change it to yours. It works on Pro once you connect your own Stripe account, and Livoform takes no cut." },
       { q: "Can it match my site?", a: "Yes. Your colours, fonts and logo; your own domain on Pro." },
     ],
     features: ["payments", "branding", "logic"],
@@ -397,7 +397,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Two short pages to register a student. A parent or guardian's name is asked for, and required, only when the student is under 18. The fee is worked out from the level chosen ($120, $150 or $180 to start with) and, on Pro, taken through your own Stripe account.",
     who: ["Schools, academies, tutors and clubs taking enrolments."],
     faqs: [
-      { q: "How are fees taken?", a: "On Pro, connect your own Stripe account and the fee for the chosen level is charged as the form is sent. The money goes straight to you, and Formkit takes no cut. Change the prices in the level question's scores." },
+      { q: "How are fees taken?", a: "On Pro, connect your own Stripe account and the fee for the chosen level is charged as the form is sent. The money goes straight to you, and Livoform takes no cut. Change the prices in the level question's scores." },
       { q: "Can levels fill up?", a: "Yes. Each level has 12 places to start with, and on Pro a level closes once they are taken." },
     ],
     features: ["payments", "calculations", "logic"],
@@ -420,7 +420,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Charities, nonprofits and community groups taking one-off gifts online, from a website, an email or a QR code at an event."],
     faqs: [
       { q: "How does the payment work?", a: "On Pro, connect your own Stripe account and each giver chooses an amount, from a $5 minimum with $25 suggested. Change the amounts, or set a fixed gift, in the form's payment settings." },
-      { q: "Does the money go to us?", a: "Yes, straight to your Stripe account. Stripe's own fees apply; Formkit takes nothing from the gift." },
+      { q: "Does the money go to us?", a: "Yes, straight to your Stripe account. Stripe's own fees apply; Livoform takes nothing from the gift." },
     ],
     features: ["payments", "logic", "branding"],
   }),
@@ -507,8 +507,8 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Eight questions over two short pages, so you know what a client wants before the first session. The package they pick (one, four or eight sessions) sets the price, and on Pro it is taken through your own Stripe account as they send the form.",
     who: ["Coaches, consultants and mentors starting work with a new client."],
     faqs: [
-      { q: "How does payment work?", a: "On Pro, connect your own Stripe account and the price of the chosen package is charged as the form is sent, with no cut taken by Formkit. Change the prices in the package question's scores." },
-      { q: "Should clients tell me about their health here?", a: "No. Formkit isn't built for health or medical records and doesn't offer HIPAA compliance, so the form asks people to leave health details for the session, where you can talk in person." },
+      { q: "How does payment work?", a: "On Pro, connect your own Stripe account and the price of the chosen package is charged as the form is sent, with no cut taken by Livoform. Change the prices in the package question's scores." },
+      { q: "Should clients tell me about their health here?", a: "No. Livoform isn't built for health or medical records and doesn't offer HIPAA compliance, so the form asks people to leave health details for the session, where you can talk in person." },
       { q: "Can it look like my brand?", a: "Yes. Your logo and colours on every plan; your fonts, custom CSS and domain on Pro." },
     ],
     features: ["payments", "calculations", "branding"],
@@ -552,7 +552,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     lead: "Seven questions for a table request, with a confirmation email to the guest and a notification to you as it arrives.",
     who: ["Restaurants, cafés and bars taking booking requests from a website or social profile."],
     faqs: [
-      { q: "Does it confirm the table automatically?", a: "It sends the guest a confirmation that you've received the request; you confirm the table yourself. Formkit doesn't manage seating." },
+      { q: "Does it confirm the table automatically?", a: "It sends the guest a confirmation that you've received the request; you confirm the table yourself. Livoform doesn't manage seating." },
       { q: "Can guests book in another language?", a: "On Pro, the form can be offered in several languages, translated by AI." },
     ],
     features: ["notifications", "multi-language"],
@@ -564,7 +564,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Restaurants and caterers taking orders for offices, parties and events."],
     faqs: [
       { q: "Can it add up the order?", a: "Yes, on Pro. The prices per guest sit in the menu question's scores (from $4 for drinks to $22 for a hot buffet, to start with); change them to yours, and the total and deposit follow." },
-      { q: "Where does the deposit go?", a: "Straight to your own Stripe account, with no cut taken by Formkit. Until you connect Stripe, orders arrive without payment." },
+      { q: "Where does the deposit go?", a: "Straight to your own Stripe account, with no cut taken by Livoform. Until you connect Stripe, orders arrive without payment." },
       { q: "Can I stop orders for dates we're full?", a: "Set the form to close at a date, or take it down and reopen it when you have room." },
     ],
     features: ["calculations", "payments"],
@@ -576,17 +576,17 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Gyms, yoga, dance and pilates studios taking bookings for classes and workshops."],
     faqs: [
       { q: "Can a class have limited places?", a: "It comes with 12 places in each time slot. On Pro, a slot closes for new people when they're gone; change the number in the time question's settings." },
-      { q: "Can people pay when they book?", a: "Yes, on Pro. Connect your own Stripe account and the $15 fee is charged as the booking is sent, with no cut taken by Formkit. Change the price in the form's payment settings." },
+      { q: "Can people pay when they book?", a: "Yes, on Pro. Connect your own Stripe account and the $15 fee is charged as the booking is sent, with no cut taken by Livoform. Change the price in the form's payment settings." },
     ],
     features: ["payments", "logic"],
   }),
   fromApp("new-member-intake", {
     category: "Health and wellness",
     meta: "A free new member intake template for studios: goals, experience, emergency contact and a signed waiver. Not for medical history.",
-    lead: "Two short pages: goals and experience, then an emergency contact and a signature on your waiver. Members new to it are offered a free introduction with an instructor. It doesn't ask for medical history, and Formkit isn't built for health records.",
+    lead: "Two short pages: goals and experience, then an emergency contact and a signature on your waiver. Members new to it are offered a free introduction with an instructor. It doesn't ask for medical history, and Livoform isn't built for health records.",
     who: ["Gyms and wellness studios welcoming new members."],
     faqs: [
-      { q: "Can I ask about medical conditions?", a: "Formkit isn't built for medical or health records and doesn't offer HIPAA compliance, so keep those questions out of the form. The form asks members to tell an instructor about health or injuries in person." },
+      { q: "Can I ask about medical conditions?", a: "Livoform isn't built for medical or health records and doesn't offer HIPAA compliance, so keep those questions out of the form. The form asks members to tell an instructor about health or injuries in person." },
       { q: "How do members sign?", a: "A signature question lets them sign with a finger or a mouse, and the signature is kept with their response." },
     ],
     features: ["logic", "security"],

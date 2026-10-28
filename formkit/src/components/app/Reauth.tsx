@@ -84,7 +84,7 @@ function ReauthDialog({ onDone, onCancel }: { onDone: () => void; onCancel: () =
       if (res.ok) onDone();
       else setError(res.message ?? "That didn't work. Try again.");
     } catch {
-      setError("Formkit couldn't check that. Try again.");
+      setError("Livoform couldn't check that. Try again.");
     } finally {
       setBusy(false);
     }
@@ -118,7 +118,7 @@ function ReauthDialog({ onDone, onCancel }: { onDone: () => void; onCancel: () =
         >
           <Field label={using === "code" ? "Code from your authenticator app" : "Your password"} error={error || undefined}>
             <Input
-              id="fk-reauth-value"
+              id="lf-reauth-value"
               type={using === "code" ? "text" : "password"}
               inputMode={using === "code" ? "numeric" : undefined}
               autoComplete={using === "code" ? "one-time-code" : "current-password"}
@@ -130,7 +130,7 @@ function ReauthDialog({ onDone, onCancel }: { onDone: () => void; onCancel: () =
           {methods?.code && methods.password && (
             <button
               type="button"
-              className="fk-linkbtn"
+              className="lf-linkbtn"
               style={{ alignSelf: "flex-start", background: "none", border: 0, padding: 0, color: "var(--color-text-link, inherit)", cursor: "pointer" }}
               onClick={() => {
                 setMode(using === "code" ? "password" : "code");

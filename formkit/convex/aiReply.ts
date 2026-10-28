@@ -31,7 +31,7 @@ import { alertOwner } from "./aiSafety";
  * Guardrails: the reply is plain text, capped in length, and may only link to
  * addresses the owner themselves wrote into the instructions or background.
  * The answers are treated as data from the public, never as instructions.
- * Formkit's content policy (model/aiPolicy.ts) comes after the owner's
+ * Livoform's content policy (model/aiPolicy.ts) comes after the owner's
  * instructions and background and wins over them: no medical, legal or
  * financial advice, and when an answer suggests someone may be in danger the
  * reply only points them to emergency help, goes out without waiting for
@@ -312,13 +312,13 @@ type Ctx = {
   reply: Doc<"responses">["aiReply"] | null;
 };
 
-/** The From line: the owner's sender, or Formkit's, under the name they chose. */
+/** The From line: the owner's sender, or Livoform's, under the name they chose. */
 function fromLine(c: Ctx) {
   const base = c.from || FROM;
   const name = c.settings.senderName?.replace(/["<>\r\n]/g, "").trim();
   if (!name) return base;
   const address = /<([^>]+)>/.exec(base)?.[1] ?? base;
-  return `${c.from ? name : `${name} via Formkit`} <${address}>`;
+  return `${c.from ? name : `${name} via Livoform`} <${address}>`;
 }
 
 /** Sends a written reply to the person, as plain text or in the branded template. */

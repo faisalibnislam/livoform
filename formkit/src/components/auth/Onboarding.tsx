@@ -85,7 +85,7 @@ export function Onboarding() {
       await completeOnboarding({});
       router.push("/app");
     } catch (err) {
-      toast("Formkit could not save that.", {
+      toast("Livoform could not save that.", {
         detail: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -114,13 +114,13 @@ export function Onboarding() {
         color: "var(--color-text-primary)",
       }}
     >
-      <a className="fk-skip" href="#fk-onb-main">
+      <a className="lf-skip" href="#lf-onb-main">
         Skip to content
       </a>
       <NightSky />
 
       <div
-        id="fk-onb-main"
+        id="lf-onb-main"
         style={{
           position: "relative",
           zIndex: 1,
@@ -194,7 +194,7 @@ export function Onboarding() {
           <>
             <StepHead title="Your company, if you have one">
               Optional. Without one, forms go out under your own name. That is how most people
-              use Formkit.
+              use Livoform.
             </StepHead>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <Field label="Company name">

@@ -18,7 +18,7 @@ import { useToast } from "@/components/ui/Toast";
  * nothing is orphaned.
  *
  * The cap is 5 MB and the reason is stated rather than the upload simply
- * failing. Uploads elsewhere in Formkit - a respondent's attachment - are
+ * failing. Uploads elsewhere in Livoform - a respondent's attachment - are
  * capped at 10 MB; a logo has no business being that large.
  */
 
@@ -88,14 +88,14 @@ export function ImageUpload({
   }
 
   return (
-    <div className="fk-upload">
+    <div className="lf-upload">
       {preview}
-      <div className="fk-upload-actions">
+      <div className="lf-upload-actions">
         <input
           ref={input}
           type="file"
           accept={TYPES.join(",")}
-          className="fk-visually-hidden"
+          className="lf-visually-hidden"
           aria-label={`Choose an image for ${label.toLowerCase()}`}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -132,7 +132,7 @@ export function ImageUpload({
             </Button>
           )}
         </div>
-        {help && <p className="fk-upload-help">{help}</p>}
+        {help && <p className="lf-upload-help">{help}</p>}
       </div>
     </div>
   );

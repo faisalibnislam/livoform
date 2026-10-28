@@ -36,24 +36,24 @@ export function VersionsScene({ compact }: SceneProps) {
   useStep(seen && !still, PHASE_MS[phase]!, () => setPhase((phase + 1) % PHASE_MS.length), [phase]);
 
   return (
-    <div ref={ref} className="fk-vx" data-compact={compact || undefined}>
-      <SceneFrame title="Client intake" label="Restoring an earlier version of a form, then exporting its responses" right={<span className="fk-vx-draft" data-on={shown >= 2 || undefined}>{shown >= 2 ? "Unpublished changes" : "Live"}</span>}>
-        <div className="fk-vx-body">
-          <div className="fk-vx-pane">
-            <span className="fk-vx-head">
+    <div ref={ref} className="lf-vx" data-compact={compact || undefined}>
+      <SceneFrame title="Client intake" label="Restoring an earlier version of a form, then exporting its responses" right={<span className="lf-vx-draft" data-on={shown >= 2 || undefined}>{shown >= 2 ? "Unpublished changes" : "Live"}</span>}>
+        <div className="lf-vx-body">
+          <div className="lf-vx-pane">
+            <span className="lf-vx-head">
               <History size={13} strokeWidth={2} aria-hidden /> Version history
             </span>
-            <ul className="fk-vx-list">
+            <ul className="lf-vx-list">
               {VERSIONS.map((v, i) => (
                 <li key={v.id} data-on={(i === PICKED && shown >= 1) || undefined}>
-                  <span className="fk-vx-when">
+                  <span className="lf-vx-when">
                     <b>{v.when}</b>
                     <small>Published by {v.who}</small>
                   </span>
                   {v.live ? (
-                    <span className="fk-vx-live">Live</span>
+                    <span className="lf-vx-live">Live</span>
                   ) : i === PICKED && shown >= 1 ? (
-                    <span className="fk-vx-restore" data-done={shown >= 2 || undefined}>
+                    <span className="lf-vx-restore" data-done={shown >= 2 || undefined}>
                       {shown >= 2 ? <Check size={12} strokeWidth={2.4} aria-hidden /> : <RotateCcw size={12} strokeWidth={2.2} aria-hidden />}
                       {shown >= 2 ? "Restored" : "Restore"}
                     </span>
@@ -63,14 +63,14 @@ export function VersionsScene({ compact }: SceneProps) {
             </ul>
           </div>
 
-          <div className="fk-vx-pane">
-            <span className="fk-vx-head">
+          <div className="lf-vx-pane">
+            <span className="lf-vx-head">
               Responses <small>38</small>
-              <span className="fk-vx-export" data-on={shown === 3 || undefined}>
+              <span className="lf-vx-export" data-on={shown === 3 || undefined}>
                 <Download size={12} strokeWidth={2.2} aria-hidden /> Export
               </span>
             </span>
-            <ul className="fk-vx-rows">
+            <ul className="lf-vx-rows">
               {ROWS.map((r) => (
                 <li key={r.name}>
                   <b>{r.name}</b>
@@ -79,7 +79,7 @@ export function VersionsScene({ compact }: SceneProps) {
                 </li>
               ))}
             </ul>
-            <span className="fk-vx-menu" data-on={shown === 3 || undefined} aria-hidden>
+            <span className="lf-vx-menu" data-on={shown === 3 || undefined} aria-hidden>
               <span>
                 <FileText size={13} strokeWidth={2} /> CSV
               </span>
@@ -87,7 +87,7 @@ export function VersionsScene({ compact }: SceneProps) {
                 <FileSpreadsheet size={13} strokeWidth={2} /> Excel
               </span>
             </span>
-            <span className="fk-vx-file" data-on={shown >= 4 || undefined}>
+            <span className="lf-vx-file" data-on={shown >= 4 || undefined}>
               <FileSpreadsheet size={15} strokeWidth={2} aria-hidden />
               <span>
                 <b>client-intake.xlsx</b>

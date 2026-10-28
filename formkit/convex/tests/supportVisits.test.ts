@@ -8,7 +8,7 @@ import { backend, makeStaff, person } from "./fixtures.helpers";
  */
 test("the support view shows an account only after the visit is recorded and the customer told", async () => {
   const t = backend();
-  const staff = await person(t, "support@formkit.app");
+  const staff = await person(t, "support@livoform.com");
   await makeStaff(t, staff, "support");
   const customer = await person(t, "customer@example.com");
 
@@ -19,7 +19,7 @@ test("the support view shows an account only after the visit is recorded and the
   const audit = await t.run((ctx) => ctx.db.query("auditLog").collect());
   expect(audit.map((a) => a.action)).toContain("Opened an account in the support view");
   const told = await t.run(async (ctx) => (await ctx.db.query("inbox").collect()).filter((n) => n.userId === customer.userId));
-  expect(told.map((n) => n.title)).toEqual(["Formkit support looked at your account"]);
+  expect(told.map((n) => n.title)).toEqual(["Livoform support looked at your account"]);
   // Opening it again within the hour is logged but doesn't tell the customer twice.
   await staff.as.mutation(api.admin.openSupportView, { userId: customer.userId });
   expect(await t.run(async (ctx) => (await ctx.db.query("inbox").collect()).filter((n) => n.userId === customer.userId).length)).toBe(1);

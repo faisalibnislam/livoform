@@ -5,7 +5,7 @@ import { THEME_PRESETS } from "./themePresets";
 import { voice } from "./gemini";
 
 /**
- * What Formkit AI asks the model for, and how its answers are checked before
+ * What Livoform AI asks the model for, and how its answers are checked before
  * anything is saved: the JSON schemas, the house style, and the validators that
  * coerce types, drop unusable options and refuse any rule the Logic tab could
  * not have written. Pure functions, so they can be exercised on their own.
@@ -18,7 +18,7 @@ export const CHOICE_TYPES = new Set(["single-choice", "multi-choice", "dropdown"
 /** Answers that identify a person. They stay out of anything sent to the model. */
 export const PERSONAL_TYPES = new Set(["name", "email", "phone", "address", "file", "signature", "voice", "company", "url"]);
 /**
- * What only Formkit AI builds with, on top of the spec types the API and
+ * What only Livoform AI builds with, on top of the spec types the API and
  * imports take: grids, ordering, NPS, hidden values and content blocks. "nps"
  * is the model's word; it is stored as a 0 to 10 scale marked nps.
  */
@@ -252,7 +252,7 @@ export function keyOf(raw: unknown) {
 
 /**
  * One item of a draft, or nothing. The API and imports (verbatim) keep to the
- * spec types; Formkit AI's own drafts may also use grids, ordering, NPS,
+ * spec types; Livoform AI's own drafts may also use grids, ordering, NPS,
  * hidden values, content blocks, keys, points and quiz answers.
  */
 export function toItem(raw: RawItem, verbatim = false): DraftItem | null {

@@ -1,6 +1,6 @@
-Contact: mailto:hello@formkit.app
+Contact: mailto:hello@livoform.com
 Expires: 2027-10-27T00:00:00.000Z
 Preferred-Languages: en
-Policy: https://formkit.app/security
-Canonical: https://formkit.app/.well-known/security.txt
+Policy: https://livoform.com/security
+Canonical: https://livoform.com/.well-known/security.txt
 # Put "Security" in the subject. We answer within five working days.

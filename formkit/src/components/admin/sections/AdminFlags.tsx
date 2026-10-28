@@ -42,17 +42,17 @@ function FlagPanel({ flag }: { flag: Flag }) {
   const pct = Math.max(0, Math.min(100, Number(typed) || 0));
 
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 240 }}>
           <h3 style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             {flag.label}
             {!flag.changed && <Badge tone="neutral">Default</Badge>}
           </h3>
-          <p className="fk-panel-lede" style={{ marginBottom: 0 }}>
+          <p className="lf-panel-lede" style={{ marginBottom: 0 }}>
             {flag.description}
           </p>
-          <p className="fk-admin-quiet" style={{ margin: "8px 0 0" }}>
+          <p className="lf-admin-quiet" style={{ margin: "8px 0 0" }}>
             {flag.key} · {flag.enabled ? (flag.rollout >= 100 ? "every account" : `${flag.rollout}% of accounts`) : "off for everyone"}
           </p>
         </div>

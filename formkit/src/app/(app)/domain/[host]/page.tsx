@@ -35,30 +35,30 @@ export default async function DomainHome({ params }: PageProps<"/domain/[host]">
   const data = await load(decodeURIComponent(host));
   if (!data) notFound();
   return (
-    <main className="fk-domain">
-      <header className="fk-domain-head">
+    <main className="lf-domain">
+      <header className="lf-domain-head">
         {data.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={data.logoUrl} alt={data.name} className="fk-domain-logo" />
+          <img src={data.logoUrl} alt={data.name} className="lf-domain-logo" />
         ) : data.markUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={data.markUrl} alt={data.name} className="fk-domain-mark" data-image="true" />
+          <img src={data.markUrl} alt={data.name} className="lf-domain-mark" data-image="true" />
         ) : (
-          <span className="fk-domain-mark" style={{ background: data.color ?? "var(--neutral-900)" }} aria-hidden>
+          <span className="lf-domain-mark" style={{ background: data.color ?? "var(--neutral-900)" }} aria-hidden>
             {data.name.charAt(0).toUpperCase()}
           </span>
         )}
         <h1>{data.name}</h1>
       </header>
       {data.forms.length === 0 ? (
-        <p className="fk-domain-empty">There are no forms open here right now.</p>
+        <p className="lf-domain-empty">There are no forms open here right now.</p>
       ) : (
-        <ul className="fk-domain-list">
+        <ul className="lf-domain-list">
           {data.forms.map((f) => (
             <li key={f.slug}>
               <Link href={`/${f.slug}`}>
-                <span className="fk-domain-title">{f.title}</span>
-                {f.description && <span className="fk-domain-desc">{f.description}</span>}
+                <span className="lf-domain-title">{f.title}</span>
+                {f.description && <span className="lf-domain-desc">{f.description}</span>}
               </Link>
             </li>
           ))}

@@ -24,10 +24,10 @@ export function Counted({ asOf, children }: { asOf: number | null | undefined; c
   }, [asOf, refresh]);
 
   return (
-    <div className="fk-admin-bar">
+    <div className="lf-admin-bar">
       {children}
-      <span className="fk-section-spacer" />
-      <span className="fk-admin-quiet">
+      <span className="lf-section-spacer" />
+      <span className="lf-admin-quiet">
         {asOf ? `Counted ${relativeTime(asOf)}` : asOf === null ? "Counting for the first time…" : "…"}
       </span>
       <Button

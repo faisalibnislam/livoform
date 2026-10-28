@@ -30,12 +30,12 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
   if (forms.length < 2) return null;
 
   return (
-    <section className="fk-panel" style={{ marginTop: 18 }}>
+    <section className="lf-panel" style={{ marginTop: 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ margin: 0, flex: 1 }}>Ask across your forms</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "ai.insights" })} />}
       </div>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         One question about what people said, answered from the AI’s notes on every response to the forms you pick. Uses one
         insights report.
       </p>
@@ -44,7 +44,7 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
           <button
             key={f._id}
             type="button"
-            className="fk-filter"
+            className="lf-filter"
             aria-pressed={picked.has(f._id)}
             onClick={() =>
               setPicked((p) => {
@@ -86,10 +86,10 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
       </form>
       {answer && (
         <div style={{ marginTop: 18 }}>
-          <p className="fk-summary-big" style={{ marginTop: 0 }}>
+          <p className="lf-summary-big" style={{ marginTop: 0 }}>
             {answer.headline}
           </p>
-          <ul className="fk-summary-latest">
+          <ul className="lf-summary-latest">
             {answer.points.map((p, i) => (
               <li key={i}>
                 <strong style={{ fontWeight: 500 }}>{p.title}.</strong> {p.detail}
@@ -98,10 +98,10 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
           </ul>
           {answer.byForm.length > 0 && (
             <>
-              <div className="fk-resp-group-title" style={{ marginTop: 14 }}>
+              <div className="lf-resp-group-title" style={{ marginTop: 14 }}>
                 Where forms differ
               </div>
-              <ul className="fk-summary-latest">
+              <ul className="lf-summary-latest">
                 {answer.byForm.map((f, i) => (
                   <li key={i}>
                     <strong style={{ fontWeight: 500 }}>{f.form}:</strong> {f.note}
@@ -110,7 +110,7 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
               </ul>
             </>
           )}
-          <p className="fk-quiet" style={{ marginTop: 10, fontSize: 12.5 }}>
+          <p className="lf-quiet" style={{ marginTop: 10, fontSize: 12.5 }}>
             From the AI’s notes on {answer.read.toLocaleString("en-US")} responses.
           </p>
         </div>

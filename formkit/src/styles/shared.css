@@ -15,7 +15,7 @@
   border: 0;
 }
 
-.fk-visually-hidden {
+.lf-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -27,7 +27,7 @@
 }
 
 /* The navigation bar (NavProgress.tsx): a thin line across the very top. */
-.fk-navbar {
+.lf-navbar {
   position: fixed;
   top: 0;
   left: 0;
@@ -41,7 +41,7 @@
   box-shadow: 0 0 10px rgba(46, 120, 187, 0.5);
   opacity: 0;
 }
-.fk-navbar[data-state="loading"] {
+.lf-navbar[data-state="loading"] {
   opacity: 1;
   transform: scaleX(0.82);
   /* Quick to a third, then a long crawl - it never looks stuck, never finishes early. */
@@ -49,7 +49,7 @@
     transform 7s cubic-bezier(0.08, 0.82, 0.17, 1),
     opacity 0.1s ease;
 }
-.fk-navbar[data-state="done"] {
+.lf-navbar[data-state="done"] {
   opacity: 0;
   transform: scaleX(1);
   transition:
@@ -57,37 +57,37 @@
     opacity 0.3s ease 0.18s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fk-navbar[data-state="loading"] {
+  .lf-navbar[data-state="loading"] {
     transition: opacity 0.1s ease;
     transform: scaleX(0.6);
   }
 }
 
 /* ---------- the plan, worn on the avatar ---------- */
-.fk-planavatar {
+.lf-planavatar {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
   border-radius: 50%;
 }
-.fk-planavatar[data-plan] > :first-child {
+.lf-planavatar[data-plan] > :first-child {
   box-shadow:
     0 0 0 2px var(--neutral-0),
-    0 0 0 3.5px var(--fk-plan-ring);
+    0 0 0 3.5px var(--lf-plan-ring);
 }
-.fk-planavatar[data-plan="pro"],
-.fk-planavatar[data-plan="core"] {
-  --fk-plan-ring: #5aa9e6;
+.lf-planavatar[data-plan="pro"],
+.lf-planavatar[data-plan="core"] {
+  --lf-plan-ring: #5aa9e6;
 }
-.fk-planavatar[data-plan="business"] {
-  --fk-plan-ring: #d9a13b;
+.lf-planavatar[data-plan="business"] {
+  --lf-plan-ring: #d9a13b;
 }
-.fk-planavatar > .fk-plancoin {
+.lf-planavatar > .lf-plancoin {
   position: absolute;
   right: -4px;
   bottom: -3px;
 }
-.fk-plancoin {
+.lf-plancoin {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
@@ -97,14 +97,14 @@
     0 0 0 2px var(--neutral-0),
     0 2px 6px rgba(10, 30, 60, 0.28);
 }
-.fk-plancoin[data-plan="pro"],
-.fk-plancoin[data-plan="core"] {
+.lf-plancoin[data-plan="pro"],
+.lf-plancoin[data-plan="core"] {
   background: linear-gradient(140deg, #8ccaf5 0%, #3f8fd6 55%, #2466a8 100%);
 }
-.fk-plancoin[data-plan="business"] {
+.lf-plancoin[data-plan="business"] {
   background: linear-gradient(140deg, #fbe29a 0%, #e0a93c 50%, #b37314 100%);
 }
-.fk-planchip {
+.lf-planchip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -114,21 +114,21 @@
   font-size: 12px;
   font-weight: 500;
 }
-.fk-planchip .fk-plancoin {
+.lf-planchip .lf-plancoin {
   box-shadow: none;
 }
-.fk-planchip[data-plan="pro"],
-.fk-planchip[data-plan="core"] {
+.lf-planchip[data-plan="pro"],
+.lf-planchip[data-plan="core"] {
   background: #e8f3fc;
   color: #1f5f99;
 }
-.fk-planchip[data-plan="business"] {
+.lf-planchip[data-plan="business"] {
   background: #fdf3dc;
   color: #8a5a0e;
 }
 
 /* The support form: the help center and Settings → Help. */
-.fk-support-form {
+.lf-support-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -137,38 +137,38 @@
   background: var(--neutral-0);
   box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
-.fk-support-title {
+.lf-support-title {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.fk-support-lede {
+.lf-support-lede {
   margin: 0;
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
-.fk-support-history {
+.lf-support-history {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-top: 14px;
   border-top: 1px solid var(--color-border-default);
 }
-.fk-support-history-title {
+.lf-support-history-title {
   font-size: 13px;
   color: var(--color-text-tertiary);
 }
 
 /* A support conversation: on /contact and at its private link. */
-.fk-ticket {
+.lf-ticket {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 10px 0 4px;
 }
-.fk-ticket-messages {
+.lf-ticket-messages {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -176,45 +176,45 @@
   flex-direction: column;
   gap: 10px;
 }
-.fk-ticket-messages li {
+.lf-ticket-messages li {
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--color-surface-subtle, var(--neutral-50, #f6f7f8));
 }
-.fk-ticket-who {
+.lf-ticket-who {
   font-size: 12.5px;
   color: var(--color-text-tertiary);
 }
-.fk-ticket-who strong {
+.lf-ticket-who strong {
   font-weight: 500;
   color: var(--color-text-primary);
 }
-.fk-ticket-messages p {
+.lf-ticket-messages p {
   margin: 4px 0 0;
   font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.fk-ticket-reply {
+.lf-ticket-reply {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 /* Plan cards: the pricing page, Settings → Plan and the upgrade sheet. */
-.fk-plans {
+.lf-plans {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
-.fk-plans[data-count="2"] {
+.lf-plans[data-count="2"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.fk-plans[data-count="4"] {
+.lf-plans[data-count="4"] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.fk-plan {
+.lf-plan {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -224,20 +224,20 @@
   box-shadow: inset 0 0 0 1px var(--neutral-150);
   min-width: 0;
 }
-.fk-plan[data-highlight="true"] {
+.lf-plan[data-highlight="true"] {
   box-shadow:
     inset 0 0 0 2px var(--neutral-900),
     0 18px 40px -28px rgba(33, 40, 46, 0.45);
 }
-.fk-plan[data-current="true"] {
+.lf-plan[data-current="true"] {
   background: var(--neutral-25);
 }
-.fk-plan-head {
+.lf-plan-head {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.fk-plan-name {
+.lf-plan-name {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -247,7 +247,7 @@
   letter-spacing: -0.01em;
   color: var(--neutral-900);
 }
-.fk-plan-tag {
+.lf-plan-tag {
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--neutral-100);
@@ -255,51 +255,51 @@
   font-size: 12px;
   font-weight: 500;
 }
-.fk-plan-tag[data-tone="accent"] {
+.lf-plan-tag[data-tone="accent"] {
   background: var(--neutral-900);
   color: var(--neutral-0);
 }
-.fk-plan-tagline {
+.lf-plan-tagline {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
   color: var(--color-text-secondary);
 }
-.fk-plan-price {
+.lf-plan-price {
   display: flex;
   align-items: baseline;
   gap: 8px;
   margin-top: 8px;
 }
-.fk-plan-amount {
+.lf-plan-amount {
   font-size: 44px;
   line-height: 1;
   font-weight: 300;
   letter-spacing: -0.03em;
   color: var(--neutral-900);
 }
-.fk-plan-per {
+.lf-plan-per {
   font-size: 14px;
   color: var(--color-text-secondary);
 }
-.fk-plan-note {
+.lf-plan-note {
   min-height: 20px;
   font-size: 13px;
   color: var(--green-600);
 }
-.fk-plan[data-plan="free"] .fk-plan-note {
+.lf-plan[data-plan="free"] .lf-plan-note {
   color: var(--color-text-secondary);
 }
-.fk-plan-cta .ui-btn,
-.fk-plan-cta a {
+.lf-plan-cta .ui-btn,
+.lf-plan-cta a {
   width: 100%;
 }
-.fk-plan-lead {
+.lf-plan-lead {
   font-size: 13px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }
-.fk-plan-points {
+.lf-plan-points {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -307,7 +307,7 @@
   padding: 0;
   list-style: none;
 }
-.fk-plan-points li {
+.lf-plan-points li {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -315,38 +315,38 @@
   line-height: 1.45;
   color: var(--neutral-800);
 }
-.fk-plan-points svg {
+.lf-plan-points svg {
   flex: 0 0 auto;
   margin-top: 2px;
   color: var(--green-600);
 }
 
 @media (max-width: 1180px) {
-  .fk-plans[data-count="4"] {
+  .lf-plans[data-count="4"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 900px) {
-  .fk-plans,
-  .fk-plans[data-count="2"],
-  .fk-plans[data-count="4"] {
+  .lf-plans,
+  .lf-plans[data-count="2"],
+  .lf-plans[data-count="4"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.fk-plan-cta .fk-pill {
+.lf-plan-cta .lf-pill {
   justify-content: center;
 }
 
 /* Code samples and request logs: the API docs and Settings → Connections. */
-.fk-connect-log {
+.lf-connect-log {
   margin-top: 12px;
   font-size: 13.5px;
 }
-.fk-connect-log summary {
+.lf-connect-log summary {
   cursor: pointer;
   color: var(--color-text-secondary);
 }
-.fk-codeblock {
+.lf-codeblock {
   margin: 0;
   padding: 14px 16px;
   border-radius: 12px;
@@ -359,24 +359,24 @@
 }
 
 /* Builder keyboard shortcuts, the list behind "?" */
-.fk-shortcuts {
+.lf-shortcuts {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 10px 16px;
   margin: 0;
   align-items: center;
 }
-.fk-shortcuts dt {
+.lf-shortcuts dt {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
 }
-.fk-shortcuts dd {
+.lf-shortcuts dd {
   margin: 0;
   font-size: 14px;
   color: var(--color-text-secondary);
 }
-.fk-shortcuts kbd {
+.lf-shortcuts kbd {
   font: inherit;
   font-size: 12.5px;
   padding: 2px 7px;
@@ -387,12 +387,12 @@
 }
 
 /* The form check in the publish dialog */
-.fk-formcheck {
+.lf-formcheck {
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--neutral-50, #fafafa);
 }
-.fk-formcheck-list {
+.lf-formcheck-list {
   margin: 8px 0 0;
   padding-left: 18px;
   font-size: 13.5px;
@@ -401,79 +401,79 @@
   flex-direction: column;
   gap: 6px;
 }
-.fk-formcheck-list li[data-level="warn"]::marker {
+.lf-formcheck-list li[data-level="warn"]::marker {
   color: var(--amber-600, #b7791f);
 }
 
 /* A matrix question's answers on Analytics: rows by columns, shaded by share. */
-.fk-summary-matrix {
+.lf-summary-matrix {
   display: grid;
   gap: 4px;
   font-size: 13px;
   overflow-x: auto;
 }
-.fk-summary-matrix [role="row"] {
+.lf-summary-matrix [role="row"] {
   display: grid;
   gap: 4px;
   align-items: center;
 }
-.fk-summary-matrix [role="cell"] {
+.lf-summary-matrix [role="cell"] {
   text-align: center;
   padding: 6px 4px;
   border-radius: 6px;
 }
-.fk-summary-matrix-head [role="columnheader"] {
+.lf-summary-matrix-head [role="columnheader"] {
   text-align: center;
   color: var(--color-text-tertiary);
 }
 
 /* A matrix question, drawn on the builder canvas */
-.fk-ghost-matrix {
+.lf-ghost-matrix {
   display: grid;
   gap: 8px 10px;
   align-items: center;
   font-size: 13px;
   color: var(--color-text-tertiary);
 }
-.fk-ghost-matrix-head {
+.lf-ghost-matrix-head {
   text-align: center;
   font-size: 12px;
 }
-.fk-ghost-matrix-row {
+.lf-ghost-matrix-row {
   color: var(--color-text-secondary);
 }
 
 /* Settings → Languages: a translation beside the form's own words */
-.fk-translate {
+.lf-translate {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin-top: 14px;
 }
-.fk-translate-row {
+.lf-translate-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 12px;
   align-items: start;
 }
 @media (max-width: 640px) {
-  .fk-translate-row {
+  .lf-translate-row {
     grid-template-columns: 1fr;
   }
 }
-.fk-translate-src {
+.lf-translate-src {
   font-size: 13.5px;
   color: var(--color-text-secondary);
   padding-top: 8px;
 }
-.fk-translate-label {
+.lf-translate-label {
   display: block;
   font-size: 12px;
   color: var(--color-text-tertiary);
 }
 
 /* A demo person's photo, filling whatever round avatar it sits in (brand/Face.tsx). */
-.fk-face {
+.lf-face {
   display: block;
   width: 100%;
   height: 100%;
@@ -483,7 +483,7 @@
 }
 
 /* Core's "No AI" badge (plan/NoAiBadge.tsx). */
-.fk-noai {
+.lf-noai {
   display: inline-flex;
   align-items: center;
   gap: 4px;

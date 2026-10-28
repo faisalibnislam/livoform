@@ -10,7 +10,7 @@ import { Button, Checkbox } from "@/components/ui";
 
 /**
  * The consent screen an AI assistant sends someone to when it connects to
- * Formkit (convex/oauth.ts). Says who is asking and for what; anything can be
+ * Livoform (convex/oauth.ts). Says who is asking and for what; anything can be
  * unticked. Nothing is shared until Allow.
  */
 
@@ -119,7 +119,7 @@ export function Consent() {
                 </span>
               )}
               <div style={{ minWidth: 0 }}>
-                <h1 style={{ margin: 0, fontSize: "var(--text-h3-size)", lineHeight: 1.25 }}>{ask.client.name} wants to use your Formkit</h1>
+                <h1 style={{ margin: 0, fontSize: "var(--text-h3-size)", lineHeight: 1.25 }}>{ask.client.name} wants to use your Livoform</h1>
                 <div style={{ fontSize: 13, color: "var(--color-text-tertiary)", marginTop: 2 }}>
                   {ask.client.host}
                   {!ask.client.verified && " · registered itself, so check you started this"}

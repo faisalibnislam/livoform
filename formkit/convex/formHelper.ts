@@ -12,7 +12,7 @@ import { servedForm } from "./model/served";
 import { spaceOfForm } from "./model/spaces";
 
 /**
- * Pro: Formkit AI on a live form, for the people answering it. It explains
+ * Pro: Livoform AI on a live form, for the people answering it. It explains
  * the form from its own words: what a question means, what kind of answer
  * fits, why something is asked, what happens after sending. It never answers
  * for anyone, and knows nothing the form does not say. Off unless the owner
@@ -92,7 +92,7 @@ export const ask = action({
     if (admitted === "busy") return "Lots of questions right now. Try again in a few minutes.";
     if (admitted === "spent") return "Help is not available on this form right now. The form itself works as usual.";
 
-    const system = `You are Formkit AI, helping someone fill in a form called "${c.title}". You speak to the person answering it, not its owner.
+    const system = `You are Livoform AI, helping someone fill in a form called "${c.title}". You speak to the person answering it, not its owner.
 Help them understand the form: what a question means, what kind of answer fits, why it might be asked, what happens after they send it. Use only the form's own words below.
 Never give, choose or suggest their answers for them, and never fill anything in. Never guess what the owner wants beyond what the form says; when the form does not cover something, say the form's owner would know.
 Reply in the language they write in (the form is in ${c.language}). Plain text, at most three short sentences. No em dashes.

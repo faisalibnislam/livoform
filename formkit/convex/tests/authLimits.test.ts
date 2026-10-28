@@ -80,10 +80,10 @@ test("a session that was signed out reads nothing, even with a token that hasn't
   await expect(me.as.mutation(api.security.requestEmailChange, { email: "x@example.com" })).rejects.toThrow(/Sign in/);
 });
 
-test("passkeys answer only formkit.app and www, not other subdomains", () => {
-  expect(originAllowed("https://formkit.app", "formkit.app")).toBe(true);
-  expect(originAllowed("https://www.formkit.app", "formkit.app")).toBe(true);
-  expect(originAllowed("https://forms.formkit.app", "formkit.app")).toBe(false);
-  expect(originAllowed("https://formkit.app:8443", "formkit.app")).toBe(false);
-  expect(originAllowed("http://formkit.app", "formkit.app")).toBe(false);
+test("passkeys answer only livoform.com and www, not other subdomains", () => {
+  expect(originAllowed("https://livoform.com", "livoform.com")).toBe(true);
+  expect(originAllowed("https://www.livoform.com", "livoform.com")).toBe(true);
+  expect(originAllowed("https://forms.livoform.com", "livoform.com")).toBe(false);
+  expect(originAllowed("https://livoform.com:8443", "livoform.com")).toBe(false);
+  expect(originAllowed("http://livoform.com", "livoform.com")).toBe(false);
 });

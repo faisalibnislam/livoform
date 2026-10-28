@@ -5,7 +5,7 @@ import { Check, KeyRound, Lock, ScanFace } from "lucide-react";
 import { Chips, SceneFrame, useInView, useReducedMotion, useStep, type SceneProps } from "./shared";
 
 /**
- * Signing in to Formkit: with a passkey (Face ID, and that counts as
+ * Signing in to Livoform: with a passkey (Face ID, and that counts as
  * two-factor), or with a password and a six-digit code from an
  * authenticator app.
  */
@@ -54,7 +54,7 @@ export function PasskeyScene({ compact }: SceneProps) {
     <SceneFrame
       innerRef={ref}
       compact={compact}
-      title="Sign in · Formkit"
+      title="Sign in · Livoform"
       label="Signing in with a passkey: the email, then Face ID, then signed in, which counts as two-factor. Or with a password and a six-digit code from an authenticator app."
     >
       {!compact && (
@@ -68,27 +68,27 @@ export function PasskeyScene({ compact }: SceneProps) {
           ]}
         />
       )}
-      <div className="fk-pk" key={`${way}-${run}`}>
-        <div className="fk-pk-card">
-          <b className="fk-pk-title">{done ? "Welcome back, Maya" : "Sign in to Formkit"}</b>
-          <span className="fk-pk-field" data-filled={email.length > 0 || undefined}>
+      <div className="lf-pk" key={`${way}-${run}`}>
+        <div className="lf-pk-card">
+          <b className="lf-pk-title">{done ? "Welcome back, Maya" : "Sign in to Livoform"}</b>
+          <span className="lf-pk-field" data-filled={email.length > 0 || undefined}>
             {email || "you@company.com"}
-            {!still && at === 0 && <i className="fk-pk-caret" aria-hidden />}
+            {!still && at === 0 && <i className="lf-pk-caret" aria-hidden />}
           </span>
 
           {way === "passkey" && !done && (
-            <span className="fk-pk-btn" data-on={at >= 1 || undefined}>
+            <span className="lf-pk-btn" data-on={at >= 1 || undefined}>
               <KeyRound size={14} strokeWidth={2} aria-hidden /> Continue with a passkey
             </span>
           )}
 
           {way === "code" && at >= 1 && !done && (
-            <span className="fk-pk-field fk-pk-pass" data-filled>
+            <span className="lf-pk-field lf-pk-pass" data-filled>
               <Lock size={13} strokeWidth={2} aria-hidden /> ••••••••••
             </span>
           )}
           {way === "code" && at >= 2 && !done && (
-            <span className="fk-pk-code" aria-hidden>
+            <span className="lf-pk-code" aria-hidden>
               {CODE.split("").map((d, i) => (
                 <i key={i} style={{ animationDelay: `${i * 0.12}s` }}>
                   {at >= 3 || still ? d : ""}
@@ -98,7 +98,7 @@ export function PasskeyScene({ compact }: SceneProps) {
           )}
 
           {done && (
-            <ul className="fk-pk-done">
+            <ul className="lf-pk-done">
               <li>
                 <Check size={13} strokeWidth={2.6} aria-hidden />
                 {way === "passkey" ? "Face ID confirmed" : "Password and code confirmed"}
@@ -116,12 +116,12 @@ export function PasskeyScene({ compact }: SceneProps) {
         </div>
 
         {way === "passkey" && at === 2 && (
-          <div className="fk-pk-sheet" aria-hidden>
-            <span className="fk-pk-face">
+          <div className="lf-pk-sheet" aria-hidden>
+            <span className="lf-pk-face">
               <ScanFace size={34} strokeWidth={1.6} />
             </span>
             <b>Face ID</b>
-            <span>Sign in to formkit.app</span>
+            <span>Sign in to livoform.com</span>
           </div>
         )}
       </div>

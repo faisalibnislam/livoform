@@ -185,7 +185,7 @@ export const createApiKey = mutation({
     if (existing.length >= 20) throw new ConvexError("Twenty keys is the most an account can have. Revoke one first.");
     const bytes = new Uint8Array(24);
     crypto.getRandomValues(bytes);
-    const secret = `fk_live_${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+    const secret = `lf_live_${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
     await ctx.db.insert("apiKeys", {
       ownerId: me._id,
       name: name.trim().slice(0, 60) || "API key",

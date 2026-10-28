@@ -27,7 +27,7 @@ import { THEME_PRESETS } from "../../../../convex/model/themePresets";
 import { nextMonthLabel, useAsk, type Attachment } from "./AskProvider";
 import { openUpgrade, useGate, usePlan } from "@/components/plan/usePlan";
 import { PLANS } from "../../../../convex/model/plans";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 
 const statusNote = (s: string) =>
   s === "published" ? "Live" : s === "closed" ? "Closed" : s === "archived" ? "Archived" : "Draft";
@@ -42,27 +42,27 @@ export function AskThread() {
   }, [thread.length, busy]);
 
   return (
-    <div className="fk-ask-thread" aria-live="polite">
+    <div className="lf-ask-thread" aria-live="polite">
       {thread.map((m) => (
-        <div key={m.id} className="fk-ask-msg" data-from={m.from}>
+        <div key={m.id} className="lf-ask-msg" data-from={m.from}>
           {m.from === "fk" && (
-            <span className="fk-ask-mark" aria-hidden>
-              <FormkitAiMark size={26} />
+            <span className="lf-ask-mark" aria-hidden>
+              <LivoformAiMark size={26} />
             </span>
           )}
           <div>
             <p>{m.text}</p>
-            {m.note && <span className="fk-ask-note">{m.note}</span>}
+            {m.note && <span className="lf-ask-note">{m.note}</span>}
           </div>
         </div>
       ))}
       {busy && !plan.length && (
-        <div className="fk-ask-msg" data-from="fk">
-          <span className="fk-ask-mark" aria-hidden>
-            <FormkitAiMark size={26} />
+        <div className="lf-ask-msg" data-from="fk">
+          <span className="lf-ask-mark" aria-hidden>
+            <LivoformAiMark size={26} />
           </span>
           <div>
-            <p className="fk-ask-typing" aria-label="Formkit is writing">
+            <p className="lf-ask-typing" aria-label="Livoform is writing">
               <span />
               <span />
               <span />
@@ -180,9 +180,9 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
   const Icon = ask.attach ? ATTACH_ICON[ask.attach.kind] : Paperclip;
 
   return (
-    <div className="fk-ask-composer">
+    <div className="lf-ask-composer">
       {ask.attach && (
-        <div className="fk-ask-attached">
+        <div className="lf-ask-attached">
           <Icon size={15} strokeWidth={1.8} aria-hidden />
           <span>{ask.attach.label}</span>
           <button type="button" aria-label="Remove attachment" onClick={() => ask.setAttach(null)}>
@@ -190,12 +190,12 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
           </button>
         </div>
       )}
-      <div className="fk-ask-input">
+      <div className="lf-ask-input">
         {canAttach && (
         <span style={{ position: "relative" }}>
           <button
             type="button"
-            className="fk-ask-round"
+            className="lf-ask-round"
             aria-label="Add something to work from"
             aria-haspopup="menu"
             aria-expanded={menu}
@@ -204,10 +204,10 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
             onClick={() => (briefGate.locked ? openUpgrade({ feature: "ai.brief" }) : setMenu((m) => !m))}
             title={briefGate.locked ? "Working from a brief is part of Pro" : undefined}
           >
-            {reading ? <Loader size={17} strokeWidth={1.8} className="fk-spin" aria-hidden /> : <Paperclip size={17} strokeWidth={1.8} aria-hidden />}
+            {reading ? <Loader size={17} strokeWidth={1.8} className="lf-spin" aria-hidden /> : <Paperclip size={17} strokeWidth={1.8} aria-hidden />}
           </button>
           {menu && (
-            <span role="menu" aria-label="Add something" className="fk-ask-menu" onPointerDown={(e) => e.stopPropagation()}>
+            <span role="menu" aria-label="Add something" className="lf-ask-menu" onPointerDown={(e) => e.stopPropagation()}>
               {ATTACH_ITEMS.map((a) => (
                 <button
                   key={a.id}
@@ -218,12 +218,12 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
                     pickAttach(a.id);
                   }}
                 >
-                  <span className="fk-ask-menu-icon">
+                  <span className="lf-ask-menu-icon">
                     <a.icon size={16} strokeWidth={1.8} aria-hidden />
                   </span>
                   <span>
-                    <span className="fk-ask-menu-label">{a.label}</span>
-                    <span className="fk-ask-menu-hint">{a.hint}</span>
+                    <span className="lf-ask-menu-label">{a.label}</span>
+                    <span className="lf-ask-menu-hint">{a.hint}</span>
                   </span>
                 </button>
               ))}
@@ -236,7 +236,7 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
           rows={1}
           value={value}
           autoFocus={autoFocus}
-          aria-label="Formkit AI"
+          aria-label="Livoform AI"
           placeholder={placeholder ?? (ask.formId ? "Ask for a change, or describe a new form" : "Describe the form you need")}
           onChange={(e) => {
             setValue(e.target.value);
@@ -251,7 +251,7 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
         />
         <button
           type="button"
-          className="fk-ask-round fk-ask-send"
+          className="lf-ask-round lf-ask-send"
           aria-label="Send"
           disabled={!value.trim() || ask.busy}
           onClick={submit}
@@ -324,7 +324,7 @@ function RiffModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title="Riff on a form"
-      description="Formkit reads its questions and writes a new form in the same shape."
+      description="Livoform reads its questions and writes a new form in the same shape."
       onClose={onClose}
       footer={
         <>
@@ -354,7 +354,7 @@ function RiffModal({ onClose }: { onClose: () => void }) {
           options={list.map((f) => ({ value: f._id, label: f.title, note: statusNote(f.status) }))}
         />
       ) : (
-        <p className="fk-ask-quiet">You have no forms yet to start from.</p>
+        <p className="lf-ask-quiet">You have no forms yet to start from.</p>
       )}
     </Modal>
   );
@@ -367,17 +367,17 @@ export function AskCredits({ compact }: { compact?: boolean }) {
   const ticks = Math.min(limit, 20);
   const lit = limit ? Math.round((left / limit) * ticks) : 0;
   return (
-    <div className="fk-ask-credits" data-compact={compact ? "true" : undefined}>
-      <div className="fk-ask-credits-row">
-        <span className="fk-ask-credits-left">
+    <div className="lf-ask-credits" data-compact={compact ? "true" : undefined}>
+      <div className="lf-ask-credits-row">
+        <span className="lf-ask-credits-left">
           {left} of {limit} AI {limit === 1 ? "build" : "builds"} left
         </span>
-        {!compact && <span className="fk-ask-quiet">Resets on {nextMonthLabel()}</span>}
-        <button type="button" className="fk-ask-link" onClick={() => setLimitOpen(true)}>
+        {!compact && <span className="lf-ask-quiet">Resets on {nextMonthLabel()}</span>}
+        <button type="button" className="lf-ask-link" onClick={() => setLimitOpen(true)}>
           What counts
         </button>
       </div>
-      <div className="fk-ask-ticks" aria-hidden>
+      <div className="lf-ask-ticks" aria-hidden>
         {Array.from({ length: ticks }, (_, i) => (
           <span key={i} data-on={i < lit ? "true" : undefined} />
         ))}
@@ -398,7 +398,7 @@ export function AskLimitModal() {
       title={out ? "That is this month's AI-built forms" : "What counts"}
       description={
         out
-          ? `You have built ${limit} ${limit === 1 ? "form" : "forms"} with Formkit AI this month.`
+          ? `You have built ${limit} ${limit === 1 ? "form" : "forms"} with Livoform AI this month.`
           : `You have ${left} of ${limit} left this month.`
       }
       onClose={() => setLimitOpen(false)}
@@ -419,8 +419,8 @@ export function AskLimitModal() {
         </>
       }
     >
-      <div className="fk-ask-limit">
-        <p>Each company has a monthly AI allowance. Building a whole new form counts as one AI build. Everything else Formkit AI does counts as one AI edit:</p>
+      <div className="lf-ask-limit">
+        <p>Each company has a monthly AI allowance. Building a whole new form counts as one AI build. Everything else Livoform AI does counts as one AI edit:</p>
         <ul>
           <li>Changing a draft before you open it</li>
           <li>Adding or rewriting questions</li>
@@ -445,20 +445,20 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
 
   if (busy && plan.length) {
     return (
-      <div className="fk-ask-plan">
-        <span className="fk-ask-quiet">Working</span>
+      <div className="lf-ask-plan">
+        <span className="lf-ask-quiet">Working</span>
         {plan.map((p, i) => {
           const active = !p.done && (i === 0 || plan[i - 1]!.done);
           return (
-            <div key={p.text} className="fk-ask-step" data-state={p.done ? "done" : active ? "active" : "todo"}>
+            <div key={p.text} className="lf-ask-step" data-state={p.done ? "done" : active ? "active" : "todo"}>
               <span aria-hidden>
-                {p.done ? <Check size={13} strokeWidth={2.2} /> : active ? <Loader size={13} strokeWidth={2} className="fk-spin" /> : null}
+                {p.done ? <Check size={13} strokeWidth={2.2} /> : active ? <Loader size={13} strokeWidth={2} className="lf-spin" /> : null}
               </span>
               {p.text}
             </div>
           );
         })}
-        <p className="fk-ask-quiet">A few seconds. Every question is written from scratch.</p>
+        <p className="lf-ask-quiet">A few seconds. Every question is written from scratch.</p>
       </div>
     );
   }
@@ -466,11 +466,11 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
   if (!canvas) {
     if (inline) return null;
     return (
-      <div className="fk-ask-blank">
+      <div className="lf-ask-blank">
         <span aria-hidden>
-          <FormkitAiMark size={44} />
+          <LivoformAiMark size={44} />
         </span>
-        <p>Whatever Formkit builds or changes shows up here.</p>
+        <p>Whatever Livoform builds or changes shows up here.</p>
       </div>
     );
   }
@@ -483,11 +483,11 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
       const n = d.items.filter((i) => i.kind === "field").length;
       let q = 0;
       return (
-        <div className="fk-ask-card">
-          <div className="fk-ask-card-head">
+        <div className="lf-ask-card">
+          <div className="lf-ask-card-head">
             <div>
-              <div className="fk-ask-card-title">{d.title}</div>
-              <div className="fk-ask-quiet">
+              <div className="lf-ask-card-title">{d.title}</div>
+              <div className="lf-ask-quiet">
                 {n} {n === 1 ? "question" : "questions"}
                 {d.rules.length ? ` · ${d.rules.length} ${d.rules.length === 1 ? "rule" : "rules"}` : ""}
                 {d.endings?.length ? ` · ${d.endings.length} ${d.endings.length === 1 ? "ending" : "endings"}` : ""}
@@ -498,60 +498,60 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
             </div>
             <Badge tone="draft">Draft</Badge>
           </div>
-          {d.description && <p className="fk-ask-desc">{d.description}</p>}
-          <ol className="fk-ask-rows">
+          {d.description && <p className="lf-ask-desc">{d.description}</p>}
+          <ol className="lf-ask-rows">
             {d.items.map((it, i) =>
               it.kind === "pagebreak" ? (
-                <li key={i} className="fk-ask-page" data-in={reveal(i)}>
+                <li key={i} className="lf-ask-page" data-in={reveal(i)}>
                   <span>{it.pageName}</span>
                 </li>
               ) : it.kind === "content" ? (
-                <li key={i} className="fk-ask-row" data-in={reveal(i)}>
-                  <span className="fk-ask-num" />
-                  <span className="fk-ask-icon">
+                <li key={i} className="lf-ask-row" data-in={reveal(i)}>
+                  <span className="lf-ask-num" />
+                  <span className="lf-ask-icon">
                     <FieldIcon name={fieldType(it.type).icon} size={15} />
                   </span>
-                  <span className="fk-ask-row-body">
+                  <span className="lf-ask-row-body">
                     <span>{it.title}</span>
-                    {it.type === "image" && <span className="fk-ask-help">Add the picture in the builder.</span>}
+                    {it.type === "image" && <span className="lf-ask-help">Add the picture in the builder.</span>}
                   </span>
-                  <span className="fk-ask-type">{fieldType(it.type).label}</span>
+                  <span className="lf-ask-type">{fieldType(it.type).label}</span>
                 </li>
               ) : (
-                <li key={i} className="fk-ask-row" data-in={reveal(i)}>
-                  <span className="fk-ask-num">{++q}</span>
-                  <span className="fk-ask-icon">
+                <li key={i} className="lf-ask-row" data-in={reveal(i)}>
+                  <span className="lf-ask-num">{++q}</span>
+                  <span className="lf-ask-icon">
                     <FieldIcon name={fieldType(it.type).icon} size={15} />
                   </span>
-                  <span className="fk-ask-row-body">
+                  <span className="lf-ask-row-body">
                     <span>
                       {it.title}
-                      {it.required && <span className="fk-ask-req"> *</span>}
+                      {it.required && <span className="lf-ask-req"> *</span>}
                     </span>
-                    {it.help && <span className="fk-ask-help">{it.help}</span>}
+                    {it.help && <span className="lf-ask-help">{it.help}</span>}
                     {it.options && (
-                      <span className="fk-ask-help">
+                      <span className="lf-ask-help">
                         {it.options.map((o, k) => (it.points ? `${o} (${it.points[k]})` : o)).join(" · ")}
                       </span>
                     )}
-                    {it.rows && <span className="fk-ask-help">Rows: {it.rows.join(" · ")}</span>}
-                    {it.correct && <span className="fk-ask-help">Answer: {it.correct.join(" or ")}</span>}
-                    {it.type === "hidden" && it.key && <span className="fk-ask-help">From the link as ?{it.key}=</span>}
+                    {it.rows && <span className="lf-ask-help">Rows: {it.rows.join(" · ")}</span>}
+                    {it.correct && <span className="lf-ask-help">Answer: {it.correct.join(" or ")}</span>}
+                    {it.type === "hidden" && it.key && <span className="lf-ask-help">From the link as ?{it.key}=</span>}
                   </span>
-                  <span className="fk-ask-type">{it.nps ? "NPS" : fieldType(it.type).label}</span>
+                  <span className="lf-ask-type">{it.nps ? "NPS" : fieldType(it.type).label}</span>
                 </li>
               ),
             )}
             {shown < d.items.length && (
-              <li className="fk-ask-ghost" aria-hidden>
+              <li className="lf-ask-ghost" aria-hidden>
                 <span />
                 <span />
               </li>
             )}
           </ol>
           {d.rules.length > 0 && (
-            <div className="fk-ask-sub">
-              <span className="fk-ask-quiet">
+            <div className="lf-ask-sub">
+              <span className="lf-ask-quiet">
                 <GitBranch size={13} strokeWidth={1.8} aria-hidden /> Logic
               </span>
               {d.rules.map((r, i) => {
@@ -561,7 +561,7 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
                   return f && f.kind === "field" ? f.title : `question ${n}`;
                 };
                 return (
-                  <span key={i} className="fk-ask-help">
+                  <span key={i} className="lf-ask-help">
                     <strong>{r.name}</strong>:{" "}
                     {r.action === "ending"
                       ? `end on “${d.endings?.find((e) => e.id === r.ending)?.name ?? "an ending"}”`
@@ -574,7 +574,7 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
               })}
             </div>
           )}
-          <div className="fk-ask-actions">
+          <div className="lf-ask-actions">
             <Button iconRight={<ArrowRight size={16} strokeWidth={1.8} aria-hidden />} onClick={() => void ask.commit()}>
               Open in builder
             </Button>
@@ -582,7 +582,7 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
               Discard
             </Button>
           </div>
-          <div className="fk-ask-chips">
+          <div className="lf-ask-chips">
             {["Make it shorter", "Add a question about budget", "Make it warmer", "Add logic"].map((c) => (
               <button key={c} type="button" disabled={ask.busy} onClick={() => void ask.send(c)}>
                 {c}
@@ -594,22 +594,22 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
     }
     case "added":
       return (
-        <div className="fk-ask-card">
+        <div className="lf-ask-card">
           <div>
-            <div className="fk-ask-quiet">Added to</div>
-            <div className="fk-ask-card-title">{canvas.title}</div>
+            <div className="lf-ask-quiet">Added to</div>
+            <div className="lf-ask-card-title">{canvas.title}</div>
           </div>
-          <ol className="fk-ask-rows">
+          <ol className="lf-ask-rows">
             {canvas.items.map((it, i) => (
-              <li key={i} className="fk-ask-row" data-in={reveal(i)}>
-                <span className="fk-ask-icon">
+              <li key={i} className="lf-ask-row" data-in={reveal(i)}>
+                <span className="lf-ask-icon">
                   <FieldIcon name={fieldType(it.type).icon} size={15} />
                 </span>
-                <span className="fk-ask-row-body">
+                <span className="lf-ask-row-body">
                   <span>{it.title}</span>
-                  {it.options && <span className="fk-ask-help">{it.options.join(" · ")}</span>}
+                  {it.options && <span className="lf-ask-help">{it.options.join(" · ")}</span>}
                 </span>
-                <span className="fk-ask-type">{fieldType(it.type).label}</span>
+                <span className="lf-ask-type">{fieldType(it.type).label}</span>
               </li>
             ))}
           </ol>
@@ -617,15 +617,15 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
       );
     case "rules":
       return (
-        <div className="fk-ask-card">
+        <div className="lf-ask-card">
           <div>
-            <div className="fk-ask-quiet">Logic on</div>
-            <div className="fk-ask-card-title">{canvas.title}</div>
+            <div className="lf-ask-quiet">Logic on</div>
+            <div className="lf-ask-card-title">{canvas.title}</div>
           </div>
           {canvas.items.map((r, i) => (
-            <div key={i} className="fk-ask-rule" data-in={reveal(i)}>
-              <div className="fk-ask-rule-name">{r.name}</div>
-              <div className="fk-ask-help">
+            <div key={i} className="lf-ask-rule" data-in={reveal(i)}>
+              <div className="lf-ask-rule-name">{r.name}</div>
+              <div className="lf-ask-help">
                 When <strong>{r.when}</strong> {r.operator}
                 {r.value ? (
                   <>
@@ -641,42 +641,42 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
       );
     case "theme":
       return (
-        <div className="fk-ask-card">
+        <div className="lf-ask-card">
           <div>
-            <div className="fk-ask-quiet">
+            <div className="lf-ask-quiet">
               <Palette size={13} strokeWidth={1.8} aria-hidden /> Theme on {canvas.title}
             </div>
-            <div className="fk-ask-card-title">{canvas.name}</div>
+            <div className="lf-ask-card-title">{canvas.name}</div>
           </div>
-          <div className="fk-ask-swatches" aria-hidden>
+          <div className="lf-ask-swatches" aria-hidden>
             {canvas.swatches.map((c, i) => (
               <span key={i} style={{ background: c }} />
             ))}
           </div>
-          <p className="fk-ask-quiet">Change it any time on the Design tab.</p>
+          <p className="lf-ask-quiet">Change it any time on the Design tab.</p>
         </div>
       );
     case "diff":
       return (
-        <div className="fk-ask-card">
+        <div className="lf-ask-card">
           <div>
-            <div className="fk-ask-quiet">Rewritten {canvas.mode}</div>
-            <div className="fk-ask-card-title">{canvas.title}</div>
+            <div className="lf-ask-quiet">Rewritten {canvas.mode}</div>
+            <div className="lf-ask-card-title">{canvas.title}</div>
           </div>
-          <div className="fk-ask-diff">
+          <div className="lf-ask-diff">
             {canvas.items.map((d, i) => (
               <div key={d.blockId} data-in={reveal(i)}>
-                <div className="fk-ask-before">{d.before}</div>
+                <div className="lf-ask-before">{d.before}</div>
                 <div>{d.after}</div>
               </div>
             ))}
           </div>
           {canvas.applied ? (
-            <div className="fk-ask-applied">
+            <div className="lf-ask-applied">
               <Check size={15} strokeWidth={2} aria-hidden /> Applied. Every question above has been updated.
             </div>
           ) : (
-            <div className="fk-ask-actions">
+            <div className="lf-ask-actions">
               <Button iconLeft={<Check size={16} strokeWidth={1.8} aria-hidden />} onClick={() => void ask.applyRewrite()}>
                 Apply rewrite
               </Button>
@@ -689,20 +689,20 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
       );
     case "actions":
       return (
-        <div className="fk-ask-card">
+        <div className="lf-ask-card">
           <div>
-            <div className="fk-ask-quiet">On this page</div>
-            <div className="fk-ask-card-title">
+            <div className="lf-ask-quiet">On this page</div>
+            <div className="lf-ask-card-title">
               {canvas.items.length === 1 ? "One change to confirm" : `${canvas.items.length} changes to confirm`}
             </div>
           </div>
           {canvas.items.map((a, i) => (
-            <div key={i} className="fk-ask-help" data-in={reveal(i)}>
+            <div key={i} className="lf-ask-help" data-in={reveal(i)}>
               {a.summary}
             </div>
           ))}
           {canvas.state === "waiting" ? (
-            <div className="fk-ask-actions">
+            <div className="lf-ask-actions">
               <Button iconLeft={<Check size={16} strokeWidth={1.8} aria-hidden />} onClick={() => void ask.confirmActions()}>
                 Confirm
               </Button>
@@ -711,24 +711,24 @@ export function AskCanvas({ inline }: { inline?: boolean }) {
               </Button>
             </div>
           ) : (
-            <span className="fk-ask-quiet">Done.</span>
+            <span className="lf-ask-quiet">Done.</span>
           )}
         </div>
       );
     case "insight":
       return (
-        <div className="fk-ask-card">
+        <div className="lf-ask-card">
           <div>
-            <div className="fk-ask-quiet">Responses</div>
-            <div className="fk-ask-card-title">{canvas.title}</div>
+            <div className="lf-ask-quiet">Responses</div>
+            <div className="lf-ask-card-title">{canvas.title}</div>
           </div>
           {canvas.items.map((l, i) => (
-            <div key={i} className="fk-ask-stat" data-in={reveal(i)}>
+            <div key={i} className="lf-ask-stat" data-in={reveal(i)}>
               <div>
                 <span>{l.k}</span>
                 <strong>{l.v}</strong>
               </div>
-              <span className="fk-ask-help">{l.n}</span>
+              <span className="lf-ask-help">{l.n}</span>
             </div>
           ))}
         </div>

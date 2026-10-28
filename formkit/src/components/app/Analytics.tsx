@@ -205,7 +205,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
 
   return (
     <>
-      <div className="fk-resp-toolbar">
+      <div className="lf-resp-toolbar">
         <Segmented
           ariaLabel="How far back"
           value={range}
@@ -218,7 +218,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
           ]}
         />
         {range === "custom" && (
-          <span className="fk-daterange">
+          <span className="lf-daterange">
             <DateField
               inputProps={{ "aria-label": "From" }}
               value={custom.from}
@@ -235,7 +235,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
             />
           </span>
         )}
-        <span className="fk-range-note">{note}</span>
+        <span className="lf-range-note">{note}</span>
         {multi && (
           <Select
             size="sm"
@@ -258,7 +258,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
             options={formOptions(forms, owner, owners)}
           />
         )}
-        <span className="fk-section-spacer" />
+        <span className="lf-section-spacer" />
         {excel && (
           <Button
             variant="secondary"
@@ -280,7 +280,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
         </Button>
       </div>
 
-      <div className="fk-grid" data-cols="stats-sm">
+      <div className="lf-grid" data-cols="stats-sm">
         <StatCard
           icon={<Eye size={16} strokeWidth={1.9} aria-hidden />}
           label="Views"
@@ -321,7 +321,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
       </div>
 
       {noForms ? (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <EmptyState
             title="Nothing to measure yet."
             description="Views, drop-off and completion appear here once a form is out in the world."
@@ -330,8 +330,8 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
       ) : (
         data && (
           <>
-            <div className="fk-grid" data-cols="two" style={{ alignItems: "start" }}>
-              <section className="fk-panel">
+            <div className="lf-grid" data-cols="two" style={{ alignItems: "start" }}>
+              <section className="lf-panel">
                 <h3>Responses over time</h3>
                 {quiet ? (
                   <EmptyState title="Nothing in this range" description="Try a longer range, or share the form." />
@@ -347,13 +347,13 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                 )}
               </section>
 
-              <section className="fk-panel">
+              <section className="lf-panel">
                 <h3>Completion funnel</h3>
                 {data.views === 0 && data.responses === 0 ? (
                   <EmptyState title="Nobody has opened it yet" description="The funnel fills as people arrive." />
                 ) : (
                   <>
-                    <div className="fk-funnel-steps">
+                    <div className="lf-funnel-steps">
                       {[
                         { name: "Views", count: data.views },
                         { name: "Started", count: data.starts },
@@ -362,8 +362,8 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                         const top = Math.max(1, data.views, data.starts, data.completed);
                         const share = Math.round((step.count / top) * 1000) / 10;
                         return (
-                          <div key={step.name} className="fk-funnel-step">
-                            <div className="fk-funnel-step-head">
+                          <div key={step.name} className="lf-funnel-step">
+                            <div className="lf-funnel-step-head">
                               <strong>{step.count.toLocaleString("en-US")}</strong>
                               <span>{step.name}</span>
                             </div>
@@ -376,7 +376,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                         );
                       })}
                     </div>
-                    <p className="fk-panel-lede" style={{ margin: "20px 0 0" }}>
+                    <p className="lf-panel-lede" style={{ margin: "20px 0 0" }}>
                       {neverStart !== null
                         ? `${neverStart}% of people who open the form never start it.`
                         : "Views are counted from the moment a form is published."}
@@ -387,21 +387,21 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
               </section>
             </div>
 
-            <div className="fk-grid" data-cols="two" style={{ alignItems: "start" }}>
+            <div className="lf-grid" data-cols="two" style={{ alignItems: "start" }}>
               {scope ? (
-                <section className="fk-panel">
+                <section className="lf-panel">
                   <h3>Question drop-off</h3>
-                  <p className="fk-panel-lede">Share of people who leave on each question.</p>
+                  <p className="lf-panel-lede">Share of people who leave on each question.</p>
                   {data.dropOff.length === 0 ? (
-                    <p className="fk-quiet">This form has no questions yet.</p>
+                    <p className="lf-quiet">This form has no questions yet.</p>
                   ) : (
-                    <div className="fk-droprows">
+                    <div className="lf-droprows">
                       {data.dropOff.map((q, i) => (
-                        <div key={i} className="fk-droprow">
-                          <span className="fk-droprow-label">
+                        <div key={i} className="lf-droprow">
+                          <span className="lf-droprow-label">
                             {String(i + 1).padStart(2, "0")} {q.title}
                           </span>
-                          <span className="fk-droprow-meter">
+                          <span className="lf-droprow-meter">
                             <TickBars
                               value={(q.share / dropPeak) * 100}
                               ticks={34}
@@ -409,24 +409,24 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                               tone={q.share >= 15 ? "negative" : "positive"}
                             />
                           </span>
-                          <span className="fk-droprow-pct">{q.share}%</span>
+                          <span className="lf-droprow-pct">{q.share}%</span>
                         </div>
                       ))}
                     </div>
                   )}
                 </section>
               ) : (
-                <section className="fk-panel" data-pad="none">
-                  <div className="fk-panel-head">
+                <section className="lf-panel" data-pad="none">
+                  <div className="lf-panel-head">
                     <h2>Form by form</h2>
                   </div>
-                  <div className="fk-rows">
+                  <div className="lf-rows">
                     {data.forms.map((f) => (
-                      <Link key={f._id} href={`/app/forms/${f._id}?tab=analytics`} className="fk-row">
-                        <span className="fk-row-main">
-                          <span className="fk-row-title">{f.title}</span>
+                      <Link key={f._id} href={`/app/forms/${f._id}?tab=analytics`} className="lf-row">
+                        <span className="lf-row-main">
+                          <span className="lf-row-title">{f.title}</span>
                           {multi && owner === "all" && <OwnerLine owner={f.owner} />}
-                          <span className="fk-row-meta">
+                          <span className="lf-row-meta">
                             {f.inRange.toLocaleString("en-US")} in this range · {f.responses.toLocaleString("en-US")} in
                             all · {f.completionRate}% completed
                           </span>
@@ -447,8 +447,8 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
               )}
 
               <section>
-                <h3 className="fk-outside-title">Where people come from</h3>
-                <div className="fk-panel" data-pad="none">
+                <h3 className="lf-outside-title">Where people come from</h3>
+                <div className="lf-panel" data-pad="none">
                   {!data.full ? (
                     <div style={{ padding: 24 }}>
                       <LockedNote feature="analytics.full">
@@ -457,13 +457,13 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                     </div>
                   ) : data.sources.length === 0 ? (
                     <div style={{ padding: 24 }}>
-                      <p className="fk-quiet" style={{ margin: 0 }}>
+                      <p className="lf-quiet" style={{ margin: 0 }}>
                         Nothing recorded in this range.
                       </p>
                     </div>
                   ) : (
-                    <div className="fk-table-wrap">
-                      <table className="fk-table" data-static="true">
+                    <div className="lf-table-wrap">
+                      <table className="lf-table" data-static="true">
                         <thead>
                           <tr>
                             <th scope="col">Source</th>
@@ -478,10 +478,10 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                         <tbody>
                           {data.sources.map((s) => (
                             <tr key={s.name}>
-                              <td className="fk-table-name" style={{ whiteSpace: "normal" }}>
+                              <td className="lf-table-name" style={{ whiteSpace: "normal" }}>
                                 {s.name}
                               </td>
-                              <td className="fk-table-quiet" style={{ textAlign: "right" }}>
+                              <td className="lf-table-quiet" style={{ textAlign: "right" }}>
                                 {s.views.toLocaleString("en-US")}
                               </td>
                               <td style={{ textAlign: "right" }}>
@@ -498,10 +498,10 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
 
               {data.full && data.campaigns.length > 0 && (
                 <section>
-                  <h3 className="fk-outside-title">Campaigns</h3>
-                  <div className="fk-panel" data-pad="none">
-                    <div className="fk-table-wrap">
-                      <table className="fk-table" data-static="true">
+                  <h3 className="lf-outside-title">Campaigns</h3>
+                  <div className="lf-panel" data-pad="none">
+                    <div className="lf-table-wrap">
+                      <table className="lf-table" data-static="true">
                         <thead>
                           <tr>
                             <th scope="col">utm_campaign</th>
@@ -516,10 +516,10 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                         <tbody>
                           {data.campaigns.map((c) => (
                             <tr key={c.name}>
-                              <td className="fk-table-name" style={{ whiteSpace: "normal" }}>
+                              <td className="lf-table-name" style={{ whiteSpace: "normal" }}>
                                 {c.name}
                               </td>
-                              <td className="fk-table-quiet" style={{ textAlign: "right" }}>
+                              <td className="lf-table-quiet" style={{ textAlign: "right" }}>
                                 {c.responses.toLocaleString("en-US")}
                               </td>
                               <td style={{ textAlign: "right" }}>{c.completed.toLocaleString("en-US")}</td>
@@ -534,10 +534,10 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
 
               {data.full && data.devices.length > 0 && (
                 <section>
-                  <h3 className="fk-outside-title">Devices</h3>
-                  <div className="fk-panel" data-pad="none">
-                    <div className="fk-table-wrap">
-                      <table className="fk-table" data-static="true">
+                  <h3 className="lf-outside-title">Devices</h3>
+                  <div className="lf-panel" data-pad="none">
+                    <div className="lf-table-wrap">
+                      <table className="lf-table" data-static="true">
                         <thead>
                           <tr>
                             <th scope="col">Device</th>
@@ -554,8 +554,8 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
                             const total = data.devices.reduce((n, d) => n + d.count, 0);
                             return data.devices.map((d) => (
                               <tr key={d.name}>
-                                <td className="fk-table-name">{d.name}</td>
-                                <td className="fk-table-quiet" style={{ textAlign: "right" }}>
+                                <td className="lf-table-name">{d.name}</td>
+                                <td className="lf-table-quiet" style={{ textAlign: "right" }}>
                                   {d.count.toLocaleString("en-US")}
                                 </td>
                                 <td style={{ textAlign: "right" }}>{total ? Math.round((d.count / total) * 100) : 0}%</td>

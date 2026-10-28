@@ -114,9 +114,9 @@ function notifyDefaults(stored: unknown, email: string): Notify {
 
 function Card({ title, lede, children }: { title?: string; lede?: string; children: React.ReactNode }) {
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       {title && <h3 style={{ margin: lede ? "0 0 6px" : "0 0 14px" }}>{title}</h3>}
-      {lede && <p className="fk-panel-lede">{lede}</p>}
+      {lede && <p className="lf-panel-lede">{lede}</p>}
       {children}
     </section>
   );
@@ -124,10 +124,10 @@ function Card({ title, lede, children }: { title?: string; lede?: string; childr
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="fk-proprow">
+    <div className="lf-proprow">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14 }}>{label}</div>
-        {hint && <div className="fk-proprow-hint">{hint}</div>}
+        {hint && <div className="lf-proprow-hint">{hint}</div>}
       </div>
       {children}
     </div>
@@ -187,7 +187,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
     }) as Security,
   );
 
-  // What Formkit AI may change here: a fixed set of keys, each after a Confirm.
+  // What Livoform AI may change here: a fixed set of keys, each after a Confirm.
   const pick = (a: Record<string, unknown>, keys: string[], kind: "boolean" | "string") =>
     Object.fromEntries(keys.filter((k) => typeof a[k] === kind).map((k) => [k, kind === "string" ? String(a[k]).slice(0, 2000) : a[k]]));
   useAskScreen(
@@ -318,21 +318,21 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
   }
 
   return (
-    <div className="fk-formsettings">
-      <nav ref={nav} className="fk-settings-nav fk-no-scrollbar" aria-label="Settings section">
+    <div className="lf-formsettings">
+      <nav ref={nav} className="lf-settings-nav lf-no-scrollbar" aria-label="Settings section">
         {GROUPS.map((g) => (
-          <div key={g.label} className="fk-settings-group">
-            <span className="fk-settings-group-label">{g.label}</span>
+          <div key={g.label} className="lf-settings-group">
+            <span className="lf-settings-group-label">{g.label}</span>
             {g.items.map((it) => (
               <button
                 key={it.value}
                 type="button"
-                className="fk-settings-link"
+                className="lf-settings-link"
                 aria-current={section === it.value ? "page" : undefined}
                 onClick={() => setSection(it.value)}
               >
-                <span className="fk-settings-link-icon">{it.icon}</span>
-                <span className="fk-settings-link-text">
+                <span className="lf-settings-link-icon">{it.icon}</span>
+                <span className="lf-settings-link-text">
                   <span>{it.label}</span>
                   <small>{it.hint}</small>
                 </span>
@@ -342,7 +342,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
         ))}
       </nav>
 
-      <div className="fk-formsettings-body">
+      <div className="lf-formsettings-body">
 
       {section === "general" && (
         <Card
@@ -360,9 +360,9 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
             )}
             <FormLinks form={form} live={form.status === "published" || form.status === "closed"} />
             {form.status !== "published" && form.status !== "closed" && (
-              <p className="fk-proprow-hint" style={{ margin: 0 }}>
+              <p className="lf-proprow-hint" style={{ margin: 0 }}>
                 Not published, so the link does not open yet. Visitors get a “page not found”
-                {form.links.formkit ? ", or your domain’s home page" : ""}.
+                {form.links.livoform ? ", or your domain’s home page" : ""}.
               </p>
             )}
           </div>
@@ -448,8 +448,8 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
             title="Closing"
             lede="A closed form keeps every response and stops accepting new ones. The link and embed still work, and visitors see your message instead of the questions."
           >
-            <div className="fk-closestate" data-state={form.status === "closed" ? "closed" : scheduled ? "scheduled" : "open"}>
-              <span className="fk-closestate-mark">
+            <div className="lf-closestate" data-state={form.status === "closed" ? "closed" : scheduled ? "scheduled" : "open"}>
+              <span className="lf-closestate-mark">
                 {form.status === "closed" ? (
                   <Lock size={16} strokeWidth={1.8} aria-hidden />
                 ) : scheduled ? (
@@ -468,7 +468,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                         ? "A draft, not live yet"
                         : "Live"}
                 </span>
-                <span className="fk-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
+                <span className="lf-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
                   {form.status === "closed"
                     ? `Closed ${form.closing?.closedBy === "automatically" ? "automatically" : "by you"}${
                         form.closing?.closedAt ? ` ${fullTime(form.closing.closedAt)}` : ""
@@ -555,10 +555,10 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
               <Field label="Message">
                 <DraftArea rows={3} value={notify.body} onCommit={(body) => patchNotify({ body })} />
               </Field>
-              <div className="fk-chiprow">
+              <div className="lf-chiprow">
                 <span style={{ fontSize: 13.5, color: "var(--color-text-tertiary)" }}>Variables</span>
                 {VARIABLES.map((v) => (
-                  <span key={v} className="fk-chip">
+                  <span key={v} className="lf-chip">
                     {v}
                   </span>
                 ))}
@@ -585,9 +585,9 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                 const setRoute = (p: Partial<Notify["routes"][number]>) =>
                   patchNotify({ routes: notify.routes.map((x, j) => (j === i ? { ...x, ...p } : x)) });
                 return (
-                  <div key={i} className="fk-route">
+                  <div key={i} className="lf-route">
                     <div style={{ flex: 1, minWidth: 170 }}>
-                      <div className="fk-sublabel">When</div>
+                      <div className="lf-sublabel">When</div>
                       <Select
                         size="sm"
                         value={r.when || null}
@@ -598,7 +598,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                       />
                     </div>
                     <div style={{ flex: 1, minWidth: 140 }}>
-                      <div className="fk-sublabel">is</div>
+                      <div className="lf-sublabel">is</div>
                       <DraftPill
                         value={r.value ?? ""}
                         placeholder="An answer"
@@ -607,7 +607,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                       />
                     </div>
                     <div style={{ flex: 1.4, minWidth: 190 }}>
-                      <div className="fk-sublabel">send to</div>
+                      <div className="lf-sublabel">send to</div>
                       <DraftPill
                         icon={<Mail size={15} strokeWidth={1.8} aria-hidden />}
                         value={r.to ?? ""}
@@ -645,11 +645,11 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
             </div>
           </Card>
 
-          <section className="fk-panel">
+          <section className="lf-panel">
             <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 240 }}>
                 <h3 style={{ margin: "0 0 6px" }}>Reply to the person who answered</h3>
-                <p className="fk-panel-lede" style={{ marginBottom: 0 }}>
+                <p className="lf-panel-lede" style={{ marginBottom: 0 }}>
                   A short confirmation, sent to the email address they gave you. It needs an email
                   question on the form.
                 </p>
@@ -660,14 +660,14 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                 onChange={(on) => {
                   patchNotify({ confirm: on });
                   toast(on ? "Confirmation on" : "Confirmation off", {
-                    detail: on ? "Everyone who answers gets a short reply" : "Nobody gets a reply from Formkit",
+                    detail: on ? "Everyone who answers gets a short reply" : "Nobody gets a reply from Livoform",
                   });
                 }}
               />
             </div>
 
             {!hasEmailQuestion && (
-              <div className="fk-note" style={{ marginTop: 14 }}>
+              <div className="lf-note" style={{ marginTop: 14 }}>
                 <TriangleAlert size={16} strokeWidth={1.8} aria-hidden />
                 <span>
                   This form has no email question, so there is nowhere to send it. Add one under
@@ -677,7 +677,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
             )}
 
             {notify.confirm && (
-              <div className="fk-confirm">
+              <div className="lf-confirm">
                 <Field label="Replies go to">
                   <DraftPill
                     size="md"
@@ -749,16 +749,16 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
             />
           </Row>
           {security.passwordReset && pw === null && (
-            <div className="fk-note" role="alert" style={{ marginBottom: 12 }}>
+            <div className="lf-note" role="alert" style={{ marginBottom: 12 }}>
               <TriangleAlert size={16} strokeWidth={1.8} aria-hidden />
               <span>
-                Formkit now keeps form passwords more securely, so this form’s password needs setting again. Until you do,
+                Livoform now keeps form passwords more securely, so this form’s password needs setting again. Until you do,
                 nobody can open the form.
               </span>
             </div>
           )}
           {(pw !== null || security.password) && (
-            <div className="fk-password">
+            <div className="lf-password">
               {security.passwordSet && pw === null ? (
                 <>
                   <KeyRound size={16} strokeWidth={1.8} aria-hidden />
@@ -819,7 +819,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
             />
           </Row>
           {security.requireEmail && !hasEmailQuestion && (
-            <div className="fk-note" style={{ marginTop: 12 }}>
+            <div className="lf-note" style={{ marginTop: 12 }}>
               <TriangleAlert size={16} strokeWidth={1.8} aria-hidden />
               <span>This form has no email question yet, so nobody could submit it. Add one under Build.</span>
             </div>
@@ -930,15 +930,15 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
 
       {section === "ai" && (
         <Card
-          title="Formkit AI on your form"
+          title="Livoform AI on your form"
           lede="People answering can ask what a question means or what happens after they send it. It answers from your form's own words, never answers for them, and is off until you turn it on. Each question uses one of your AI responses."
         >
-          <Row label="Let people ask Formkit AI" hint="A button on the live form, in the corner.">
+          <Row label="Let people ask Livoform AI" hint="A button on the live form, in the corner.">
             <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {helperGate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "forms.helper" })} />}
               <Switch
                 checked={!!form.helper}
-                label="Let people ask Formkit AI"
+                label="Let people ask Livoform AI"
                 onChange={(on) =>
                   on && helperGate.locked ? openUpgrade({ feature: "forms.helper" }) : void tracked(setHelper({ formId, on }))
                 }
@@ -956,11 +956,11 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
       {section === "payments" && <PaymentsSection formId={formId} features={form.ownerPlan?.features} />}
 
       {section === "emails" && (
-        <section className="fk-panel" data-pad="none">
+        <section className="lf-panel" data-pad="none">
           <div style={{ padding: "22px 24px 8px" }}>
             <h3 style={{ margin: 0 }}>Email log</h3>
-            <p className="fk-panel-lede" style={{ margin: "6px 0 0" }}>
-              Everything Formkit sent on your behalf for this form, newest first.
+            <p className="lf-panel-lede" style={{ margin: "6px 0 0" }}>
+              Everything Livoform sent on your behalf for this form, newest first.
             </p>
           </div>
           {(log ?? []).length === 0 ? (
@@ -968,19 +968,19 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
               Nothing sent yet.
             </p>
           ) : (
-            <div className="fk-rows" style={{ marginTop: 10 }}>
+            <div className="lf-rows" style={{ marginTop: 10 }}>
               {(log ?? []).map((e) => (
-                <div key={e._id} className="fk-row" data-static="true">
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">{e.subject}</span>
-                    <span className="fk-row-meta">
+                <div key={e._id} className="lf-row" data-static="true">
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">{e.subject}</span>
+                    <span className="lf-row-meta">
                       {e.kind} · to {e.to} · {fullTime(e.at)}
                       {(e.state === "failed" || e.state === "skipped") && e.detail ? ` · ${e.detail}` : ""}
                     </span>
                   </span>
-                  <span className="fk-row-side">
+                  <span className="lf-row-side">
                     <span
-                      className="fk-chip"
+                      className="lf-chip"
                       style={{
                         background:
                           e.state === "sent" ? "var(--green-100)" : e.state === "skipped" ? "var(--yellow-100)" : "var(--red-100)",
@@ -996,10 +996,10 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
         </section>
       )}
 
-      <section className="fk-panel fk-danger">
+      <section className="lf-panel lf-danger">
         <div style={{ flex: 1, minWidth: 240 }}>
           <div style={{ fontSize: 15.5, fontWeight: 500 }}>Delete this form</div>
-          <div className="fk-proprow-hint" style={{ fontSize: 14, marginTop: 4 }}>
+          <div className="lf-proprow-hint" style={{ fontSize: 14, marginTop: 4 }}>
             It moves to the Deleted tab with its responses for 60 days, then goes for good.
           </div>
         </div>

@@ -51,7 +51,7 @@ const GROUP: Record<InboxKind, Group> = {
   closed: "forms",
   published: "forms",
   unpublished: "forms",
-  // A lock by Formkit is not something anyone should miss.
+  // A lock by Livoform is not something anyone should miss.
   locked: null,
   security: "security",
   ai: null,

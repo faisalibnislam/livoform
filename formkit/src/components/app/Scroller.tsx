@@ -55,17 +55,17 @@ export function Scroller({
   };
 
   return (
-    <div className={`fk-scroller ${shellClassName ?? ""}`}>
+    <div className={`lf-scroller ${shellClassName ?? ""}`}>
       <div ref={row} className={className}>
         {children}
       </div>
       {ends.left && (
-        <button type="button" className="fk-scroller-arrow" data-side="left" aria-label="Scroll left" onClick={() => nudge(-1)}>
+        <button type="button" className="lf-scroller-arrow" data-side="left" aria-label="Scroll left" onClick={() => nudge(-1)}>
           <ChevronLeft size={18} strokeWidth={2} aria-hidden />
         </button>
       )}
       {ends.right && (
-        <button type="button" className="fk-scroller-arrow" data-side="right" aria-label="Scroll right" onClick={() => nudge(1)}>
+        <button type="button" className="lf-scroller-arrow" data-side="right" aria-label="Scroll right" onClick={() => nudge(1)}>
           <ChevronRight size={18} strokeWidth={2} aria-hidden />
         </button>
       )}

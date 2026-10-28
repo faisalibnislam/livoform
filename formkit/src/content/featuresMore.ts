@@ -2,7 +2,7 @@ import type { Story } from "./features";
 
 /**
  * More feature pages (/features/<slug>): calculations, languages, partial
- * responses, file uploads, Formkit AI, connections, notifications, the inbox,
+ * responses, file uploads, Livoform AI, connections, notifications, the inbox,
  * analytics, teams, imports, sharing, sign-in and security, in the same shape
  * as FEATURE_PAGES. Every claim
  * here matches the app, the help centre and the pricing page; keep them in
@@ -15,9 +15,9 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Calculations and scoring",
     title: "Answers that add up to a price, a score or a total.",
     seo: "Form calculator: add calculations to forms",
-    meta: "Add calculations to Formkit forms: give options points, write a formula, show the total on the thank-you screen or charge it with Stripe. On Pro.",
+    meta: "Add calculations to Livoform forms: give options points, write a formula, show the total on the thank-you screen or charge it with Stripe. On Pro.",
     kicker: "Calculations",
-    lead: "Give each option points, or use number, rating and scale answers as they are. Write a small formula and Formkit works out a price, a score or a total for every response, then shows it, saves it, or charges it.",
+    lead: "Give each option points, or use number, rating and scale answers as they are. Write a small formula and Livoform works out a price, a score or a total for every response, then shows it, saves it, or charges it.",
     icon: "calculator",
     plan: "Pro",
     sections: [
@@ -61,7 +61,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Forms in other languages",
     title: "One form, in the language each person reads.",
     seo: "Multilingual forms in many languages",
-    meta: "Make multilingual forms in Formkit: write in any of 12 languages on every plan, and on Pro offer more, translated by AI and checked by you.",
+    meta: "Make multilingual forms in Livoform: write in any of 12 languages on every plan, and on Pro offer more, translated by AI and checked by you.",
     kicker: "Languages",
     lead: "Every form is written in a language, and its buttons, messages and errors follow it, on every plan. On Pro, offer the same form in more languages: the AI translates your questions, and each person gets the one their browser asks for.",
     icon: "languages",
@@ -73,7 +73,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Translated by AI, checked by you (Pro)",
-        body: "Add a language and Formkit translates your questions, options and screens with one AI edit. Edit shows the translation beside your own words, so you can change anything. A language not translated yet shows your own words.",
+        body: "Add a language and Livoform translates your questions, options and screens with one AI edit. Edit shows the translation beside your own words, so you can change anything. A language not translated yet shows your own words.",
       },
       {
         title: "Each person gets their own",
@@ -106,9 +106,9 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Partial responses and drop-off",
     title: "See who stopped, where, and bring them back.",
     seo: "Partial form submissions and drop-off",
-    meta: "Formkit keeps partial form submissions and shows drop-off by question on every plan, with resume links and, on Pro, a reminder email.",
+    meta: "Livoform keeps partial form submissions and shows drop-off by question on every plan, with resume links and, on Pro, a reminder email.",
     kicker: "Partial responses",
-    lead: "When someone answers a question and leaves without sending, Formkit keeps what they wrote. You see how far they got, which question people leave on, and you can send them a link back to finish.",
+    lead: "When someone answers a question and leaves without sending, Livoform keeps what they wrote. You see how far they got, which question people leave on, and you can send them a link back to finish.",
     icon: "chart-line",
     plan: "Every plan · reminders on Pro",
     sections: [
@@ -151,7 +151,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "File uploads",
     title: "Collect documents, photos and recordings with the answers.",
     seo: "File upload form builder",
-    meta: "Add file uploads to Formkit forms on every plan: up to 20 MB a file on Free, 150 MB on Pro and 250 MB on Business, with signatures and voice answers too.",
+    meta: "Add file uploads to Livoform forms on every plan: up to 20 MB a file on Free, 150 MB on Pro and 250 MB on Business, with signatures and voice answers too.",
     kicker: "File uploads",
     lead: "Add a File upload question and people drag a file onto it or browse for one. It is attached to their response, ready to open in the inbox, and every export and connection carries a link to it.",
     icon: "paperclip",
@@ -192,13 +192,13 @@ export const MORE_FEATURE_PAGES: Story[] = [
     updated: "2026-10-17",
   },
   {
-    slug: "formkit-ai",
-    name: "Formkit AI",
-    title: "Formkit AI, on every screen.",
-    seo: "Formkit AI: an assistant on every screen",
-    meta: "Formkit AI sits on every screen: it reads the page you have open, answers questions about it and acts once you confirm. In any language, on every plan.",
-    kicker: "Formkit AI",
-    lead: "Formkit AI sits in the corner of every screen in the app. Ask about the page you have open, like these responses or this form's settings, and it answers. Ask it to do something and it does it, waiting for you to confirm anything that changes your data.",
+    slug: "livoform-ai",
+    name: "Livoform AI",
+    title: "Livoform AI, on every screen.",
+    seo: "Livoform AI: an assistant on every screen",
+    meta: "Livoform AI sits on every screen: it reads the page you have open, answers questions about it and acts once you confirm. In any language, on every plan.",
+    kicker: "Livoform AI",
+    lead: "Livoform AI sits in the corner of every screen in the app. Ask about the page you have open, like these responses or this form's settings, and it answers. Ask it to do something and it does it, waiting for you to confirm anything that changes your data.",
     icon: "bot",
     plan: "Every plan · on live forms with Pro",
     sections: [
@@ -226,12 +226,12 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "On your live forms (Pro)",
-        body: "Switch on Settings → AI → Let people ask Formkit AI and a button appears on the live form. People can ask what a question means or what happens after they send it. It answers from the form's own words, never answers the questions for them, and points them to you for anything else. It is off until you switch it on.",
+        body: "Switch on Settings → AI → Let people ask Livoform AI and a button appears on the live form. People can ask what a question means or what happens after they send it. It answers from the form's own words, never answers the questions for them, and points them to you for anything else. It is off until you switch it on.",
         points: ["Each answered question uses one of your responses AI works on", "At most 300 questions an hour per form, and 20 from one device"],
       },
     ],
     steps: [
-      "Select Formkit AI in the corner of any screen",
+      "Select Livoform AI in the corner of any screen",
       "Ask about what is on the page, or ask it to do something",
       "Press Confirm on anything that changes your data",
       "On Pro, switch it on for a live form in Settings → AI",
@@ -242,7 +242,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     faqs: [
       { q: "What does it cost?", a: "Plain chat is free, and so is reading the page you have open. An action it proposes uses an AI edit, and so does a question across your forms. Building a form uses an AI build." },
       { q: "Can it change things without asking?", a: "No. Views, filters, exports and moving between pages happen at once, but anything that changes your data waits for you to press Confirm." },
-      { q: "What does it send to Google?", a: "Formkit AI uses Google's Gemini models. It sends your prompt, the form and what is on the page you have open, which can include respondents' names, email addresses, phone numbers and answers." },
+      { q: "What does it send to Google?", a: "Livoform AI uses Google's Gemini models. It sends your prompt, the form and what is on the page you have open, which can include respondents' names, email addresses, phone numbers and answers." },
       { q: "Is it on the free plan?", a: "Yes, with the Free plan's AI allowance. Letting people ask it questions on your live forms is part of Pro, and off by default." },
     ],
     updated: "2026-10-26",
@@ -252,19 +252,19 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Google Sheets",
     title: "A Google Sheet that keeps itself up to date.",
     seo: "Form builder with Google Sheets sync",
-    meta: "Connect a Formkit form to Google Sheets: Formkit makes a spreadsheet in your Drive and adds a row for each response, or your sheet reads a private link. On Pro.",
+    meta: "Connect a Livoform form to Google Sheets: Livoform makes a spreadsheet in your Drive and adds a row for each response, or your sheet reads a private link. On Pro.",
     kicker: "Google Sheets",
-    lead: "Connect your Google account and Formkit makes a spreadsheet in your Drive, with a column for each question and a row for each response as it arrives. Or skip the sign-in and let a sheet read a private link.",
+    lead: "Connect your Google account and Livoform makes a spreadsheet in your Drive, with a column for each question and a row for each response as it arrives. Or skip the sign-in and let a sheet read a private link.",
     icon: "sheet",
     plan: "Pro",
     sections: [
       {
         title: "A spreadsheet made for the form",
-        body: "Sign in with Google and select Make the spreadsheet. Each response adds a row, kept up to date. Formkit can only open the files it makes, never the rest of your Drive.",
+        body: "Sign in with Google and select Make the spreadsheet. Each response adds a row, kept up to date. Livoform can only open the files it makes, never the rest of your Drive.",
       },
       {
         title: "Or by a private link",
-        body: "Paste the =IMPORTDATA formula Formkit shows into any cell, and Google refreshes it about once an hour. For every few minutes, use the Apps Script Formkit gives you with a time-driven trigger. Anyone with the link can read the responses, so make a new one if it gets out.",
+        body: "Paste the =IMPORTDATA formula Livoform shows into any cell, and Google refreshes it about once an hour. For every few minutes, use the Apps Script Livoform gives you with a time-driven trigger. Anyone with the link can read the responses, so make a new one if it gets out.",
       },
       {
         title: "First in the export bar",
@@ -272,7 +272,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Signing in stays simple",
-        body: "The Google sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Formkit.",
+        body: "The Google sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Livoform.",
       },
     ],
     steps: [
@@ -285,7 +285,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["google-sheets", "export-responses"],
     related: ["notion-airtable-hubspot", "integrations", "versions"],
     faqs: [
-      { q: "Can Formkit see my other files?", a: "No. It can only open the spreadsheets it makes." },
+      { q: "Can Livoform see my other files?", a: "No. It can only open the spreadsheets it makes." },
       { q: "Do partial responses go to the sheet?", a: "No. Only responses people sent are added." },
       { q: "Is it on the free plan?", a: "Google Sheets is part of Pro. CSV, JSON and PDF exports are on every plan." },
     ],
@@ -296,15 +296,15 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Notion, Airtable and HubSpot",
     title: "Responses straight into Notion, Airtable or HubSpot.",
     seo: "Send form responses to Notion, Airtable, HubSpot",
-    meta: "Send Formkit responses to a Notion database, an Airtable table or HubSpot contacts. Formkit sets them up, and edited responses update what they made. On Pro.",
+    meta: "Send Livoform responses to a Notion database, an Airtable table or HubSpot contacts. Livoform sets them up, and edited responses update what they made. On Pro.",
     kicker: "Notion, Airtable and HubSpot",
-    lead: "Sign in once and pick where responses go. Formkit makes a Notion database or an Airtable table for the form, with a column for each question, or adds each person to HubSpot as a contact with a note of their answers.",
+    lead: "Sign in once and pick where responses go. Livoform makes a Notion database or an Airtable table for the form, with a column for each question, or adds each person to HubSpot as a contact with a note of their answers.",
     icon: "database",
     plan: "Pro",
     sections: [
       {
         title: "Notion and Airtable",
-        body: "Pick a Notion page you shared with Formkit, or an Airtable base. Formkit makes a database or table in it, called after the form, and each response becomes a row. Files and voice recordings arrive as links.",
+        body: "Pick a Notion page you shared with Livoform, or an Airtable base. Livoform makes a database or table in it, called after the form, and each response becomes a row. Files and voice recordings arrive as links.",
       },
       {
         title: "HubSpot",
@@ -316,7 +316,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Sign in without leaving",
-        body: "Each connection card shows the app's logo. The sign-in opens in a new tab that closes itself when it is done, and Formkit asks only for the access it needs.",
+        body: "Each connection card shows the app's logo. The sign-in opens in a new tab that closes itself when it is done, and Livoform asks only for the access it needs.",
       },
     ],
     steps: [
@@ -340,7 +340,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Slack, Discord and Teams",
     title: "New responses, posted to your team's channel.",
     seo: "Post form responses to Slack, Discord or Teams",
-    meta: "Post each new Formkit response to a Slack, Discord or Microsoft Teams channel, with three steps to set up and a line of its own for each payment. On Pro.",
+    meta: "Post each new Livoform response to a Slack, Discord or Microsoft Teams channel, with three steps to set up and a line of its own for each payment. On Pro.",
     kicker: "Slack, Discord and Teams",
     lead: "Paste a channel's webhook address and every new response posts a short message there, so the people who act on it see it first.",
     icon: "hash",
@@ -348,7 +348,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Three steps",
-        body: "Each dialog shows three steps and links to a full guide: make a webhook in the channel's settings, paste its address into Formkit, and send a test.",
+        body: "Each dialog shows three steps and links to a full guide: make a webhook in the channel's settings, paste its address into Livoform, and send a test.",
       },
       {
         title: "What arrives",
@@ -379,7 +379,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Notifications",
     title: "Hear about a response the way you want to.",
     seo: "Form notifications by email and push",
-    meta: "Formkit notifications: an email for every response, routing by answer, push on your phone, a daily summary and confirmations for respondents.",
+    meta: "Livoform notifications: an email for every response, routing by answer, push on your phone, a daily summary and confirmations for respondents.",
     kicker: "Notifications",
     lead: "Get an email for each response, send some to a colleague by what they answered, have new responses on your phone, and send the person who answered a confirmation of their own.",
     icon: "bell",
@@ -395,7 +395,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Push notifications",
-        body: "Switch on push on each phone and computer you use, for new responses, mentions and approvals. On iPhone and iPad, add Formkit to your Home Screen first. The bell in Formkit gets everything too.",
+        body: "Switch on push on each phone and computer you use, for new responses, mentions and approvals. On iPhone and iPad, add Livoform to your Home Screen first. The bell in Livoform gets everything too.",
       },
       {
         title: "A summary, daily or weekly",
@@ -403,9 +403,9 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "A confirmation for the person who answered",
-        body: "Email the person who answered, at the address they typed into the form's email question, with a receipt they can keep. Everything Formkit sends is in the form's email log.",
+        body: "Email the person who answered, at the address they typed into the form's email question, with a receipt they can keep. Everything Livoform sends is in the form's email log.",
         points: [
-          "At most 5 emails a day to any one address, from all of Formkit",
+          "At most 5 emails a day to any one address, from all of Livoform",
           "200 a day for an account's forms on Free, 2,000 on Pro, 10,000 on Business",
           "Past a limit the email is skipped and logged, and the response is still saved",
         ],
@@ -423,7 +423,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     faqs: [
       { q: "Is there a limit on confirmation emails?", a: "Yes. 5 a day to any one address, and 200 a day for an account's forms on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and logged; the response is kept." },
       { q: "Can confirmations come from my own address?", a: "On Pro, send emails from your own domain." },
-      { q: "Do push notifications work on iPhone?", a: "Yes. Add Formkit to your Home Screen, open it from there, then switch push on." },
+      { q: "Do push notifications work on iPhone?", a: "Yes. Add Livoform to your Home Screen, open it from there, then switch push on." },
     ],
     updated: "2026-10-26",
   },
@@ -432,7 +432,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Responses inbox",
     title: "Every response in one inbox your team can work through.",
     seo: "Form responses inbox for teams",
-    meta: "Formkit's responses inbox: statuses, tags, assigning, comments with @mentions, saved views, bulk actions and, on Pro, search by meaning.",
+    meta: "Livoform's responses inbox: statuses, tags, assigning, comments with @mentions, saved views, bulk actions and, on Pro, search by meaning.",
     kicker: "Responses",
     lead: "Every response lands in the form's inbox, newest first. Open one beside the list, give it a status or to a teammate, talk it over underneath, and filter for what is left.",
     icon: "inbox",
@@ -512,7 +512,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Teams and companies",
     title: "Work on forms together, client by client.",
     seo: "Form builder for teams: roles, comments, approvals",
-    meta: "Formkit for teams: a company per client, members and guests with roles, comments and @mentions. On Business: approvals, shared templates and an audit log.",
+    meta: "Livoform for teams: a company per client, members and guests with roles, comments and @mentions. On Business: approvals, shared templates and an audit log.",
     kicker: "Teams",
     lead: "Each company has its own forms, members, brand and plan. Members work on every form; guests are invited to one. Comment on questions, see who else is in the form, and on Business, approve before anything goes live.",
     icon: "users",
@@ -550,9 +550,9 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Import a form",
     title: "Bring a form over from Google Forms, Typeform, Tally or Jotform.",
     seo: "Import from Google Forms, Typeform, Tally, Jotform",
-    meta: "Import a form into Formkit from Google Forms, Typeform, Tally or Jotform by pasting its link or an exported file. It arrives as a draft. Every plan.",
+    meta: "Import a form into Livoform from Google Forms, Typeform, Tally or Jotform by pasting its link or an exported file. It arrives as a draft. Every plan.",
     kicker: "Imports",
-    lead: "Paste the link people use to answer your form, or choose an exported file, and it arrives in Formkit as a draft to check and publish. Nothing changes for anyone until you do.",
+    lead: "Paste the link people use to answer your form, or choose an exported file, and it arrives in Livoform as a draft to check and publish. Nothing changes for anyone until you do.",
     icon: "download",
     plan: "Every plan",
     sections: [
@@ -562,7 +562,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Or from a file",
-        body: "JSON from Typeform or Formkit, CSV or text.",
+        body: "JSON from Typeform or Livoform, CSV or text.",
       },
       {
         title: "You see what was left out",
@@ -570,7 +570,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "From a compare page",
-        body: "Paste your form's link on its compare page, and it waits for you in Formkit after you sign up.",
+        body: "Paste your form's link on its compare page, and it waits for you in Livoform after you sign up.",
       },
     ],
     steps: ["Choose Create form, then Import from another tool", "Paste the form's public link, or choose a file", "Check the draft and anything listed as left out", "Publish"],
@@ -588,7 +588,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Share and embed",
     title: "A link, an embed or a QR code.",
     seo: "Share forms by link, embed or QR code",
-    meta: "Share Formkit forms at your own formkit.app link, embed them inline, as a popup or full screen, or print a QR code. Open and close them on a date. Every plan.",
+    meta: "Share Livoform forms at your own livoform.com link, embed them inline, as a popup or full screen, or print a QR code. Open and close them on a date. Every plan.",
     kicker: "Sharing",
     lead: "Every live form has a link of its own, a snippet for your site and a QR code. Open it on a date, close it on another or after a number of answers.",
     icon: "share-2",
@@ -596,7 +596,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Your own link",
-        body: "formkit.app/your-name, or a name for each company. On Pro, put forms on your own domain.",
+        body: "livoform.com/your-name, or a name for each company. On Pro, put forms on your own domain.",
       },
       {
         title: "On your site",
@@ -626,7 +626,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Passkeys and two-factor",
     title: "Sign in with a passkey, and keep others out.",
     seo: "Passkeys, two-factor and Google sign-in",
-    meta: "Sign in to Formkit with a passkey, Google or a password, add two-factor with an authenticator app, and get an alert when a new browser signs in. Every plan.",
+    meta: "Sign in to Livoform with a passkey, Google or a password, add two-factor with an authenticator app, and get an alert when a new browser signs in. Every plan.",
     kicker: "Sign-in",
     lead: "Sign in with Face ID, a fingerprint or your device's PIN, with Google, or with a password. Add two-factor, see where you are signed in, and hear about a sign-in from a browser you haven't used before.",
     icon: "user-check",
@@ -673,7 +673,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Security",
     title: "Forms, accounts and answers, kept safe.",
     seo: "Form security: spam checks, limits and passwords",
-    meta: "How Formkit protects forms: spam checks on every submission, rate limits, form passwords, safe uploads, webhook limits and data stored in the US.",
+    meta: "How Livoform protects forms: spam checks on every submission, rate limits, form passwords, safe uploads, webhook limits and data stored in the US.",
     kicker: "Security",
     lead: "A spam check on every submission, limits on floods and guesses, passwords on forms, safe uploads and webhooks, and limits on email to the people who answer. Most of it works unseen, on every plan.",
     icon: "shield",
@@ -701,7 +701,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Where your data is",
-        body: "Formkit is served over HTTPS only, and its sign-in and app pages can't be framed by other sites. Data is stored in the United States.",
+        body: "Livoform is served over HTTPS only, and its sign-in and app pages can't be framed by other sites. Data is stored in the United States.",
       },
     ],
     steps: ["Keep spam protection on in Settings → Security", "Keep the rate limit on for busy public forms", "Add a password to a form that needs one", "Add two-factor or a passkey to your account"],
@@ -711,7 +711,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     faqs: [
       { q: "Is spam protection on every plan?", a: "Yes, and it is on by default." },
       { q: "Where is my data stored?", a: "In the United States." },
-      { q: "Can I see what Formkit emailed?", a: "Yes. A form's email log lists everything sent, including any email skipped because a daily limit was reached." },
+      { q: "Can I see what Livoform emailed?", a: "Yes. A form's email log lists everything sent, including any email skipped because a daily limit was reached." },
     ],
     updated: "2026-10-27",
   },

@@ -5,12 +5,12 @@ import { hasFeature } from "./plans";
 /**
  * Claimed links.
  *
- * A handle moves a form's public link from `formkit.app/f/<slug>` to
- * `formkit.app/<handle>/<slug>`. There is one claim path for every identity -
+ * A handle moves a form's public link from `livoform.com/f/<slug>` to
+ * `livoform.com/<handle>/<slug>`. There is one claim path for every identity -
  * the person and each of their companies - keyed the same way, so the same name
  * cannot be taken twice.
  *
- * Build public URLs with `formUrl()`. Never concatenate `formkit.app/f/`.
+ * Build public URLs with `formUrl()`. Never concatenate `livoform.com/f/`.
  */
 
 /** Reserved because they are, or could become, real routes. */
@@ -23,7 +23,7 @@ const RESERVED = new Set([
   "dpa",
   "api-docs",
   "f",
-  "formkit",
+  "livoform",
   "help",
   "onboarding",
   "pay",
@@ -52,7 +52,7 @@ export function normaliseHandle(raw: string) {
 export function handleProblem(handle: string): string | null {
   if (handle.length < 3) return "A link needs at least three characters.";
   if (handle.length > 32) return "A link can be at most 32 characters.";
-  if (RESERVED.has(handle)) return `“${handle}” is reserved by Formkit. Try another name.`;
+  if (RESERVED.has(handle)) return `“${handle}” is reserved by Livoform. Try another name.`;
   if (!/^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(handle)) {
     return "Use letters, numbers and dashes, starting and ending with a letter or number.";
   }
@@ -124,14 +124,14 @@ export async function liveDomainOf(ctx: QueryCtx | MutationCtx, ownerId: Id<"use
   return domain && (await hasFeature(ctx, { ownerId, brand }, "domains")) ? domain.host : null;
 }
 
-/** The form's formkit.app address, which keeps working beside a custom domain. */
-export async function formkitUrl(
+/** The form's livoform.com address, which keeps working beside a custom domain. */
+export async function livoformUrl(
   ctx: QueryCtx | MutationCtx,
   form: { brand: "me" | Id<"companies">; slug: string; ownerId: Id<"users"> },
 ) {
   const handle =
     form.brand === "me" ? ((await ctx.db.get(form.ownerId))?.handle ?? null) : ((await ctx.db.get(form.brand))?.handle ?? null);
-  return handle ? `formkit.app/${handle}/${form.slug}` : `formkit.app/f/${form.slug}`;
+  return handle ? `livoform.com/${handle}/${form.slug}` : `livoform.com/f/${form.slug}`;
 }
 
 export async function formUrl(
@@ -154,5 +154,5 @@ export async function formUrl(
     ).find((d) => d.owner === form.brand && d.status === "active");
     if (domain && (await hasFeature(ctx, form, "domains"))) return `${domain.host}/${form.slug}`;
   }
-  return handle ? `formkit.app/${handle}/${form.slug}` : `formkit.app/f/${form.slug}`;
+  return handle ? `livoform.com/${handle}/${form.slug}` : `livoform.com/f/${form.slug}`;
 }

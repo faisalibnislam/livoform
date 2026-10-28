@@ -13,28 +13,28 @@ import { Face } from "@/components/brand/Face";
 
 export function TemplateFlow({ t, preview }: { t: FormTemplate; preview: TemplatePreview }) {
   return (
-    <ol className="fk-tf">
+    <ol className="lf-tf">
       {preview.pages.map((page, p) => {
         const qs = preview.questions.map((q, i) => ({ q, i })).filter((x) => x.q.page === page);
         return (
-          <li key={page} className="fk-tf-page" style={{ ["--prog" as string]: `${((p + 1) / preview.pages.length) * 100}%` }}>
-            <span className="fk-tf-head">
+          <li key={page} className="lf-tf-page" style={{ ["--prog" as string]: `${((p + 1) / preview.pages.length) * 100}%` }}>
+            <span className="lf-tf-head">
               <em>Page {p + 1}</em>
               <b>{page}</b>
               <small>
                 {qs.length} {qs.length === 1 ? "question" : "questions"}
               </small>
             </span>
-            <div className="fk-tf-qs">
+            <div className="lf-tf-qs">
               {qs.map(({ q, i }) => {
                 const site = t.questions[i];
                 return (
                   <QuestionJump key={`${i}-${q.title}`} index={i}>
-                    <span className="fk-tpl-qindex">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="fk-tpl-qglyph">
+                    <span className="lf-tpl-qindex">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="lf-tpl-qglyph">
                       <Glyph name={site?.icon ?? "text"} size={14} />
                     </span>
-                    <span className="fk-tf-qtext">
+                    <span className="lf-tf-qtext">
                       <b>
                         {q.title}
                         {q.required && <i aria-label="Required">*</i>}
@@ -48,14 +48,14 @@ export function TemplateFlow({ t, preview }: { t: FormTemplate; preview: Templat
           </li>
         );
       })}
-      <li className="fk-tf-page fk-tf-end">
-        <span className="fk-tf-head">
+      <li className="lf-tf-page lf-tf-end">
+        <span className="lf-tf-head">
           <em>Then</em>
           <b>{preview.thanks.title}</b>
         </span>
         <p>{preview.thanks.message}</p>
         {t.logic && (
-          <span className="fk-tf-logic">
+          <span className="lf-tf-logic">
             <GitBranch size={13} strokeWidth={2} aria-hidden /> Conditional logic is already set up
           </span>
         )}
@@ -80,14 +80,14 @@ const SAMPLE: Record<string, string> = {
 function Answer({ q, label }: { q: PreviewQuestion; label?: string }) {
   const byLabel = SAMPLE[(label ?? "").toLowerCase()];
   if (byLabel) return <span>{byLabel}</span>;
-  if (q.type === "yes-no") return <span className="fk-tr-pill">Yes</span>;
+  if (q.type === "yes-no") return <span className="lf-tr-pill">Yes</span>;
   if (q.type === "single-choice" || q.type === "dropdown")
-    return q.options?.[0] ? <span className="fk-tr-pill">{q.options[0]}</span> : <span className="fk-tr-muted">One choice</span>;
+    return q.options?.[0] ? <span className="lf-tr-pill">{q.options[0]}</span> : <span className="lf-tr-muted">One choice</span>;
   if (q.type === "multi-choice")
     return (
-      <span className="fk-tr-pills">
+      <span className="lf-tr-pills">
         {(q.options ?? []).slice(0, 2).map((o) => (
-          <span key={o} className="fk-tr-pill">
+          <span key={o} className="lf-tr-pill">
             {o}
           </span>
         ))}
@@ -95,27 +95,27 @@ function Answer({ q, label }: { q: PreviewQuestion; label?: string }) {
     );
   if (q.type === "rating")
     return (
-      <span className="fk-tr-stars" aria-label="4 stars">
+      <span className="lf-tr-stars" aria-label="4 stars">
         {[1, 2, 3, 4, 5].map((s) => (
           <Star key={s} size={13} strokeWidth={2} data-on={s <= 4 || undefined} aria-hidden />
         ))}
       </span>
     );
-  if (q.type === "scale") return <span className="fk-tr-pill">{Math.max(q.min ?? 1, (q.max ?? 5) - 1)}</span>;
+  if (q.type === "scale") return <span className="lf-tr-pill">{Math.max(q.min ?? 1, (q.max ?? 5) - 1)}</span>;
   if (q.type === "voice")
     return (
-      <span className="fk-tr-file">
+      <span className="lf-tr-file">
         <Mic size={12} strokeWidth={2} aria-hidden /> Voice recording, 0:48
       </span>
     );
   if (q.type === "file")
     return (
-      <span className="fk-tr-file">
+      <span className="lf-tr-file">
         <Paperclip size={12} strokeWidth={2} aria-hidden /> brief.pdf
       </span>
     );
   if (SAMPLE[q.type]) return <span>{SAMPLE[q.type]}</span>;
-  return <span className="fk-tr-muted">Their answer, in their own words</span>;
+  return <span className="lf-tr-muted">Their answer, in their own words</span>;
 }
 
 export function TemplateResponse({ t, preview }: { t: FormTemplate; preview: TemplatePreview }) {
@@ -123,16 +123,16 @@ export function TemplateResponse({ t, preview }: { t: FormTemplate; preview: Tem
   const shown = preview.questions.slice(0, 6);
   const rest = preview.questions.length - shown.length;
   return (
-    <div className="fk-tr" aria-label="A sample response">
-      <div className="fk-tr-head">
-        <span className="fk-tr-av">
+    <div className="lf-tr" aria-label="A sample response">
+      <div className="lf-tr-head">
+        <span className="lf-tr-av">
           <Face name="Maya Okafor" />
         </span>
         <span>
           <b>Maya Okafor</b>
           <small>{name} · just now</small>
         </span>
-        <span className="fk-tr-new">New</span>
+        <span className="lf-tr-new">New</span>
       </div>
       <dl>
         {shown.map((q, i) => (
@@ -144,60 +144,60 @@ export function TemplateResponse({ t, preview }: { t: FormTemplate; preview: Tem
           </div>
         ))}
       </dl>
-      {rest > 0 && <p className="fk-tr-more">and {rest} more answers</p>}
+      {rest > 0 && <p className="lf-tr-more">and {rest} more answers</p>}
     </div>
   );
 }
 
 export function TemplateSteps({ slug }: { slug: string }) {
   return (
-    <ol className="fk-ts">
+    <ol className="lf-ts">
       <li>
-        <span className="fk-help-art">
-          <span className="fk-art fk-art-create">
-            <span className="fk-art-btn">
+        <span className="lf-help-art">
+          <span className="lf-art lf-art-create">
+            <span className="lf-art-btn">
               <Plus size={12} strokeWidth={2.6} /> Use this template
             </span>
-            <span className="fk-art-lines">
+            <span className="lf-art-lines">
               <i />
               <i />
             </span>
           </span>
         </span>
-        <span className="fk-ts-n">1</span>
+        <span className="lf-ts-n">1</span>
         <b>Make it your own copy</b>
         <span>It becomes a draft in your account. Nothing you change touches the original.</span>
       </li>
       <li>
-        <span className="fk-help-art">
-          <span className="fk-art fk-ts-look">
-            <span className="fk-ts-swatches" aria-hidden>
+        <span className="lf-help-art">
+          <span className="lf-art lf-ts-look">
+            <span className="lf-ts-swatches" aria-hidden>
               <i style={{ background: "#d8e9f7" }} />
               <i style={{ background: "#e6f2ee" }} />
               <i style={{ background: "#fdeeed" }} />
               <i style={{ background: "#21282E" }} />
             </span>
-            <span className="fk-art-ai">
+            <span className="lf-art-ai">
               <Palette size={11} strokeWidth={2.2} /> Reword, reorder, re-theme
             </span>
           </span>
         </span>
-        <span className="fk-ts-n">2</span>
+        <span className="lf-ts-n">2</span>
         <b>Change anything</b>
         <span>Questions, pages, logic, theme and logo. It is an ordinary form from here on.</span>
       </li>
       <li>
-        <span className="fk-help-art">
-          <span className="fk-art fk-art-share">
-            <span className="fk-art-link">
-              <Link2 size={12} strokeWidth={2.2} /> formkit.app/you/{slug}
+        <span className="lf-help-art">
+          <span className="lf-art lf-art-share">
+            <span className="lf-art-link">
+              <Link2 size={12} strokeWidth={2.2} /> livoform.com/you/{slug}
             </span>
-            <span className="fk-art-qr">
+            <span className="lf-art-qr">
               <QrCode size={34} strokeWidth={1.6} />
             </span>
           </span>
         </span>
-        <span className="fk-ts-n">3</span>
+        <span className="lf-ts-n">3</span>
         <b>Publish and share</b>
         <span>
           Your own link, a QR code or an embed. Every answer lands in one inbox.

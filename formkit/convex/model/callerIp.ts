@@ -1,7 +1,7 @@
 /**
  * The caller's address on an HTTP route, for rate limits. Requests come
- * through formkit.app's own proxies (src/lib/signedIp.ts), which put the
- * address Vercel saw in `x-formkit-ip` and sign it with FORMKIT_PROXY_SECRET,
+ * through livoform.com's own proxies (src/lib/signedIp.ts), which put the
+ * address Vercel saw in `x-livoform-ip` and sign it with LIVOFORM_PROXY_SECRET,
  * a value both deployments hold. An address that is not signed is not
  * trusted: those callers share one bucket.
  *
@@ -25,12 +25,12 @@ export function sameText(a: string, b: string) {
 }
 
 export async function callerIp(req: Request): Promise<string> {
-  const secret = process.env.FORMKIT_PROXY_SECRET;
-  const ip = (req.headers.get("x-formkit-ip") ?? "").trim().slice(0, 64);
+  const secret = process.env.LIVOFORM_PROXY_SECRET;
+  const ip = (req.headers.get("x-livoform-ip") ?? "").trim().slice(0, 64);
   if (!secret) {
     return (ip || (req.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || "-").slice(0, 64);
   }
-  const sig = req.headers.get("x-formkit-ip-sig") ?? "";
+  const sig = req.headers.get("x-livoform-ip-sig") ?? "";
   // Signed with the time, so a captured pair cannot be replayed for long.
   const [at, mac] = sig.split(".");
   const when = Number(at);

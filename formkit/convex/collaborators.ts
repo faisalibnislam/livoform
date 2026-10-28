@@ -24,7 +24,7 @@ import { send } from "./notifications";
  */
 
 const role = v.union(v.literal("editor"), v.literal("commenter"), v.literal("viewer"));
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const ONLINE_MS = 45_000;
 const JOIN_DAYS = 7;
 
@@ -198,7 +198,7 @@ export const invite = mutation({
     if (already) throw new Error(`${address} is already on this form.`);
     await roomForAnother(ctx, form);
 
-    // If they already have a Formkit account the invitation is live at once;
+    // If they already have a Livoform account the invitation is live at once;
     // otherwise it waits until they sign in with that address.
     const person = await ctx.db
       .query("users")

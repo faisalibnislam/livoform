@@ -36,18 +36,18 @@ export function FieldPicker({
   return (
     <Portal>
       <div
-        className="fk-picker-scrim"
+        className="lf-picker-scrim"
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
       >
         <div
-          className="fk-picker"
+          className="lf-picker"
           role="dialog"
           aria-modal="true"
           aria-label="Add a question"
         >
-          <div className="fk-picker-head">
+          <div className="lf-picker-head">
             <CirclePlus size={18} strokeWidth={1.8} aria-hidden />
             <input
               ref={input}
@@ -59,11 +59,11 @@ export function FieldPicker({
               placeholder="What do you want to ask?"
               aria-label="Search field types"
             />
-            <span className="fk-kbd">ESC</span>
+            <span className="lf-kbd">ESC</span>
           </div>
-          <div className="fk-picker-body">
+          <div className="lf-picker-body">
             {matches.length === 0 && (
-              <p className="fk-library-lede" style={{ padding: "4px 12px" }}>
+              <p className="lf-library-lede" style={{ padding: "4px 12px" }}>
                 Nothing matches “{term}”.
               </p>
             )}
@@ -72,20 +72,20 @@ export function FieldPicker({
               if (!items.length) return null;
               return (
                 <div key={group} style={{ marginBottom: 16 }}>
-                  <div className="fk-library-group">{group}</div>
-                  <div className="fk-picker-grid">
+                  <div className="lf-library-group">{group}</div>
+                  <div className="lf-picker-grid">
                     {items.map((t) => (
                       <button
                         key={t.type}
                         type="button"
-                        className="fk-fieldtile"
+                        className="lf-fieldtile"
                         style={{ cursor: "pointer" }}
                         onClick={() => onPick(t.type)}
                       >
-                        <span className="fk-fieldtile-mark">
+                        <span className="lf-fieldtile-mark">
                           <FieldIcon name={t.icon} />
                         </span>
-                        <span className="fk-fieldtile-label">{t.label}</span>
+                        <span className="lf-fieldtile-label">{t.label}</span>
                         {PAID_TYPES[t.type] && plan && !plan.features[PAID_TYPES[t.type]!] && <ProChip />}
                       </button>
                     ))}

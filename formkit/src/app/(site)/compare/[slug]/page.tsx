@@ -30,21 +30,21 @@ export async function generateMetadata(
       title: pair.seo,
       description: pair.meta,
       alternates: { canonical: url },
-      openGraph: { type: "article", siteName: "Formkit", url, title: pair.seo, description: pair.meta },
+      openGraph: { type: "article", siteName: "Livoform", url, title: pair.seo, description: pair.meta },
       twitter: { card: "summary_large_image", title: pair.seo, description: pair.meta },
     };
   }
   const r = rivalBySlug(slug);
   if (!r) return {};
-  // People search "typeform alternative"; " | Formkit" is added after it.
-  const title = `${r.name} alternative: Formkit vs ${r.name}`.length <= 50 ? `${r.name} alternative: Formkit vs ${r.name}` : `${r.name} alternative: Formkit compared`;
+  // People search "typeform alternative"; " | Livoform" is added after it.
+  const title = `${r.name} alternative: Livoform vs ${r.name}`.length <= 50 ? `${r.name} alternative: Livoform vs ${r.name}` : `${r.name} alternative: Livoform compared`;
   return {
     title,
     description: r.meta,
     alternates: { canonical: `${SITE_URL}/compare/${r.slug}` },
     openGraph: {
       type: "article",
-      siteName: "Formkit",
+      siteName: "Livoform",
       url: `${SITE_URL}/compare/${r.slug}`,
       title,
       description: r.meta,
@@ -74,9 +74,9 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Compare", url: `${SITE_URL}/compare` },
-              { name: `Formkit vs ${r.name}`, url: `${SITE_URL}/compare/${r.slug}` },
+              { name: `Livoform vs ${r.name}`, url: `${SITE_URL}/compare/${r.slug}` },
             ]),
             faqPage(r.faqs),
           ],
@@ -85,27 +85,27 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
 
       <PublicPage current="compare">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{
             padding:
               "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)",
           }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <Link href="/compare">Compare</Link>
               <span>/</span>
-              <span style={{ color: "#ffffff" }}>Formkit vs {r.name}</span>
+              <span style={{ color: "#ffffff" }}>Livoform vs {r.name}</span>
             </nav>
-            <h1 className="fk-cmp-h1">
-              Formkit vs {r.name}
-              <span className="fk-cmp-h1-sub">The free {r.name} alternative</span>
+            <h1 className="lf-cmp-h1">
+              Livoform vs {r.name}
+              <span className="lf-cmp-h1-sub">The free {r.name} alternative</span>
             </h1>
-            <p className="fk-cmp-hero-p">{r.meta}</p>
-            <ul className="fk-cmp-facts">
+            <p className="lf-cmp-hero-p">{r.meta}</p>
+            <ul className="lf-cmp-facts">
               <li>
                 <b>{rowCount}</b> things compared
               </li>
@@ -120,16 +120,16 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{
             padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)",
           }}
         >
-          <Reveal className="fk-measure">
-            <div className="fk-vs" data-rise>
-              <div className="fk-vs-side">
-                <span className="fk-vs-mono" aria-hidden>
+          <Reveal className="lf-measure">
+            <div className="lf-vs" data-rise>
+              <div className="lf-vs-side">
+                <span className="lf-vs-mono" aria-hidden>
                   {r.name
                     .split(" ")
                     .map((w) => w[0])
@@ -138,18 +138,18 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
                 </span>
                 <h2>Pick {r.name} when</h2>
                 <p>{r.when}</p>
-                <p className="fk-vs-line">{r.line}</p>
+                <p className="lf-vs-line">{r.line}</p>
               </div>
-              <span className="fk-vs-badge" aria-hidden>
+              <span className="lf-vs-badge" aria-hidden>
                 vs
               </span>
-              <div className="fk-vs-side" data-ours>
-                <span className="fk-vs-mono" aria-hidden>
+              <div className="lf-vs-side" data-ours>
+                <span className="lf-vs-mono" aria-hidden>
                   <Logo size={18} wordmark={false} tone="inverse" />
                 </span>
-                <h2>Pick Formkit when</h2>
+                <h2>Pick Livoform when</h2>
                 <p>{r.ourWhen}</p>
-                <p className="fk-vs-line">
+                <p className="lf-vs-line">
                   A complete workspace for designing the form, shaping the journey, and
                   using what comes back. Free to start.
                 </p>
@@ -157,12 +157,12 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
             </div>
 
             {r.importExample && (
-              <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-switch">
-                <span className="fk-more-kicker">Switch in 60 seconds</span>
-                <h2 id="cmp-switch" className="fk-cmp-h2">
+              <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-switch">
+                <span className="lf-more-kicker">Switch in 60 seconds</span>
+                <h2 id="cmp-switch" className="lf-cmp-h2">
                   Bring your {r.name} form with you
                 </h2>
-                <p className="fk-cmp-lede">
+                <p className="lf-cmp-lede">
                   Paste its link. The questions, options, pages and required answers come over, and anything that
                   can&rsquo;t is listed for you to add.
                 </p>
@@ -170,11 +170,11 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
               </section>
             )}
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-rows">
-              <h2 id="cmp-rows" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-rows">
+              <h2 id="cmp-rows" className="lf-cmp-h2">
                 Feature by feature
               </h2>
-              <p className="fk-cmp-lede">
+              <p className="lf-cmp-lede">
                 Based on each product&rsquo;s own pricing page, help centre and developer docs, {COMPARE_ASOF}, and
                 the free plan unless a row says otherwise. A dash means the feature exists
                 but is narrower. Plans change, so check theirs before you decide.
@@ -182,22 +182,22 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
               <CompareTable rival={r} />
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-beyond">
-              <span className="fk-more-kicker">Try it here</span>
-              <h2 id="cmp-beyond" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-beyond">
+              <span className="lf-more-kicker">Try it here</span>
+              <h2 id="cmp-beyond" className="lf-cmp-h2">
                 What a table can&rsquo;t show
               </h2>
-              <p className="fk-cmp-lede">
-                A tick says a feature exists. These show how it works in Formkit.
+              <p className="lf-cmp-lede">
+                A tick says a feature exists. These show how it works in Livoform.
               </p>
               <Beyond />
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-faq">
-              <h2 id="cmp-faq" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-faq">
+              <h2 id="cmp-faq" className="lf-cmp-h2">
                 Questions people ask
               </h2>
-              <div className="fk-cmp-faq">
+              <div className="lf-cmp-faq">
                 {r.faqs.map((f, k) => (
                   <details key={f.q} open={k === 0}>
                     <summary>
@@ -210,27 +210,27 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
               </div>
             </section>
 
-            <div className="fk-cmp-close" data-rise>
+            <div className="lf-cmp-close" data-rise>
               <p>
-                Choose the tool that fits the job. Choose Formkit when the form is part of
+                Choose the tool that fits the job. Choose Livoform when the form is part of
                 how people see you.
               </p>
-              <Link href="/signup" className="fk-pill fk-pill-dark fk-pill-md">
+              <Link href="/signup" className="lf-pill lf-pill-dark lf-pill-md">
                 Build a form <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
               </Link>
             </div>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="cmp-more">
-              <h2 id="cmp-more" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-more">
+              <h2 id="cmp-more" className="lf-cmp-h2">
                 More comparisons
               </h2>
-              <div className="fk-rc-grid">
+              <div className="lf-rc-grid">
                 {more.map((x) => (
                   <RivalCard key={x.slug} r={x} />
                 ))}
               </div>
               {pairs.length > 0 && (
-                <ul className="fk-alt-links" style={{ marginTop: 20 }}>
+                <ul className="lf-alt-links" style={{ marginTop: 20 }}>
                   {pairs.map((p) => (
                     <li key={pairSlug(p)}>
                       <Link href={`/compare/${pairSlug(p)}`}>
@@ -241,13 +241,13 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
                 </ul>
               )}
               {roundup && (
-                <p className="fk-cmp-all">
+                <p className="lf-cmp-all">
                   <Link href={`/alternatives/${roundup.slug}`}>
                     Every {r.name} alternative, ranked <ArrowRight size={15} strokeWidth={2} aria-hidden />
                   </Link>
                 </p>
               )}
-              <p className="fk-cmp-all">
+              <p className="lf-cmp-all">
                 <Link href="/compare">
                   All comparisons <ArrowRight size={15} strokeWidth={2} aria-hidden />
                 </Link>

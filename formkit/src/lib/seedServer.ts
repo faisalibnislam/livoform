@@ -50,7 +50,7 @@ export const seedViewer = cache(async (): Promise<{ seeds: Seeds; clock: Clock |
   // read - or else the account's own.
   let zone: string | null = null;
   try {
-    zone = decodeURIComponent((await cookies()).get("fk_tz")?.value ?? "") || null;
+    zone = decodeURIComponent((await cookies()).get("lf_tz")?.value ?? "") || null;
   } catch {
     zone = null;
   }

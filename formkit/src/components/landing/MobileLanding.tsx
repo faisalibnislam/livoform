@@ -14,7 +14,7 @@ import { FIELD_ICONS } from "@/content/landing";
  */
 export function MobileLanding() {
   return (
-    <div className="fk-mob">
+    <div className="lf-mob">
       <MobileHero />
     </div>
   );
@@ -26,17 +26,17 @@ const PEEK_TYPES = ["Short text", "Email", "Multiple choice", "Dropdown", "Ratin
 
 function MobileHero() {
   return (
-    <section className="fk-m-sec fk-m-hero" data-nav-hide>
+    <section className="lf-m-sec lf-m-hero" data-nav-hide>
       <NightSky />
-      <div className="fk-m-hero-body">
+      <div className="lf-m-hero-body">
         {/* The desktop hero carries the page's one <h1>; only one of the two shows. */}
-        <p className="fk-m-hero-eyebrow" role="heading" aria-level={1}>
+        <p className="lf-m-hero-eyebrow" role="heading" aria-level={1}>
           <span>AI form builder</span>
           Build with AI, add logic, act on every answer. Free to start.
         </p>
-        <p className="fk-m-hero-head" role="heading" aria-level={2}>
+        <p className="lf-m-hero-head" role="heading" aria-level={2}>
           What will your next{" "}
-          <span className="fk-m-hero-pill">
+          <span className="lf-m-hero-pill">
             <span>
               <Check strokeWidth={2.6} aria-hidden />
             </span>
@@ -44,32 +44,32 @@ function MobileHero() {
           </span>{" "}
           do?
         </p>
-        <p className="fk-m-hero-sub">
-          Describe it and Formkit builds it. Branch the journey. Answer every response.
+        <p className="lf-m-hero-sub">
+          Describe it and Livoform builds it. Branch the journey. Answer every response.
         </p>
-        <div className="fk-m-hero-cta">
-          <Link href="/signup" className="fk-pill fk-pill-light">
+        <div className="lf-m-hero-cta">
+          <Link href="/signup" className="lf-pill lf-pill-light">
             Build a form
             <ArrowRight size={18} strokeWidth={1.8} aria-hidden />
           </Link>
-          <a href="#ai" className="fk-ghost-pill">
-            Explore Formkit
+          <a href="#ai" className="lf-ghost-pill">
+            Explore Livoform
           </a>
         </div>
       </div>
 
       {/* The builder rising out of the sky, as the desktop hero hands off to it. */}
-      <div className="fk-m-hero-peek" aria-hidden>
-        <div className="fk-m-peek-bar">
-          <span className="fk-m-peek-dots">
+      <div className="lf-m-hero-peek" aria-hidden>
+        <div className="lf-m-peek-bar">
+          <span className="lf-m-peek-dots">
             <span />
             <span />
             <span />
           </span>
           <span>Add a question</span>
-          <span className="fk-m-peek-saved">16 types</span>
+          <span className="lf-m-peek-saved">16 types</span>
         </div>
-        <div className="fk-m-peek-grid">
+        <div className="lf-m-peek-grid">
           {PEEK_TYPES.map((t) => (
             <span key={t}>
               <Glyph name={FIELD_ICONS[t] ?? "type"} size={15} />

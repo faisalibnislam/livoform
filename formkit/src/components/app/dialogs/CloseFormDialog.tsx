@@ -82,7 +82,7 @@ export function CloseFormDialog({
       width={560}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <div className="fk-facts">
+        <div className="lf-facts">
           <span>
             <Inbox size={15} strokeWidth={1.8} aria-hidden />
             <span>
@@ -103,10 +103,10 @@ export function CloseFormDialog({
           </span>
         </div>
 
-        <div className="fk-closenow">
+        <div className="lf-closenow">
           <span style={{ flex: 1, minWidth: 190 }}>
             <span style={{ display: "block", fontSize: 14.5, fontWeight: 500 }}>Close it now</span>
-            <span className="fk-proprow-hint" style={{ display: "block" }}>
+            <span className="lf-proprow-hint" style={{ display: "block" }}>
               Stops new answers immediately.
             </span>
           </span>

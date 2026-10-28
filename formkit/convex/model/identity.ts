@@ -67,7 +67,7 @@ export async function requireRecentAuth(ctx: QueryCtx | MutationCtx, user: Doc<"
 }
 
 /**
- * formkit.app/admin is gated by who you are: staff get the console, a signed-in
+ * livoform.com/admin is gated by who you are: staff get the console, a signed-in
  * customer is offered their dashboard, a stranger is sent to the marketing site.
  * Staff without two-factor on are refused until they turn it on.
  */
@@ -156,7 +156,7 @@ export async function writeAudit(
 ) {
   await ctx.db.insert("auditLog", {
     actorId: actor?._id,
-    actorName: actor?.name ?? actor?.email ?? "Formkit",
+    actorName: actor?.name ?? actor?.email ?? "Livoform",
     action,
     subject,
     detail,
@@ -165,7 +165,7 @@ export async function writeAudit(
 }
 
 /**
- * Formkit AI is on for every account, with monthly credits set by its plan.
+ * Livoform AI is on for every account, with monthly credits set by its plan.
  * Staff can still turn it off for one account (an `aiAccess` row with
  * `enabled: false`), and a platform pause suspends everyone at once.
  */

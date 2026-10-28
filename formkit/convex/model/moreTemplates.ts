@@ -1,7 +1,7 @@
 import type { BuiltinTemplate, TemplateBlock } from "./builtinTemplates";
 
 /**
- * More of the templates Formkit ships with: feedback, HR, events, marketing,
+ * More of the templates Livoform ships with: feedback, HR, events, marketing,
  * sales and education. Same shape as the first thirteen (builtinTemplates.ts),
  * kept apart only to keep that file readable. The marketing site's copy for
  * each lives in `src/content/templates.ts`, matched by slug.

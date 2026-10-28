@@ -8,7 +8,7 @@
  * Sealed values look like `v1:<base64 of iv + ciphertext>`. Anything else is
  * a value stored before this existed, read as it is. Without `SECRETS_KEY`
  * values are kept as they come, so a development or preview deployment that
- * has not set it keeps working; production (SITE_URL formkit.app) refuses to
+ * has not set it keeps working; production (SITE_URL livoform.com) refuses to
  * store a secret unencrypted.
  */
 
@@ -36,7 +36,7 @@ async function key(): Promise<CryptoKey | null> {
 
 export const isSealed = (value: string) => value.startsWith(PREFIX);
 
-const production = () => /^https:\/\/(www\.)?formkit\.app\/?$/.test(process.env.SITE_URL ?? "");
+const production = () => /^https:\/\/(www\.)?livoform\.com\/?$/.test(process.env.SITE_URL ?? "");
 
 export async function seal(plain: string): Promise<string> {
   const k = await key();

@@ -25,18 +25,18 @@ function Connected() {
   }, [ok]);
 
   const message = ok
-    ? { title: `Connected to ${name}`, body: "You can close this tab. Formkit carries on in the tab you came from." }
+    ? { title: `Connected to ${name}`, body: "You can close this tab. Livoform carries on in the tab you came from." }
     : said === "cancelled"
-      ? { title: "Nothing was connected", body: "The sign-in was cancelled. Close this tab and try again from Formkit when you are ready." }
+      ? { title: "Nothing was connected", body: "The sign-in was cancelled. Close this tab and try again from Livoform when you are ready." }
       : said === "expired"
         ? { title: "That sign-in ran out of time", body: "Close this tab and start again from Settings → Connections." }
         : { title: "That did not connect", body: "Close this tab and try again from Settings → Connections." };
 
   return (
-    <section className="fk-panel" style={{ maxWidth: 520, margin: "40px auto", display: "flex", flexDirection: "column", gap: 10 }}>
+    <section className="lf-panel" style={{ maxWidth: 520, margin: "40px auto", display: "flex", flexDirection: "column", gap: 10 }}>
       {provider && <BrandLogo brand={BRAND[PROVIDERS[provider].kind] ?? "webhook"} size={36} />}
       <h2 style={{ margin: 0 }}>{message.title}</h2>
-      <p className="fk-panel-lede" style={{ margin: 0 }}>
+      <p className="lf-panel-lede" style={{ margin: 0 }}>
         {message.body}
       </p>
     </section>

@@ -9,7 +9,7 @@ import { keepImport } from "@/lib/pendingImport";
 
 /**
  * "Switch in 60 seconds": paste a form's link on its compare page; after
- * signing up (or in), it is waiting in Formkit as a draft. Nothing is fetched
+ * signing up (or in), it is waiting in Livoform as a draft. Nothing is fetched
  * until there is an account (convex/importForm.ts).
  */
 export function SwitchBox({ rival, example }: { rival: string; example: string }) {
@@ -20,7 +20,7 @@ export function SwitchBox({ rival, example }: { rival: string; example: string }
 
   return (
     <form
-      className="fk-switch"
+      className="lf-switch"
       onSubmit={(e) => {
         e.preventDefault();
         const link = url.trim();
@@ -32,13 +32,13 @@ export function SwitchBox({ rival, example }: { rival: string; example: string }
         router.push(isAuthenticated ? "/app" : "/signup?next=/app");
       }}
     >
-      <label htmlFor="fk-switch-url" className="fk-switch-label">
+      <label htmlFor="lf-switch-url" className="lf-switch-label">
         Your {rival} form&rsquo;s link
       </label>
-      <div className="fk-switch-row">
+      <div className="lf-switch-row">
         <input
-          id="fk-switch-url"
-          className="fk-switch-input"
+          id="lf-switch-url"
+          className="lf-switch-input"
           type="url"
           inputMode="url"
           placeholder={example}
@@ -47,18 +47,18 @@ export function SwitchBox({ rival, example }: { rival: string; example: string }
             setUrl(e.target.value);
             setProblem(null);
           }}
-          aria-describedby={problem ? "fk-switch-problem" : "fk-switch-help"}
+          aria-describedby={problem ? "lf-switch-problem" : "lf-switch-help"}
         />
-        <button type="submit" className="fk-pill fk-pill-dark fk-pill-md">
+        <button type="submit" className="lf-pill lf-pill-dark lf-pill-md">
           Bring it over <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
         </button>
       </div>
       {problem ? (
-        <p id="fk-switch-problem" className="fk-switch-problem" role="alert">
+        <p id="lf-switch-problem" className="lf-switch-problem" role="alert">
           {problem}
         </p>
       ) : (
-        <p id="fk-switch-help" className="fk-switch-help">
+        <p id="lf-switch-help" className="lf-switch-help">
           {isAuthenticated
             ? "It arrives in your account as a draft. Nothing changes for anyone until you publish."
             : "Make a free account and it is waiting for you as a draft. Nothing changes for anyone until you publish."}

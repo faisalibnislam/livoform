@@ -164,7 +164,7 @@ export function LogicMap({ form, rules }: { form: Form; rules: Rule[] }) {
   const warns = checks.filter((c) => c.level === "warn").length;
 
   return (
-    <section className="fk-panel fk-lmap">
+    <section className="lf-panel lf-lmap">
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <h3 style={{ flex: 1, margin: 0, minWidth: 160 }}>How it flows</h3>
         <PillTabs
@@ -178,19 +178,19 @@ export function LogicMap({ form, rules }: { form: Form; rules: Rule[] }) {
         />
       </div>
       {view === "map" ? <FlowMap form={form} rules={rules} /> : <Tester form={form} rules={rules} />}
-      <div className="fk-lmap-checks">
+      <div className="lf-lmap-checks">
         {checks.length === 0 ? (
-          <p className="fk-lmap-check" data-level="ok">
+          <p className="lf-lmap-check" data-level="ok">
             <CheckCircle2 size={15} strokeWidth={1.8} aria-hidden />
             Nothing looks wrong with these rules.
           </p>
         ) : (
           <>
-            <p className="fk-proprow-hint" style={{ margin: "0 0 6px", fontSize: 13 }}>
+            <p className="lf-proprow-hint" style={{ margin: "0 0 6px", fontSize: 13 }}>
               {warns ? `${warns} thing${warns === 1 ? "" : "s"} to look at` : "Worth knowing"}
             </p>
             {checks.map((c, i) => (
-              <p key={i} className="fk-lmap-check" data-level={c.level}>
+              <p key={i} className="lf-lmap-check" data-level={c.level}>
                 <AlertTriangle size={15} strokeWidth={1.8} aria-hidden />
                 {c.text}
               </p>
@@ -214,7 +214,7 @@ function FlowMap({ form, rules }: { form: Form; rules: Rule[] }) {
   const endings = form.endings ?? [];
 
   return (
-    <div className="fk-lmap-flow">
+    <div className="lf-lmap-flow">
       {pages.map((p, i) => {
         const jumpsHere = live.filter((r) => {
           if (r.action !== "jump") return false;
@@ -223,24 +223,24 @@ function FlowMap({ form, rules }: { form: Form; rules: Rule[] }) {
           return from === i;
         });
         return (
-          <div key={i} className="fk-lmap-page">
-            <div className="fk-lmap-pagehead">
-              <span className="fk-lmap-pageno">{i + 1}</span>
+          <div key={i} className="lf-lmap-page">
+            <div className="lf-lmap-pagehead">
+              <span className="lf-lmap-pageno">{i + 1}</span>
               {p.name || `Page ${i + 1}`}
             </div>
-            <ul className="fk-lmap-qs">
+            <ul className="lf-lmap-qs">
               {p.blocks.map((b) => {
                 const on = live.filter((r) => r.targetId === b._id && r.action !== "jump" && r.action !== "ending");
                 const reads = live.some((r) => conditionsOf(r).some((c) => c.blockId === b._id));
                 return (
-                  <li key={b._id} className="fk-lmap-q" data-hidden={b.type === "hidden" ? "true" : undefined}>
-                    <span className="fk-lmap-qtitle">
+                  <li key={b._id} className="lf-lmap-q" data-hidden={b.type === "hidden" ? "true" : undefined}>
+                    <span className="lf-lmap-qtitle">
                       {title(b)}
-                      {b.type === "hidden" && <span className="fk-lmap-tag">hidden field</span>}
-                      {reads && <span className="fk-lmap-tag" data-tone="sky">read by rules</span>}
+                      {b.type === "hidden" && <span className="lf-lmap-tag">hidden field</span>}
+                      {reads && <span className="lf-lmap-tag" data-tone="sky">read by rules</span>}
                     </span>
                     {on.map((r) => (
-                      <span key={r._id} className="fk-lmap-effect">
+                      <span key={r._id} className="lf-lmap-effect">
                         <CornerDownRight size={13} strokeWidth={1.8} aria-hidden />
                         {ACTION_WORD[r.action] ?? r.action} <Words rule={r} byId={byId} />
                         {r.action === "hide-options" && r.options?.length ? `, hiding ${r.options.join(", ")}` : ""}
@@ -254,7 +254,7 @@ function FlowMap({ form, rules }: { form: Form; rules: Rule[] }) {
               if (!r.targetId && r.endingId) {
                 const e = endings.find((x) => x.id === r.endingId);
                 return (
-                  <div key={r._id} className="fk-lmap-jump">
+                  <div key={r._id} className="lf-lmap-jump">
                     ⤓ If <Words rule={r} byId={byId} />, finish now · {e ? e.name : "Thank-you screen"}
                   </div>
                 );
@@ -262,7 +262,7 @@ function FlowMap({ form, rules }: { form: Form; rules: Rule[] }) {
               const to = r.targetId ? pageOf.get(r.targetId) : undefined;
               const back = to !== undefined && to <= i;
               return (
-                <div key={r._id} className="fk-lmap-jump" data-back={back ? "true" : undefined}>
+                <div key={r._id} className="lf-lmap-jump" data-back={back ? "true" : undefined}>
                   {back ? "↶" : "↷"} If <Words rule={r} byId={byId} />, {back ? "go back" : "skip"} to page{" "}
                   {to !== undefined ? to + 1 : "?"} · {title(r.targetId ? byId.get(r.targetId) : undefined)}
                 </div>
@@ -271,15 +271,15 @@ function FlowMap({ form, rules }: { form: Form; rules: Rule[] }) {
           </div>
         );
       })}
-      <div className="fk-lmap-ends">
-        <span className="fk-lmap-end">
+      <div className="lf-lmap-ends">
+        <span className="lf-lmap-end">
           <Flag size={14} strokeWidth={1.8} aria-hidden />
           Thank-you screen <em>everyone else</em>
         </span>
         {endings.map((e) => {
           const into = live.filter((r) => r.action === "ending" && r.endingId === e.id);
           return (
-            <span key={e.id} className="fk-lmap-end" data-tone="sky">
+            <span key={e.id} className="lf-lmap-end" data-tone="sky">
               <Flag size={14} strokeWidth={1.8} aria-hidden />
               {e.name}
               <em>{into.length ? into.map((r) => r.name).join(", ") : "no rule yet"}</em>
@@ -374,10 +374,10 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
     });
 
   return (
-    <div className="fk-lmap-test">
-      <div className="fk-lmap-testin">
+    <div className="lf-lmap-test">
+      <div className="lf-lmap-testin">
         {inputs.length === 0 && aiConds.length === 0 && (
-          <p className="fk-proprow-hint" style={{ margin: 0 }}>
+          <p className="lf-proprow-hint" style={{ margin: 0 }}>
             No rule reads an answer yet, so there is nothing to try.
           </p>
         )}
@@ -386,7 +386,7 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
           const multi = b.type === "multi-choice";
           const a = answers[b._id];
           return (
-            <label key={b._id} className="fk-lmap-testq">
+            <label key={b._id} className="lf-lmap-testq">
               <span>{title(b)}</span>
               {vc.kind === "select" && !multi ? (
                 <Select
@@ -397,14 +397,14 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
                   onChange={(v) => set(b._id, v ? { value: v } : undefined)}
                 />
               ) : vc.kind === "select" && multi ? (
-                <span className="fk-optpicks">
+                <span className="lf-optpicks">
                   {vc.options.map((o) => {
                     const on = a?.values?.includes(o) ?? false;
                     return (
                       <button
                         key={o}
                         type="button"
-                        className="fk-optpick"
+                        className="lf-optpick"
                         aria-pressed={on}
                         onClick={() => {
                           const cur = a?.values ?? [];
@@ -441,7 +441,7 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
           );
         })}
         {aiConds.map((c) => (
-          <label key={c.id} className="fk-lmap-testq">
+          <label key={c.id} className="lf-lmap-testq">
             <span>
               <AiIcon size={13} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", marginRight: 6 }} />
               {c.text}
@@ -484,9 +484,9 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
         )}
       </div>
 
-      <div className="fk-lmap-testout">
+      <div className="lf-lmap-testout">
         <h4>What happens</h4>
-        <ol className="fk-lmap-path">
+        <ol className="lf-lmap-path">
           {livePages.map((p, i) => (
             <li key={p.index} data-skipped={visits.has(i) ? undefined : "true"}>
               <strong>{p.name || `Page ${p.index + 1}`}</strong>
@@ -502,22 +502,22 @@ function Tester({ form, rules }: { form: Form; rules: Rule[] }) {
           </li>
         </ol>
         {out.hidden.size > 0 && (
-          <p className="fk-lmap-outline">
+          <p className="lf-lmap-outline">
             <b>Hidden:</b> {[...out.hidden].map((id) => title(byId.get(id))).join(", ")}
           </p>
         )}
         {out.forced.size > 0 && (
-          <p className="fk-lmap-outline">
+          <p className="lf-lmap-outline">
             <b>Now required:</b> {[...out.forced].map((id) => title(byId.get(id))).join(", ")}
           </p>
         )}
         {[...out.hiddenOptions].map(([id, opts]) => (
-          <p key={id} className="fk-lmap-outline">
+          <p key={id} className="lf-lmap-outline">
             <b>{title(byId.get(id))}:</b> {[...opts].join(", ")} hidden
           </p>
         ))}
         {Object.keys(results).length > 0 && (
-          <p className="fk-lmap-outline">
+          <p className="lf-lmap-outline">
             <b>Results:</b>{" "}
             {Object.entries(results)
               .map(([k, v]) => `${k} = ${Math.round(v * 100) / 100}`)

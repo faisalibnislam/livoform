@@ -12,7 +12,7 @@
 --neutral-600:#5f666c;  /* secondary text: 4.5:1 on every light surface */
 --neutral-700:#4d5358;
 --neutral-800:#3a3f44;
---neutral-900:#21282E;  /* primary ink + dark pill - Formkit’s one dark */
+--neutral-900:#21282E;  /* primary ink + dark pill - Livoform’s one dark */
 --neutral-950:#21282E;
 
 /* The page itself: a tinted white, cooled by the sky accent rather than a
@@ -31,7 +31,7 @@
 --amber-100:var(--yellow-100);--amber-500:var(--yellow-500);--amber-600:var(--yellow-600);
 
 /* ---------- gradients ---------- */
-/* Night Sky is the only Formkit hero background. The earlier photographic band
+/* Night Sky is the only Livoform hero background. The earlier photographic band
    (a base64 JPEG inlined into this token) is retired and has been removed. */
 --gradient-hero:linear-gradient(180deg,#062a52 0%,#0a3d6f 20%,#115791 42%,#1c74b0 64%,#3693ca 84%,#59acd9 100%); /* @kind color */
 --gradient-hero-soft:linear-gradient(180deg,#d8e9f7 0%,#a9caea 100%); /* @kind color */
@@ -155,7 +155,7 @@
 
 /* Inverse surface scope: drop this class on any charcoal section and the
    semantic text/border tokens flip with it. */
-.fk-inverse{
+.lf-inverse{
 --color-text-primary:var(--neutral-0);
 --color-text-secondary:rgba(255,255,255,.7);
 --color-text-tertiary:rgba(255,255,255,.5);
@@ -174,7 +174,7 @@
 /* Hero scope: drop on the sky band. The band is a LIGHT ground, so ink here is
    charcoal, not white - white on it measures 1.6-3.4:1. Reserve white for
    display-scale type, which opts in explicitly. */
-.fk-on-hero{
+.lf-on-hero{
 --color-text-primary:var(--neutral-950);
 --color-text-secondary:var(--neutral-950);
 --color-text-tertiary:var(--neutral-950);
@@ -184,7 +184,7 @@
 --color-text-link-hover:var(--neutral-800);
 }
 
-/* Night Sky is the only Formkit background. The photographic sky band above is
+/* Night Sky is the only Livoform background. The photographic sky band above is
    retired - this override wins for every existing and future var(--gradient-hero)
    reference. Do not reintroduce the old band. */
 :root{--gradient-hero:linear-gradient(180deg,#062a52 0%,#0a3d6f 20%,#115791 42%,#1c74b0 64%,#3693ca 84%,#59acd9 100%);}

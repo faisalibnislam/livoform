@@ -10,23 +10,23 @@ import { FLOATIES } from "@/content/landing";
 export function HeroScene() {
   return (
     <section id="ask" data-scene="hero" data-nav-hide style={{ position: "relative", height: "100vh" }}>
-      <div className="fk-shell fk-hero-stage">
+      <div className="lf-shell lf-hero-stage">
         <NightSky />
-        <div className="fk-hero-paper" aria-hidden />
+        <div className="lf-hero-paper" aria-hidden />
 
-        <div className="fk-hero-marketing">
-          {/* The page's <h1> is the line that names what Formkit is, for search;
+        <div className="lf-hero-marketing">
+          {/* The page's <h1> is the line that names what Livoform is, for search;
               the big question below it is the headline people read. */}
-          <h1 className="fk-hero-eyebrow">
+          <h1 className="lf-hero-eyebrow">
             <span>AI form builder</span>
             <span style={{ opacity: 0.82 }}>
               Build with AI, add logic, act on every answer. Free to start.
             </span>
           </h1>
 
-          <h2 className="fk-hero-head">
+          <h2 className="lf-hero-head">
             What will your next{" "}
-            <span className="fk-hero-pill" data-float="16">
+            <span className="lf-hero-pill" data-float="16">
               <span>
                 <Check size={20} strokeWidth={2.4} aria-hidden />
               </span>
@@ -35,34 +35,34 @@ export function HeroScene() {
             <span style={{ display: "inline-block", verticalAlign: "middle" }}>do?</span>
           </h2>
 
-          <p className="fk-hero-sub">
-            Describe it and Formkit builds it. Branch the journey. Answer every response.
+          <p className="lf-hero-sub">
+            Describe it and Livoform builds it. Branch the journey. Answer every response.
           </p>
 
-          <div className="fk-hero-cta">
+          <div className="lf-hero-cta">
             <Link
               href="/signup"
-              className="fk-pill fk-pill-light"
+              className="lf-pill lf-pill-light"
               style={{ height: 54, padding: "0 26px", fontSize: 16 }}
             >
               Build a form
               <ArrowRight size={18} strokeWidth={1.8} aria-hidden />
             </Link>
-            <a href="#ai" className="fk-ghost-pill" style={{ height: 54, padding: "0 24px" }}>
-              Explore Formkit
+            <a href="#ai" className="lf-ghost-pill" style={{ height: 54, padding: "0 24px" }}>
+              Explore Livoform
             </a>
           </div>
         </div>
 
-        <div className="fk-floaties" aria-hidden>
+        <div className="lf-floaties" aria-hidden>
           {FLOATIES.map((f) => (
-            <span key={f.kind} className="fk-floaty" data-float={f.depth} style={f.pos}>
+            <span key={f.kind} className="lf-floaty" data-float={f.depth} style={f.pos}>
               <FloatyContents kind={f.kind} />
             </span>
           ))}
         </div>
 
-        <div className="fk-hero-cue">
+        <div className="lf-hero-cue">
           <span>Scroll down</span>
           <span>
             <ChevronDown size={30} strokeWidth={1.8} aria-hidden />

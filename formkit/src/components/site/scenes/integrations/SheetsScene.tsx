@@ -30,27 +30,27 @@ export function SheetsScene({ compact }: SceneProps) {
       innerRef={ref}
       compact={compact}
       title="Google Sheets"
-      label="A Formkit response is typed into a new row of a Google Sheet, one cell at a time."
+      label="A Livoform response is typed into a new row of a Google Sheet, one cell at a time."
       busy={busy}
       onSend={send}
     >
-      <div className="fk-igs fk-igs-gs">
-        <div className="fk-igs-gs-top">
+      <div className="lf-igs lf-igs-gs">
+        <div className="lf-igs-gs-top">
           <BrandLogo brand="sheets" size={18} />
           <div>
             <b>Enquiries</b>
-            <span className="fk-igs-gs-menu" aria-hidden>
+            <span className="lf-igs-gs-menu" aria-hidden>
               File Edit View Insert Format Data
             </span>
           </div>
         </div>
-        <div className="fk-igs-gs-fx" aria-hidden>
-          <span className="fk-igs-gs-ref">{shown ? `${shown.letter}4` : "A1"}</span>
+        <div className="lf-igs-gs-fx" aria-hidden>
+          <span className="lf-igs-gs-ref">{shown ? `${shown.letter}4` : "A1"}</span>
           <i>fx</i>
-          <span className="fk-igs-gs-val">{shown && n > 0 ? shown.get(who) : "Name"}</span>
+          <span className="lf-igs-gs-val">{shown && n > 0 ? shown.get(who) : "Name"}</span>
         </div>
-        <div className="fk-igs-gs-grid" role="table" aria-label="Enquiries sheet">
-          <div className="fk-igs-gs-row fk-igs-gs-letters" aria-hidden>
+        <div className="lf-igs-gs-grid" role="table" aria-label="Enquiries sheet">
+          <div className="lf-igs-gs-row lf-igs-gs-letters" aria-hidden>
             <span />
             {COLS.map((c) => (
               <span key={c.letter} data-wide={c.wide || undefined} data-on={shown?.letter === c.letter || undefined}>
@@ -58,8 +58,8 @@ export function SheetsScene({ compact }: SceneProps) {
               </span>
             ))}
           </div>
-          <div className="fk-igs-gs-row" role="row">
-            <span className="fk-igs-gs-num">1</span>
+          <div className="lf-igs-gs-row" role="row">
+            <span className="lf-igs-gs-num">1</span>
             {COLS.map((c) => (
               <span role="columnheader" key={c.letter} data-wide={c.wide || undefined}>
                 <b>{c.head}</b>
@@ -67,8 +67,8 @@ export function SheetsScene({ compact }: SceneProps) {
             ))}
           </div>
           {ROWS.map((r, i) => (
-            <div className="fk-igs-gs-row" role="row" key={r[0]}>
-              <span className="fk-igs-gs-num">{i + 2}</span>
+            <div className="lf-igs-gs-row" role="row" key={r[0]}>
+              <span className="lf-igs-gs-num">{i + 2}</span>
               {r.map((v, j) => (
                 <span role="cell" key={j} data-wide={COLS[j]!.wide || undefined}>
                   {v}
@@ -76,22 +76,22 @@ export function SheetsScene({ compact }: SceneProps) {
               ))}
             </div>
           ))}
-          <div className="fk-igs-gs-row" role="row" key={n}>
-            <span className="fk-igs-gs-num" data-on={busy || undefined}>4</span>
+          <div className="lf-igs-gs-row" role="row" key={n}>
+            <span className="lf-igs-gs-num" data-on={busy || undefined}>4</span>
             {COLS.map((c, j) => (
               <span role="cell" key={c.letter} data-wide={c.wide || undefined} data-sel={active === j || undefined}>
                 {n > 0 && s >= j && <em>{c.get(who)}</em>}
               </span>
             ))}
           </div>
-          <div className="fk-igs-gs-row" aria-hidden>
-            <span className="fk-igs-gs-num">5</span>
+          <div className="lf-igs-gs-row" aria-hidden>
+            <span className="lf-igs-gs-num">5</span>
             {COLS.map((c) => (
               <span key={c.letter} data-wide={c.wide || undefined} />
             ))}
           </div>
         </div>
-        <div className="fk-igs-gs-tabs" aria-hidden>
+        <div className="lf-igs-gs-tabs" aria-hidden>
           <span>+</span>
           <span data-on>Responses</span>
         </div>

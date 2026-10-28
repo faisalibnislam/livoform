@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/help` },
   openGraph: {
     type: "website",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/help`,
-    title: `${TITLE} | Formkit`,
+    title: `${TITLE} | Livoform`,
     description: DESCRIPTION,
   },
 };
@@ -39,7 +39,7 @@ const POPULAR = [
 
 /** The four guides a new person needs, in order, each with a small drawing of the step. */
 const START = [
-  { href: "/help/create-first-form", title: "Create your first form", line: "Start blank, from a template, or by describing it to Formkit AI.", art: "create" },
+  { href: "/help/create-first-form", title: "Create your first form", line: "Start blank, from a template, or by describing it to Livoform AI.", art: "create" },
   { href: "/help/logic-basics", title: "Add logic", line: "Skip, show and hide, so people only answer what applies.", art: "logic" },
   { href: "/help/share-link", title: "Share it", line: "Your own link, an embed on your site, or a QR code.", art: "share" },
   { href: "/help/read-responses", title: "Read the answers", line: "Every response in one inbox, with where people stop.", art: "read" },
@@ -49,14 +49,14 @@ function StartArt({ kind }: { kind: (typeof START)[number]["art"] }) {
   switch (kind) {
     case "create":
       return (
-        <span className="fk-art fk-art-create">
-          <span className="fk-art-btn">
+        <span className="lf-art lf-art-create">
+          <span className="lf-art-btn">
             <Plus size={12} strokeWidth={2.6} /> Create form
           </span>
-          <span className="fk-art-ai">
+          <span className="lf-art-ai">
             <AiIcon lively size={11} strokeWidth={2.2} /> “A client intake form”
           </span>
-          <span className="fk-art-lines">
+          <span className="lf-art-lines">
             <i />
             <i />
           </span>
@@ -64,9 +64,9 @@ function StartArt({ kind }: { kind: (typeof START)[number]["art"] }) {
       );
     case "logic":
       return (
-        <span className="fk-art fk-art-logic">
-          <span className="fk-art-node">Have we worked together?</span>
-          <span className="fk-art-branch">
+        <span className="lf-art lf-art-logic">
+          <span className="lf-art-node">Have we worked together?</span>
+          <span className="lf-art-branch">
             <span>
               <GitBranch size={11} strokeWidth={2.2} /> Yes → Scope
             </span>
@@ -76,24 +76,24 @@ function StartArt({ kind }: { kind: (typeof START)[number]["art"] }) {
       );
     case "share":
       return (
-        <span className="fk-art fk-art-share">
-          <span className="fk-art-link">
-            <Link2 size={12} strokeWidth={2.2} /> formkit.app/you/intake
+        <span className="lf-art lf-art-share">
+          <span className="lf-art-link">
+            <Link2 size={12} strokeWidth={2.2} /> livoform.com/you/intake
           </span>
-          <span className="fk-art-qr">
+          <span className="lf-art-qr">
             <QrCode size={34} strokeWidth={1.6} />
           </span>
         </span>
       );
     case "read":
       return (
-        <span className="fk-art fk-art-read">
+        <span className="lf-art lf-art-read">
           {[
             ["MO", "Maya Okafor", "New"],
             ["DA", "Dele Adeyemi", ""],
             ["JS", "Jonas Sand", ""],
           ].map(([, n, t]) => (
-            <span key={n} className="fk-art-row">
+            <span key={n} className="lf-art-row">
               <i>
                 <Face name={n} />
               </i>
@@ -119,12 +119,12 @@ export default function HelpPage() {
           "@graph": [
             organization(SITE_URL),
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Help center", url: `${SITE_URL}/help` },
             ]),
             {
               "@type": "WebSite",
-              name: "Formkit help center",
+              name: "Livoform help center",
               url: `${SITE_URL}/help`,
               potentialAction: {
                 "@type": "SearchAction",
@@ -138,14 +138,14 @@ export default function HelpPage() {
 
       <PublicPage current="help">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{
             padding:
               "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)",
           }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
+          <div className="lf-hero-inner lf-measure">
             <h1
               style={{
                 margin: 0,
@@ -179,7 +179,7 @@ export default function HelpPage() {
               style={{ display: "flex", gap: 9, flexWrap: "wrap", marginTop: 22 }}
             >
               {POPULAR.map((p) => (
-                <Link key={p.href} href={p.href} className="fk-chip-on-sky">
+                <Link key={p.href} href={p.href} className="lf-chip-on-sky">
                   {p.label}
                 </Link>
               ))}
@@ -188,28 +188,28 @@ export default function HelpPage() {
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{
             padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)",
           }}
         >
-          <section className="fk-measure fk-help-start" aria-labelledby="start-here">
-            <div className="fk-help-start-head">
-              <h2 id="start-here">New to Formkit? Start here.</h2>
+          <section className="lf-measure lf-help-start" aria-labelledby="start-here">
+            <div className="lf-help-start-head">
+              <h2 id="start-here">New to Livoform? Start here.</h2>
               <p>Four short guides take you from an empty dashboard to reading your first answers.</p>
             </div>
-            <ol className="fk-help-track">
+            <ol className="lf-help-track">
               {START.map((st, i) => (
                 <li key={st.href}>
-                  <Link href={st.href} className="fk-help-stop">
-                    <span className="fk-help-art" aria-hidden>
+                  <Link href={st.href} className="lf-help-stop">
+                    <span className="lf-help-art" aria-hidden>
                       <StartArt kind={st.art} />
                     </span>
-                    <span className="fk-help-stop-n">{i + 1}</span>
+                    <span className="lf-help-stop-n">{i + 1}</span>
                     <b>{st.title}</b>
                     <span>{st.line}</span>
-                    <span className="fk-help-stop-go">
+                    <span className="lf-help-stop-go">
                       Read the guide <ArrowRight size={14} strokeWidth={2} aria-hidden />
                     </span>
                   </Link>
@@ -218,13 +218,13 @@ export default function HelpPage() {
             </ol>
           </section>
 
-          <div className="fk-measure fk-help-grid">
+          <div className="lf-measure lf-help-grid">
             {HELP_CATEGORIES.map((cat, i) => (
               <Fragment key={cat.id}>
-              {cat.group !== HELP_CATEGORIES[i - 1]?.group && <h2 className="fk-help-group">{cat.group}</h2>}
-              <section id={cat.id} className="fk-help-cat" aria-labelledby={`c-${cat.id}`}>
-                <div className="fk-help-cat-head">
-                  <span className="fk-help-cat-tile">
+              {cat.group !== HELP_CATEGORIES[i - 1]?.group && <h2 className="lf-help-group">{cat.group}</h2>}
+              <section id={cat.id} className="lf-help-cat" aria-labelledby={`c-${cat.id}`}>
+                <div className="lf-help-cat-head">
+                  <span className="lf-help-cat-tile">
                     <Glyph name={cat.icon} size={18} />
                   </span>
                   <h3
@@ -233,7 +233,7 @@ export default function HelpPage() {
                   >
                     {cat.name}
                   </h3>
-                  <span className="fk-help-cat-count">{cat.articles.length}</span>
+                  <span className="lf-help-cat-count">{cat.articles.length}</span>
                 </div>
                 <p
                   style={{
@@ -246,7 +246,7 @@ export default function HelpPage() {
                 >
                   {cat.desc}
                 </p>
-                <div className="fk-help-cat-links">
+                <div className="lf-help-cat-links">
                   {cat.articles.map((a) => (
                     <Link key={a.id} href={`/help/${a.id}`}>
                       {a.title}
@@ -258,7 +258,7 @@ export default function HelpPage() {
               </Fragment>
             ))}
           </div>
-          <div className="fk-measure">
+          <div className="lf-measure">
             <HelpCta />
           </div>
         </main>

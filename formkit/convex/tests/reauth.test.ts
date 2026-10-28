@@ -42,7 +42,7 @@ test("a fresh sign-in counts as confirmed", async () => {
   vi.useFakeTimers();
   const t = backend();
   const me = await person(t, "me@example.com");
-  await expect(me.as.mutation(api.controls.createApiKey, { name: "x", scopes: ["forms:read"] })).resolves.toMatch(/^fk_live_/);
+  await expect(me.as.mutation(api.controls.createApiKey, { name: "x", scopes: ["forms:read"] })).resolves.toMatch(/^lf_live_/);
 });
 
 test("confirming with the authenticator code lets changes through for ten minutes", async () => {
@@ -56,7 +56,7 @@ test("confirming with the authenticator code lets changes through for ten minute
   expect(await me.as.query(api.security.reauthMethods, {})).toEqual({ password: false, code: true });
   expect(await me.as.mutation(api.security.reauthWithCode, { code: "000000" })).toMatchObject({ ok: false });
   expect(await me.as.mutation(api.security.reauthWithCode, { code: totpAt(secret, Date.now() + 30_000) })).toEqual({ ok: true });
-  await expect(me.as.mutation(api.controls.createApiKey, { name: "x", scopes: ["forms:read"] })).resolves.toMatch(/^fk_live_/);
+  await expect(me.as.mutation(api.controls.createApiKey, { name: "x", scopes: ["forms:read"] })).resolves.toMatch(/^lf_live_/);
 
   vi.advanceTimersByTime(LATER);
   await expect(me.as.mutation(api.controls.createApiKey, { name: "y", scopes: ["forms:read"] })).rejects.toMatchObject({

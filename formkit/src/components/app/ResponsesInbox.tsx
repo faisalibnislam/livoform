@@ -168,7 +168,7 @@ function badgeFor(r: Pick<Row, "partial" | "preview" | "status" | "statusInfo" |
   if (!r.payment || r.payment.status === "none") return main;
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
-      <span className="fk-paychip" data-status={r.payment.status} title={`${PAY_LABEL[r.payment.status]} · ${payText(r.payment)}`}>
+      <span className="lf-paychip" data-status={r.payment.status} title={`${PAY_LABEL[r.payment.status]} · ${payText(r.payment)}`}>
         {r.payment.status === "paid" ? payText(r.payment) : PAY_LABEL[r.payment.status]}
       </span>
       {main}
@@ -380,7 +380,7 @@ function Responses({
     });
   }
 
-  // What Formkit AI sees of the inbox, and what it may do here. Rows go in
+  // What Livoform AI sees of the inbox, and what it may do here. Rows go in
   // newest first until the budget is spent, answers and all.
   const statusKeys = (statusList?.statuses ?? []).map((x) => ({ key: x.key, label: x.label }));
   const seen: unknown[] = [];
@@ -514,7 +514,7 @@ function Responses({
 
   return (
     <>
-      <div className="fk-grid" data-cols="stats-sm">
+      <div className="lf-grid" data-cols="stats-sm">
         <StatCard
           icon={<Inbox size={16} strokeWidth={1.9} aria-hidden />}
           label="Completed"
@@ -548,7 +548,7 @@ function Responses({
         />
       </div>
 
-      <div className="fk-resp-toolbar">
+      <div className="lf-resp-toolbar">
         <Input
           value={term}
           onChange={(e) => {
@@ -562,7 +562,7 @@ function Responses({
         />
         <button
           type="button"
-          className="fk-filter"
+          className="lf-filter"
           aria-pressed={meaning}
           title="Find responses that mean the same, in other words. Pro, for forms with it on."
           onClick={() => {
@@ -692,8 +692,8 @@ function Responses({
             ...(viewId !== "none" ? [{ value: "delete", label: "Delete this view" }] : []),
           ]}
         />
-        <span className="fk-section-spacer" />
-        <span className="fk-range-note">
+        <span className="lf-section-spacer" />
+        <span className="lf-range-note">
           {plus(rows.length, more)} of {total.toLocaleString("en-US")} responses
         </span>
         {formId && (
@@ -748,7 +748,7 @@ function Responses({
       </div>
 
       {total === 0 && kind !== "preview" ? (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <EmptyState
             title="No responses yet."
             description={
@@ -761,15 +761,15 @@ function Responses({
       ) : (
         <>
           {selected.length > 0 && (
-            <div className="fk-bulkbar" role="region" aria-label="Selected responses">
+            <div className="lf-bulkbar" role="region" aria-label="Selected responses">
               <span style={{ fontWeight: 450 }}>
                 {selected.length} {selected.length === 1 ? "response" : "responses"} selected
               </span>
-              <span className="fk-section-spacer" />
+              <span className="lf-section-spacer" />
               {manage && (
                 <Select
                   size="sm"
-                  className="fk-bulk-btn"
+                  className="lf-bulk-btn"
                   ariaLabel="Set the status of the selected responses"
                   placeholder="Set status…"
                   value={null}
@@ -789,7 +789,7 @@ function Responses({
               )}
               <button
                 type="button"
-                className="fk-bulk-btn"
+                className="lf-bulk-btn"
                 onClick={() =>
                   void exportRows({
                     what: "responses",
@@ -802,37 +802,37 @@ function Responses({
                 Export selection
               </button>
               {manage && (
-                <button type="button" className="fk-bulk-btn" data-tone="danger" onClick={() => setConfirm(selected)}>
+                <button type="button" className="lf-bulk-btn" data-tone="danger" onClick={() => setConfirm(selected)}>
                   Delete
                 </button>
               )}
-              <button type="button" className="fk-bulk-btn" data-tone="quiet" onClick={() => setPicked(new Set())}>
+              <button type="button" className="lf-bulk-btn" data-tone="quiet" onClick={() => setPicked(new Set())}>
                 Clear
               </button>
             </div>
           )}
 
           {rows.length === 0 ? (
-            <section className="fk-panel">
+            <section className="lf-panel">
               <EmptyState
                 title={search ? `Nothing matches “${search}”` : "Nothing here"}
                 description={search ? "Try a shorter search, or another filter." : "Try another filter."}
               />
             </section>
           ) : narrow ? (
-            <div className="fk-resp-cards">
+            <div className="lf-resp-cards">
               {rows.map((r) => (
-                <button key={r._id} type="button" className="fk-resp-card" onClick={() => setOpen(r._id)}>
-                  <span className="fk-resp-card-head">
+                <button key={r._id} type="button" className="lf-resp-card" onClick={() => setOpen(r._id)}>
+                  <span className="lf-resp-card-head">
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span className="fk-resp-card-name" data-unread={r.status === "new" ? "true" : undefined}>
+                      <span className="lf-resp-card-name" data-unread={r.status === "new" ? "true" : undefined}>
                         {who(r)}
                       </span>
-                      <span className="fk-resp-card-mail">{r.respondentEmail ?? "No email given"}</span>
+                      <span className="lf-resp-card-mail">{r.respondentEmail ?? "No email given"}</span>
                     </span>
                     {badgeFor(r)}
                   </span>
-                  <span className="fk-resp-card-foot">
+                  <span className="lf-resp-card-foot">
                     <span>
                       {r.formTitle}
                       {multi && owner === "all" && ownerOf.get(r.formId) && <> · {ownerOf.get(r.formId)!.name}</>}
@@ -848,12 +848,12 @@ function Responses({
               ))}
             </div>
           ) : (
-            <section className="fk-panel" data-pad="none">
-              <div className="fk-table-wrap">
-                <table className="fk-table">
+            <section className="lf-panel" data-pad="none">
+              <div className="lf-table-wrap">
+                <table className="lf-table">
                   <thead>
                     <tr>
-                      <th scope="col" className="fk-table-pick">
+                      <th scope="col" className="lf-table-pick">
                         <Checkbox
                           label={allPicked ? "Clear the selection" : "Select every response shown"}
                           hideLabel
@@ -870,7 +870,7 @@ function Responses({
                       <th scope="col" aria-sort={asc ? "ascending" : "descending"}>
                         <button
                           type="button"
-                          className="fk-th-sort"
+                          className="lf-th-sort"
                           onClick={() => {
                             setAsc((v) => !v);
                             refilter();
@@ -904,7 +904,7 @@ function Responses({
                         data-unread={r.status === "new" && !r.partial ? "true" : undefined}
                         data-picked={picked.has(r._id) ? "true" : undefined}
                       >
-                        <td className="fk-table-pick" onClick={(e) => e.stopPropagation()}>
+                        <td className="lf-table-pick" onClick={(e) => e.stopPropagation()}>
                           <Checkbox
                             label={`Select the response from ${who(r)}`}
                             hideLabel
@@ -912,8 +912,8 @@ function Responses({
                             onChange={() => toggle(r._id)}
                           />
                         </td>
-                        <td className="fk-table-name">{who(r)}</td>
-                        <td className="fk-table-quiet">{r.respondentEmail ?? "-"}</td>
+                        <td className="lf-table-name">{who(r)}</td>
+                        <td className="lf-table-quiet">{r.respondentEmail ?? "-"}</td>
                         {!formId && (
                           <td>
                             <span style={{ display: "block" }}>{r.formTitle}</span>
@@ -922,7 +922,7 @@ function Responses({
                             )}
                           </td>
                         )}
-                        <td className="fk-table-quiet">
+                        <td className="lf-table-quiet">
                           {r.partial ? `${r.answeredCount} of ${r.totalCount}` : `${r.answeredCount}`}
                           {r.files.length > 0 && (
                             <Paperclip
@@ -933,13 +933,13 @@ function Responses({
                             />
                           )}
                           {r.tags.length > 0 && (
-                            <span className="fk-resp-tagcount" title={r.tags.join(", ")}>
+                            <span className="lf-resp-tagcount" title={r.tags.join(", ")}>
                               <Tag size={12} strokeWidth={1.8} aria-hidden />
                               {r.tags.length}
                             </span>
                           )}
                         </td>
-                        <td className="fk-table-quiet" title={fullTime(r.submittedAt)}>
+                        <td className="lf-table-quiet" title={fullTime(r.submittedAt)}>
                           {relativeTime(r.submittedAt)}
                         </td>
                         <td style={{ textAlign: "right" }}>{badgeFor(r)}</td>
@@ -951,7 +951,7 @@ function Responses({
             </section>
           )}
           {more && rows.length > 0 && (
-            <div className="fk-resp-more">
+            <div className="lf-resp-more">
               <Button variant="secondary" onClick={() => setLimit((n) => n + PAGE)}>
                 Load {PAGE} more
               </Button>
@@ -1064,12 +1064,12 @@ function Responses({
           {binned.length === 0 ? (
             <p style={{ margin: 0 }}>Nothing here now.</p>
           ) : (
-            <div className="fk-rows">
+            <div className="lf-rows">
               {binned.map((b) => (
-                <div key={b._id} className="fk-row" style={{ cursor: "default" }}>
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">{b.who}</span>
-                    <span className="fk-row-meta">
+                <div key={b._id} className="lf-row" style={{ cursor: "default" }}>
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">{b.who}</span>
+                    <span className="lf-row-meta">
                       Deleted {relativeTime(b.deletedAt)} by {b.deletedBy}
                     </span>
                   </span>
@@ -1282,7 +1282,7 @@ function ResponseDrawer({
           >
             Export
           </Button>
-          <span className="fk-section-spacer" />
+          <span className="lf-section-spacer" />
           {manage && response.status !== "new" && (
             <Button
               variant="ghost"
@@ -1312,22 +1312,22 @@ function ResponseDrawer({
         </>
       }
     >
-      <div className="fk-resp-who">
-        <span className="fk-resp-avatar" aria-hidden>
+      <div className="lf-resp-who">
+        <span className="lf-resp-avatar" aria-hidden>
           {initials(name)}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="fk-resp-who-name">{name}</span>
-          <span className="fk-resp-who-mail">
+          <span className="lf-resp-who-name">{name}</span>
+          <span className="lf-resp-who-mail">
             {[response.respondentEmail, response.respondentPhone].filter(Boolean).join(" · ") || "No email given"}
           </span>
         </span>
         {badgeFor(response)}
       </div>
 
-      <div className="fk-resp-meta">
+      <div className="lf-resp-meta">
         {meta.map((m, i) => (
-          <span key={i} className="fk-resp-chip">
+          <span key={i} className="lf-resp-chip">
             {m.icon}
             {m.text}
           </span>
@@ -1335,10 +1335,10 @@ function ResponseDrawer({
       </div>
 
       {response.partial && (
-        <div className="fk-resp-partial">
+        <div className="lf-resp-partial">
           <span style={{ flex: 1, minWidth: 200 }}>
             <span style={{ display: "block", fontSize: 14.5, fontWeight: 500 }}>Started, never sent</span>
-            <span className="fk-resp-partial-note">{partialNote}</span>
+            <span className="lf-resp-partial-note">{partialNote}</span>
           </span>
           {response.resumeToken && (
             <Button
@@ -1371,14 +1371,14 @@ function ResponseDrawer({
         hasEmail={!!response.respondentEmail}
       />
 
-      <div className="fk-resp-groups">
+      <div className="lf-resp-groups">
         {groups.map((g, i) => (
           <div key={i}>
-            <div className="fk-resp-group-title">{g.title}</div>
+            <div className="lf-resp-group-title">{g.title}</div>
             {g.rows.map((r, j) => (
-              <div key={j} className="fk-answer">
-                <div className="fk-answer-q">{r.q}</div>
-                <div className="fk-answer-a">
+              <div key={j} className="lf-answer">
+                <div className="lf-answer-q">{r.q}</div>
+                <div className="lf-answer-a">
                   {r.empty ? (
                     <span style={{ color: "var(--color-text-tertiary)" }}>Not answered</span>
                   ) : r.signature ? (
@@ -1417,7 +1417,7 @@ function ResponseDrawer({
           {response.files.map(
             (f, i) =>
               f.url && (
-                <a key={i} href={f.url} download={f.name} className="fk-chip" style={{ width: "fit-content" }}>
+                <a key={i} href={f.url} download={f.name} className="lf-chip" style={{ width: "fit-content" }}>
                   <FileDown size={14} strokeWidth={1.8} aria-hidden />
                   {f.audio ? "Download the recording" : `Download ${f.name}`}
                 </a>
@@ -1469,7 +1469,7 @@ function ResponseDrawer({
 
       {!response.preview && <ResponseComments responseId={response._id} formId={response.formId} />}
 
-      <div className="fk-resp-actions">
+      <div className="lf-resp-actions">
         <Button
           variant="ghost"
           size="sm"
@@ -1529,11 +1529,11 @@ function TagEditor({ responseId, tags, manage }: { responseId: Id<"responses">; 
   }
 
   return (
-    <div className="fk-resp-tags">
-      <div className="fk-resp-group-title">Tags</div>
-      <div className="fk-resp-tagrow">
+    <div className="lf-resp-tags">
+      <div className="lf-resp-group-title">Tags</div>
+      <div className="lf-resp-tagrow">
         {tags.map((t) => (
-          <span key={t} className="fk-resp-tag">
+          <span key={t} className="lf-resp-tag">
             {t}
             {manage && (
               <button
@@ -1547,10 +1547,10 @@ function TagEditor({ responseId, tags, manage }: { responseId: Id<"responses">; 
           </span>
         ))}
         {!manage ? (
-          tags.length === 0 && <span className="fk-proprow-hint" style={{ margin: 0 }}>No tags</span>
+          tags.length === 0 && <span className="lf-proprow-hint" style={{ margin: 0 }}>No tags</span>
         ) : adding ? (
           <input
-            className="fk-resp-taginput"
+            className="lf-resp-taginput"
             autoFocus
             value={draft}
             maxLength={32}
@@ -1573,19 +1573,19 @@ function TagEditor({ responseId, tags, manage }: { responseId: Id<"responses">; 
             }}
           />
         ) : (
-          <button type="button" className="fk-resp-tagadd" onClick={() => setAdding(true)}>
+          <button type="button" className="lf-resp-tagadd" onClick={() => setAdding(true)}>
             <Plus size={13} strokeWidth={2} aria-hidden />
             Add a tag
           </button>
         )}
       </div>
       {adding && offers.length > 0 && (
-        <div className="fk-resp-tagrow" style={{ marginTop: 8 }}>
+        <div className="lf-resp-tagrow" style={{ marginTop: 8 }}>
           {offers.map((t) => (
             <button
               key={t}
               type="button"
-              className="fk-resp-tagoffer"
+              className="lf-resp-tagoffer"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => add(t)}
             >
@@ -1615,11 +1615,11 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
   const rows = data?.people ?? [];
   const more = data?.more ?? false;
   const tagsOf = (c: (typeof rows)[number]) => (
-    <span className="fk-resp-tagrow">
+    <span className="lf-resp-tagrow">
       {c.unread && <Badge tone="info">New</Badge>}
       {c.partialOnly && <Badge tone="warning">Partial</Badge>}
       {c.tags.map((t) => (
-        <span key={t} className="fk-resp-tag" data-static="true">
+        <span key={t} className="lf-resp-tag" data-static="true">
           {t}
         </span>
       ))}
@@ -1633,7 +1633,7 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
 
   return (
     <>
-      <div className="fk-resp-toolbar">
+      <div className="lf-resp-toolbar">
         <Input
           value={term}
           onChange={(e) => {
@@ -1645,12 +1645,12 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
           icon={<Search size={17} strokeWidth={1.8} aria-hidden />}
           wrapStyle={{ width: 260, maxWidth: "100%" }}
         />
-        <span className="fk-range-note">
+        <span className="lf-range-note">
           {rows.length.toLocaleString("en-US")}
           {more ? "+" : ""} {rows.length === 1 && !more ? "contact" : "contacts"}
           {search ? " found" : ", collected from your forms"}
         </span>
-        <span className="fk-section-spacer" />
+        <span className="lf-section-spacer" />
         {excel && (
           <Button
             variant="secondary"
@@ -1671,36 +1671,36 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
       </div>
 
       {data && rows.length === 0 && !search ? (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <EmptyState
             title="No contacts yet."
             description="Everyone who answers one of your forms with a name or an email appears here once, however many times they answer."
           />
         </section>
       ) : rows.length === 0 ? (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <EmptyState title={`Nobody matches “${search}”`} description="Try a shorter search." />
         </section>
       ) : narrow ? (
-        <div className="fk-resp-cards">
+        <div className="lf-resp-cards">
           {rows.map((c) => (
             <button
               key={c.key}
               type="button"
-              className="fk-resp-card"
+              className="lf-resp-card"
               onClick={() => onOpenPerson(c.email ?? c.name ?? "")}
             >
               <span style={{ display: "block", minWidth: 0 }}>
-                <span className="fk-resp-card-name">{c.name ?? c.email}</span>
-                <span className="fk-resp-card-mail">{c.email ?? "No email given"}</span>
+                <span className="lf-resp-card-name">{c.name ?? c.email}</span>
+                <span className="lf-resp-card-mail">{c.email ?? "No email given"}</span>
               </span>
               {(c.phone || c.company) && (
-                <span className="fk-resp-card-foot" style={{ boxShadow: "none", paddingTop: 0 }}>
+                <span className="lf-resp-card-foot" style={{ boxShadow: "none", paddingTop: 0 }}>
                   {c.phone && <span>{c.phone}</span>}
                   {c.company && <span>{c.company}</span>}
                 </span>
               )}
-              <span className="fk-resp-card-foot">
+              <span className="lf-resp-card-foot">
                 {tagsOf(c)}
                 <span style={{ marginLeft: "auto", whiteSpace: "nowrap" }}>{created(c.created)}</span>
               </span>
@@ -1708,9 +1708,9 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
           ))}
         </div>
       ) : (
-        <section className="fk-panel" data-pad="none">
-          <div className="fk-table-wrap">
-            <table className="fk-table">
+        <section className="lf-panel" data-pad="none">
+          <div className="lf-table-wrap">
+            <table className="lf-table">
               <thead>
                 <tr>
                   <th scope="col">Name</th>
@@ -1735,16 +1735,16 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
                       if (e.key === "Enter") onOpenPerson(c.email ?? c.name ?? "");
                     }}
                   >
-                    <td className="fk-table-name">{c.name ?? "-"}</td>
-                    <td className="fk-table-quiet">{c.email ?? "-"}</td>
-                    <td className="fk-table-quiet">{c.phone ?? "-"}</td>
+                    <td className="lf-table-name">{c.name ?? "-"}</td>
+                    <td className="lf-table-quiet">{c.email ?? "-"}</td>
+                    <td className="lf-table-quiet">{c.phone ?? "-"}</td>
                     <td>{c.company ?? "-"}</td>
                     <td>{tagsOf(c)}</td>
-                    <td className="fk-table-quiet">
+                    <td className="lf-table-quiet">
                       {c.source}
                       {c.forms.length > 1 && ` +${c.forms.length - 1}`}
                     </td>
-                    <td className="fk-table-quiet" style={{ textAlign: "right" }}>
+                    <td className="lf-table-quiet" style={{ textAlign: "right" }}>
                       {created(c.created)}
                     </td>
                   </tr>
@@ -1755,7 +1755,7 @@ function Contacts({ onOpenPerson }: { onOpenPerson: (who: string) => void }) {
         </section>
       )}
       {more && rows.length > 0 && (
-        <div className="fk-resp-more">
+        <div className="lf-resp-more">
           <Button variant="secondary" onClick={() => setLimit((n) => n + PAGE)}>
             Load {PAGE} more
           </Button>

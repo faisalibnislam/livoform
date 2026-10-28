@@ -8,6 +8,6 @@ import { facePhoto } from "@/lib/people";
 export function Face({ name }: { name: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- 192px files, already as small as they get
-    <img className="fk-face" src={facePhoto(name)} alt="" loading="lazy" decoding="async" draggable={false} />
+    <img className="lf-face" src={facePhoto(name)} alt="" loading="lazy" decoding="async" draggable={false} />
   );
 }

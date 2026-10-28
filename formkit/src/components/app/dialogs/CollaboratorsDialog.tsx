@@ -60,7 +60,7 @@ const ACTIVITY_ICONS: Record<string, typeof Users> = {
 
 function Face({ name, color, image, size = 40 }: { name: string; color: string; image?: string | null; size?: number }) {
   return (
-    <span className="fk-face" style={{ width: size, height: size, background: color, fontSize: size * 0.34 }}>
+    <span className="lf-face" style={{ width: size, height: size, background: color, fontSize: size * 0.34 }}>
       {image ? <img src={image} alt="" /> : name.split(/\s+/).map((w) => w[0] ?? "").join("").slice(0, 2).toUpperCase()}
     </span>
   );
@@ -139,11 +139,11 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
       {tab === "people" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           {manage && (
-            <div className="fk-invite">
+            <div className="lf-invite">
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 14, fontWeight: 500 }}>
                 Invite someone to this form
                 {cap !== null && (
-                  <span className="fk-proprow-hint" style={{ fontWeight: 400 }}>
+                  <span className="lf-proprow-hint" style={{ fontWeight: 400 }}>
                     {active.length + pending.length} of {cap} people. Unlimited on Pro
                   </span>
                 )}
@@ -201,17 +201,17 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
               <Badge>{String(active.length + 1)}</Badge>
             </div>
             {owner && (
-              <div className="fk-person">
+              <div className="lf-person">
                 <span style={{ position: "relative", flex: "0 0 auto" }}>
                   <Face name={owner.name} color={owner.color} image={owner.image} />
-                  {owner.online && <span className="fk-online" title="Here now" />}
+                  {owner.online && <span className="lf-online" title="Here now" />}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 500 }}>
                     {owner.name}
                     {owner.you ? " (you)" : ""}
                   </div>
-                  <div className="fk-proprow-hint" style={{ fontSize: 13.5 }}>
+                  <div className="lf-proprow-hint" style={{ fontSize: 13.5 }}>
                     {owner.email} · {owner.seen}
                   </div>
                 </div>
@@ -219,17 +219,17 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
               </div>
             )}
             {active.map((p) => (
-              <div key={p._id} className="fk-person">
+              <div key={p._id} className="lf-person">
                 <span style={{ position: "relative", flex: "0 0 auto" }}>
                   <Face name={p.name ?? p.email} color={p.color} image={p.image} />
-                  {p.online && <span className="fk-online" title="Here now" />}
+                  {p.online && <span className="lf-online" title="Here now" />}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 500 }}>
                     {p.name ?? p.email}
                     {p.you ? " (you)" : ""}
                   </div>
-                  <div className="fk-proprow-hint" style={{ fontSize: 13.5 }}>
+                  <div className="lf-proprow-hint" style={{ fontSize: 13.5 }}>
                     {p.email} · {p.seen}
                   </div>
                 </div>
@@ -274,13 +274,13 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {pending.map((p) => (
-                  <div key={p._id} className="fk-person" data-pending="true">
-                    <span className="fk-face" style={{ width: 36, height: 36, background: "var(--neutral-100)", color: "var(--color-text-tertiary)" }}>
+                  <div key={p._id} className="lf-person" data-pending="true">
+                    <span className="lf-face" style={{ width: 36, height: 36, background: "var(--neutral-100)", color: "var(--color-text-tertiary)" }}>
                       <Mail size={16} strokeWidth={1.8} aria-hidden />
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14.5 }}>{p.email}</div>
-                      <div className="fk-proprow-hint" style={{ fontSize: 13.5 }}>
+                      <div className="lf-proprow-hint" style={{ fontSize: 13.5 }}>
                         {ROLES.find((r) => r.value === p.role)?.label} · Sent {relativeTime(p.invitedAt)}
                       </div>
                     </div>
@@ -314,13 +314,13 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
             </div>
           )}
 
-          <div className="fk-roleguide">
+          <div className="lf-roleguide">
             <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 12 }}>What each role can do</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {GUIDE.map((r) => (
                 <div key={r.role} style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
                   <span style={{ flex: "0 0 96px", fontSize: 14, fontWeight: 500 }}>{r.role}</span>
-                  <span className="fk-proprow-hint" style={{ flex: 1, fontSize: 13.5, margin: 0 }}>
+                  <span className="lf-proprow-hint" style={{ flex: 1, fontSize: 13.5, margin: 0 }}>
                     {r.note}
                   </span>
                 </div>
@@ -344,13 +344,13 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
           {(activity ?? []).map((a) => {
             const Icon = (a.icon && ACTIVITY_ICONS[a.icon]) || History;
             return (
-              <div key={a._id} className="fk-activity">
+              <div key={a._id} className="lf-activity">
                 <Face name={a.who} color={a.color} image={a.image} size={34} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>
                     <strong style={{ fontWeight: 500 }}>{a.who}</strong> {a.what}
                   </div>
-                  <div className="fk-proprow-hint" style={{ margin: "3px 0 0" }}>
+                  <div className="lf-proprow-hint" style={{ margin: "3px 0 0" }}>
                     {relativeTime(a.at)}
                   </div>
                 </div>

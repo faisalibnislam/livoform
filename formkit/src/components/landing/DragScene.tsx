@@ -66,16 +66,16 @@ export function DragScene({ compact }: SceneProps) {
   const all = [...START, NEW];
 
   return (
-    <div ref={ref} className="fk-dd" data-compact={compact || undefined}>
-      <SceneFrame title="Builder · Client intake" label="Dragging a field onto the form, then moving a question" right={<span className="fk-dd-saved">Saved</span>}>
-        <div className="fk-dd-body">
-          <div className="fk-dd-lib" aria-hidden>
-            <span className="fk-dd-lib-head">Fields</span>
+    <div ref={ref} className="lf-dd" data-compact={compact || undefined}>
+      <SceneFrame title="Builder · Client intake" label="Dragging a field onto the form, then moving a question" right={<span className="lf-dd-saved">Saved</span>}>
+        <div className="lf-dd-body">
+          <div className="lf-dd-lib" aria-hidden>
+            <span className="lf-dd-lib-head">Fields</span>
             {TILES.map((t, i) => (
               <span
                 key={t.t}
                 ref={i === DRAGGED ? tile : undefined}
-                className="fk-dd-tile"
+                className="lf-dd-tile"
                 data-on={(i === DRAGGED && (shown === 0 || shown === 1)) || undefined}
               >
                 <t.icon size={13} strokeWidth={2} /> {t.t}
@@ -83,7 +83,7 @@ export function DragScene({ compact }: SceneProps) {
             ))}
           </div>
 
-          <div ref={canvas} className="fk-dd-canvas" style={{ height: 5 * ROW }}>
+          <div ref={canvas} className="lf-dd-canvas" style={{ height: 5 * ROW }}>
             {all.map((c) => {
               const i = order.indexOf(c.id);
               if (i < 0) return null;
@@ -91,25 +91,25 @@ export function DragScene({ compact }: SceneProps) {
               return (
                 <div
                   key={c.id}
-                  className="fk-dd-card"
+                  className="lf-dd-card"
                   data-new={(c.id === NEW.id && shown === 2) || undefined}
                   data-lifted={up || undefined}
                   style={{ transform: `translateY(${(up ? 0.6 : i) * ROW}px)${up ? " scale(1.03)" : ""}` }}
                 >
-                  <GripVertical size={14} strokeWidth={2} className="fk-dd-grip" aria-hidden />
-                  <span className="fk-dd-n">{i + 1}</span>
-                  <span className="fk-dd-q">{c.q}</span>
-                  <span className="fk-dd-type">
+                  <GripVertical size={14} strokeWidth={2} className="lf-dd-grip" aria-hidden />
+                  <span className="lf-dd-n">{i + 1}</span>
+                  <span className="lf-dd-q">{c.q}</span>
+                  <span className="lf-dd-type">
                     <c.icon size={12} strokeWidth={2} aria-hidden /> {c.type}
                   </span>
                 </div>
               );
             })}
-            <span className="fk-dd-line" data-on={shown === 1 || shown === 3 || undefined} style={{ top: ROW - 5 }} aria-hidden />
+            <span className="lf-dd-line" data-on={shown === 1 || shown === 3 || undefined} style={{ top: ROW - 5 }} aria-hidden />
           </div>
 
           <span
-            className="fk-dd-ghost"
+            className="lf-dd-ghost"
             data-on={shown === 1 || undefined}
             style={{
               left: from.x,

@@ -16,7 +16,7 @@ export function AdminModeration() {
 
   if (reports && reports.length === 0) {
     return (
-      <section className="fk-panel">
+      <section className="lf-panel">
         <EmptyState title="Nothing reported" description="Reports from customers appear here." />
       </section>
     );
@@ -25,7 +25,7 @@ export function AdminModeration() {
   return (
     <>
       {(reports ?? []).map((r) => (
-        <section key={r._id} className="fk-panel">
+        <section key={r._id} className="lf-panel">
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
             <h3 style={{ flex: 1, margin: 0 }}>{r.formTitle}</h3>
             <Badge
@@ -34,7 +34,7 @@ export function AdminModeration() {
               {r.state === "open" ? "Open" : r.state === "locked" ? "Locked" : "Dismissed"}
             </Badge>
           </div>
-          <p className="fk-panel-lede">
+          <p className="lf-panel-lede">
             {r.ownerName} · reported {relativeTime(r.reportedAt)}
           </p>
           <p style={{ margin: "0 0 16px", fontSize: 15, lineHeight: 1.6, maxWidth: "68ch" }}>

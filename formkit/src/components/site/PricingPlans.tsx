@@ -33,25 +33,25 @@ export function PricingPlans({ core = false }: { core?: boolean }) {
   const save = bestSavingPercent();
 
   return (
-    <div className="fk-price">
-      <div className="fk-price-switch" role="radiogroup" aria-label="Billing period">
+    <div className="lf-price">
+      <div className="lf-price-switch" role="radiogroup" aria-label="Billing period">
         {(["month", "year"] as const).map((v) => (
           <button
             key={v}
             type="button"
             role="radio"
             aria-checked={interval === v}
-            className="fk-price-switch-opt"
+            className="lf-price-switch-opt"
             onClick={() => setInterval(v)}
           >
             {v === "month" ? "Monthly" : "Yearly"}
-            {v === "year" && <span className="fk-price-save">Save up to {save}%</span>}
+            {v === "year" && <span className="lf-price-save">Save up to {save}%</span>}
           </button>
         ))}
       </div>
 
       <h2 className="sr-only">Plans</h2>
-      <div className="fk-price-cards" data-count={plans.length}>
+      <div className="lf-price-cards" data-count={plans.length}>
         {plans.map((id) => {
           const plan = PLANS[id];
           const Icon = ICON[id];
@@ -59,38 +59,38 @@ export function PricingPlans({ core = false }: { core?: boolean }) {
           const saved = plan.price.month * 12 - plan.price.year;
           const points = planPoints(id, core);
           return (
-            <article key={id} className="fk-price-card" data-plan={id}>
-              {id === "pro" && <span className="fk-price-ribbon">Most popular</span>}
-              <div className="fk-price-card-top">
-                <span className="fk-price-mark">
+            <article key={id} className="lf-price-card" data-plan={id}>
+              {id === "pro" && <span className="lf-price-ribbon">Most popular</span>}
+              <div className="lf-price-card-top">
+                <span className="lf-price-mark">
                   <Icon size={20} strokeWidth={1.8} aria-hidden />
                 </span>
                 <div>
-                  <h3 className="fk-price-name">
+                  <h3 className="lf-price-name">
                     {plan.name}
                     {id === "core" && <NoAiBadge />}
                   </h3>
-                  <p className="fk-price-for">{FOR[id]}</p>
+                  <p className="lf-price-for">{FOR[id]}</p>
                 </div>
               </div>
 
-              <div className="fk-price-amount">
+              <div className="lf-price-amount">
                 {id === "free" ? (
                   <>
-                    <span className="fk-price-big">$0</span>
-                    <span className="fk-price-per">free forever</span>
+                    <span className="lf-price-big">$0</span>
+                    <span className="lf-price-per">free forever</span>
                   </>
                 ) : (
                   <>
-                    {interval === "year" && <s className="fk-price-was">{money(plan.price.month)}</s>}
-                    <span className="fk-price-big" key={interval}>
+                    {interval === "year" && <s className="lf-price-was">{money(plan.price.month)}</s>}
+                    <span className="lf-price-big" key={interval}>
                       {money(Math.round(perMonth * 100) / 100)}
                     </span>
-                    <span className="fk-price-per">{perLine(id, "month")}</span>
+                    <span className="lf-price-per">{perLine(id, "month")}</span>
                   </>
                 )}
               </div>
-              <p className="fk-price-billed">
+              <p className="lf-price-billed">
                 {id === "free"
                   ? "No card, no trial, no time limit"
                   : interval === "year"
@@ -99,13 +99,13 @@ export function PricingPlans({ core = false }: { core?: boolean }) {
               </p>
 
               {id === "free" ? (
-                <Link href="/signup" className="fk-pill fk-pill-lg fk-price-cta" data-tone="quiet">
+                <Link href="/signup" className="lf-pill lf-pill-lg lf-price-cta" data-tone="quiet">
                   Start free
                 </Link>
               ) : (
                 <Link
                   href={`/app/settings?tab=plan&upgrade=${id}&interval=${interval}`}
-                  className="fk-pill fk-pill-lg fk-price-cta"
+                  className="lf-pill lf-pill-lg lf-price-cta"
                   data-tone={id === "pro" ? "light" : "dark"}
                 >
                   Get {plan.name}
@@ -113,12 +113,12 @@ export function PricingPlans({ core = false }: { core?: boolean }) {
                 </Link>
               )}
 
-              <div className="fk-price-divider" />
-              <p className="fk-price-lead">{points.lead ?? "Everything to run a form"}</p>
-              <ul className="fk-price-points">
+              <div className="lf-price-divider" />
+              <p className="lf-price-lead">{points.lead ?? "Everything to run a form"}</p>
+              <ul className="lf-price-points">
                 {points.points.map((p) => (
                   <li key={p}>
-                    <span className="fk-price-tick">
+                    <span className="lf-price-tick">
                       <Check size={12} strokeWidth={2.6} aria-hidden />
                     </span>
                     <span>{p}</span>
@@ -129,7 +129,7 @@ export function PricingPlans({ core = false }: { core?: boolean }) {
           );
         })}
       </div>
-      <p className="fk-price-fine">
+      <p className="lf-price-fine">
         {core ? "Core and Pro are" : "Pro is"} one price for the whole company, however many members. Business is per seat:
         every member is one. In US dollars, with tax added at checkout where it applies. Cancel any time.
       </p>

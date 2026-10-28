@@ -7,7 +7,7 @@ import { Logo } from "@/components/brand/Logo";
 
 /** Each product by its own logo; the name stays for screen readers. */
 function ProductLogo({ name, height = 22 }: { name: string; height?: number }) {
-  if (name === "Formkit") return <Logo size={height} />;
+  if (name === "Livoform") return <Logo size={height} />;
   // Only the two on the hub table have a wordmark; the rest go by name.
   if (name !== "Google Forms" && name !== "Typeform") {
     return <span style={{ fontSize: Math.round(height * 0.78), fontWeight: 600, letterSpacing: "-.01em" }}>{name}</span>;
@@ -62,11 +62,11 @@ function Mark({ cell }: { cell: Cell }) {
 
 export type Matrix = { names: string[]; rows: { label: string; cells: Cell[] }[] };
 
-/** The hub's columns, or one rival's own rows set against Formkit. */
+/** The hub's columns, or one rival's own rows set against Livoform. */
 function matrixOf(columns?: (0 | 1 | 2)[], rival?: Rival): Matrix {
   if (rival?.rows) {
     return {
-      names: [rival.name, "Formkit"],
+      names: [rival.name, "Livoform"],
       rows: rival.rows.map((r) => ({ label: r.label, cells: [r.them, r.us] })),
     };
   }
@@ -77,15 +77,15 @@ function matrixOf(columns?: (0 | 1 | 2)[], rival?: Rival): Matrix {
   };
 }
 
-/** The hub table, one rival against Formkit, or a matrix built elsewhere (two rivals and Formkit). */
+/** The hub table, one rival against Livoform, or a matrix built elsewhere (two rivals and Livoform). */
 export function CompareTable({ columns, rival, matrix }: { columns?: (0 | 1 | 2)[]; rival?: Rival; matrix?: Matrix }) {
   const { names, rows } = matrix ?? matrixOf(columns, rival);
 
   return (
     <>
-      <div className="fk-scroll-x fk-cmp-table">
+      <div className="lf-scroll-x lf-cmp-table">
       <table
-        className="fk-cmp-t"
+        className="lf-cmp-t"
         style={{
           width: "100%",
           minWidth: names.length > 2 ? 760 : 560,
@@ -121,7 +121,7 @@ export function CompareTable({ columns, rival, matrix }: { columns?: (0 | 1 | 2)
                   fontWeight: 600,
                   letterSpacing: "-.01em",
                   color: "var(--neutral-900)",
-                  background: name === "Formkit" ? "var(--blue-50)" : undefined,
+                  background: name === "Livoform" ? "var(--blue-50)" : undefined,
                 }}
               >
                 <ProductLogo name={name} />
@@ -153,7 +153,7 @@ export function CompareTable({ columns, rival, matrix }: { columns?: (0 | 1 | 2)
                     padding: "14px clamp(16px,2vw,26px)",
                     borderBottom: "1px solid var(--neutral-200)",
                     verticalAlign: "middle",
-                    background: name === "Formkit" ? "var(--blue-50)" : undefined,
+                    background: name === "Livoform" ? "var(--blue-50)" : undefined,
                   }}
                 >
                   <Mark cell={row.cells[i]} />
@@ -174,8 +174,8 @@ function Tally({ cells }: { cells: Cell[] }) {
   const count = (k: Cell["kind"]) => cells.filter((c) => c.kind === k).length;
   const parts = (["yes", "part", "no"] as const).map((k) => ({ k, n: count(k) })).filter((x) => x.n > 0);
   return (
-    <span className="fk-cmp-tally">
-      <span className="fk-cmp-tally-bar" aria-hidden>
+    <span className="lf-cmp-tally">
+      <span className="lf-cmp-tally-bar" aria-hidden>
         {parts.map((x) => (
           <i key={x.k} data-kind={x.k} style={{ flexGrow: x.n }} />
         ))}
@@ -188,17 +188,17 @@ function Tally({ cells }: { cells: Cell[] }) {
 
 /**
  * The same matrix on a phone, where three columns of notes cannot sit side by
- * side: one product against Formkit at a time, each capability a row.
+ * side: one product against Livoform at a time, each capability a row.
  */
 function CompareList({ names, rows }: Matrix) {
-  const rivals = names.map((_, i) => i).filter((i) => names[i] !== "Formkit");
-  const formkit = names.indexOf("Formkit");
+  const rivals = names.map((_, i) => i).filter((i) => names[i] !== "Livoform");
+  const livoform = names.indexOf("Livoform");
   const [rival, setRival] = useState(rivals[0]);
 
   return (
-    <div className="fk-cmp-list">
+    <div className="lf-cmp-list">
       {rivals.length > 1 && (
-        <div className="fk-cmp-pick" role="radiogroup" aria-label="Compare Formkit with">
+        <div className="lf-cmp-pick" role="radiogroup" aria-label="Compare Livoform with">
           {rivals.map((i) => (
             <button
               key={names[i]}
@@ -212,34 +212,34 @@ function CompareList({ names, rows }: Matrix) {
           ))}
         </div>
       )}
-      <div className="fk-cmp-cols" aria-hidden>
+      <div className="lf-cmp-cols" aria-hidden>
         <span />
         {rival !== undefined && (
           <span>
             <ProductLogo name={names[rival]} height={15} />
           </span>
         )}
-        {formkit >= 0 && (
+        {livoform >= 0 && (
           <span data-us>
-            <ProductLogo name="Formkit" height={15} />
+            <ProductLogo name="Livoform" height={15} />
           </span>
         )}
       </div>
       <ul>
         {rows.map((row) => (
           <li key={row.label}>
-            <span className="fk-cmp-label">{row.label}</span>
-            <span className="fk-cmp-cells">
+            <span className="lf-cmp-label">{row.label}</span>
+            <span className="lf-cmp-cells">
               {rival !== undefined && (
                 <span>
                   <span className="sr-only">{names[rival]}: </span>
                   <Mark cell={row.cells[rival]} />
                 </span>
               )}
-              {formkit >= 0 && (
+              {livoform >= 0 && (
                 <span data-us>
-                  <span className="sr-only">Formkit: </span>
-                  <Mark cell={row.cells[formkit]} />
+                  <span className="sr-only">Livoform: </span>
+                  <Mark cell={row.cells[livoform]} />
                 </span>
               )}
             </span>

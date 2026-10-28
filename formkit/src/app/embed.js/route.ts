@@ -1,16 +1,16 @@
 /**
  * The script a Popup or Full screen embed loads.
  *
- *   <script src="https://formkit.app/embed.js" data-form="https://formkit.app/f/slug"
+ *   <script src="https://livoform.com/embed.js" data-form="https://livoform.com/f/slug"
  *           data-mode="popup" data-label="Open the form" async></script>
  *
  * Inline puts the form where the tag sits and grows its frame to fit each
  * page. Popup puts a button there and opens the form over the page; Full
  * screen opens it over the page straight away. Either closes with the ×, a
  * click on the backdrop, or Escape, and keeps Tab inside while open. When the
- * form is sent, window gets a "formkit:submit" event with the response id.
- * Only forms on the script's own address (formkit.app, or the owner's domain
- * serving this same script) or on formkit.app are opened.
+ * form is sent, window gets a "livoform:submit" event with the response id.
+ * Only forms on the script's own address (livoform.com, or the owner's domain
+ * serving this same script) or on livoform.com are opened.
  */
 const SOURCE = `(function () {
   var tag = document.currentScript;
@@ -22,19 +22,19 @@ const SOURCE = `(function () {
   var origin = new URL(tag.src).origin;
   var target;
   try { target = new URL(src, origin); } catch (e) { return; }
-  // The form must be on the address the script came from (formkit.app or
-  // the owner's own domain), or on formkit.app.
-  if (target.origin !== origin && !/(^|\\.)formkit\\.app$/.test(target.hostname)) return;
+  // The form must be on the address the script came from (livoform.com or
+  // the owner's own domain), or on livoform.com.
+  if (target.origin !== origin && !/(^|\\.)livoform\\.com$/.test(target.hostname)) return;
 
   // The form says how tall it is and when it has been sent.
   function listen(frame, sized) {
     window.addEventListener("message", function (e) {
       if (e.source !== frame.contentWindow || e.origin !== target.origin || !e.data) return;
-      if (e.data.type === "formkit:resize" && sized && typeof e.data.height === "number") {
+      if (e.data.type === "livoform:resize" && sized && typeof e.data.height === "number") {
         frame.style.height = Math.max(200, Math.min(20000, Math.ceil(e.data.height))) + "px";
       }
-      if (e.data.type === "formkit:submit") {
-        window.dispatchEvent(new CustomEvent("formkit:submit", { detail: { formId: e.data.formId, responseId: e.data.responseId } }));
+      if (e.data.type === "livoform:submit") {
+        window.dispatchEvent(new CustomEvent("livoform:submit", { detail: { formId: e.data.formId, responseId: e.data.responseId } }));
       }
     });
   }
@@ -57,10 +57,10 @@ const SOURCE = `(function () {
   }
 
   function open() {
-    if (document.getElementById("fk-embed-layer")) return;
+    if (document.getElementById("lf-embed-layer")) return;
     var opener = document.activeElement;
     var layer = document.createElement("div");
-    layer.id = "fk-embed-layer";
+    layer.id = "lf-embed-layer";
     layer.setAttribute("role", "dialog");
     layer.setAttribute("aria-modal", "true");
     layer.setAttribute("aria-label", title);

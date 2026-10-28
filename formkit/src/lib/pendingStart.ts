@@ -2,8 +2,8 @@
 
 /**
  * What someone wanted to start with before they had an account: a template
- * (from a template page or Formkit AI on the website), or a form described in
- * words (the landing page's box, or Formkit AI). Kept in this browser through
+ * (from a template page or Livoform AI on the website), or a form described in
+ * words (the landing page's box, or Livoform AI). Kept in this browser through
  * sign-up, the emailed code and onboarding, and acted on when they reach the
  * app (PendingStart). Gone after a day. Same idea as pendingImport.ts.
  */

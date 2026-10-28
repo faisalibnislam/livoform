@@ -1,6 +1,6 @@
 /**
  * /changelog: what shipped, newest first. Plain words, what changed for the
- * person using Formkit, and a link to the page or help article that explains
+ * person using Livoform, and a link to the page or help article that explains
  * it. Plans named here are the plans today, not at release.
  */
 
@@ -46,7 +46,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The privacy policy, terms and data processing agreement now describe all of this, and say plainly that data is stored in the United States.",
     ],
     links: [
-      { label: "Security at Formkit", href: "/security" },
+      { label: "Security at Livoform", href: "/security" },
       { label: "Privacy policy", href: "/privacy" },
     ],
   },
@@ -54,29 +54,29 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-10-26",
     title: "A new icon, and Make and Zapier apps retired",
     tag: "Improved",
-    body: "Formkit has a new icon and a new picture when you share a link to it. The Make and Zapier apps, which were never published, are gone.",
+    body: "Livoform has a new icon and a new picture when you share a link to it. The Make and Zapier apps, which were never published, are gone.",
     points: [
       "Webhooks still work with any automation tool: use its webhook trigger (often called a catch hook).",
-      "The new icon is in your browser tab and on your phone's home screen if you add Formkit there.",
+      "The new icon is in your browser tab and on your phone's home screen if you add Livoform there.",
     ],
     links: [{ label: "Webhooks", href: "/help/webhooks" }],
   },
   {
     date: "2026-10-25",
-    title: "Formkit AI on every screen, and on your live forms",
+    title: "Livoform AI on every screen, and on your live forms",
     tag: "New",
-    body: "Formkit AI no longer lives in a tab. It sits in the corner of every screen, reads what you have open, and can do things on the page for you.",
+    body: "Livoform AI no longer lives in a tab. It sits in the corner of every screen, reads what you have open, and can do things on the page for you.",
     points: [
       "Ask about what's in front of you: these responses, this form's settings, these numbers.",
       "Ask it to do things: filter the inbox, tag a response, close a form after 50 responses. Anything that changes your data waits for you to confirm.",
       "It writes forms with matrix, ranking and NPS questions, hidden fields, pictures and videos, scoring and calculations, quizzes and several endings.",
       "Chat in any language and it answers in yours; ask about all your forms at once.",
-      "Pro: let the people answering a form ask Formkit AI what a question means. It answers from your form's own words and never answers for them. Off until you turn it on.",
+      "Pro: let the people answering a form ask Livoform AI what a question means. It answers from your form's own words and never answers for them. Off until you turn it on.",
       "New sign-in alerts now come only from a browser your account hasn't used before.",
     ],
     links: [
-      { label: "What Formkit AI does", href: "/help/ai-what" },
-      { label: "Formkit AI", href: "/features/ai-form-builder" },
+      { label: "What Livoform AI does", href: "/help/ai-what" },
+      { label: "Livoform AI", href: "/features/ai-form-builder" },
     ],
   },
   {
@@ -95,13 +95,13 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-10-24",
-    title: "Formkit's own date, time, dropdown, number and colour controls",
+    title: "Livoform's own date, time, dropdown, number and colour controls",
     tag: "Improved",
-    body: "The controls in your forms and in the app are now Formkit's own, the same in every browser.",
+    body: "The controls in your forms and in the app are now Livoform's own, the same in every browser.",
     points: [
       "Dates and times are typed the way the person answering writes them, and read forgivingly.",
       "In a dropdown, typing jumps to the matching option, and it all works from the keyboard.",
-      "Connecting Google Sheets, Notion, Airtable or HubSpot no longer signs you out of Formkit.",
+      "Connecting Google Sheets, Notion, Airtable or HubSpot no longer signs you out of Livoform.",
     ],
   },
   {
@@ -111,9 +111,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     body: "Anyone can now sign in with their Google account, and Google Sheets can take each response as it arrives.",
     points: [
       "Continue with Google on the sign-in page, for every plan.",
-      "Pro: connect Google and Formkit makes a spreadsheet in your Drive with a row for each response. It can only open the files it makes.",
+      "Pro: connect Google and Livoform makes a spreadsheet in your Drive with a row for each response. It can only open the files it makes.",
       "Spam checks by Cloudflare Turnstile, usually unseen, with a tick box when it can’t run.",
-      "The badge on free forms now reads “Powered by Formkit”.",
+      "The badge on free forms now reads “Powered by Livoform”.",
       "Business: require Google Workspace sign-in for everyone at your domain.",
       "The privacy policy and data processing agreement now cover push notifications, connected services and passkeys.",
     ],
@@ -139,7 +139,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-10-15",
-    title: "Payments that arrive paid, Formkit in the chat, and forms AI agents can fill in",
+    title: "Payments that arrive paid, Livoform in the chat, and forms AI agents can fill in",
     tag: "New",
     body: "Forms that take payment now keep the answers once they are paid for. Your AI assistant can show your forms and responses right in the chat, and people's own AI agents can answer the forms you open to them.",
     points: [
@@ -151,7 +151,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Sign in with a passkey: Face ID, a fingerprint or your device's PIN.",
       "Export responses as JSON, or as PDFs, in a zip or as one document, in any language.",
       "Bring your Google Forms, Typeform, Tally or Jotform form over from its compare page.",
-      "Answers from Formkit support now come by email, with a link to reply.",
+      "Answers from Livoform support now come by email, with a link to reply.",
     ],
     links: [
       { label: "AI assistants and agents", href: "/features/ai-assistants" },
@@ -181,11 +181,11 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-10-14",
-    title: "Formkit in your AI assistant, imports, and AI that reads every answer",
+    title: "Livoform in your AI assistant, imports, and AI that reads every answer",
     tag: "New",
     body: "Ask Claude, ChatGPT or Cursor to build a form, publish it, or tell you what people said. Bring a form over from another tool in a minute. And on Pro, AI now reads every response, asks one follow-up question when an answer is vague, and writes out voice recordings.",
     points: [
-      "Connect an AI assistant to Formkit on any plan. It does only what you allow, never deletes anything, and its new forms stay drafts until you publish.",
+      "Connect an AI assistant to Livoform on any plan. It does only what you allow, never deletes anything, and its new forms stay drafts until you publish.",
       "The API is on every plan now, and can build, edit and publish forms as well as read and tag responses.",
       "Import from Google Forms, Typeform, Tally or Jotform by pasting the form's link.",
       "Each question's answers summed up on the Analytics page: choices counted, ratings averaged, NPS worked out.",
@@ -221,7 +221,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-09-30",
     title: "37 templates, feature pages and more comparisons",
     tag: "New",
-    body: "The template library grew from 13 to 37, grouped by what they are for: feedback, HR, events, education, sales and more. Every feature now has its own page, and there are pages for the teams that use Formkit most.",
+    body: "The template library grew from 13 to 37, grouped by what they are for: feedback, HR, events, education, sales and more. Every feature now has its own page, and there are pages for the teams that use Livoform most.",
     links: [
       { label: "Templates", href: "/templates" },
       { label: "Features", href: "/features" },
@@ -294,7 +294,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     points: [
       "On Pro: several endings, hidden options and limited places per option.",
       "On Pro: AI logic, which asks a yes-or-no question about an answer or pulls a fact into a hidden field.",
-      "On every plan: describe a rule in plain words and review what Formkit writes.",
+      "On every plan: describe a rule in plain words and review what Livoform writes.",
     ],
     links: [{ label: "Logic", href: "/features/logic" }],
   },
@@ -302,7 +302,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-09-28",
     title: "Free, Pro and Business",
     tag: "Plans",
-    body: "Formkit now has paid plans. Free stays the whole form builder, with unlimited forms and responses. Pro adds your own brand, your tools and AI on your responses. Business adds team controls.",
+    body: "Livoform now has paid plans. Free stays the whole form builder, with unlimited forms and responses. Pro adds your own brand, your tools and AI on your responses. Business adds team controls.",
     points: [
       "Pro: custom domains, sending from your own domain, fonts and CSS.",
       "Pro: hidden fields, earlier answers in later questions, calculations and redirects.",
@@ -319,9 +319,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-09-27",
-    title: "Formkit AI",
+    title: "Livoform AI",
     tag: "New",
-    body: "Describe a form and Formkit writes it. On Pro it can also work from a pasted brief or an uploaded document. It can add questions, write logic rules, pick a theme and rewrite the wording in a new tone, and nothing changes until you accept it.",
+    body: "Describe a form and Livoform writes it. On Pro it can also work from a pasted brief or an uploaded document. It can add questions, write logic rules, pick a theme and rewrite the wording in a new tone, and nothing changes until you accept it.",
     links: [{ label: "AI form builder", href: "/features/ai-form-builder" }],
   },
   {
@@ -338,7 +338,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-09-22",
-    title: "Formkit opens",
+    title: "Livoform opens",
     tag: "New",
     body: "The first public version: the form builder, themes, logic, publishing under your own link, responses, analytics and templates.",
     links: [{ label: "Getting started", href: "/help/create-first-form" }],

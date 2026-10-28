@@ -23,16 +23,16 @@ export async function generateMetadata(props: PageProps<"/alternatives/[slug]">)
     title: r.seo,
     description: r.meta,
     alternates: { canonical: url },
-    openGraph: { type: "article", siteName: "Formkit", url, title: r.seo, description: r.meta },
+    openGraph: { type: "article", siteName: "Livoform", url, title: r.seo, description: r.meta },
     twitter: { card: "summary_large_image", title: r.seo, description: r.meta },
   };
 }
 
-/** A pick's name and where to read more: Formkit's features, or the one-to-one comparison. */
+/** A pick's name and where to read more: Livoform's features, or the one-to-one comparison. */
 function pickOf(slug: string) {
-  if (slug === "formkit") return { name: "Formkit", href: "/features", more: "See what Formkit does" };
+  if (slug === "livoform") return { name: "Livoform", href: "/features", more: "See what Livoform does" };
   const rival = rivalBySlug(slug);
-  return rival ? { name: rival.name, href: `/compare/${rival.slug}`, more: `Formkit vs ${rival.name}` } : null;
+  return rival ? { name: rival.name, href: `/compare/${rival.slug}`, more: `Livoform vs ${rival.name}` } : null;
 }
 
 function initials(name: string) {
@@ -45,7 +45,7 @@ function initials(name: string) {
 
 /**
  * "Best <product> alternatives": a ranked list built only from facts already
- * checked for the comparisons (content/compare.ts), with Formkit first and
+ * checked for the comparisons (content/compare.ts), with Livoform first and
  * saying so.
  */
 export default async function AlternativesPage(props: PageProps<"/alternatives/[slug]">) {
@@ -68,7 +68,7 @@ export default async function AlternativesPage(props: PageProps<"/alternatives/[
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Compare", url: `${SITE_URL}/compare` },
               { name: `${replaced.name} alternatives`, url },
             ]),
@@ -91,24 +91,24 @@ export default async function AlternativesPage(props: PageProps<"/alternatives/[
 
       <PublicPage current="compare">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{ padding: "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)" }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <Link href="/compare">Compare</Link>
               <span>/</span>
               <span style={{ color: "#ffffff" }}>{replaced.name} alternatives</span>
             </nav>
-            <h1 className="fk-cmp-h1">
+            <h1 className="lf-cmp-h1">
               The best {replaced.name} alternatives
-              <span className="fk-cmp-h1-sub">Free and paid, compared</span>
+              <span className="lf-cmp-h1-sub">Free and paid, compared</span>
             </h1>
-            <p className="fk-cmp-hero-p">{r.meta}</p>
-            <ul className="fk-cmp-facts">
+            <p className="lf-cmp-hero-p">{r.meta}</p>
+            <ul className="lf-cmp-facts">
               <li>
                 <b>{picks.length}</b> tools compared
               </li>
@@ -123,51 +123,51 @@ export default async function AlternativesPage(props: PageProps<"/alternatives/[
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{ padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)" }}
         >
-          <Reveal className="fk-measure">
-            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-why">
-              <h2 id="alt-why" className="fk-cmp-h2">
+          <Reveal className="lf-measure">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="alt-why">
+              <h2 id="alt-why" className="lf-cmp-h2">
                 Why people look for a {replaced.name} alternative
               </h2>
-              <p className="fk-cmp-lede">{r.intro}</p>
-              <p className="fk-cmp-lede">
+              <p className="lf-cmp-lede">{r.intro}</p>
+              <p className="lf-cmp-lede">
                 <b>Pick {replaced.name} when</b> {replaced.when}
               </p>
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-how">
-              <h2 id="alt-how" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="alt-how">
+              <h2 id="alt-how" className="lf-cmp-h2">
                 What we compared
               </h2>
-              <ul className="fk-alt-criteria">
+              <ul className="lf-alt-criteria">
                 {r.criteria.map((c) => (
                   <li key={c}>{c}</li>
                 ))}
               </ul>
             </section>
 
-            <section className="fk-cmp-sec" aria-labelledby="alt-list">
-              <h2 id="alt-list" className="fk-cmp-h2" data-rise>
+            <section className="lf-cmp-sec" aria-labelledby="alt-list">
+              <h2 id="alt-list" className="lf-cmp-h2" data-rise>
                 {picks.length} {replaced.name} alternatives worth trying
               </h2>
-              <ol className="fk-alt-list">
+              <ol className="lf-alt-list">
                 {picks.map((p, i) => (
-                  <li key={p.slug} className="fk-alt-pick" data-rise data-ours={p.slug === "formkit" || undefined}>
-                    <span className="fk-alt-mono" aria-hidden>
-                      {p.slug === "formkit" ? <Logo size={18} wordmark={false} tone="inverse" /> : initials(p.name)}
+                  <li key={p.slug} className="lf-alt-pick" data-rise data-ours={p.slug === "livoform" || undefined}>
+                    <span className="lf-alt-mono" aria-hidden>
+                      {p.slug === "livoform" ? <Logo size={18} wordmark={false} tone="inverse" /> : initials(p.name)}
                     </span>
-                    <div className="fk-alt-body">
+                    <div className="lf-alt-body">
                       <h3>
                         <span>
-                          <span className="fk-alt-n">{i + 1}.</span> {p.name}
+                          <span className="lf-alt-n">{i + 1}.</span> {p.name}
                         </span>
                         <small>Best for: {p.bestFor}</small>
                       </h3>
                       <p>{p.why}</p>
-                      <dl className="fk-alt-facts">
+                      <dl className="lf-alt-facts">
                         <div>
                           <dt>Free plan</dt>
                           <dd>{p.free}</dd>
@@ -179,7 +179,7 @@ export default async function AlternativesPage(props: PageProps<"/alternatives/[
                           </div>
                         )}
                       </dl>
-                      <Link href={p.href} className="fk-alt-more">
+                      <Link href={p.href} className="lf-alt-more">
                         {p.more} <ArrowRight size={14} strokeWidth={2} aria-hidden />
                       </Link>
                     </div>
@@ -188,21 +188,21 @@ export default async function AlternativesPage(props: PageProps<"/alternatives/[
               </ol>
             </section>
 
-            <div className="fk-cmp-close" data-rise>
+            <div className="lf-cmp-close" data-rise>
               <p>
-                Try Formkit free with no cap on responses. Paste a {replaced.name} link to bring a form across, or
-                describe one and Formkit AI writes it.
+                Try Livoform free with no cap on responses. Paste a {replaced.name} link to bring a form across, or
+                describe one and Livoform AI writes it.
               </p>
-              <Link href="/signup" className="fk-pill fk-pill-dark fk-pill-md">
+              <Link href="/signup" className="lf-pill lf-pill-dark lf-pill-md">
                 Build a form <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
               </Link>
             </div>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-faq">
-              <h2 id="alt-faq" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="alt-faq">
+              <h2 id="alt-faq" className="lf-cmp-h2">
                 Questions people ask
               </h2>
-              <div className="fk-cmp-faq">
+              <div className="lf-cmp-faq">
                 {r.faqs.map((f, k) => (
                   <details key={f.q} open={k === 0}>
                     <summary>
@@ -215,14 +215,14 @@ export default async function AlternativesPage(props: PageProps<"/alternatives/[
               </div>
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="alt-more">
-              <h2 id="alt-more" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="alt-more">
+              <h2 id="alt-more" className="lf-cmp-h2">
                 More alternatives
               </h2>
-              <ul className="fk-alt-links">
+              <ul className="lf-alt-links">
                 <li>
                   <Link href={`/compare/${replaced.slug}`}>
-                    Formkit vs {replaced.name}, feature by feature <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                    Livoform vs {replaced.name}, feature by feature <ArrowRight size={14} strokeWidth={2} aria-hidden />
                   </Link>
                 </li>
                 {others.map((o) => (

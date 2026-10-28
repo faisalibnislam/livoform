@@ -26,7 +26,7 @@ function CopyLine({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="fk-dns-cell fk-copyline"
+      className="lf-dns-cell lf-copyline"
       onClick={async () => {
         await navigator.clipboard.writeText(text).catch(() => {});
         setCopied(true);
@@ -54,7 +54,7 @@ function KeysPanel() {
       lede={
         <>
           For your own code, automation tools, and AI tools that take a key (Claude Code, Cursor). Each key does only what you tick.{" "}
-          <Link href="/api-docs" className="fk-linkbtn" target="_blank">
+          <Link href="/api-docs" className="lf-linkbtn" target="_blank">
             How the API works
           </Link>
         </>
@@ -111,18 +111,18 @@ function KeysPanel() {
         Create key
       </Button>
       {(keys ?? []).length > 0 && (
-        <div className="fk-rows" style={{ marginTop: 16 }}>
+        <div className="lf-rows" style={{ marginTop: 16 }}>
           {keys!.map((k) => (
-            <div key={k._id} className="fk-row" data-static="true">
-              <span className="fk-row-main">
-                <span className="fk-row-title">{k.name}</span>
-                <span className="fk-row-meta">
+            <div key={k._id} className="lf-row" data-static="true">
+              <span className="lf-row-main">
+                <span className="lf-row-title">{k.name}</span>
+                <span className="lf-row-meta">
                   {k.prefix}… · {k.scopes.map((s) => SCOPE_TEXT[s].label.toLowerCase()).join(", ")} · made {relativeTime(k.createdAt)} ·{" "}
                   {k.lastUsedAt ? `last used ${relativeTime(k.lastUsedAt)}` : "never used"}
                   {k.expired ? " · expired" : k.expiresAt ? ` · expires ${new Date(k.expiresAt).toLocaleDateString()}` : ""}
                 </span>
               </span>
-              <span className="fk-row-side">
+              <span className="lf-row-side">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -142,7 +142,7 @@ function KeysPanel() {
       {fresh && (
         <Modal
           title="Your new API key"
-          description="Copy it now. Formkit keeps only a fingerprint and cannot show it again."
+          description="Copy it now. Livoform keeps only a fingerprint and cannot show it again."
           onClose={() => setFresh(null)}
           width={560}
           footer={<Button onClick={() => setFresh(null)}>Done</Button>}
@@ -157,7 +157,7 @@ function KeysPanel() {
 function McpPanel() {
   return (
     <Panel
-      title="Use Formkit from an AI assistant"
+      title="Use Livoform from an AI assistant"
       lede="Ask Claude, ChatGPT or Cursor to build a form, publish it, or tell you what people said. It works on every plan, and the assistant never deletes anything."
     >
       <Field label="Claude, ChatGPT and other apps" help="Add a custom connector with this address. You will be asked to sign in and choose what it may do.">
@@ -165,11 +165,11 @@ function McpPanel() {
       </Field>
       <div style={{ height: 14 }} />
       <Field label="Claude Code" help="Make a key above, then run this in a terminal.">
-        <CopyLine text={`claude mcp add --transport http formkit ${MCP_URL} --header "Authorization: Bearer YOUR_KEY"`} />
+        <CopyLine text={`claude mcp add --transport http livoform ${MCP_URL} --header "Authorization: Bearer YOUR_KEY"`} />
       </Field>
       <div style={{ height: 14 }} />
       <Field label="Cursor and others that read mcp.json" help="Make a key above and put it in place of YOUR_KEY.">
-        <CopyLine text={JSON.stringify({ mcpServers: { formkit: { url: MCP_URL, headers: { Authorization: "Bearer YOUR_KEY" } } } }, null, 2)} />
+        <CopyLine text={JSON.stringify({ mcpServers: { livoform: { url: MCP_URL, headers: { Authorization: "Bearer YOUR_KEY" } } } }, null, 2)} />
       </Field>
     </Panel>
   );
@@ -181,18 +181,18 @@ function AppsPanel() {
   const disconnect = useMutation(api.oauth.disconnect);
   if (!apps?.length) return null;
   return (
-    <Panel title="Connected apps" lede="Apps you allowed to use your Formkit. Disconnecting one stops it at once.">
-      <div className="fk-rows">
+    <Panel title="Connected apps" lede="Apps you allowed to use your Livoform. Disconnecting one stops it at once.">
+      <div className="lf-rows">
         {apps.map((a) => (
-          <div key={a.clientId} className="fk-row" data-static="true">
-            <span className="fk-row-main">
-              <span className="fk-row-title">{a.name}</span>
-              <span className="fk-row-meta">
+          <div key={a.clientId} className="lf-row" data-static="true">
+            <span className="lf-row-main">
+              <span className="lf-row-title">{a.name}</span>
+              <span className="lf-row-meta">
                 {a.scopes.join(", ")} · connected {relativeTime(a.since)}
                 {a.lastUsedAt ? ` · last used ${relativeTime(a.lastUsedAt)}` : ""}
               </span>
             </span>
-            <span className="fk-row-side">
+            <span className="lf-row-side">
               <Button
                 variant="ghost"
                 size="sm"

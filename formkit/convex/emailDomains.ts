@@ -8,11 +8,11 @@ import { hasFeature, requireFeature } from "./model/plans";
 
 /**
  * Pro: the confirmation a respondent gets comes from the owner's own domain -
- * "Studio Nine <hello@studionine.co>" - instead of Formkit's. The domain is
+ * "Studio Nine <hello@studionine.co>" - instead of Livoform's. The domain is
  * added to Resend, which gives the DNS records that prove it is theirs, and
  * checked until Resend reports it verified.
  *
- * Uses the same Resend key as the rest of Formkit's mail (AUTH_RESEND_KEY),
+ * Uses the same Resend key as the rest of Livoform's mail (AUTH_RESEND_KEY),
  * which needs full access for this - a sending-only key cannot add domains.
  */
 
@@ -70,7 +70,7 @@ export const add = mutation({
     await requireFeature(ctx, user, "email.domain");
     const domain = raw.trim().toLowerCase().replace(/^.*@/, "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
     if (!DOMAIN.test(domain)) throw new ConvexError("That does not look like a domain. Try something like studionine.co.");
-    if (domain === "formkit.app" || domain.endsWith(".formkit.app")) throw new ConvexError("Use a domain of your own.");
+    if (domain === "livoform.com" || domain.endsWith(".livoform.com")) throw new ConvexError("Use a domain of your own.");
     if (!LOCAL.test(fromLocal.trim())) throw new ConvexError("Use a simple address before the @, like hello.");
     const existing = await ctx.db
       .query("emailDomains")
@@ -163,7 +163,7 @@ export const attach = internalAction({
         status: "failed",
         detail:
           res.status === 401 || res.status === 403
-            ? "Formkit's mail key cannot add domains yet. Formkit has been told."
+            ? "Livoform's mail key cannot add domains yet. Livoform has been told."
             : (res.data.message ?? `Resend refused the domain (${res.status}).`),
       });
       return null;
@@ -259,7 +259,7 @@ export const recheckPending = internalAction({
 
 /**
  * The From line for mail sent on an owner's behalf, when they have a verified
- * domain and a plan that includes it; null means Formkit's own address.
+ * domain and a plan that includes it; null means Livoform's own address.
  */
 export async function senderFor(ctx: QueryCtx, ownerId: Id<"users">, fallbackName: string) {
   const row = await ctx.db

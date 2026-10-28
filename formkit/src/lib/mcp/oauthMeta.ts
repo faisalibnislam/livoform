@@ -2,8 +2,8 @@ import { SITE_URL } from "@/lib/site";
 import { SCOPES } from "../../../convex/model/apiAuth";
 
 /**
- * What an AI assistant reads to find out how to connect to Formkit: the MCP
- * server is a protected resource (RFC 9728), and formkit.app is its
+ * What an AI assistant reads to find out how to connect to Livoform: the MCP
+ * server is a protected resource (RFC 9728), and livoform.com is its
  * authorisation server (RFC 8414). The work is in convex/oauth.ts.
  */
 
@@ -15,7 +15,7 @@ export function protectedResource() {
     authorization_servers: [SITE_URL],
     scopes_supported: SCOPES,
     bearer_methods_supported: ["header"],
-    resource_name: "Formkit",
+    resource_name: "Livoform",
     resource_documentation: `${SITE_URL}/api-docs`,
   };
 }

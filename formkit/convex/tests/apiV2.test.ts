@@ -113,7 +113,7 @@ test("a key does only what it was given, on its own account's forms", async () =
   expect((await theirs("PATCH", `forms/${made.body.id}`, { title: "Mine now" })).status).toBe(404);
   expect((await readOnly("GET", "forms")).body.data).toHaveLength(1);
 
-  const nobody = await t.fetch("/api/v2/forms", { headers: { Authorization: "Bearer fk_live_" + "0".repeat(48) } });
+  const nobody = await t.fetch("/api/v2/forms", { headers: { Authorization: "Bearer lf_live_" + "0".repeat(48) } });
   expect(nobody.status).toBe(401);
   // There is no way to delete anything.
   expect((await writer("DELETE", `forms/${made.body.id}`)).status).toBe(404);
@@ -189,9 +189,9 @@ test("webhooks made before the API recorded their maker are tied to it, or pause
       ctx.db.insert("connections", { formId, ownerId: me.userId, kind: "webhook", url: "https://x.example/in", viaApi: true, enabled: true, createdAt } as never);
     // Made before any key: whatever made it is gone.
     const orphan = await hook(5);
-    const keyA = await ctx.db.insert("apiKeys", { ownerId: me.userId, name: "A", prefix: "fk_live_a", hash: "a", createdAt: 10 });
+    const keyA = await ctx.db.insert("apiKeys", { ownerId: me.userId, name: "A", prefix: "lf_live_a", hash: "a", createdAt: 10 });
     const onlyA = await hook(15);
-    const keyB = await ctx.db.insert("apiKeys", { ownerId: me.userId, name: "B", prefix: "fk_live_b", hash: "b", createdAt: 20 });
+    const keyB = await ctx.db.insert("apiKeys", { ownerId: me.userId, name: "B", prefix: "lf_live_b", hash: "b", createdAt: 20 });
     const either = await hook(25);
     return { orphan, onlyA, either, keyA, keyB };
   });

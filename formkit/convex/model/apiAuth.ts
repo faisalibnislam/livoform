@@ -32,6 +32,6 @@ export const API_RATE: Record<"free" | "paid", Rule> = {
   paid: { max: 600, windowMs: MINUTE },
 };
 
-/** fk_live_ keys and the access tokens connected apps are given. */
-export const KEY_PATTERN = /^fk_live_[0-9a-f]{48}$/;
-export const TOKEN_PATTERN = /^fk_at_[0-9a-f]{48}$/;
+/** lf_live_ keys and the access tokens connected apps are given. */
+export const KEY_PATTERN = /^lf_live_[0-9a-f]{48}$/;
+export const TOKEN_PATTERN = /^lf_at_[0-9a-f]{48}$/;

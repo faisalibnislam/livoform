@@ -54,17 +54,17 @@ export function SiteFooter() {
     : "/signup";
 
   return (
-    <footer ref={root} className="fk-foot" data-nav-hide>
-      <h2 className="fk-foot-head">What will you ask first?</h2>
+    <footer ref={root} className="lf-foot" data-nav-hide>
+      <h2 className="lf-foot-head">What will you ask first?</h2>
 
-      <div className="fk-foot-ask">
+      <div className="lf-foot-ask">
         <input
           aria-label="What will you ask first?"
           placeholder="What does success look like?"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
         />
-        <Link href={startHref} className="fk-foot-cta" data-typed={typed.trim().length > 0}>
+        <Link href={startHref} className="lf-foot-cta" data-typed={typed.trim().length > 0}>
           Build a form
           <span>
             <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
@@ -72,10 +72,10 @@ export function SiteFooter() {
         </Link>
       </div>
 
-      <div className="fk-foot-rows">
+      <div className="lf-foot-rows">
         {FOOTER_COLUMNS.map((col) => (
-          <div key={col.heading} className="fk-foot-row">
-            <span className="fk-foot-heading">{col.heading}</span>
+          <div key={col.heading} className="lf-foot-row">
+            <span className="lf-foot-heading">{col.heading}</span>
             {col.links.map((l) => (
               <Link
                 key={l.href + l.label}
@@ -89,13 +89,13 @@ export function SiteFooter() {
         ))}
       </div>
 
-      <div className="fk-foot-mark">
-        <div className="fk-foot-mark-ghost" aria-hidden>
+      <div className="lf-foot-mark">
+        <div className="lf-foot-mark-ghost" aria-hidden>
           <Logo size={markSize} tone="current" />
         </div>
         <div
-          className="fk-foot-mark-fill"
-          aria-label="Formkit"
+          className="lf-foot-mark-fill"
+          aria-label="Livoform"
           role="img"
           style={{ clipPath: `inset(0 ${100 - fill}% 0 0)` }}
         >
@@ -103,8 +103,8 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="fk-foot-bottom">
-        <span>© {new Date().getFullYear()} Formkit by Airly Studio</span>
+      <div className="lf-foot-bottom">
+        <span>© {new Date().getFullYear()} Livoform by Airly Studio</span>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>

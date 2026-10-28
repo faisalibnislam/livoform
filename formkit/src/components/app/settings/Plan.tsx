@@ -55,7 +55,7 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
   const welcome = search.get("welcome") as PlanId | null;
   useUpgradeFromLink(plan.id, go);
 
-  // Paying through Polar right now, with a subscription Formkit can change.
+  // Paying through Polar right now, with a subscription Livoform can change.
   const live =
     plan.billed && plan.id !== "free" && !plan.comped && ["active", "trialing", "past_due"].includes(plan.status ?? "");
 
@@ -128,8 +128,8 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
   const plans = shownPlans(!!sale?.core, plan.id);
   const status = plan.comped
     ? plan.compUntil
-      ? `A gift from Formkit, free of charge until ${date(plan.compUntil)}. Then ${company} goes back to Free, unless it has a plan of its own.`
-      : "A gift from Formkit, free of charge."
+      ? `A gift from Livoform, free of charge until ${date(plan.compUntil)}. Then ${company} goes back to Free, unless it has a plan of its own.`
+      : "A gift from Livoform, free of charge."
     : plan.id === "free"
       ? "Free for as long as you like, with no card on file. Members are unlimited."
       : plan.cancelAtPeriodEnd && plan.endsAt
@@ -138,18 +138,18 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
           ? `The last payment did not go through. Update the card before ${date(plan.endsAt)} to keep ${plan.name}.`
           : perSeat(plan.id)
             ? `${seats} ${seats === 1 ? "seat" : "seats"} at $${price} a seat, billed ${billedEvery} through Polar. Seats follow the members.`
-            : `$${price} for the whole company, however many members, billed ${billedEvery} through Polar.${plan.id === "core" ? " AI-free: Formkit AI is off for everyone here." : ""}`;
+            : `$${price} for the whole company, however many members, billed ${billedEvery} through Polar.${plan.id === "core" ? " AI-free: Livoform AI is off for everyone here." : ""}`;
 
   return (
     <>
       {search.get("credits") === "added" && (
-        <div className="fk-plan-welcome" role="status">
+        <div className="lf-plan-welcome" role="status">
           <strong>Thank you. Your AI credits are on their way.</strong> They appear below as soon as Polar confirms
           the payment, and last a year.
         </div>
       )}
       {welcome && welcome !== "free" && (
-        <div className="fk-plan-welcome" role="status">
+        <div className="lf-plan-welcome" role="status">
           <strong>Thank you, and welcome to {PLANS[welcome].name}.</strong>{" "}
           {plan.id === welcome
             ? "Everything in it is on now."
@@ -179,15 +179,15 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
         </Row>
         {live && <RenewRow plan={plan} company={company} canChange={canChange} />}
         {canChange && (
-          <div className="fk-plan-actions">
+          <div className="lf-plan-actions">
             {live && !plan.cancelAtPeriodEnd && (
               <Button variant="destructive" size="sm" onClick={() => setAsking("cancel")}>
                 Cancel plan
               </Button>
             )}
-            <span className="fk-plan-actions-hint">
+            <span className="lf-plan-actions-hint">
               Paid, but this shows the wrong plan?{" "}
-              <button type="button" className="fk-linkbtn" onClick={() => void check()} disabled={checking}>
+              <button type="button" className="lf-linkbtn" onClick={() => void check()} disabled={checking}>
                 {checking ? "Checking…" : "Check with Polar"}
               </button>
             </span>
@@ -282,7 +282,7 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
       )}
 
       <Panel title="Everything, plan by plan">
-        <table className="fk-plan-table">
+        <table className="lf-plan-table">
           <thead>
             <tr>
               <th scope="col">Feature</th>
@@ -415,7 +415,7 @@ function CancelDialog({ company, plan, onClose }: { company: string; plan: PlanS
       }
     >
       <p style={{ margin: 0, fontSize: 14, color: "var(--color-text-secondary)", lineHeight: 1.55 }}>
-        Nothing is deleted. On Free, features outside it stop: a custom domain goes back to your formkit.app link, and
+        Nothing is deleted. On Free, features outside it stop: a custom domain goes back to your livoform.com link, and
         the monthly AI allowance drops to Free’s. Everything you built or collected stays yours and exportable.
       </p>
     </Modal>
@@ -466,7 +466,7 @@ function RenewRow({ plan, company, canChange }: { plan: PlanSummary; company: st
   return (
     <Row label="Auto-renew" hint={plan.status === "past_due" ? `The last payment did not go through. ${hint}` : hint}>
       {canChange ? (
-        <span className="fk-renew" data-busy={busy || undefined}>
+        <span className="lf-renew" data-busy={busy || undefined}>
           <strong>{busy ? "Saving…" : on ? "On" : "Off"}</strong>
           <Switch checked={on} onChange={(next) => void flip(next)} label={`Renew ${company}’s ${plan.name} plan automatically`} />
         </span>
@@ -478,8 +478,8 @@ function RenewRow({ plan, company, canChange }: { plan: PlanSummary; company: st
 }
 
 const KINDS = [
-  { key: "builds", label: "New forms built by AI", hint: "Formkit AI making a whole form." },
-  { key: "edits", label: "AI edits", hint: "Adding or rewriting questions, logic, themes, questions to Formkit AI." },
+  { key: "builds", label: "New forms built by AI", hint: "Livoform AI making a whole form." },
+  { key: "edits", label: "AI edits", hint: "Adding or rewriting questions, logic, themes, questions to Livoform AI." },
   { key: "responses", label: "Responses AI works on", hint: "An AI reply, AI logic or details pulled out. Each response counts once." },
   { key: "reports", label: "Insights reports", hint: "A read across your responses: themes, opportunities, complaints." },
 ] as const;
@@ -495,7 +495,7 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
     return (
       <Panel
         title="AI-free on Core"
-        lede="Formkit AI is switched off for the whole company, so nothing you collect is sent to an AI model. If you ever want Formkit AI, AI replies or insights, Pro adds them, and you can switch back whenever you like."
+        lede="Livoform AI is switched off for the whole company, so nothing you collect is sent to an AI model. If you ever want Livoform AI, AI replies or insights, Pro adds them, and you can switch back whenever you like."
       />
     );
   }
@@ -526,7 +526,7 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
         s.pool[k.key] === 0 && s.used[k.key] === 0 ? null : (
           <Row key={k.key} label={k.label} hint={`${k.hint} After that, ${s.costs[k.key]} ${s.costs[k.key] === 1 ? "credit" : "credits"} each.`}>
             <span style={{ width: 200 }}>
-              <span className="fk-proprow-hint" style={{ display: "block", textAlign: "right", marginBottom: 6 }}>
+              <span className="lf-proprow-hint" style={{ display: "block", textAlign: "right", marginBottom: 6 }}>
                 {Math.min(s.used[k.key], s.pool[k.key]).toLocaleString("en-US")} of {s.pool[k.key].toLocaleString("en-US")} used
               </span>
               <ProgressBar value={s.pool[k.key] ? (Math.min(s.used[k.key], s.pool[k.key]) / s.pool[k.key]) * 100 : 0} />
@@ -541,24 +541,24 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
         <strong>{s.credits.toLocaleString("en-US")}</strong>
       </Row>
       {canBuy && (
-        <div className="fk-creditpacks">
+        <div className="lf-creditpacks">
           {s.packs.map((p) => (
             <button
               key={p.key}
               type="button"
-              className="fk-creditpack"
+              className="lf-creditpack"
               disabled={opening !== null}
               onClick={() => void buyPack(p.key)}
             >
-              <span className="fk-creditpack-n">{p.credits.toLocaleString("en-US")} credits</span>
-              <span className="fk-creditpack-price">{opening === p.key ? "Opening…" : `$${p.price}`}</span>
-              {p.credits > p.price * 20 && <span className="fk-creditpack-bonus">5% bonus</span>}
+              <span className="lf-creditpack-n">{p.credits.toLocaleString("en-US")} credits</span>
+              <span className="lf-creditpack-price">{opening === p.key ? "Opening…" : `$${p.price}`}</span>
+              {p.credits > p.price * 20 && <span className="lf-creditpack-bonus">5% bonus</span>}
             </button>
           ))}
         </div>
       )}
       {s.plan === "free" && (
-        <p className="fk-proprow-hint" style={{ margin: "10px 0 0" }}>
+        <p className="lf-proprow-hint" style={{ margin: "10px 0 0" }}>
           On Free, credits pay for AI form building and edits. AI replies, AI logic and insights are part of Pro.
         </p>
       )}

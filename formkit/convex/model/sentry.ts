@@ -42,7 +42,7 @@ export function eventFor(error: unknown, where: string, tags: Record<string, str
     platform: "javascript",
     level: "error",
     logger: "convex",
-    environment: /^https:\/\/(www\.)?formkit\.app\/?$/.test(process.env.SITE_URL ?? "") ? "production" : "development",
+    environment: /^https:\/\/(www\.)?livoform\.com\/?$/.test(process.env.SITE_URL ?? "") ? "production" : "development",
     server_name: "convex",
     tags: { runtime: "convex", where, ...tags },
     exception: {
@@ -85,7 +85,7 @@ export async function reportError(error: unknown, where: string, tags?: Record<s
       method: "POST",
       headers: {
         "Content-Type": "application/x-sentry-envelope",
-        "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${dsn.key}, sentry_client=formkit-convex/1.0`,
+        "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${dsn.key}, sentry_client=livoform-convex/1.0`,
       },
       body: envelope,
       signal: AbortSignal.timeout(3000),

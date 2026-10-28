@@ -17,9 +17,9 @@ export function AdminAnnouncements() {
 
   return (
     <>
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Write one</h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           Say what changed and what it means for them. No exclamation marks, no sales pitch.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -67,14 +67,14 @@ export function AdminAnnouncements() {
       </section>
 
       {(list ?? []).map((a) => (
-        <section key={a._id} className="fk-panel">
+        <section key={a._id} className="lf-panel">
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
             <h3 style={{ flex: 1, margin: 0 }}>{a.title}</h3>
             <Badge tone={a.state === "live" ? "success" : a.state === "draft" ? "draft" : "neutral"}>
               {a.state === "live" ? "Live" : a.state === "draft" ? "Draft" : "Ended"}
             </Badge>
           </div>
-          <p className="fk-panel-lede">
+          <p className="lf-panel-lede">
             {a.audience} · {fullTime(a.createdAt)}
           </p>
           <p style={{ margin: "0 0 14px", fontSize: 15, lineHeight: 1.6, maxWidth: "68ch" }}>

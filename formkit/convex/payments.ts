@@ -32,11 +32,11 @@ import { admit, calcFor, store, vet } from "./publicForm";
  * Responses from before pay-first (paid after sending) still settle the old
  * way, below.
  *
- * The money goes straight to the owner. Formkit takes nothing and never sees
+ * The money goes straight to the owner. Livoform takes nothing and never sees
  * card details.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const STRIPE = "https://api.stripe.com/v1";
 
 /** `key` is the stored key, sealed or (from before sealing) plain; it is opened only here. */
@@ -90,7 +90,7 @@ export const settings = query({
       )
         .filter((b) => b.kind === "field" && b.type === "number")
         .map((b) => ({ id: b._id, title: b.title ?? "Untitled question" })),
-      /** Whether Stripe tells Formkit about payments straight away, and where it should if set up by hand. */
+      /** Whether Stripe tells Livoform about payments straight away, and where it should if set up by hand. */
       webhook: account ? { on: !!account.webhookSecret, url: webhookUrl(account._id) } : null,
     };
   },
@@ -144,7 +144,7 @@ export const connect = action({
     // Instant confirmation, when the key may set up the webhook itself. If
     // not, payments are confirmed as people come back, and every 20 minutes.
     if (process.env.CONVEX_SITE_URL) {
-      const form: Record<string, string> = { url: webhookUrl(accountId), description: "Formkit: confirms form payments" };
+      const form: Record<string, string> = { url: webhookUrl(accountId), description: "Livoform: confirms form payments" };
       EVENTS.forEach((e, i) => (form[`enabled_events[${i}]`] = e));
       const hook = await stripe(clean, "/webhook_endpoints", { method: "POST", form }).catch(() => null);
       if (hook?.ok && typeof hook.data.secret === "string") {
@@ -375,8 +375,8 @@ export const checkout = action({
       success_url: `${SITE}/pay/done?r=${args.responseId}&s={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE}/pay/done?r=${args.responseId}&cancelled=1`,
       client_reference_id: args.responseId,
-      "metadata[formkit_response]": args.responseId,
-      "metadata[formkit_form]": job.formTitle.slice(0, 200),
+      "metadata[livoform_response]": args.responseId,
+      "metadata[livoform_form]": job.formTitle.slice(0, 200),
     };
     if (job.email) form.customer_email = job.email;
     const res = await stripe(job.key, "/checkout/sessions", { method: "POST", form });
@@ -738,7 +738,7 @@ async function openCheckout(job: HoldJob) {
     success_url: `${SITE}/pay/done?h=${job.holdId}&s={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE}/pay/done?h=${job.holdId}&cancelled=1`,
     client_reference_id: job.holdId,
-    "metadata[formkit_hold]": job.holdId,
+    "metadata[livoform_hold]": job.holdId,
   };
   if (job.adjustable) {
     form["line_items[0][adjustable_quantity][enabled]"] = "true";
@@ -961,7 +961,7 @@ export async function stripeSigned(header: string, body: string, secret: string,
   return sigs.some((s) => s.length === hex.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ hex.charCodeAt(i)), 0) === 0);
 }
 
-/** POST /stripe/webhook/{account}: an owner's Stripe telling Formkit a payment went through. */
+/** POST /stripe/webhook/{account}: an owner's Stripe telling Livoform a payment went through. */
 export const webhook = httpAction(async (ctx, request) => {
   const accountId = new URL(request.url).pathname.split("/").filter(Boolean).pop() ?? "";
   const body = await request.text();
@@ -993,7 +993,7 @@ export const webhook = httpAction(async (ctx, request) => {
     } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
       await ctx.runMutation(internal.payments.lapse, { holdId, ownerId: found.ownerId });
     }
-  } else if (typeof (session.metadata as Record<string, string> | undefined)?.formkit_response === "string") {
+  } else if (typeof (session.metadata as Record<string, string> | undefined)?.livoform_response === "string") {
     // A response from before pay-first, paid after it was sent.
     const responseId = await ctx.runQuery(internal.payments.responseIdOf, { ref: String(session.client_reference_id ?? "") });
     if (responseId && session.payment_status === "paid") {

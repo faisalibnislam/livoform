@@ -13,20 +13,20 @@ import { SITE_URL } from "@/lib/site";
 const URL = `${SITE_URL}/ai-form-generator`;
 const TITLE = "Free AI form generator: describe it, see it";
 const DESCRIPTION =
-  "Describe a form in a sentence and Formkit AI drafts the questions in seconds. Free, no account needed to try. Then build it, add logic and publish.";
+  "Describe a form in a sentence and Livoform AI drafts the questions in seconds. Free, no account needed to try. Then build it, add logic and publish.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: URL },
-  openGraph: { type: "website", siteName: "Formkit", url: URL, title: TITLE, description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "Livoform", url: URL, title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const STEPS = [
   { title: "Describe the form", body: "Say who fills it in and what you need to know, in a sentence and in any language." },
-  { title: "See the draft", body: "Formkit AI writes up to ten questions with the right field types and choices." },
-  { title: "Build it for real", body: "Sign up free and Formkit AI builds the form in your workspace, ready to change, brand and publish." },
+  { title: "See the draft", body: "Livoform AI writes up to ten questions with the right field types and choices." },
+  { title: "Build it for real", body: "Sign up free and Livoform AI builds the form in your workspace, ready to change, brand and publish." },
 ];
 
 /** Popular starting points, for people who would rather begin from a written form. */
@@ -44,7 +44,7 @@ const STARTERS = [
 const FAQS = [
   {
     q: "Is the AI form generator free?",
-    a: "Yes. You can draft a few forms a day here without an account. Formkit's free plan then includes 3 AI-built forms and 10 AI edits a month, with unlimited forms and responses.",
+    a: "Yes. You can draft a few forms a day here without an account. Livoform's free plan then includes 3 AI-built forms and 10 AI edits a month, with unlimited forms and responses.",
   },
   {
     q: "Do I need an account to try it?",
@@ -52,7 +52,7 @@ const FAQS = [
   },
   {
     q: "What can I change after it's generated?",
-    a: "Everything. In the builder you can reword, add or remove questions, change field types, add logic that skips, shows or hides questions, and set your colours, type and logo. You can also ask Formkit AI to make changes in plain words.",
+    a: "Everything. In the builder you can reword, add or remove questions, change field types, add logic that skips, shows or hides questions, and set your colours, type and logo. You can also ask Livoform AI to make changes in plain words.",
   },
   {
     q: "Does it work in other languages?",
@@ -60,7 +60,7 @@ const FAQS = [
   },
   {
     q: "Can it build from a document or an existing form?",
-    a: "On Pro, Formkit AI can build from a brief, a document or an old form. You can also paste a Google Forms, Typeform, Jotform or Tally link and Formkit imports it as a draft.",
+    a: "On Pro, Livoform AI can build from a brief, a document or an old form. You can also paste a Google Forms, Typeform, Jotform or Tally link and Livoform imports it as a draft.",
   },
 ];
 
@@ -82,18 +82,18 @@ export default function AiFormGeneratorPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "AI form generator", url: URL },
             ]),
             {
               "@type": "WebApplication",
-              name: "Formkit AI form generator",
+              name: "Livoform AI form generator",
               url: URL,
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web",
               description: DESCRIPTION,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              publisher: { "@type": "Organization", name: "Formkit", url: SITE_URL },
+              publisher: { "@type": "Organization", name: "Livoform", url: SITE_URL },
             },
             faqPage(FAQS),
           ],
@@ -102,43 +102,43 @@ export default function AiFormGeneratorPage() {
 
       <PublicPage>
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{ padding: "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(40px,5vw,60px)" }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <span style={{ color: "#ffffff" }}>AI form generator</span>
             </nav>
-            <h1 className="fk-cmp-h1">
+            <h1 className="lf-cmp-h1">
               Free AI form generator
-              <span className="fk-cmp-h1-sub">Describe a form. See it drafted in seconds.</span>
+              <span className="lf-cmp-h1-sub">Describe a form. See it drafted in seconds.</span>
             </h1>
-            <p className="fk-cmp-hero-p">
-              Tell Formkit AI what the form is for. It writes the questions, picks the field types and fills in the
+            <p className="lf-cmp-hero-p">
+              Tell Livoform AI what the form is for. It writes the questions, picks the field types and fills in the
               choices. No account needed to try.
             </p>
           </div>
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{ padding: "clamp(28px,4vw,48px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)" }}
         >
-          <Reveal className="fk-measure">
+          <Reveal className="lf-measure">
             <AiFormGenerator />
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="gen-how">
-              <h2 id="gen-how" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="gen-how">
+              <h2 id="gen-how" className="lf-cmp-h2">
                 How the AI form generator works
               </h2>
-              <ol className="fk-gen-steps">
+              <ol className="lf-gen-steps">
                 {STEPS.map((s, i) => (
                   <li key={s.title}>
-                    <span className="fk-gen-step-n" aria-hidden>
+                    <span className="lf-gen-step-n" aria-hidden>
                       {i + 1}
                     </span>
                     <h3>{s.title}</h3>
@@ -146,21 +146,21 @@ export default function AiFormGeneratorPage() {
                   </li>
                 ))}
               </ol>
-              <p className="fk-cmp-all">
+              <p className="lf-cmp-all">
                 <Link href="/features/ai-form-builder">
                   More on building forms with AI <ArrowRight size={15} strokeWidth={2} aria-hidden />
                 </Link>
               </p>
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="gen-start">
-              <h2 id="gen-start" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="gen-start">
+              <h2 id="gen-start" className="lf-cmp-h2">
                 Or start from a written form
               </h2>
-              <p className="fk-cmp-lede">
-                Every template is free and fully editable. Formkit AI can change any of them in plain words.
+              <p className="lf-cmp-lede">
+                Every template is free and fully editable. Livoform AI can change any of them in plain words.
               </p>
-              <ul className="fk-gen-starters">
+              <ul className="lf-gen-starters">
                 {starters.map((t) => (
                   <li key={t.slug}>
                     <Link href={`/templates/${t.slug}`}>
@@ -169,18 +169,18 @@ export default function AiFormGeneratorPage() {
                   </li>
                 ))}
               </ul>
-              <p className="fk-cmp-all">
+              <p className="lf-cmp-all">
                 <Link href="/templates">
                   All templates <ArrowRight size={15} strokeWidth={2} aria-hidden />
                 </Link>
               </p>
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="gen-faq">
-              <h2 id="gen-faq" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="gen-faq">
+              <h2 id="gen-faq" className="lf-cmp-h2">
                 Questions people ask
               </h2>
-              <div className="fk-cmp-faq">
+              <div className="lf-cmp-faq">
                 {FAQS.map((f, k) => (
                   <details key={f.q} open={k === 0}>
                     <summary>
@@ -193,11 +193,11 @@ export default function AiFormGeneratorPage() {
               </div>
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="gen-more">
-              <h2 id="gen-more" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="gen-more">
+              <h2 id="gen-more" className="lf-cmp-h2">
                 Choosing a form builder?
               </h2>
-              <ul className="fk-alt-links">
+              <ul className="lf-alt-links">
                 {ROUNDUPS.map((x) => (
                   <li key={x.slug}>
                     <Link href={`/alternatives/${x.slug}`}>
@@ -207,7 +207,7 @@ export default function AiFormGeneratorPage() {
                 ))}
                 <li>
                   <Link href="/compare">
-                    Formkit compared with other form builders <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                    Livoform compared with other form builders <ArrowRight size={14} strokeWidth={2} aria-hidden />
                   </Link>
                 </li>
               </ul>

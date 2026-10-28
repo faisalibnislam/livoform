@@ -154,8 +154,8 @@ export function verifyTotp(secret: string, code: string, now: number, usedStep?:
 }
 
 export function otpauthUri(secret: string, account: string) {
-  const label = encodeURIComponent(`Formkit:${account}`);
-  return `otpauth://totp/${label}?secret=${secret}&issuer=Formkit&algorithm=SHA1&digits=${DIGITS}&period=${STEP}`;
+  const label = encodeURIComponent(`Livoform:${account}`);
+  return `otpauth://totp/${label}?secret=${secret}&issuer=Livoform&algorithm=SHA1&digits=${DIGITS}&period=${STEP}`;
 }
 
 /** Test hook: the code for a moment in time. */

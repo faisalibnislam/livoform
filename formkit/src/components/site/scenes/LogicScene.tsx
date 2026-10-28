@@ -116,11 +116,11 @@ export function LogicScene({ compact, start = "rules" }: SceneProps & { start?: 
       }
     >
       {mode === "rules" ? (
-        <div className="fk-lg">
+        <div className="lf-lg">
           {!compact && (
-            <div className="fk-lg-form">
-              <span className="fk-lg-q">What do you need?</span>
-              <div className="fk-lg-opts" role="radiogroup" aria-label="What do you need?">
+            <div className="lf-lg-form">
+              <span className="lf-lg-q">What do you need?</span>
+              <div className="lf-lg-opts" role="radiogroup" aria-label="What do you need?">
                 {CHOICES.map((o) => (
                   <button
                     key={o.value}
@@ -137,17 +137,17 @@ export function LogicScene({ compact, start = "rules" }: SceneProps & { start?: 
                   </button>
                 ))}
               </div>
-              <div className="fk-lg-rule" key={choice}>
+              <div className="lf-lg-rule" key={choice}>
                 <b>If</b> What do you need <b>is</b> {c.label}, <b>then</b> {c.then}
               </div>
             </div>
           )}
-          <svg className="fk-lg-map" viewBox="0 0 360 300" aria-hidden>
+          <svg className="lf-lg-map" viewBox="0 0 360 300" aria-hidden>
             {Object.entries(EDGES).map(([k, d]) => (
-              <path key={k} d={d} className="fk-lg-edge" data-on={active.has(k) || undefined} />
+              <path key={k} d={d} className="lf-lg-edge" data-on={active.has(k) || undefined} />
             ))}
             {on && (
-              <circle key={choice} r="5" className="fk-lg-dot">
+              <circle key={choice} r="5" className="lf-lg-dot">
                 <animateMotion dur="2.2s" repeatCount="indefinite" path={route(PATHS[choice])} />
               </circle>
             )}
@@ -155,7 +155,7 @@ export function LogicScene({ compact, start = "rules" }: SceneProps & { start?: 
               const n = NODES[k];
               const w = k === "q1" ? 150 : 120;
               return (
-                <g key={k} className="fk-lg-node" data-on={lit.has(k) || undefined}>
+                <g key={k} className="lf-lg-node" data-on={lit.has(k) || undefined}>
                   <rect x={n.x - w / 2} y={n.y - 17} width={w} height={34} rx={12} />
                   <text x={n.x} y={n.y + 4.5} textAnchor="middle">
                     {n.label}
@@ -166,25 +166,25 @@ export function LogicScene({ compact, start = "rules" }: SceneProps & { start?: 
           </svg>
         </div>
       ) : (
-        <div className="fk-lg-ai">
+        <div className="lf-lg-ai">
           <Chips
             label="Their answer"
             value={answer}
             onChange={pickAnswer}
             options={ANSWERS.map((x) => ({ value: x.key, label: x.label }))}
           />
-          <div className="fk-lg-said">
+          <div className="lf-lg-said">
             <span>Tell us about the project</span>
             <p>{a.text}</p>
           </div>
-          <div className="fk-lg-ask" data-reading={reading || undefined}>
+          <div className="lf-lg-ask" data-reading={reading || undefined}>
             <AiIcon lively size={15} strokeWidth={2} aria-hidden />
             <span>
               Is this a good fit for us? <em>Over $5,000 and at least a month away</em>
             </span>
             <b data-yes={a.verdict === "Yes" || undefined}>{reading ? "Reading…" : a.verdict}</b>
           </div>
-          <div className="fk-lg-out" data-hide={reading || undefined}>
+          <div className="lf-lg-out" data-hide={reading || undefined}>
             <div>
               <span>Fact pulled into a hidden field</span>
               <b>Budget: {a.fact}</b>

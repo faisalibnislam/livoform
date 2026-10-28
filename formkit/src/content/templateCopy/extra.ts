@@ -23,7 +23,7 @@ export const EXTRA_COPY: FormTemplate[] = [
     lead: "One form for new members and renewals: renewing members are asked for their number, joint members for the second name. The total adds the tier and any gift, and the payment is taken for that amount.",
     who: ["Charities, clubs, societies and friends' groups with yearly or life membership. Rename the tiers and prices to match yours, and the total follows."],
     faqs: [
-      { q: "How does the payment work?", a: "On Pro, connect your own Stripe account in the form's settings. The payment goes straight to you, Stripe's own fees apply and Formkit takes no cut." },
+      { q: "How does the payment work?", a: "On Pro, connect your own Stripe account in the form's settings. The payment goes straight to you, Stripe's own fees apply and Livoform takes no cut." },
       { q: "Can I change the prices?", a: "Yes. Each tier's price is its score, which the total reads, so edit the option and its score together." },
     ],
     features: ["payments", "calculations", "logic"],
@@ -45,7 +45,7 @@ export const EXTRA_COPY: FormTemplate[] = [
     lead: "The guest count times the menu and drinks price per head gives an estimate, and 20% of it is taken as a deposit. Parties of 40 or more are offered the whole restaurant, and allergies get their own question when someone has one.",
     who: ["Restaurants, pubs and venues with a private room, taking enquiries for birthdays, work dinners and celebrations."],
     faqs: [
-      { q: "Where does the deposit go?", a: "To your own Stripe account, connected on Pro. Stripe's own fees apply and Formkit takes nothing from it." },
+      { q: "Where does the deposit go?", a: "To your own Stripe account, connected on Pro. Stripe's own fees apply and Livoform takes nothing from it." },
       { q: "Can I change the menus and prices?", a: "Yes. Each menu's price per head is its score; change the option and the score together and the estimate and deposit follow." },
     ],
     features: ["calculations", "payments", "logic"],

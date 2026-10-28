@@ -2,7 +2,7 @@ import { cronJobs } from "convex/server";
 import { internal } from "./_generated/api";
 
 /**
- * What Formkit does on its own clock.
+ * What Livoform does on its own clock.
  *
  * - Closing rules take effect when their date or count arrives, whether or
  *   not anyone has the app open.

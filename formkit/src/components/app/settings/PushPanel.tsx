@@ -10,7 +10,7 @@ import { Panel, Row } from "./bits";
 
 /**
  * Settings → Notifications → Push: buzz this phone or computer even when
- * Formkit isn't open. Hidden until push is set up on the deployment.
+ * Livoform isn't open. Hidden until push is set up on the deployment.
  */
 
 const KINDS = [
@@ -79,13 +79,13 @@ export function PushPanel() {
   return (
     <Panel
       title="Push notifications"
-      lede="On your phone or computer, even when Formkit isn't open. Each device signs up for itself."
+      lede="On your phone or computer, even when Livoform isn't open. Each device signs up for itself."
     >
       <Row
         label="This device"
         hint={
           !supported
-            ? "This browser can't receive push notifications. On iPhone and iPad, add Formkit to the Home Screen first."
+            ? "This browser can't receive push notifications. On iPhone and iPad, add Livoform to the Home Screen first."
             : onHere
               ? "Signed up"
               : "Not signed up yet"
@@ -106,7 +106,7 @@ export function PushPanel() {
         </Row>
       ))}
       {config.devices.length > 0 && (
-        <ul className="fk-push-devices" aria-label="Signed-up devices">
+        <ul className="lf-push-devices" aria-label="Signed-up devices">
           {config.devices.map((d) => (
             <li key={d.endpoint}>
               <span>

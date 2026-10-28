@@ -2,7 +2,7 @@
    sheet; the small "Pro" chip beside a paid feature; the comparison table. */
 
 /* The chip beside a paid feature. */
-.fk-prochip {
+.lf-prochip {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -20,26 +20,26 @@
   vertical-align: middle;
   white-space: nowrap;
 }
-.fk-prochip[data-plan="business"] {
+.lf-prochip[data-plan="business"] {
   background: var(--neutral-900);
   color: var(--neutral-0);
 }
-button.fk-prochip {
+button.lf-prochip {
   cursor: pointer;
 }
-button.fk-prochip:hover {
+button.lf-prochip:hover {
   background: var(--blue-100);
 }
-button.fk-prochip[data-plan="business"]:hover {
+button.lf-prochip[data-plan="business"]:hover {
   background: var(--neutral-700);
 }
 
-.fk-upgrade-toolbar {
+.lf-upgrade-toolbar {
   display: flex;
   justify-content: center;
   margin-bottom: 18px;
 }
-.fk-upgrade-foot {
+.lf-upgrade-foot {
   margin: 16px 0 0;
   font-size: 13px;
   line-height: 1.55;
@@ -47,7 +47,7 @@ button.fk-prochip[data-plan="business"]:hover {
   text-align: center;
 }
 
-.fk-plan-welcome {
+.lf-plan-welcome {
   margin-bottom: 16px;
   padding: 16px 20px;
   border-radius: var(--radius-lg);
@@ -57,34 +57,34 @@ button.fk-prochip[data-plan="business"]:hover {
   line-height: 1.55;
 }
 
-.fk-plan-table {
+.lf-plan-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
-.fk-plan-table th,
-.fk-plan-table td {
+.lf-plan-table th,
+.lf-plan-table td {
   padding: 11px 8px;
   border-bottom: 1px solid var(--neutral-150);
   text-align: center;
   font-weight: 400;
 }
-.fk-plan-table th[scope="row"],
-.fk-plan-table thead th:first-child {
+.lf-plan-table th[scope="row"],
+.lf-plan-table thead th:first-child {
   text-align: left;
   padding-left: 0;
 }
-.fk-plan-table thead th {
+.lf-plan-table thead th {
   font-size: 13px;
   font-weight: 600;
   color: var(--neutral-700);
 }
-.fk-plan-table td {
+.lf-plan-table td {
   width: 88px;
   color: var(--neutral-800);
 }
-.fk-plan-table tr:last-child th,
-.fk-plan-table tr:last-child td {
+.lf-plan-table tr:last-child th,
+.lf-plan-table tr:last-child td {
   border-bottom: 0;
 }
 
@@ -92,7 +92,7 @@ button.fk-prochip[data-plan="business"]:hover {
 
 /* The full comparison on /pricing. */
 
-.fk-locked {
+.lf-locked {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -101,7 +101,7 @@ button.fk-prochip[data-plan="business"]:hover {
   border-radius: var(--radius-lg);
   background: var(--neutral-50);
 }
-.fk-locked p {
+.lf-locked p {
   margin: 0;
   max-width: 46ch;
   font-size: 14.5px;
@@ -110,30 +110,30 @@ button.fk-prochip[data-plan="business"]:hover {
 }
 
 /* The root of a customer's own domain. */
-.fk-domain {
+.lf-domain {
   max-width: 640px;
   margin: 0 auto;
   padding: clamp(40px, 8vw, 96px) 20px 64px;
   min-height: 100vh;
 }
-.fk-domain-head {
+.lf-domain-head {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-bottom: 28px;
 }
-.fk-domain-head h1 {
+.lf-domain-head h1 {
   margin: 0;
   font-size: clamp(24px, 4vw, 32px);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-.fk-domain-logo {
+.lf-domain-logo {
   height: 44px;
   width: auto;
   max-width: 180px;
 }
-.fk-domain-mark {
+.lf-domain-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -144,7 +144,7 @@ button.fk-prochip[data-plan="business"]:hover {
   font-weight: 600;
   font-size: 18px;
 }
-.fk-domain-list {
+.lf-domain-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -152,7 +152,7 @@ button.fk-prochip[data-plan="business"]:hover {
   padding: 0;
   list-style: none;
 }
-.fk-domain-list a {
+.lf-domain-list a {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -164,62 +164,62 @@ button.fk-prochip[data-plan="business"]:hover {
   text-decoration: none;
   transition: var(--transition-surface);
 }
-.fk-domain-list a:hover {
+.lf-domain-list a:hover {
   box-shadow: inset 0 0 0 1px var(--neutral-300);
 }
-.fk-domain-title {
+.lf-domain-title {
   font-size: 16px;
   font-weight: 500;
 }
-.fk-domain-desc,
-.fk-domain-empty {
+.lf-domain-desc,
+.lf-domain-empty {
   font-size: 14px;
   line-height: 1.5;
   color: var(--color-text-secondary);
 }
 
 /* Custom domains and sending domains in Settings. */
-.fk-domainrow {
+.lf-domainrow {
   padding: 16px 18px;
   margin-bottom: 12px;
   border-radius: var(--radius-lg);
   background: var(--neutral-50);
 }
-.fk-domainadd {
+.lf-domainadd {
   display: flex;
   align-items: flex-end;
   gap: 10px;
   flex-wrap: wrap;
 }
-.fk-domainadd > .ui-field,
-.fk-domainadd > div {
+.lf-domainadd > .ui-field,
+.lf-domainadd > div {
   flex: 1 1 180px;
 }
-.fk-domainadd > .ui-btn {
+.lf-domainadd > .ui-btn {
   flex: 0 0 auto;
 }
-.fk-dns {
+.lf-dns {
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 13.5px;
 }
-.fk-dns-row {
+.lf-dns-row {
   display: grid;
   grid-template-columns: 90px minmax(0, 1fr) minmax(0, 2fr);
   gap: 8px;
   align-items: center;
 }
-.fk-dns-head {
+.lf-dns-head {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }
-.fk-dns-type {
+.lf-dns-type {
   font-weight: 600;
   color: var(--neutral-900);
 }
-.fk-dns-cell {
+.lf-dns-cell {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -234,26 +234,26 @@ button.fk-prochip[data-plan="business"]:hover {
   text-align: left;
   cursor: copy;
 }
-.fk-dns-cell span {
+.lf-dns-cell span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.fk-dns-cell svg {
+.lf-dns-cell svg {
   flex: 0 0 auto;
   color: var(--color-text-secondary);
 }
 @media (max-width: 640px) {
-  .fk-dns-row {
+  .lf-dns-row {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-dns-head {
+  .lf-dns-head {
     display: none;
   }
 }
 
 /* Logic → Calculations. */
-.fk-calcrow {
+.lf-calcrow {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -261,13 +261,13 @@ button.fk-prochip[data-plan="business"]:hover {
 }
 
 /* Settings → Connections. */
-.fk-connect-kinds {
+.lf-connect-kinds {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px;
   margin: 4px 0 6px;
 }
-.fk-connect-kind {
+.lf-connect-kind {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -282,15 +282,15 @@ button.fk-prochip[data-plan="business"]:hover {
   cursor: pointer;
   transition: box-shadow 0.15s ease, background 0.15s ease;
 }
-.fk-connect-kind:hover {
+.lf-connect-kind:hover {
   background: var(--neutral-50);
   box-shadow: inset 0 0 0 1px var(--neutral-200);
 }
-.fk-connect-kind .fk-proprow-hint {
+.lf-connect-kind .lf-proprow-hint {
   display: block;
   margin-top: 3px;
 }
-.fk-connect-icon {
+.lf-connect-icon {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
@@ -303,7 +303,7 @@ button.fk-prochip[data-plan="business"]:hover {
   color: var(--neutral-800);
 }
 /* A connect dialog's three steps, and its links out. */
-.fk-connect-steps {
+.lf-connect-steps {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -316,31 +316,31 @@ button.fk-prochip[data-plan="business"]:hover {
   line-height: 1.5;
   color: var(--neutral-800);
 }
-.fk-connect-steps li::marker {
+.lf-connect-steps li::marker {
   color: var(--neutral-500);
   font-variant-numeric: tabular-nums;
 }
-.fk-connect-links {
+.lf-connect-links {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
   margin: -4px 0 0;
   font-size: 13.5px;
 }
-.fk-connect-links a {
+.lf-connect-links a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.fk-connect-url {
+.lf-connect-url {
   margin: 8px 0 0;
   overflow-wrap: anywhere;
 }
-.fk-copyline {
+.lf-copyline {
   width: 100%;
   font-size: 13.5px;
 }
-.fk-connect-logrow {
+.lf-connect-logrow {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -348,11 +348,11 @@ button.fk-prochip[data-plan="business"]:hover {
   padding: 6px 0;
   border-bottom: 1px solid var(--neutral-100);
 }
-.fk-connect-detail {
+.lf-connect-detail {
   flex-basis: 100%;
   overflow-wrap: anywhere;
 }
-.fk-linkbtn {
+.lf-linkbtn {
   padding: 0;
   border: 0;
   background: none;
@@ -361,12 +361,12 @@ button.fk-prochip[data-plan="business"]:hover {
   font-weight: 500;
   cursor: pointer;
 }
-.fk-linkbtn:hover {
+.lf-linkbtn:hover {
   color: var(--color-text-secondary);
 }
 
 /* Responses: paid, waiting, not paid. */
-.fk-paychip {
+.lf-paychip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -377,29 +377,29 @@ button.fk-prochip[data-plan="business"]:hover {
   background: var(--neutral-100);
   color: var(--neutral-700);
 }
-.fk-paychip[data-status="paid"] {
+.lf-paychip[data-status="paid"] {
   background: var(--green-100);
   color: var(--green-600);
 }
-.fk-paychip[data-status="failed"] {
+.lf-paychip[data-status="failed"] {
   background: var(--red-100);
   color: var(--red-600);
 }
-.fk-paychip[data-status="pending"] {
+.lf-paychip[data-status="pending"] {
   background: var(--yellow-100);
   color: var(--yellow-600);
 }
 
 /* Sign in: the single sign-on buttons under the password form. */
-.fk-auth-or {
+.lf-auth-or {
   display: flex;
   align-items: center;
   gap: 12px;
   font-size: 13px;
   color: var(--color-text-tertiary);
 }
-.fk-auth-or::before,
-.fk-auth-or::after {
+.lf-auth-or::before,
+.lf-auth-or::after {
   content: "";
   flex: 1;
   height: 1px;
@@ -407,29 +407,29 @@ button.fk-prochip[data-plan="business"]:hover {
 }
 
 /* Custom domains: the setup guide. */
-.fk-domainrow-head {
+.lf-domainrow-head {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
-.fk-domainrow-head svg {
+.lf-domainrow-head svg {
   display: inline-block;
 }
-.fk-domain-live {
+.lf-domain-live {
   margin: 10px 0 0;
   font-size: 14px;
   color: var(--color-text-secondary);
 }
-.fk-domain-live a {
+.lf-domain-live a {
   color: var(--color-text-primary);
   font-weight: 500;
   text-decoration: none;
 }
-.fk-dsetup {
+.lf-dsetup {
   margin-top: 14px;
 }
-.fk-dsetup-note {
+.lf-dsetup-note {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -441,26 +441,26 @@ button.fk-prochip[data-plan="business"]:hover {
   line-height: 1.45;
   color: var(--color-text-primary);
 }
-.fk-dsetup-note svg,
-.fk-dsetup-seen svg,
-.fk-dsetup-link svg,
-.fk-dsetup-help svg,
-.fk-dsetup-select svg {
+.lf-dsetup-note svg,
+.lf-dsetup-seen svg,
+.lf-dsetup-link svg,
+.lf-dsetup-help svg,
+.lf-dsetup-select svg {
   display: inline-block;
   flex: 0 0 auto;
 }
-.fk-dsetup-steps {
+.lf-dsetup-steps {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.fk-dsetup-steps > li {
+.lf-dsetup-steps > li {
   position: relative;
   display: flex;
   gap: 14px;
   padding-bottom: 20px;
 }
-.fk-dsetup-steps > li:not(:last-child)::before {
+.lf-dsetup-steps > li:not(:last-child)::before {
   content: "";
   position: absolute;
   top: 30px;
@@ -469,7 +469,7 @@ button.fk-prochip[data-plan="business"]:hover {
   width: 2px;
   background: var(--neutral-150);
 }
-.fk-dsetup-num {
+.lf-dsetup-num {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -481,28 +481,28 @@ button.fk-prochip[data-plan="business"]:hover {
   font-size: 13px;
   font-weight: 500;
 }
-.fk-dsetup-body {
+.lf-dsetup-body {
   flex: 1;
   min-width: 0;
   padding-top: 3px;
 }
-.fk-dsetup-body h4 {
+.lf-dsetup-body h4 {
   margin: 0 0 4px;
   font-size: 15px;
   font-weight: 500;
 }
-.fk-dsetup-body > p {
+.lf-dsetup-body > p {
   margin: 0 0 8px;
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--color-text-secondary);
 }
-.fk-dsetup-body strong {
+.lf-dsetup-body strong {
   font-weight: 500;
   color: var(--color-text-primary);
 }
-.fk-dsetup-body code,
-.fk-dsetup-faq code {
+.lf-dsetup-body code,
+.lf-dsetup-faq code {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--neutral-100);
@@ -510,7 +510,7 @@ button.fk-prochip[data-plan="business"]:hover {
   font-size: 0.95em;
   color: var(--color-text-primary);
 }
-.fk-dsetup-link {
+.lf-dsetup-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -519,39 +519,39 @@ button.fk-prochip[data-plan="business"]:hover {
   color: var(--blue-700);
   text-decoration: none;
 }
-.fk-dsetup-table {
+.lf-dsetup-table {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: 4px 0 10px;
   font-size: 13.5px;
 }
-.fk-dsetup-tr {
+.lf-dsetup-tr {
   display: grid;
   grid-template-columns: 64px minmax(0, 0.8fr) minmax(0, 1.6fr) 84px;
   gap: 8px;
   align-items: center;
 }
-.fk-dsetup-th {
+.lf-dsetup-th {
   font-size: 12px;
   font-weight: 500;
   color: var(--color-text-tertiary);
 }
-.fk-dsetup-type {
+.lf-dsetup-type {
   font-weight: 600;
 }
-.fk-dsetup-ttl {
+.lf-dsetup-ttl {
   font-size: 13px;
   color: var(--color-text-secondary);
 }
-.fk-dsetup-tip {
+.lf-dsetup-tip {
   margin: 0 0 14px !important;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--blue-50);
   color: var(--blue-900, var(--color-text-primary)) !important;
 }
-.fk-dsetup-provider {
+.lf-dsetup-provider {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -561,54 +561,54 @@ button.fk-prochip[data-plan="business"]:hover {
   color: var(--color-text-secondary);
 }
 /* The provider list is the app's own dropdown (ui Select), at its small size. */
-.fk-dsetup-select {
+.lf-dsetup-select {
   display: inline-flex;
   min-width: 220px;
 }
-.fk-dsetup-select > .ui-select {
+.lf-dsetup-select > .ui-select {
   flex: 1;
 }
-.fk-dsetup-howto {
+.lf-dsetup-howto {
   margin: 0;
   padding-left: 20px;
   list-style: decimal;
   font-size: 13.5px;
   line-height: 1.55;
 }
-.fk-dsetup-howto li + li {
+.lf-dsetup-howto li + li {
   margin-top: 4px;
 }
-.fk-dsetup-seen {
+.lf-dsetup-seen {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   margin: 2px 0 10px !important;
   color: var(--color-text-primary) !important;
 }
-.fk-dsetup-seen svg {
+.lf-dsetup-seen svg {
   margin-top: 2px;
   color: var(--color-text-tertiary);
 }
-.fk-dsetup-seen[data-tone="ok"] svg {
+.lf-dsetup-seen[data-tone="ok"] svg {
   color: var(--green-600);
 }
-.fk-dsetup-seen[data-tone="bad"] svg {
+.lf-dsetup-seen[data-tone="bad"] svg {
   color: var(--red-600);
 }
-.fk-dsetup-detail {
+.lf-dsetup-detail {
   font-size: 13px !important;
 }
-.fk-dsetup-actions {
+.lf-dsetup-actions {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
-.fk-dsetup-actions .fk-proprow-hint {
+.lf-dsetup-actions .lf-proprow-hint {
   flex: 1 1 260px;
   font-size: 12.5px;
 }
-.fk-dsetup-help {
+.lf-dsetup-help {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -622,10 +622,10 @@ button.fk-prochip[data-plan="business"]:hover {
   font-weight: 500;
   cursor: pointer;
 }
-.fk-dsetup-help[aria-expanded="true"] svg {
+.lf-dsetup-help[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-.fk-dsetup-faq {
+.lf-dsetup-faq {
   margin: 10px 0 0 42px;
   padding-left: 18px;
   list-style: disc;
@@ -633,56 +633,56 @@ button.fk-prochip[data-plan="business"]:hover {
   line-height: 1.55;
   color: var(--color-text-secondary);
 }
-.fk-dsetup-faq li + li {
+.lf-dsetup-faq li + li {
   margin-top: 6px;
 }
-.fk-dsetup-faq strong {
+.lf-dsetup-faq strong {
   font-weight: 500;
   color: var(--color-text-primary);
 }
-.fk-spin {
-  animation: fk-spin 0.9s linear infinite;
+.lf-spin {
+  animation: lf-spin 0.9s linear infinite;
 }
-@keyframes fk-spin {
+@keyframes lf-spin {
   to {
     transform: rotate(360deg);
   }
 }
 @media (max-width: 640px) {
-  .fk-dsetup-tr {
+  .lf-dsetup-tr {
     grid-template-columns: 54px minmax(0, 1fr);
   }
-  .fk-dsetup-th {
+  .lf-dsetup-th {
     display: none;
   }
-  .fk-dsetup-tr > span:nth-child(3) {
+  .lf-dsetup-tr > span:nth-child(3) {
     grid-column: 1 / -1;
   }
-  .fk-dsetup-ttl {
+  .lf-dsetup-ttl {
     display: none;
   }
-  .fk-dsetup-help,
-  .fk-dsetup-faq {
+  .lf-dsetup-help,
+  .lf-dsetup-faq {
     margin-left: 0;
   }
-  .fk-dsetup-steps > li {
+  .lf-dsetup-steps > li {
     gap: 10px;
   }
 }
-.fk-dsetup-tr > span {
+.lf-dsetup-tr > span {
   min-width: 0;
 }
-.fk-dsetup-tr .fk-dns-cell {
+.lf-dsetup-tr .lf-dns-cell {
   width: 100%;
 }
-.fk-dsetup-select {
+.lf-dsetup-select {
   max-width: 100%;
   min-width: 0;
 }
-.fk-dsetup-select select {
+.lf-dsetup-select select {
   max-width: 100%;
   text-overflow: ellipsis;
 }
-.fk-domain-mark[data-image="true"] {
+.lf-domain-mark[data-image="true"] {
   object-fit: cover;
 }

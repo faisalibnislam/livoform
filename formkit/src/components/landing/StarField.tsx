@@ -188,5 +188,5 @@ export function StarField({ density = 1 }: { density?: number }) {
     };
   }, [density]);
 
-  return <canvas ref={canvas} className="fk-stars" aria-hidden />;
+  return <canvas ref={canvas} className="lf-stars" aria-hidden />;
 }

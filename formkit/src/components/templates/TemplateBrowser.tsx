@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Glyph } from "@/components/brand/Glyph";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 
 /**
  * /templates: every template by category, with a sticky bar to search them
@@ -102,9 +102,9 @@ export function TemplateBrowser({ templates, categories }: { templates: BrowserT
   };
 
   return (
-    <div className="fk-tb">
-      <div className="fk-tb-bar" ref={barRef}>
-        <label className="fk-tb-search">
+    <div className="lf-tb">
+      <div className="lf-tb-bar" ref={barRef}>
+        <label className="lf-tb-search">
           <Search size={18} strokeWidth={1.8} aria-hidden />
           <input
             type="search"
@@ -121,7 +121,7 @@ export function TemplateBrowser({ templates, categories }: { templates: BrowserT
         </label>
         <nav
           ref={catsRef}
-          className="fk-tb-cats"
+          className="lf-tb-cats"
           aria-label="Template categories"
           data-more-before={edges.before || undefined}
           data-more-after={edges.after || undefined}
@@ -145,22 +145,22 @@ export function TemplateBrowser({ templates, categories }: { templates: BrowserT
       </div>
 
       {q && (
-        <p className="fk-tb-count" aria-live="polite">
+        <p className="lf-tb-count" aria-live="polite">
           {shown.length} {shown.length === 1 ? "template" : "templates"}
         </p>
       )}
       {shown.length === 0 ? (
-        <div className="fk-tb-empty">
+        <div className="lf-tb-empty">
           <p>No template matches “{query.trim()}”.</p>
           <AiCard query={query.trim()} />
         </div>
       ) : (
         sections.map((x, i) => (
-          <section key={x.c} id={x.id} className="fk-tpl-group">
-            <h2 className="fk-tpl-group-head">
+          <section key={x.c} id={x.id} className="lf-tpl-group">
+            <h2 className="lf-tpl-group-head">
               {x.c} <span>{x.list.length}</span>
             </h2>
-            <div className="fk-tb-grid">
+            <div className="lf-tb-grid">
               {i === 0 && !q && <AiCard />}
               {x.list.map((t) => (
                 <TemplateCard key={t.slug} t={t} />
@@ -184,16 +184,16 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefe
 
 function AiCard({ query }: { query?: string }) {
   return (
-    <Link href="/signup" className="fk-tb-ai">
-      <span className="fk-tb-ai-icon">
-        <FormkitAiMark size={42} />
+    <Link href="/signup" className="lf-tb-ai">
+      <span className="lf-tb-ai-icon">
+        <LivoformAiMark size={42} />
       </span>
       <b>{query ? "Describe it instead" : "Not here? Describe it."}</b>
-      <span className="fk-tb-ai-prompt">
+      <span className="lf-tb-ai-prompt">
         “{query ? `A ${query} form` : "A booking form for my photography studio, with a deposit"}”
       </span>
-      <span className="fk-tb-ai-copy">Formkit AI writes the whole form from one sentence. 3 AI builds a month on Free.</span>
-      <span className="fk-tb-go">
+      <span className="lf-tb-ai-copy">Livoform AI writes the whole form from one sentence. 3 AI builds a month on Free.</span>
+      <span className="lf-tb-go">
         Build it with AI <ArrowRight size={15} strokeWidth={2} aria-hidden />
       </span>
     </Link>
@@ -202,26 +202,26 @@ function AiCard({ query }: { query?: string }) {
 
 export function TemplateCard({ t }: { t: BrowserTemplate }) {
   return (
-    <Link href={`/templates/${t.slug}`} className="fk-tb-card">
-      <span className="fk-tb-mini" style={{ ["--accent" as string]: t.accent }} aria-hidden>
-        <span className="fk-tb-sheet">
-          <span className="fk-tb-sheet-top">
+    <Link href={`/templates/${t.slug}`} className="lf-tb-card">
+      <span className="lf-tb-mini" style={{ ["--accent" as string]: t.accent }} aria-hidden>
+        <span className="lf-tb-sheet">
+          <span className="lf-tb-sheet-top">
             <Glyph name={t.icon} size={13} />
             {t.welcome}
           </span>
           {t.first.map((q) => (
-            <span key={q.title} className="fk-tb-mq">
-              <span className="fk-tb-mq-title">{q.title}</span>
+            <span key={q.title} className="lf-tb-mq">
+              <span className="lf-tb-mq-title">{q.title}</span>
               <Mini q={q} />
             </span>
           ))}
         </span>
       </span>
-      <span className="fk-tb-copy">
-        <span className="fk-tb-cat">{t.category}</span>
+      <span className="lf-tb-copy">
+        <span className="lf-tb-cat">{t.category}</span>
         <b>{t.name}</b>
-        <span className="fk-tb-blurb">{t.blurb}</span>
-        <span className="fk-tb-meta">
+        <span className="lf-tb-blurb">{t.blurb}</span>
+        <span className="lf-tb-meta">
           {t.count} questions · {t.time}
           {t.sets.slice(0, 2).map((s) => ` · ${s}`).join("")}
         </span>
@@ -234,7 +234,7 @@ export function TemplateCard({ t }: { t: BrowserTemplate }) {
 function Mini({ q }: { q: BrowserTemplate["first"][number] }) {
   if ((q.type === "single-choice" || q.type === "multi-choice") && q.options?.length) {
     return (
-      <span className="fk-tb-mopts">
+      <span className="lf-tb-mopts">
         {q.options.slice(0, 3).map((o, i) => (
           <span key={o} data-on={i === 0 || undefined} data-multi={q.type === "multi-choice" || undefined}>
             <i />
@@ -246,7 +246,7 @@ function Mini({ q }: { q: BrowserTemplate["first"][number] }) {
   }
   if (q.type === "yes-no") {
     return (
-      <span className="fk-tb-mpair">
+      <span className="lf-tb-mpair">
         <span data-on>Yes</span>
         <span>No</span>
       </span>
@@ -254,7 +254,7 @@ function Mini({ q }: { q: BrowserTemplate["first"][number] }) {
   }
   if (q.type === "scale" || q.type === "rating") {
     return (
-      <span className="fk-tb-mscale">
+      <span className="lf-tb-mscale">
         {[1, 2, 3, 4, 5].map((n) => (
           <span key={n} data-on={n === 4 || undefined}>
             {n}
@@ -263,5 +263,5 @@ function Mini({ q }: { q: BrowserTemplate["first"][number] }) {
       </span>
     );
   }
-  return <span className="fk-tb-mline" data-tall={q.type === "long-text" || undefined} />;
+  return <span className="lf-tb-mline" data-tall={q.type === "long-text" || undefined} />;
 }

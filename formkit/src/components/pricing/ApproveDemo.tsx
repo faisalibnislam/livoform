@@ -15,29 +15,29 @@ const TEAM = [
 export function ApproveDemo() {
   const [state, setState] = useState<"waiting" | "approved" | "sent-back">("waiting");
   return (
-    <div className="fk-price-biz-art">
-      <div className="fk-biz-card">
-        <div className="fk-biz-head">
+    <div className="lf-price-biz-art">
+      <div className="lf-biz-card">
+        <div className="lf-biz-head">
           <b>Team</b>
           <span>{TEAM.length} seats</span>
         </div>
         {TEAM.map(([, n, r, c]) => (
-          <div key={n} className="fk-biz-row">
-            <span className="fk-biz-face" style={{ background: c }}>
+          <div key={n} className="lf-biz-row">
+            <span className="lf-biz-face" style={{ background: c }}>
               <Face name={n} />
             </span>
-            <span className="fk-biz-name">{n}</span>
-            <span className="fk-biz-role">{r}</span>
+            <span className="lf-biz-name">{n}</span>
+            <span className="lf-biz-role">{r}</span>
           </div>
         ))}
       </div>
-      <div className="fk-biz-approve" data-state={state} aria-live="polite">
+      <div className="lf-biz-approve" data-state={state} aria-live="polite">
         {state === "waiting" ? (
           <>
             <BadgeCheck size={16} strokeWidth={2} aria-hidden />
             <span>
               <b>Priya asked to publish Event RSVP</b>
-              <span className="fk-biz-actions">
+              <span className="lf-biz-actions">
                 <button type="button" onClick={() => setState("approved")}>
                   Approve and publish
                 </button>
@@ -53,7 +53,7 @@ export function ApproveDemo() {
             <span>
               <b>{state === "approved" ? "Event RSVP is live" : "Sent back to Priya with a note"}</b>
               <em>{state === "approved" ? "Approved by Maya · in the audit log" : "Nothing was published · in the audit log"}</em>
-              <button type="button" className="fk-biz-again" onClick={() => setState("waiting")}>
+              <button type="button" className="lf-biz-again" onClick={() => setState("waiting")}>
                 Try again
               </button>
             </span>

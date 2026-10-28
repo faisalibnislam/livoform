@@ -12,7 +12,7 @@ import { SceneFrame } from "@/components/site/scenes/shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
 /**
- * What a row of ticks can't show: four things Formkit does, live, to click
+ * What a row of ticks can't show: four things Livoform does, live, to click
  * through. The first three are the feature pages' own scenes; the drop-off
  * view is drawn here.
  */
@@ -22,7 +22,7 @@ const TABS = [
     id: "brand",
     icon: Palette,
     label: "Your link, your look",
-    body: "Your theme, your type and your logo, at formkit.app/your-name on every plan. Your own domain is on Pro.",
+    body: "Your theme, your type and your logo, at livoform.com/your-name on every plan. Your own domain is on Pro.",
     scene: "branding",
     hint: "Try a theme, a font and your own domain",
   },
@@ -38,7 +38,7 @@ const TABS = [
     id: "ai",
     icon: AiIcon,
     label: "Describe it, get the form",
-    body: "Formkit AI writes every question from one sentence. 3 builds and 10 edits a month on Free.",
+    body: "Livoform AI writes every question from one sentence. 3 builds and 10 edits a month on Free.",
     scene: "ai-form-builder",
     hint: "Pick a prompt and watch it build",
   },
@@ -58,9 +58,9 @@ export function Beyond() {
   const entry = t.scene ? SCENES[t.scene] : null;
 
   return (
-    <div className="fk-beyond">
+    <div className="lf-beyond">
       <div
-        className="fk-beyond-tabs"
+        className="lf-beyond-tabs"
         role="tablist"
         aria-label="What a table can't show"
       >
@@ -69,12 +69,12 @@ export function Beyond() {
             key={x.id}
             type="button"
             role="tab"
-            id={`fk-beyond-${x.id}`}
+            id={`lf-beyond-${x.id}`}
             aria-selected={x.id === tab}
-            aria-controls="fk-beyond-panel"
+            aria-controls="lf-beyond-panel"
             onClick={() => setTab(x.id)}
           >
-            <span className="fk-beyond-ic">
+            <span className="lf-beyond-ic">
               <x.icon size={17} strokeWidth={2} aria-hidden />
             </span>
             <span>
@@ -85,15 +85,15 @@ export function Beyond() {
         ))}
       </div>
       <div
-        className="fk-beyond-stage"
-        id="fk-beyond-panel"
+        className="lf-beyond-stage"
+        id="lf-beyond-panel"
         role="tabpanel"
-        aria-labelledby={`fk-beyond-${tab}`}
+        aria-labelledby={`lf-beyond-${tab}`}
       >
-        <div className="fk-beyond-scene" key={tab}>
+        <div className="lf-beyond-scene" key={tab}>
           {entry ? <entry.Scene /> : <DropOff />}
         </div>
-        <p className="fk-beyond-hint">
+        <p className="lf-beyond-hint">
           <MousePointerClick size={15} strokeWidth={2} aria-hidden /> {t.hint}
         </p>
       </div>
@@ -131,14 +131,14 @@ function DropOff() {
     <SceneFrame
       title="Client onboarding · Analytics"
       label="Drop-off by question, with partial answers"
-      right={<span className="fk-drop-live">Last 30 days</span>}
+      right={<span className="lf-drop-live">Last 30 days</span>}
     >
-      <div className="fk-drop">
-        <div className="fk-drop-main">
-          <p className="fk-drop-head">
+      <div className="lf-drop">
+        <div className="lf-drop-main">
+          <p className="lf-drop-head">
             <b>{top}</b> started · how many answered each question
           </p>
-          <ol className="fk-drop-bars">
+          <ol className="lf-drop-bars">
             {FUNNEL.map((f, i) => {
               const drop = i > 0 ? FUNNEL[i - 1]!.n - f.n : 0;
               return (
@@ -149,13 +149,13 @@ function DropOff() {
                     onClick={() => setPick(i)}
                     disabled={i === 0}
                   >
-                    <span className="fk-drop-q">
+                    <span className="lf-drop-q">
                       <em>{String(i + 1).padStart(2, "0")}</em> {f.q}
                     </span>
-                    <span className="fk-drop-bar">
+                    <span className="lf-drop-bar">
                       <i style={{ width: `${(f.n / top) * 100}%` }} />
                     </span>
-                    <span className="fk-drop-n">
+                    <span className="lf-drop-n">
                       {Math.round((f.n / top) * 100)}%
                       {drop > 20 && <small>−{drop}</small>}
                     </span>
@@ -165,12 +165,12 @@ function DropOff() {
             })}
           </ol>
         </div>
-        <div className="fk-drop-side" key={pick}>
-          <span className="fk-drop-big">{lost}</span>
-          <span className="fk-drop-cap">
+        <div className="lf-drop-side" key={pick}>
+          <span className="lf-drop-big">{lost}</span>
+          <span className="lf-drop-cap">
             people stopped at <q>{FUNNEL[pick]!.q}</q>
           </span>
-          <span className="fk-drop-kept">Their answers so far are kept</span>
+          <span className="lf-drop-kept">Their answers so far are kept</span>
           <ul>
             {(PARTIALS[pick] ?? []).map((p) => (
               <li key={p.who}>

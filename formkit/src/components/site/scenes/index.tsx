@@ -63,7 +63,7 @@ export function StoryScene({ slug, compact, hint }: { slug: string; compact?: bo
   return (
     <>
       <Scene compact={compact} />
-      <p className="fk-story-hint">
+      <p className="lf-story-hint">
         <MousePointerClick size={15} strokeWidth={2} aria-hidden /> {entry.hint}
       </p>
     </>

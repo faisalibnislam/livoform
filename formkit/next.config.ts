@@ -2,12 +2,12 @@ import type { NextConfig } from "next";
 import { REPORT_ONLY_CSP } from "./src/lib/csp";
 
 /**
- * `FK_PREVIEW=1` swaps the Convex client for the fixture shims in
+ * `LF_PREVIEW=1` swaps the Convex client for the fixture shims in
  * `scripts/preview/`, so the signed-in application can be rendered and looked
  * at without a backend. It is a development tool - `npm run preview` sets it,
  * nothing else does, and a normal build resolves the real modules.
  */
-const preview = process.env.FK_PREVIEW === "1";
+const preview = process.env.LF_PREVIEW === "1";
 
 const previewAliases = {
   "convex/react": "./scripts/preview/convex-react.tsx",
@@ -23,7 +23,7 @@ const previewAliases = {
  * pages, sign-in itself and the pages behind private links refuse to be
  * framed by another origin.
  */
-/** Enforced everywhere, as it can't break anything Formkit does: no plugins, and no <base> tag pointing scripts elsewhere. */
+/** Enforced everywhere, as it can't break anything Livoform does: no plugins, and no <base> tag pointing scripts elsewhere. */
 const ENFORCED = "object-src 'none'; base-uri 'self'";
 
 /** Kept out of other sites' frames, windows and resource loads. */
@@ -85,7 +85,7 @@ const headers: NextConfig["headers"] = async () => [
 
 /** Pages that were removed, sent on to the nearest page still there. */
 const redirects: NextConfig["redirects"] = async () => [
-  // Formkit's Zapier app was withdrawn; webhooks still send responses anywhere.
+  // Livoform's Zapier app was withdrawn; webhooks still send responses anywhere.
   { source: "/integrations/zapier", destination: "/integrations/webhooks", permanent: true },
 ];
 

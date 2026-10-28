@@ -14,20 +14,20 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Notion",
     title: "Every response, a row in a Notion database.",
     seo: "Notion form builder: responses to a database",
-    meta: "Send Formkit form responses to Notion: each one becomes a row in a database Formkit makes in the page you pick, and edits update it. On Pro.",
+    meta: "Send Livoform form responses to Notion: each one becomes a row in a database Livoform makes in the page you pick, and edits update it. On Pro.",
     kicker: "Notion integration",
-    lead: "Sign in to Notion once and pick a page. Formkit makes a database in it with a column for each question, and every response becomes a row. If someone changes what they sent, the row changes with it.",
+    lead: "Sign in to Notion once and pick a page. Livoform makes a database in it with a column for each question, and every response becomes a row. If someone changes what they sent, the row changes with it.",
     icon: "database",
     plan: "Pro",
     sections: [
       {
         title: "A database made for the form",
-        body: "Formkit makes a new database in the page you pick, called after the form. It has a Name, the time it was submitted, the email address, and a column for each question. Uploaded files and voice recordings arrive as links.",
+        body: "Livoform makes a new database in the page you pick, called after the form. It has a Name, the time it was submitted, the email address, and a column for each question. Uploaded files and voice recordings arrive as links.",
         points: ["Name, Submitted and Email columns", "A column for each question", "Files as links you can open"],
       },
       {
         title: "Only the pages you share",
-        body: "When you connect, Notion asks which pages Formkit may use, and only those are offered. Formkit gets the access it asks for and nothing more. The sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Formkit.",
+        body: "When you connect, Notion asks which pages Livoform may use, and only those are offered. Livoform gets the access it asks for and nothing more. The sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Livoform.",
       },
       {
         title: "Changed responses update their row",
@@ -48,9 +48,9 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["notion-airtable-hubspot", "read-responses"],
     related: ["airtable", "google-sheets", "hubspot"],
     faqs: [
-      { q: "Does it use a database I already have?", a: "Formkit makes a new database for the form, inside the page you pick, with the columns already set up." },
+      { q: "Does it use a database I already have?", a: "Livoform makes a new database for the form, inside the page you pick, with the columns already set up." },
       { q: "What happens if I add a question later?", a: "The columns come from the form's questions when you connect. Connect again after a big change to get a database with the new questions." },
-      { q: "Does it send partial responses?", a: "No. Only responses people sent arrive in Notion. Partial ones stay in Formkit's inbox." },
+      { q: "Does it send partial responses?", a: "No. Only responses people sent arrive in Notion. Partial ones stay in Livoform's inbox." },
       { q: "Which plan do I need?", a: "Pro or Business. Notion, Airtable and HubSpot are part of Pro." },
     ],
     updated: "2026-10-26",
@@ -60,15 +60,15 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Airtable",
     title: "Responses as records, in a table of their own.",
     seo: "Airtable form builder: responses as records",
-    meta: "Connect Formkit forms to Airtable: pick a base, and each response becomes a record in a table made for the form, with edits kept in step. On Pro.",
+    meta: "Connect Livoform forms to Airtable: pick a base, and each response becomes a record in a table made for the form, with edits kept in step. On Pro.",
     kicker: "Airtable integration",
-    lead: "Sign in to Airtable and pick a base. Formkit makes a table in it with a field for each question, and each response becomes a record as it arrives.",
+    lead: "Sign in to Airtable and pick a base. Livoform makes a table in it with a field for each question, and each response becomes a record as it arrives.",
     icon: "table",
     plan: "Pro",
     sections: [
       {
         title: "A table built from your questions",
-        body: "The table is called after the form and has Name, Submitted and Email fields, then one for each question. Formkit asks Airtable only for what it needs to make that table and add records to it.",
+        body: "The table is called after the form and has Name, Submitted and Email fields, then one for each question. Livoform asks Airtable only for what it needs to make that table and add records to it.",
       },
       {
         title: "Records that stay current",
@@ -81,7 +81,7 @@ export const INTEGRATION_PAGES: Story[] = [
     ],
     steps: [
       "Open a form's Settings → Connections and choose Airtable",
-      "Sign in to Airtable in the new tab and allow Formkit",
+      "Sign in to Airtable in the new tab and allow Livoform",
       "Pick the base to make the table in, then select Make it",
       "Send a response and open the new table",
     ],
@@ -89,7 +89,7 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["notion-airtable-hubspot", "export-responses"],
     related: ["notion", "google-sheets", "webhooks"],
     faqs: [
-      { q: "Can Formkit write into a table I already have?", a: "It makes a new table for the form in the base you pick, with a field for each question." },
+      { q: "Can Livoform write into a table I already have?", a: "It makes a new table for the form in the base you pick, with a field for each question." },
       { q: "What if I disconnect?", a: "New responses stop going to Airtable. Everything already sent stays in your base." },
       { q: "How many connections can one form have?", a: "Up to ten, of any kind, so a form can go to Airtable and Slack at once." },
     ],
@@ -100,7 +100,7 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "HubSpot",
     title: "Every lead in HubSpot, with their answers on the record.",
     seo: "HubSpot form integration: contacts and notes",
-    meta: "Formkit's HubSpot integration turns each response with an email into a contact, or updates theirs, and adds a note with every answer. On Pro.",
+    meta: "Livoform's HubSpot integration turns each response with an email into a contact, or updates theirs, and adds a note with every answer. On Pro.",
     kicker: "HubSpot integration",
     lead: "Connect HubSpot and each response with an email address creates that contact, or updates the one with the same email. Every answer lands on the contact as a note, so sales sees what the person said.",
     icon: "user-check",
@@ -120,12 +120,12 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Narrow access",
-        body: "Formkit asks HubSpot only for access to contacts. The sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Formkit. Remove the connection from the form at any time; contacts and notes already made stay in HubSpot.",
+        body: "Livoform asks HubSpot only for access to contacts. The sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Livoform. Remove the connection from the form at any time; contacts and notes already made stay in HubSpot.",
       },
     ],
     steps: [
       "Open a form's Settings → Connections and choose HubSpot",
-      "Sign in to HubSpot in the new tab and allow Formkit",
+      "Sign in to HubSpot in the new tab and allow Livoform",
       "Select Connect",
       "Send a response with an email address and find the contact",
     ],
@@ -134,7 +134,7 @@ export const INTEGRATION_PAGES: Story[] = [
     related: ["webhooks", "slack", "notion"],
     faqs: [
       { q: "Does it create duplicate contacts?", a: "No. A response whose email HubSpot already has updates that contact and adds a note to it." },
-      { q: "What if someone leaves the email blank?", a: "That response is not sent to HubSpot, because there is nothing to match it to. It is still in Formkit." },
+      { q: "What if someone leaves the email blank?", a: "That response is not sent to HubSpot, because there is nothing to match it to. It is still in Livoform." },
       { q: "Can I score leads before they reach HubSpot?", a: "On Pro, AI logic can read a written answer and decide where someone goes, and on forms with AI replies, AI insights give each response a lead score." },
     ],
     updated: "2026-10-26",
@@ -144,20 +144,20 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Google Sheets",
     title: "A Google Sheet that fills itself in.",
     seo: "Send form responses to Google Sheets",
-    meta: "Send Formkit form responses to Google Sheets: a spreadsheet Formkit makes and keeps up to date, or a private link your own sheet reads. On Pro.",
+    meta: "Send Livoform form responses to Google Sheets: a spreadsheet Livoform makes and keeps up to date, or a private link your own sheet reads. On Pro.",
     kicker: "Google Sheets integration",
-    lead: "Two ways in. Sign in with Google and Formkit makes a spreadsheet in your Drive, adding a row for each response. Or keep your own sheet and have it read your responses from a private link, with nothing to sign in to.",
+    lead: "Two ways in. Sign in with Google and Livoform makes a spreadsheet in your Drive, adding a row for each response. Or keep your own sheet and have it read your responses from a private link, with nothing to sign in to.",
     icon: "sheet",
     plan: "Pro",
     sections: [
       {
-        title: "A spreadsheet Formkit keeps",
-        body: "Choose Google Sheets and sign in. Formkit makes a spreadsheet called after the form, with a Responses tab: Submitted, Name, Email, then a column for each question. Each new response is a new row, and a changed response updates its own row.",
-        points: ["Only the files Formkit makes, never the rest of your Drive", "A row the moment a response arrives", "Edits update the same row", "The Google sign-in opens in a new tab and closes itself"],
+        title: "A spreadsheet Livoform keeps",
+        body: "Choose Google Sheets and sign in. Livoform makes a spreadsheet called after the form, with a Responses tab: Submitted, Name, Email, then a column for each question. Each new response is a new row, and a changed response updates its own row.",
+        points: ["Only the files Livoform makes, never the rest of your Drive", "A row the moment a response arrives", "Edits update the same row", "The Google sign-in opens in a new tab and closes itself"],
       },
       {
         title: "Or a private link",
-        body: "Choose Google Sheets, by link, and Formkit gives you a formula to type into any cell. Google refreshes it about once an hour. For every few minutes, paste the Apps Script Formkit gives you and add a time-driven trigger.",
+        body: "Choose Google Sheets, by link, and Livoform gives you a formula to type into any cell. Google refreshes it about once an hour. For every few minutes, paste the Apps Script Livoform gives you and add a time-driven trigger.",
       },
       {
         title: "What the link carries",
@@ -182,9 +182,9 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["google-sheets", "export-responses", "calculations"],
     related: ["airtable", "notion", "webhooks"],
     faqs: [
-      { q: "Can Formkit see the rest of my Google Drive?", a: "No. When you sign in, Formkit asks only for the files it makes itself. The link way needs no Google sign-in at all." },
-      { q: "How quickly do responses appear?", a: "In a spreadsheet Formkit made, as each response arrives. With the formula, about once an hour; with the Apps Script, every few minutes." },
-      { q: "Are partial responses included?", a: "No. Only responses people sent reach the sheet. Partial ones stay in Formkit, where you can filter for them." },
+      { q: "Can Livoform see the rest of my Google Drive?", a: "No. When you sign in, Livoform asks only for the files it makes itself. The link way needs no Google sign-in at all." },
+      { q: "How quickly do responses appear?", a: "In a spreadsheet Livoform made, as each response arrives. With the formula, about once an hour; with the Apps Script, every few minutes." },
+      { q: "Are partial responses included?", a: "No. Only responses people sent reach the sheet. Partial ones stay in Livoform, where you can filter for them." },
       { q: "Is there a free way?", a: "Export to CSV on any plan and open the file in Google Sheets. The live connections are part of Pro." },
     ],
     updated: "2026-10-26",
@@ -194,9 +194,9 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Slack",
     title: "New responses, posted in the channel that needs them.",
     seo: "Slack form notifications for new responses",
-    meta: "Post Formkit form responses to Slack: a short message in the channel you choose for each response, and a line of its own for each payment. On Pro.",
+    meta: "Post Livoform form responses to Slack: a short message in the channel you choose for each response, and a line of its own for each payment. On Pro.",
     kicker: "Slack integration",
-    lead: "Add Slack's Incoming Webhooks app to a channel, paste its address into Formkit, and each new response posts its first few answers there. Payments post a line of their own.",
+    lead: "Add Slack's Incoming Webhooks app to a channel, paste its address into Livoform, and each new response posts its first few answers there. Payments post a line of their own.",
     icon: "hash",
     plan: "Pro",
     sections: [
@@ -215,7 +215,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Try it first",
-        body: "The Slack dialog shows these steps in three, with a link to the full guide. Send a test and an example response appears in the channel. If a delivery fails, Formkit tries again after a minute, then after ten, and shows the status code Slack returned.",
+        body: "The Slack dialog shows these steps in three, with a link to the full guide. Send a test and an example response appears in the channel. If a delivery fails, Livoform tries again after a minute, then after ten, and shows the status code Slack returned.",
       },
     ],
     steps: [
@@ -239,19 +239,19 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Discord",
     title: "Form responses, straight into a Discord channel.",
     seo: "Discord form notifications for any channel",
-    meta: "Post Formkit form responses to a Discord channel with a channel webhook: a short message for each response and each payment, with no pings. On Pro.",
+    meta: "Post Livoform form responses to a Discord channel with a channel webhook: a short message for each response and each payment, with no pings. On Pro.",
     kicker: "Discord integration",
-    lead: "Make a webhook in the channel's settings, paste its address into Formkit, and each new response posts a short message there. Good for community sign-ups, bug reports and waitlists.",
+    lead: "Make a webhook in the channel's settings, paste its address into Livoform, and each new response posts a short message there. Good for community sign-ups, bug reports and waitlists.",
     icon: "message-square",
     plan: "Pro",
     sections: [
       {
         title: "Made with a channel webhook",
-        body: "No bot to invite. In the channel's settings, Integrations → Webhooks → New Webhook gives you an address. Formkit checks it is a Discord webhook before it saves it.",
+        body: "No bot to invite. In the channel's settings, Integrations → Webhooks → New Webhook gives you an address. Livoform checks it is a Discord webhook before it saves it.",
       },
       {
         title: "No surprise pings",
-        body: "Messages show the form's name and the first few answers, with files and recordings as links. Formkit turns mentions off, so an answer that says @everyone pings nobody.",
+        body: "Messages show the form's name and the first few answers, with files and recordings as links. Livoform turns mentions off, so an answer that says @everyone pings nobody.",
       },
       {
         title: "New, changed and paid",
@@ -269,7 +269,7 @@ export const INTEGRATION_PAGES: Story[] = [
     related: ["slack", "microsoft-teams", "webhooks"],
     faqs: [
       { q: "Which plan includes Discord?", a: "Pro and Business, along with Slack and Microsoft Teams." },
-      { q: "Can a response ping the whole server?", a: "No. Formkit sends every message with mentions turned off." },
+      { q: "Can a response ping the whole server?", a: "No. Livoform sends every message with mentions turned off." },
       { q: "What if the webhook is deleted in Discord?", a: "Deliveries start failing, and the connection shows it. Make a new webhook and add it again." },
     ],
     updated: "2026-10-26",
@@ -279,15 +279,15 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Microsoft Teams",
     title: "A card in Teams for every response.",
     seo: "Microsoft Teams form notifications",
-    meta: "Post Formkit form responses to a Microsoft Teams channel through a Workflows webhook: a card for each response and each payment. On Pro.",
+    meta: "Post Livoform form responses to a Microsoft Teams channel through a Workflows webhook: a card for each response and each payment. On Pro.",
     kicker: "Microsoft Teams integration",
-    lead: "In the channel, set up the Teams workflow that posts when a webhook request arrives, paste its address into Formkit, and each new response appears as a card.",
+    lead: "In the channel, set up the Teams workflow that posts when a webhook request arrives, paste its address into Livoform, and each new response appears as a card.",
     icon: "users",
     plan: "Pro",
     sections: [
       {
         title: "Through Teams Workflows",
-        body: "Open Workflows in the channel and pick “Post to a channel when a webhook request is received”. It gives you an address; Formkit checks it is a Teams workflow address before saving it. The Teams dialog shows it in three steps, with a link to the full guide.",
+        body: "Open Workflows in the channel and pick “Post to a channel when a webhook request is received”. It gives you an address; Livoform checks it is a Teams workflow address before saving it. The Teams dialog shows it in three steps, with a link to the full guide.",
       },
       {
         title: "A card, not a wall of text",
@@ -309,7 +309,7 @@ export const INTEGRATION_PAGES: Story[] = [
     related: ["slack", "discord", "webhooks"],
     faqs: [
       { q: "Do I need an Incoming Webhook connector?", a: "No. Use the Workflows template “Post to a channel when a webhook request is received” and paste the address it gives you." },
-      { q: "Can people sign in to Formkit with Microsoft?", a: "No. Teams is for posting responses to a channel. You sign in to Formkit with an email and password, Google or a passkey." },
+      { q: "Can people sign in to Livoform with Microsoft?", a: "No. Teams is for posting responses to a channel. You sign in to Livoform with an email and password, Google or a passkey." },
       { q: "Which plan includes Teams?", a: "Pro and Business, with Slack and Discord." },
     ],
     updated: "2026-10-26",
@@ -319,7 +319,7 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Webhooks",
     title: "Every response as signed JSON, to any address you like.",
     seo: "Form webhooks: signed JSON for every response",
-    meta: "Formkit form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On Pro.",
+    meta: "Livoform form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On Pro.",
     kicker: "Webhooks",
     lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any automation tool that accepts a webhook.",
     icon: "webhook",
@@ -331,16 +331,16 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Pick the events",
-        body: "The Formkit-Event header says which it is, and each connection chooses which it is sent.",
+        body: "The Livoform-Event header says which it is, and each connection chooses which it is sent.",
         points: ["response.created: a new response", "response.updated: the person changed one they sent", "response.paid: a payment went through", "response.deleted: you deleted one; only its id is sent", "response.test: a test you sent"],
       },
       {
         title: "Signed, so you can trust it",
-        body: "Each webhook has a secret, shown once. Every delivery carries Formkit-Signature: t=…,v1=…, an HMAC-SHA256 of the timestamp and the body. New secret makes another, and the old one stops matching at once.",
+        body: "Each webhook has a secret, shown once. Every delivery carries Livoform-Signature: t=…,v1=…, an HMAC-SHA256 of the timestamp and the body. New secret makes another, and the old one stops matching at once.",
       },
       {
         title: "Retries and a log",
-        body: "If your end is down, Formkit tries again after a minute, then after ten. Recent deliveries are listed with the status code your end returned, not its reply, and Send again resends one.",
+        body: "If your end is down, Livoform tries again after a minute, then after ten. Recent deliveries are listed with the status code your end returned, not its reply, and Send again resends one.",
       },
       {
         title: "Public addresses only",
@@ -369,15 +369,15 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Stripe",
     title: "Take payment through your own Stripe, as the form is sent.",
     seo: "Stripe payment form builder",
-    meta: "Build a Stripe payment form with Formkit: fixed, calculated or pay what you want, with quantities, promotion codes and Stripe Tax. No Formkit fee. On Pro.",
+    meta: "Build a Stripe payment form with Livoform: fixed, calculated or pay what you want, with quantities, promotion codes and Stripe Tax. No Livoform fee. On Pro.",
     kicker: "Stripe integration",
-    lead: "Connect your own Stripe account with a restricted key and people pay as they send the form. Their answers arrive once the payment has gone through, and the money goes straight to you. Formkit takes nothing.",
+    lead: "Connect your own Stripe account with a restricted key and people pay as they send the form. Their answers arrive once the payment has gone through, and the money goes straight to you. Livoform takes nothing.",
     icon: "credit-card",
     plan: "Pro",
     sections: [
       {
         title: "A key that can do one thing",
-        body: "Make a restricted key in Stripe with Write access to Checkout Sessions, and to Webhook Endpoints so payments are confirmed the moment they go through. Formkit refuses your secret key, so it can never do more than open a checkout.",
+        body: "Make a restricted key in Stripe with Write access to Checkout Sessions, and to Webhook Endpoints so payments are confirmed the moment they go through. Livoform refuses your secret key, so it can never do more than open a checkout.",
       },
       {
         title: "Fixed, calculated, or what they choose",
@@ -403,7 +403,7 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["payments", "calculations", "export-responses"],
     related: ["webhooks", "google-sheets", "slack"],
     faqs: [
-      { q: "Does Formkit charge a fee on payments?", a: "No. Stripe's own fees apply; Formkit adds nothing." },
+      { q: "Does Livoform charge a fee on payments?", a: "No. Stripe's own fees apply; Livoform adds nothing." },
       { q: "Can I test it without real money?", a: "Yes. Paste a test key (rk_test_…) and the form takes test payments." },
       { q: "What if I don't want to allow webhooks?", a: "Add one by hand in Stripe and paste its signing secret. Without one, payments are confirmed as people come back and checked every 20 minutes." },
       { q: "Can AI agents fill in a form that takes payment?", a: "No. A form with a payment can't be filled in by an agent, so the agent hands the person the link instead." },
@@ -413,17 +413,17 @@ export const INTEGRATION_PAGES: Story[] = [
   {
     slug: "chatgpt-claude",
     name: "ChatGPT and Claude",
-    title: "Formkit in ChatGPT and Claude.",
+    title: "Livoform in ChatGPT and Claude.",
     seo: "Build forms in ChatGPT and Claude with MCP",
-    meta: "Add Formkit to ChatGPT or Claude with MCP: build forms from a description, publish when you say, and see responses in the chat. On every plan.",
+    meta: "Add Livoform to ChatGPT or Claude with MCP: build forms from a description, publish when you say, and see responses in the chat. On every plan.",
     kicker: "ChatGPT and Claude",
-    lead: "Add Formkit as a connector and your assistant can build forms from a description, change drafts, publish when you say, and read, search and tag responses. You choose what it may do, and nothing can be deleted that way.",
+    lead: "Add Livoform as a connector and your assistant can build forms from a description, change drafts, publish when you say, and read, search and tag responses. You choose what it may do, and nothing can be deleted that way.",
     icon: "bot",
     plan: "Every plan",
     sections: [
       {
         title: "One address to add",
-        body: "In Claude or ChatGPT, add a custom connector with the address https://formkit.app/api/mcp, sign in to Formkit and choose what it may do. Claude Code and Cursor can use an API key instead; Settings → Developers has the lines to copy.",
+        body: "In Claude or ChatGPT, add a custom connector with the address https://livoform.com/api/mcp, sign in to Livoform and choose what it may do. Claude Code and Cursor can use an API key instead; Settings → Developers has the lines to copy.",
       },
       {
         title: "What it can do",
@@ -432,7 +432,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "See it in the chat",
-        body: "In assistants that show apps, reading a form shows a preview of its questions, and listing responses shows a table you can search, filter and sort, with a link to open each one in Formkit.",
+        body: "In assistants that show apps, reading a form shows a preview of its questions, and listing responses shows a table you can search, filter and sort, with a link to open each one in Livoform.",
       },
       {
         title: "Forms their assistants can fill in",
@@ -440,10 +440,10 @@ export const INTEGRATION_PAGES: Story[] = [
       },
     ],
     steps: [
-      "In Claude or ChatGPT, add a custom connector for https://formkit.app/api/mcp",
-      "Sign in to Formkit and choose what it may do",
+      "In Claude or ChatGPT, add a custom connector for https://livoform.com/api/mcp",
+      "Sign in to Livoform and choose what it may do",
       "Ask it to build a form, or to show you this week's responses",
-      "Publish when you are happy, from the chat or from Formkit",
+      "Publish when you are happy, from the chat or from Livoform",
     ],
     templates: ["contact-form", "quote-request", "booking-request"],
     help: ["api", "agent-forms"],

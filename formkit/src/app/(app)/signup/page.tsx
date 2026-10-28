@@ -4,7 +4,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 
 export const metadata: Metadata = {
   title: "Create your account",
-  description: "Create a free Formkit account.",
+  description: "Create a free Livoform account.",
   robots: { index: false, follow: false },
 };
 

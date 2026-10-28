@@ -4,14 +4,14 @@
    Night Sky. It is unlinked, staff-only, and should never be mistaken for a
    customer screen. */
 
-.fk-admin {
+.lf-admin {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--paper);
 }
 
-.fk-admin-rail {
+.lf-admin-rail {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -19,13 +19,13 @@
   background: var(--neutral-0);
   box-shadow: inset -1px 0 0 var(--neutral-200);
 }
-.fk-admin-mark {
+.lf-admin-mark {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 10px 18px;
 }
-.fk-admin-tag {
+.lf-admin-tag {
   padding: 3px 9px;
   border-radius: var(--radius-pill);
   background: var(--neutral-100);
@@ -33,14 +33,14 @@
   font-size: 12px;
   letter-spacing: 0.04em;
 }
-.fk-admin-section {
+.lf-admin-section {
   margin: 16px 12px 6px;
   font-size: 12px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-text-tertiary);
 }
-.fk-admin-link {
+.lf-admin-link {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -57,40 +57,40 @@
   cursor: pointer;
   transition: var(--transition-control);
 }
-.fk-admin-link:hover {
+.lf-admin-link:hover {
   background: var(--neutral-100);
 }
-.fk-admin-link[data-active="true"] {
+.lf-admin-link[data-active="true"] {
   background: var(--neutral-900);
   color: var(--neutral-0);
 }
-.fk-admin-count {
+.lf-admin-count {
   padding: 1px 8px;
   border-radius: var(--radius-pill);
   background: var(--red-100);
   color: var(--red-600);
   font-size: 12px;
 }
-.fk-admin-link[data-active="true"] .fk-admin-count {
+.lf-admin-link[data-active="true"] .lf-admin-count {
   background: rgba(255, 255, 255, 0.2);
   color: var(--neutral-0);
 }
 
-.fk-admin-main {
+.lf-admin-main {
   min-width: 0;
   padding: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 44px) 80px;
   display: flex;
   flex-direction: column;
   gap: clamp(16px, 2.2vw, 22px);
 }
-.fk-admin-head h1 {
+.lf-admin-head h1 {
   margin: 0;
   font-size: clamp(28px, 3.4vw, 40px);
   font-weight: 700;
   letter-spacing: -0.024em;
   line-height: 1.05;
 }
-.fk-admin-head p {
+.lf-admin-head p {
   margin: 10px 0 0;
   max-width: 68ch;
   font-size: 15.5px;
@@ -98,7 +98,7 @@
   color: var(--color-text-secondary);
   text-wrap: pretty;
 }
-.fk-admin-eyebrow {
+.lf-admin-eyebrow {
   font-size: 13px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -106,32 +106,32 @@
   margin-bottom: 8px;
 }
 
-.fk-matrix {
+.lf-matrix {
   width: 100%;
   border-collapse: collapse;
   font-size: 14.5px;
 }
-.fk-matrix th,
-.fk-matrix td {
+.lf-matrix th,
+.lf-matrix td {
   padding: 12px 10px;
   text-align: left;
   vertical-align: top;
 }
-.fk-matrix tbody tr + tr th,
-.fk-matrix tbody tr + tr td {
+.lf-matrix tbody tr + tr th,
+.lf-matrix tbody tr + tr td {
   box-shadow: inset 0 1px 0 var(--neutral-200);
 }
-.fk-matrix thead th {
+.lf-matrix thead th {
   font-weight: 500;
   color: var(--color-text-tertiary);
   font-size: 13px;
 }
-.fk-matrix td[data-center="true"],
-.fk-matrix th[data-center="true"] {
+.lf-matrix td[data-center="true"],
+.lf-matrix th[data-center="true"] {
   text-align: center;
   width: 120px;
 }
-.fk-matrix-detail {
+.lf-matrix-detail {
   display: block;
   margin-top: 3px;
   font-size: 13px;
@@ -140,24 +140,24 @@
 }
 
 @media (max-width: 900px) {
-  .fk-admin {
+  .lf-admin {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-admin-rail {
+  .lf-admin-rail {
     flex-direction: row;
     overflow-x: auto;
     scrollbar-width: none;
     padding: 12px;
     box-shadow: inset 0 -1px 0 var(--neutral-200);
   }
-  .fk-admin-rail::-webkit-scrollbar {
+  .lf-admin-rail::-webkit-scrollbar {
     display: none;
   }
-  .fk-admin-mark,
-  .fk-admin-section {
+  .lf-admin-mark,
+  .lf-admin-section {
     display: none;
   }
-  .fk-admin-link {
+  .lf-admin-link {
     width: auto;
     flex: 0 0 auto;
     border-radius: var(--radius-pill);
@@ -165,104 +165,104 @@
     white-space: nowrap;
   }
   /* The rail scrolls sideways on its own; it never widens the page. */
-  .fk-admin-rail {
+  .lf-admin-rail {
     min-width: 0;
   }
-  .fk-admin-rail > div {
+  .lf-admin-rail > div {
     flex: 0 0 auto;
   }
-  .fk-admin-rail > div[style] {
+  .lf-admin-rail > div[style] {
     margin-top: 0 !important;
     padding-top: 0 !important;
   }
-  .fk-admin-whoami {
+  .lf-admin-whoami {
     display: none;
   }
-  .fk-rev-table {
+  .lf-rev-table {
     font-size: 12.5px;
   }
-  .fk-rev-table th,
-  .fk-rev-table td {
+  .lf-rev-table th,
+  .lf-rev-table td {
     padding: 8px 3px;
   }
 }
 
 /* Who is signed in, above the sign-out button in the rail's footer. */
-.fk-admin-whoami {
+.lf-admin-whoami {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 0 14px 10px;
 }
-.fk-admin-whoami > span:first-child {
+.lf-admin-whoami > span:first-child {
   font-size: 14px;
   font-weight: 500;
 }
-.fk-admin-whoami > span:last-child {
+.lf-admin-whoami > span:last-child {
   font-size: 12.5px;
   text-transform: capitalize;
   color: var(--color-text-tertiary);
 }
 
 /* Overview and list chrome */
-.fk-admin-bar {
+.lf-admin-bar {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
 }
-.fk-admin-quiet {
+.lf-admin-quiet {
   font-size: 13px;
   color: var(--color-text-tertiary);
 }
-.fk-admin-row {
+.lf-admin-row {
   display: flex;
   align-items: center;
   gap: 12px;
   font-size: 14.5px;
 }
-.fk-admin-bars {
+.lf-admin-bars {
   display: flex;
   align-items: flex-end;
   gap: 2px;
   height: 140px;
   margin-top: 8px;
 }
-.fk-admin-bars > span {
+.lf-admin-bars > span {
   flex: 1;
   min-width: 0;
   border-radius: 3px 3px 0 0;
   background: var(--blue-400);
 }
-.fk-admin-bars > span[data-zero="true"] {
+.lf-admin-bars > span[data-zero="true"] {
   background: var(--neutral-200);
 }
-.fk-admin-axis {
+.lf-admin-axis {
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
   font-size: 12px;
   color: var(--color-text-tertiary);
 }
-.fk-admin-standing {
+.lf-admin-standing {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.fk-admin-standing-row {
+.lf-admin-standing-row {
   display: flex;
   justify-content: space-between;
   margin-bottom: 7px;
   font-size: 14px;
 }
-.fk-admin-standing-row strong {
+.lf-admin-standing-row strong {
   font-weight: 500;
 }
-.fk-admin-count[data-zero="true"] {
+.lf-admin-count[data-zero="true"] {
   background: var(--neutral-100);
   color: var(--color-text-tertiary);
 }
-.fk-admin-pager {
+.lf-admin-pager {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -271,12 +271,12 @@
   font-size: 13px;
   color: var(--color-text-tertiary);
 }
-.fk-admin-table {
+.lf-admin-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
-.fk-admin-table th {
+.lf-admin-table th {
   padding: 12px 16px;
   border-bottom: 1px solid var(--neutral-200);
   text-align: left;
@@ -284,22 +284,22 @@
   font-weight: 400;
   color: var(--color-text-tertiary);
 }
-.fk-admin-table td {
+.lf-admin-table td {
   padding: 12px 16px;
   border-bottom: 1px solid var(--neutral-150);
   vertical-align: middle;
 }
-.fk-admin-table tbody tr {
+.lf-admin-table tbody tr {
   cursor: pointer;
 }
-.fk-admin-table tbody tr:hover,
-.fk-admin-table tbody tr[data-on="true"] {
+.lf-admin-table tbody tr:hover,
+.lf-admin-table tbody tr[data-on="true"] {
   background: var(--blue-50);
 }
-.fk-admin-table td:first-child {
+.lf-admin-table td:first-child {
   max-width: 280px;
 }
-.fk-admin-sub {
+.lf-admin-sub {
   display: block;
   margin-top: 2px;
   font-size: 12.5px;
@@ -308,53 +308,53 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.fk-admin-cards {
+.lf-admin-cards {
   display: none;
 }
 @media (max-width: 900px) {
-  .fk-admin-table {
+  .lf-admin-table {
     display: none;
   }
-  .fk-admin-cards {
+  .lf-admin-cards {
     display: block;
   }
 }
-.fk-admin-stats {
+.lf-admin-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 18px;
 }
-.fk-admin-stats > div {
+.lf-admin-stats > div {
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--neutral-50);
 }
-.fk-admin-stats strong {
+.lf-admin-stats strong {
   display: block;
   font-size: 18px;
   font-weight: 400;
 }
-.fk-admin-stats span {
+.lf-admin-stats span {
   font-size: 12px;
   color: var(--color-text-tertiary);
 }
-.fk-admin-block {
+.lf-admin-block {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding-top: 16px;
   border-top: 1px solid var(--neutral-150);
 }
-.fk-admin-block h4 {
+.lf-admin-block h4 {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
 }
 
 /* A command or URL to copy. In Outfit like everything else - there is no
-   monospace anywhere in Formkit - set apart by a pale pill instead. */
-.fk-admin-code {
+   monospace anywhere in Livoform - set apart by a pale pill instead. */
+.lf-admin-code {
   display: inline;
   padding: 2px 8px;
   border-radius: 8px;
@@ -366,7 +366,7 @@
 }
 
 /* Admin → Users: which plan each person is on. */
-.fk-planbadge {
+.lf-planbadge {
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
@@ -378,71 +378,71 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.fk-planbadge span {
+.lf-planbadge span {
   font-size: 11px;
   font-weight: 400;
   opacity: 0.75;
 }
-.fk-planbadge[data-plan="pro"] {
+.lf-planbadge[data-plan="pro"] {
   background: var(--blue-50);
   color: #1d4f7c;
 }
-.fk-planbadge[data-plan="business"] {
+.lf-planbadge[data-plan="business"] {
   background: var(--neutral-900);
   color: #ffffff;
 }
-.fk-planbadge[data-given="true"] {
+.lf-planbadge[data-given="true"] {
   box-shadow: inset 0 0 0 1px rgba(201, 138, 30, 0.55);
 }
 
 /* Admin → Companies. */
-.fk-admin-co {
+.lf-admin-co {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
-.fk-admin-aside {
+.lf-admin-aside {
   position: sticky;
   top: 24px;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
 }
-.fk-admin-cohead {
+.lf-admin-cohead {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
 }
-.fk-admin-plantext {
+.lf-admin-plantext {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--color-text-secondary);
 }
-.fk-admin-note {
+.lf-admin-note {
   margin: 0;
   padding: 8px 12px;
   border-left: 3px solid var(--neutral-200);
   font-size: 13.5px;
   color: var(--color-text-secondary);
 }
-.fk-admin-meter {
+.lf-admin-meter {
   display: flex;
   flex-direction: column;
   gap: 5px;
   font-size: 13.5px;
 }
-.fk-admin-meter > span {
+.lf-admin-meter > span {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-.fk-admin-meter em {
+.lf-admin-meter em {
   font-style: normal;
   color: var(--color-text-tertiary);
 }
-.fk-admin-history {
+.lf-admin-history {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -450,7 +450,7 @@
   padding: 0;
   list-style: none;
 }
-.fk-admin-history li {
+.lf-admin-history li {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -458,11 +458,11 @@
   border-left: 2px solid var(--neutral-150);
   font-size: 13.5px;
 }
-.fk-admin-historynote {
+.lf-admin-historynote {
   font-size: 12.5px;
   color: var(--color-text-secondary);
 }
-.fk-admin-chipx {
+.lf-admin-chipx {
   display: inline-grid;
   place-items: center;
   width: 16px;
@@ -474,12 +474,12 @@
   color: inherit;
   cursor: pointer;
 }
-.fk-admin-chipx:hover {
+.lf-admin-chipx:hover {
   background: rgba(0, 0, 0, 0.08);
 }
 
 /* Admin → Plans and revenue. */
-.fk-rev-bars {
+.lf-rev-bars {
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -488,7 +488,7 @@
   padding-top: 22px;
   border-bottom: 1px solid var(--neutral-200);
 }
-.fk-rev-bar {
+.lf-rev-bar {
   position: relative;
   display: flex;
   flex: 1;
@@ -497,12 +497,12 @@
   align-items: flex-end;
   cursor: default;
 }
-.fk-rev-bar > i {
+.lf-rev-bar > i {
   display: block;
   width: 100%;
   border-radius: 4px 4px 0 0;
 }
-.fk-rev-bar > em {
+.lf-rev-bar > em {
   position: absolute;
   bottom: calc(100% + 2px);
   right: 0;
@@ -512,23 +512,23 @@
   color: var(--neutral-800);
   white-space: nowrap;
 }
-.fk-rev-stack {
+.lf-rev-stack {
   display: flex;
   width: 100%;
   flex-direction: column;
   gap: 2px;
 }
-.fk-rev-stack > i {
+.lf-rev-stack > i {
   display: block;
   min-height: 2px;
 }
-.fk-rev-stack > i:first-child {
+.lf-rev-stack > i:first-child {
   border-radius: 4px 4px 0 0;
 }
 /* The hover label: month and value, above the bar - only where there is a
    pointer to hover with, so it never widens a phone's page. */
 @media (hover: hover) {
-.fk-rev-bar:hover::after {
+.lf-rev-bar:hover::after {
   content: attr(data-rev-tip);
   position: absolute;
   bottom: calc(100% + 8px);
@@ -543,21 +543,21 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.fk-rev-bar:nth-last-child(-n + 3):hover::after {
+.lf-rev-bar:nth-last-child(-n + 3):hover::after {
   left: auto;
   right: 0;
   transform: none;
 }
-.fk-rev-bar:nth-child(-n + 3):hover::after {
+.lf-rev-bar:nth-child(-n + 3):hover::after {
   left: 0;
   transform: none;
 }
 }
-.fk-rev-bar:hover > i,
-.fk-rev-bar:hover .fk-rev-stack {
+.lf-rev-bar:hover > i,
+.lf-rev-bar:hover .lf-rev-stack {
   filter: brightness(1.08);
 }
-.fk-rev-legend {
+.lf-rev-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
@@ -565,23 +565,23 @@
   font-size: 12.5px;
   color: var(--color-text-secondary);
 }
-.fk-rev-legend span {
+.lf-rev-legend span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.fk-rev-legend i,
-.fk-rev-dot {
+.lf-rev-legend i,
+.lf-rev-dot {
   display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 3px;
 }
-.fk-rev-dot {
+.lf-rev-dot {
   margin-right: 8px;
   vertical-align: -1px;
 }
-.fk-rev-split {
+.lf-rev-split {
   display: flex;
   gap: 2px;
   height: 12px;
@@ -589,59 +589,59 @@
   border-radius: 999px;
   overflow: hidden;
 }
-.fk-rev-split > i {
+.lf-rev-split > i {
   display: block;
   min-width: 4px;
 }
-.fk-rev-table {
+.lf-rev-table {
   width: 100%;
   margin-top: 12px;
   border-collapse: collapse;
   font-size: 13.5px;
 }
-.fk-rev-table th,
-.fk-rev-table td {
+.lf-rev-table th,
+.lf-rev-table td {
   padding: 9px 6px;
   border-bottom: 1px solid var(--neutral-100);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.fk-rev-table th:first-child {
+.lf-rev-table th:first-child {
   text-align: left;
   font-weight: 500;
 }
-.fk-rev-table thead th {
+.lf-rev-table thead th {
   font-size: 12px;
   font-weight: 500;
   color: var(--color-text-tertiary);
 }
-.fk-rev-pair {
+.lf-rev-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 12px;
 }
-.fk-rev-pair > div {
+.lf-rev-pair > div {
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--neutral-50);
 }
-.fk-rev-pair strong {
+.lf-rev-pair strong {
   display: block;
   font-size: 26px;
   font-weight: 300;
 }
-.fk-rev-pair span {
+.lf-rev-pair span {
   font-size: 12.5px;
   color: var(--color-text-secondary);
 }
-.fk-rev-callouts {
+.lf-rev-callouts {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 14px;
 }
-.fk-rev-callout {
+.lf-rev-callout {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -651,28 +651,28 @@
   font-size: 13px;
   color: var(--color-text-secondary);
 }
-.fk-rev-callout b {
+.lf-rev-callout b {
   display: block;
   font-weight: 500;
   color: var(--neutral-900);
 }
-.fk-rev-callout svg {
+.lf-rev-callout svg {
   flex: 0 0 auto;
   margin-top: 2px;
 }
-.fk-rev-callout[data-tone="warn"] {
+.lf-rev-callout[data-tone="warn"] {
   background: var(--yellow-100);
 }
-.fk-rev-callout[data-tone="bad"] {
+.lf-rev-callout[data-tone="bad"] {
   background: var(--red-100);
 }
-.fk-rev-scenarios {
+.lf-rev-scenarios {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
-.fk-rev-scenarios > div {
+.lf-rev-scenarios > div {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -680,35 +680,35 @@
   border-radius: 16px;
   background: var(--blue-50);
 }
-.fk-rev-scenarios span {
+.lf-rev-scenarios span {
   font-size: 12.5px;
   color: var(--color-text-secondary);
 }
-.fk-rev-scenarios strong {
+.lf-rev-scenarios strong {
   font-size: 24px;
   font-weight: 300;
   letter-spacing: -0.02em;
 }
-.fk-rev-scenarios em {
+.lf-rev-scenarios em {
   font-size: 12px;
   font-style: normal;
   color: var(--color-text-tertiary);
 }
-.fk-rev-delta {
+.lf-rev-delta {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.fk-rev-delta[data-dir="up"] {
+.lf-rev-delta[data-dir="up"] {
   color: var(--green-600);
 }
-.fk-rev-delta[data-dir="down"] {
+.lf-rev-delta[data-dir="down"] {
   color: var(--red-600);
 }
 /* Short columns stay on one line; the name column takes the squeeze. */
-.fk-admin-table th:not(:first-child),
-.fk-admin-table td:not(:first-child) {
+.lf-admin-table th:not(:first-child),
+.lf-admin-table td:not(:first-child) {
   white-space: nowrap;
 }

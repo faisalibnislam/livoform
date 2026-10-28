@@ -76,7 +76,7 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: crumb, url: `${SITE_URL}/${base}` },
               { name: story.name, url },
             ]),
@@ -96,51 +96,51 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
         }}
       />
       <PublicPage current="features">
-        <section className="fk-hero fk-story-hero">
+        <section className="lf-hero lf-story-hero">
           <NightSky />
-          <div className="fk-hero-inner fk-story-hero-grid">
-            <div className="fk-story-hero-copy">
-              <nav aria-label="Breadcrumb" className="fk-crumbs">
-                <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-story-hero-grid">
+            <div className="lf-story-hero-copy">
+              <nav aria-label="Breadcrumb" className="lf-crumbs">
+                <Link href="/">Livoform</Link>
                 <span>/</span>
                 <Link href={`/${base}`}>{crumb}</Link>
                 <span>/</span>
                 <span style={{ color: "#ffffff" }}>{story.name}</span>
               </nav>
-              <span className="fk-story-kicker">
+              <span className="lf-story-kicker">
                 <StoryMark slug={story.slug} icon={story.icon} size={15} /> {story.kicker}
               </span>
-              <h1 className="fk-story-title">{story.title}</h1>
-              <p className="fk-story-lead">{story.lead}</p>
-              <div className="fk-story-ctas">
-                <Link href="/signup" className="fk-pill fk-pill-light fk-pill-lg">
+              <h1 className="lf-story-title">{story.title}</h1>
+              <p className="lf-story-lead">{story.lead}</p>
+              <div className="lf-story-ctas">
+                <Link href="/signup" className="lf-pill lf-pill-light lf-pill-lg">
                   Start free <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
                 </Link>
                 {story.cta && (
-                  <a href={story.cta.href} target="_blank" rel="noreferrer" className="fk-pill fk-story-cta2 fk-pill-lg">
+                  <a href={story.cta.href} target="_blank" rel="noreferrer" className="lf-pill lf-story-cta2 lf-pill-lg">
                     {story.cta.label}
                   </a>
                 )}
               </div>
             </div>
-            <div className="fk-story-hero-scene">
+            <div className="lf-story-hero-scene">
               <StoryScene slug={story.slug} hint />
             </div>
           </div>
         </section>
 
-        <main id="fk-main" className="fk-main fk-story-main">
-          <Reveal className="fk-measure">
+        <main id="lf-main" className="lf-main lf-story-main">
+          <Reveal className="lf-measure">
             <section data-rise aria-labelledby="story-does">
-              <h2 id="story-does" className="fk-story-h2">
+              <h2 id="story-does" className="lf-story-h2">
                 What it does
               </h2>
               <StoryChapters sections={story.sections} />
             </section>
 
             {ladder && (
-              <section className="fk-story-block" data-rise aria-labelledby="story-plans">
-                <h2 id="story-plans" className="fk-story-h2">
+              <section className="lf-story-block" data-rise aria-labelledby="story-plans">
+                <h2 id="story-plans" className="lf-story-h2">
                   Which plan includes it
                 </h2>
                 <PlanLadder ladder={ladder} />
@@ -148,9 +148,9 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
             )}
 
             {story.steps && (
-              <section className="fk-story-block" data-rise>
-                <h2 className="fk-story-h2">How to start</h2>
-                <ol className="fk-story-steps">
+              <section className="lf-story-block" data-rise>
+                <h2 className="lf-story-h2">How to start</h2>
+                <ol className="lf-story-steps">
                   {story.steps.map((s, i) => (
                     <li key={s} style={{ transitionDelay: `${i * 120}ms` }}>
                       <span>{i + 1}</span>
@@ -162,29 +162,29 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
             )}
 
             {base === "use-cases" && bench.length > 0 && (
-              <section className="fk-story-block" data-rise aria-labelledby="story-bench">
-                <div className="fk-story-blockhead">
-                  <h2 id="story-bench" className="fk-story-h2">
+              <section className="lf-story-block" data-rise aria-labelledby="story-bench">
+                <div className="lf-story-blockhead">
+                  <h2 id="story-bench" className="lf-story-h2">
                     The forms you&rsquo;ll run
                   </h2>
-                  <Link href="/templates" className="fk-story-more">
+                  <Link href="/templates" className="lf-story-more">
                     Every template <ArrowRight size={15} strokeWidth={1.8} aria-hidden />
                   </Link>
                 </div>
-                <p className="fk-story-benchlede">Pick one and fill it in. These are the real templates, ready to use.</p>
+                <p className="lf-story-benchlede">Pick one and fill it in. These are the real templates, ready to use.</p>
                 <TemplateWorkbench templates={bench} />
               </section>
             )}
 
             {base !== "use-cases" && templates.length > 0 && (
-              <section className="fk-story-block" data-rise>
-                <div className="fk-story-blockhead">
-                  <h2 className="fk-story-h2">Templates to start from</h2>
-                  <Link href="/templates" className="fk-story-more">
+              <section className="lf-story-block" data-rise>
+                <div className="lf-story-blockhead">
+                  <h2 className="lf-story-h2">Templates to start from</h2>
+                  <Link href="/templates" className="lf-story-more">
                     Every template <ArrowRight size={15} strokeWidth={1.8} aria-hidden />
                   </Link>
                 </div>
-                <div className="fk-tb-grid">
+                <div className="lf-tb-grid">
                   {templates.map((t) => (
                     <TemplateCard key={t.slug} t={templateCard(t)} />
                   ))}
@@ -193,9 +193,9 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
             )}
 
             {related.length > 0 && (
-              <section className="fk-story-block" data-rise>
-                <h2 className="fk-story-h2">Goes well with</h2>
-                <div className="fk-story-related">
+              <section className="lf-story-block" data-rise>
+                <h2 className="lf-story-h2">Goes well with</h2>
+                <div className="lf-story-related">
                   {related.map((r) => (
                     <SceneCard key={`${r.base}/${r.story.slug}`} story={r.story} base={r.base} />
                   ))}
@@ -204,13 +204,13 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
             )}
 
             {help.length > 0 && (
-              <section className="fk-story-block" data-rise>
-                <h2 className="fk-story-h2">In the help centre</h2>
-                <ul className="fk-story-links fk-story-links-grid">
+              <section className="lf-story-block" data-rise>
+                <h2 className="lf-story-h2">In the help centre</h2>
+                <ul className="lf-story-links lf-story-links-grid">
                   {help.map((a) => (
                     <li key={a.id}>
                       <Link href={`/help/${a.id}`}>
-                        <em className="fk-story-help-meta">
+                        <em className="lf-story-help-meta">
                           <BookOpen size={13} strokeWidth={2} aria-hidden /> {readingMinutes(a.body)} min read
                         </em>
                         {a.title}
@@ -222,9 +222,9 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
               </section>
             )}
 
-            <section className="fk-story-block" data-rise>
-              <h2 className="fk-story-h2">Questions</h2>
-              <div className="fk-cmp-faq">
+            <section className="lf-story-block" data-rise>
+              <h2 className="lf-story-h2">Questions</h2>
+              <div className="lf-cmp-faq">
                 {story.faqs.map((f, k) => (
                   <details key={f.q} open={k === 0}>
                     <summary>
@@ -238,14 +238,14 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
             </section>
 
             {base === "use-cases" && (
-              <section className="fk-story-block" data-rise aria-labelledby="story-teams">
-                <h2 id="story-teams" className="fk-story-h2">
+              <section className="lf-story-block" data-rise aria-labelledby="story-teams">
+                <h2 id="story-teams" className="lf-story-h2">
                   Other teams
                 </h2>
-                <div className="fk-teams">
+                <div className="lf-teams">
                   {USE_CASES.filter((u) => u.slug !== story.slug).map((u) => (
-                    <Link key={u.slug} href={`/use-cases/${u.slug}`} className="fk-team">
-                      <span className="fk-tpl-tile">
+                    <Link key={u.slug} href={`/use-cases/${u.slug}`} className="lf-team">
+                      <span className="lf-tpl-tile">
                         <Glyph name={u.icon} size={20} />
                       </span>
                       <b>{u.name}</b>
@@ -267,14 +267,14 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
 
 function FinalCta() {
   return (
-    <section className="fk-story-final" data-rise>
+    <section className="lf-story-final" data-rise>
       <h2>Try it on your next form.</h2>
       <p>Free to start, with unlimited forms, responses and members. See what each plan includes on the pricing page.</p>
-      <div className="fk-story-ctas">
-        <Link href="/signup" className="fk-pill fk-pill-dark fk-pill-lg">
+      <div className="lf-story-ctas">
+        <Link href="/signup" className="lf-pill lf-pill-dark lf-pill-lg">
           Start free <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
         </Link>
-        <Link href="/pricing" className="fk-pill fk-pill-light fk-pill-lg">
+        <Link href="/pricing" className="lf-pill lf-pill-light lf-pill-lg">
           See pricing <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
         </Link>
       </div>
@@ -308,24 +308,24 @@ export function StoryIndex({
 }) {
   return (
     <PublicPage current="features">
-      <section className="fk-hero fk-story-hero fk-story-hero-index">
+      <section className="lf-hero lf-story-hero lf-story-hero-index">
         <NightSky />
-        <div className="fk-hero-inner fk-measure">
-          <nav aria-label="Breadcrumb" className="fk-crumbs">
-            <Link href="/">Formkit</Link>
+        <div className="lf-hero-inner lf-measure">
+          <nav aria-label="Breadcrumb" className="lf-crumbs">
+            <Link href="/">Livoform</Link>
             <span>/</span>
             <span style={{ color: "#ffffff" }}>{crumb}</span>
           </nav>
-          <h1 className="fk-story-title">{title}</h1>
-          <p className="fk-story-lead">{lead}</p>
+          <h1 className="lf-story-title">{title}</h1>
+          <p className="lf-story-lead">{lead}</p>
         </div>
       </section>
-      <main id="fk-main" className="fk-main fk-story-main">
-        <Reveal className="fk-measure">
+      <main id="lf-main" className="lf-main lf-story-main">
+        <Reveal className="lf-measure">
           {showcase && <div data-rise>{showcase}</div>}
-          <section className={showcase ? "fk-story-block" : undefined} data-rise>
-            {showcase && <h2 className="fk-story-h2">{gridTitle}</h2>}
-            <div className="fk-bento">
+          <section className={showcase ? "lf-story-block" : undefined} data-rise>
+            {showcase && <h2 className="lf-story-h2">{gridTitle}</h2>}
+            <div className="lf-bento">
               {stories.map((s, i) => (
                 <SceneCard
                   key={s.slug}

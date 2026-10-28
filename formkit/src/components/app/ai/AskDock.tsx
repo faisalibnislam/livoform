@@ -7,10 +7,10 @@ import { api } from "../../../../convex/_generated/api";
 import { AskPopover } from "./AskPopover";
 import { useAsk } from "./AskProvider";
 import { AskCanvas, AskComposer, AskCredits, AskLimitModal, AskTarget, AskThread } from "./AskParts";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 
 /**
- * Formkit AI, floating over every screen: a launcher in the corner whose chat
+ * Livoform AI, floating over every screen: a launcher in the corner whose chat
  * pops out above it. It reads the page that is open, and in a form it works
  * on that form. The launcher says what it can do here: the page's own hint,
  * or "Ask anything" away from a form.
@@ -24,7 +24,7 @@ export function AskDock() {
   const form = useQuery(api.forms.get, ask.formId && inBuilder ? { formId: ask.formId } : "skip");
   const hint = ask.hint ?? hintFor(pathname, search.get("tab"));
 
-  // ?ai=open (the old Formkit AI page sends people here) opens it.
+  // ?ai=open (the old Livoform AI page sends people here) opens it.
   const asked = search.get("ai") === "open";
   const { setDrawerOpen } = ask;
   useEffect(() => {
@@ -39,40 +39,40 @@ export function AskDock() {
     <>
       <button
         type="button"
-        className="fk-ask-launch"
-        aria-label={`Formkit AI ${hint}`}
+        className="lf-ask-launch"
+        aria-label={`Livoform AI ${hint}`}
         aria-expanded={ask.drawerOpen}
         onClick={() => ask.setDrawerOpen(!ask.drawerOpen)}
       >
-        <span className="fk-ask-launch-mark" aria-hidden>
-          <FormkitAiMark size={36} mood={ask.mood} lively />
+        <span className="lf-ask-launch-mark" aria-hidden>
+          <LivoformAiMark size={36} mood={ask.mood} lively />
         </span>
-        <span className="fk-ask-launch-label">
-          <strong>Formkit AI</strong>
+        <span className="lf-ask-launch-label">
+          <strong>Livoform AI</strong>
 {" "}
           <span>{hint}</span>
         </span>
       </button>
 
       {ask.drawerOpen && (
-        <AskPopover title="Formkit AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
-          <div className="fk-ask-drawer">
-            <div className="fk-ask-drawer-head">
+        <AskPopover title="Livoform AI" onClose={() => ask.setDrawerOpen(false)} footer={<AskComposer autoFocus />}>
+          <div className="lf-ask-drawer">
+            <div className="lf-ask-drawer-head">
               {inBuilder ? (
-                <span className="fk-ask-quiet">Working on {form?.title ?? "this form"}</span>
+                <span className="lf-ask-quiet">Working on {form?.title ?? "this form"}</span>
               ) : (
-                <span className="fk-ask-hero-target">
-                  <span className="fk-ask-quiet">Working on</span>
+                <span className="lf-ask-hero-target">
+                  <span className="lf-ask-quiet">Working on</span>
                   <AskTarget />
                 </span>
               )}
               <span style={{ flex: 1 }} />
-              <button type="button" className="fk-ask-link" onClick={ask.newChat} disabled={ask.busy}>
+              <button type="button" className="lf-ask-link" onClick={ask.newChat} disabled={ask.busy}>
                 New chat
               </button>
             </div>
             {ask.thread.length === 0 && (
-              <p className="fk-ask-quiet" style={{ margin: 0 }}>
+              <p className="lf-ask-quiet" style={{ margin: 0 }}>
                 {inBuilder
                   ? "I can see this page. Ask me about it, to add questions, rewrite them, write logic, pick a theme or read the responses."
                   : "I can see this page. Ask me about it or to do something here, describe a form and I will write it, or pick one of yours to change."}

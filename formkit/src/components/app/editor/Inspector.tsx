@@ -82,10 +82,10 @@ function PropertyRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fk-proprow">
+    <div className="lf-proprow">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14 }}>{label}</div>
-        {hint && <div className="fk-proprow-hint">{hint}</div>}
+        {hint && <div className="lf-proprow-hint">{hint}</div>}
       </div>
       {children}
     </div>
@@ -94,9 +94,9 @@ function PropertyRow({
 
 export function NothingSelected() {
   return (
-    <section className="fk-panel" data-pad="tight">
-      <div className="fk-nothing">
-        <span className="fk-nothing-mark">
+    <section className="lf-panel" data-pad="tight">
+      <div className="lf-nothing">
+        <span className="lf-nothing-mark">
           <MousePointerClick size={20} strokeWidth={1.8} aria-hidden />
         </span>
         <h3>Nothing selected</h3>
@@ -117,7 +117,7 @@ export function PageSettings({
 }) {
   const update = useMutation(api.blocks.update);
   return (
-    <section className="fk-panel" data-pad="tight">
+    <section className="lf-panel" data-pad="tight">
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Page settings</h3>
         <Badge>Page break</Badge>
@@ -129,7 +129,7 @@ export function PageSettings({
           onCommit={(pageName) => tracked(update({ blockId: block._id, patch: { pageName } }))}
         />
       </Field>
-      <p className="fk-proprow-hint" style={{ margin: "12px 0 0" }}>
+      <p className="lf-proprow-hint" style={{ margin: "12px 0 0" }}>
         {count === 0
           ? "No questions on this page yet. Add one below the break."
           : count === 1
@@ -228,7 +228,7 @@ export function FieldSettings({
   };
 
   return (
-    <section className="fk-panel" data-pad="tight">
+    <section className="lf-panel" data-pad="tight">
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Field settings</h3>
         <Badge>{meta.label}</Badge>
@@ -276,7 +276,7 @@ export function FieldSettings({
         </PropertyRow>
       )}
 
-      <div className="fk-proprow" data-stack="true">
+      <div className="lf-proprow" data-stack="true">
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, marginBottom: 7 }}>
           Key
           {keyLocked && <ProChip onClick={() => openUpgrade({ feature: "logic.piping" })} />}
@@ -288,7 +288,7 @@ export function FieldSettings({
             void update({ blockId: block._id, patch: { key } }).catch((e) => toast(errorText(e, "That key did not save.")))
           }
         />
-        <div className="fk-proprow-hint" style={{ marginTop: 6 }}>
+        <div className="lf-proprow-hint" style={{ marginTop: 6 }}>
           {block.key
             ? `Pre-fill it with ?${block.key}=… on the link, quote it later with {{${block.key}}}, and use it in calculations.`
             : "A short name, like budget. Pre-fills it from the link, quotes it in later text, and feeds calculations."}
@@ -296,7 +296,7 @@ export function FieldSettings({
       </div>
 
       {block.type === "hidden" && (
-        <div className="fk-proprow" data-stack="true">
+        <div className="lf-proprow" data-stack="true">
           <div style={{ fontSize: 14, marginBottom: 7 }}>Default value</div>
           <DraftPill
             value={block.defaultValue ?? ""}
@@ -310,7 +310,7 @@ export function FieldSettings({
 
       {block.type === "matrix" && (
         <>
-          <div className="fk-proprow" data-stack="true">
+          <div className="lf-proprow" data-stack="true">
             <Field label="Rows" help="One statement per line. People answer each one with a column below.">
               <DraftArea
                 rows={4}
@@ -330,7 +330,7 @@ export function FieldSettings({
       )}
 
       {(scoresOptions(block.type) || block.type === "yes-no") && (
-        <div className="fk-proprow" data-stack="true">
+        <div className="lf-proprow" data-stack="true">
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, marginBottom: 7 }}>
             Points
             {calcGate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.calc" })} />}
@@ -359,14 +359,14 @@ export function FieldSettings({
               </label>
             ))}
           </div>
-          <div className="fk-proprow-hint" style={{ marginTop: 6 }}>
+          <div className="lf-proprow-hint" style={{ marginTop: 6 }}>
             For quizzes, scores and quotes. Add them up under Logic → Calculations.
           </div>
         </div>
       )}
 
       {hasPlaceholder(block.type) && (
-        <div className="fk-proprow" data-stack="true">
+        <div className="lf-proprow" data-stack="true">
           <div style={{ fontSize: 14, marginBottom: 7 }}>Placeholder</div>
           <DraftPill
             value={block.placeholder ?? ""}
@@ -382,9 +382,9 @@ export function FieldSettings({
             label="Maximum size"
             hint={plan?.id === "business" ? "Set by your plan" : "Set by your plan. Larger on Pro and Business"}
           >
-            <span className="fk-static-pill">{plan?.limits.uploadMb ?? 10} MB</span>
+            <span className="lf-static-pill">{plan?.limits.uploadMb ?? 10} MB</span>
           </PropertyRow>
-          <div className="fk-proprow" data-stack="true">
+          <div className="lf-proprow" data-stack="true">
             <div style={{ fontSize: 14, marginBottom: 7 }}>Accepted files</div>
             <DraftPill
               value={(block.accept ?? []).join(" ")}
@@ -392,7 +392,7 @@ export function FieldSettings({
               aria-label="Accepted files"
               onCommit={(text) => patch({ accept: parseAccept(text) })}
             />
-            <div className="fk-proprow-hint" style={{ marginTop: 8 }}>
+            <div className="lf-proprow-hint" style={{ marginTop: 8 }}>
               Leave blank to accept anything. Otherwise list extensions, like .pdf .png .docx
             </div>
           </div>
@@ -411,7 +411,7 @@ export function FieldSettings({
             />
           </PropertyRow>
           <PropertyRow label="Maximum size" hint="Set by your plan. A five-minute recording is around 3 MB">
-            <span className="fk-static-pill">{plan?.limits.uploadMb ?? 10} MB</span>
+            <span className="lf-static-pill">{plan?.limits.uploadMb ?? 10} MB</span>
           </PropertyRow>
           <TranscribeSetting block={block} patch={patch} />
         </>
@@ -489,7 +489,7 @@ export function FieldSettings({
             {options.map((o, i) => (
               <div
                 key={i}
-                className="fk-option-row"
+                className="lf-option-row"
                 data-dragging={optDrag === i ? "true" : undefined}
                 onDragOver={(e) => {
                   if (optDrag === null) return;
@@ -502,7 +502,7 @@ export function FieldSettings({
                 }}
               >
                 <span
-                  className="fk-option-grip"
+                  className="lf-option-grip"
                   title="Drag to reorder"
                   draggable
                   onDragStart={(e) => {
@@ -561,7 +561,7 @@ export function FieldSettings({
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
             <span style={{ flex: 1, fontSize: 13.5 }}>
               Limit places
-              <span className="fk-proprow-hint" style={{ display: "block", margin: "2px 0 0", fontSize: 12.5 }}>
+              <span className="lf-proprow-hint" style={{ display: "block", margin: "2px 0 0", fontSize: 12.5 }}>
                 {placesOn
                   ? "Type how many people can pick each option. A full option can’t be picked."
                   : "For workshop seats, time slots or tickets."}
@@ -597,7 +597,7 @@ export function FieldSettings({
           <GitBranch size={16} strokeWidth={1.8} aria-hidden />
           <span style={{ fontSize: 14, fontWeight: 500 }}>Conditional logic</span>
         </div>
-        <p className="fk-proprow-hint" style={{ margin: "0 0 10px" }}>
+        <p className="lf-proprow-hint" style={{ margin: "0 0 10px" }}>
           {note}
         </p>
 
@@ -608,32 +608,32 @@ export function FieldSettings({
             return (
               <div
                 key={r._id}
-                className="fk-rulecard"
+                className="lf-rulecard"
                 style={{ opacity: r.enabled ? 1 : 0.6 }}
               >
-                <div className="fk-rulecard-name">{r.name || "Untitled rule"}</div>
-                <div className="fk-rulecard-sentence">
-                  <span className="fk-rw">If</span>
-                  <span className="fk-rchip">{title(c?.blockId as Id<"blocks"> | undefined)}</span>
-                  <span className="fk-rw">{opLabel(c?.operator)}</span>
+                <div className="lf-rulecard-name">{r.name || "Untitled rule"}</div>
+                <div className="lf-rulecard-sentence">
+                  <span className="lf-rw">If</span>
+                  <span className="lf-rchip">{title(c?.blockId as Id<"blocks"> | undefined)}</span>
+                  <span className="lf-rw">{opLabel(c?.operator)}</span>
                   {!VALUELESS.has(c?.operator ?? "") && (
-                    <span className="fk-rchip" data-tone="ink">
+                    <span className="lf-rchip" data-tone="ink">
                       {c?.value || "…"}
                     </span>
                   )}
                   {extra > 0 && (
-                    <span className="fk-rw">
+                    <span className="lf-rw">
                       {r.join} {extra} more
                     </span>
                   )}
-                  <span className="fk-rw">then</span>
-                  <span className="fk-rchip" data-tone="sky">
+                  <span className="lf-rw">then</span>
+                  <span className="lf-rchip" data-tone="sky">
                     {ACTION_LABEL[r.action]}
                   </span>
-                  <span className="fk-rchip">{title(r.targetId)}</span>
+                  <span className="lf-rchip">{title(r.targetId)}</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span className="fk-proprow-hint" style={{ flex: 1 }}>
+                  <span className="lf-proprow-hint" style={{ flex: 1 }}>
                     {r.targetId === block._id
                       ? "This question is affected"
                       : "This question triggers it"}
@@ -663,7 +663,7 @@ export function FieldSettings({
 
         {others.length > 0 && (
           <div style={{ marginTop: 14 }}>
-            <div className="fk-proprow-hint" style={{ marginBottom: 8 }}>
+            <div className="lf-proprow-hint" style={{ marginBottom: 8 }}>
               Apply another rule from the Logic page to this question:
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -754,11 +754,11 @@ function FillWithAi({ block, fields }: { block: Block; fields: Block[] }) {
   const from = block.extract?.from ?? sources[sources.length - 1]?._id;
 
   return (
-    <div className="fk-proprow" data-stack="true">
+    <div className="lf-proprow" data-stack="true">
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ flex: 1, fontSize: 14 }}>
           Fill it in with AI
-          <span className="fk-proprow-hint" style={{ display: "block", margin: "2px 0 0", fontSize: 12.5 }}>
+          <span className="lf-proprow-hint" style={{ display: "block", margin: "2px 0 0", fontSize: 12.5 }}>
             Pulls one fact out of an earlier answer when that page is finished.
           </span>
         </span>
@@ -775,7 +775,7 @@ function FillWithAi({ block, fields }: { block: Block; fields: Block[] }) {
       {on && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
           {sources.length === 0 ? (
-            <span className="fk-proprow-hint" style={{ margin: 0 }}>
+            <span className="lf-proprow-hint" style={{ margin: 0 }}>
               Move this below the question it should read.
             </span>
           ) : (
@@ -824,21 +824,21 @@ function QuizKey({ block }: { block: Block }) {
   const typed = ["short-text", "number", "email", "phone", "date", "name", "company"].includes(block.type ?? "");
 
   return (
-    <div className="fk-proprow" data-stack="true" style={{ marginTop: 6 }}>
+    <div className="lf-proprow" data-stack="true" style={{ marginTop: 6 }}>
       <div style={{ fontSize: 14, marginBottom: 8 }}>Quiz</div>
       {choice ? (
         <>
-          <div className="fk-proprow-hint" style={{ margin: "0 0 8px" }}>
+          <div className="lf-proprow-hint" style={{ margin: "0 0 8px" }}>
             {block.type === "multi-choice" ? "Pick every right option. Only an answer with all of them, and nothing else, scores." : "Pick the right answer."}
           </div>
-          <span className="fk-optpicks">
+          <span className="lf-optpicks">
             {options.map((o) => {
               const on = key.includes(o);
               return (
                 <button
                   key={o}
                   type="button"
-                  className="fk-optpick"
+                  className="lf-optpick"
                   aria-pressed={on}
                   onClick={() =>
                     void save({
@@ -860,7 +860,7 @@ function QuizKey({ block }: { block: Block }) {
           onCommit={(v) => void save({ answerKey: v.split("|").map((x) => x.trim()).filter(Boolean) })}
         />
       ) : (
-        <div className="fk-proprow-hint" style={{ margin: 0 }}>
+        <div className="lf-proprow-hint" style={{ margin: 0 }}>
           Marked by hand: open a response under Responses to give it marks.
         </div>
       )}
@@ -983,7 +983,7 @@ export function ContentSettings({ block, imageUrl }: { block: Doc<"blocks">; ima
   const patch = (p: Parameters<typeof update>[0]["patch"]) =>
     tracked(update({ blockId: block._id, patch: p })).catch((e) => toast(errorText(e, "That did not save."), { tone: "error" }));
   return (
-    <section className="fk-panel" data-pad="tight">
+    <section className="lf-panel" data-pad="tight">
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Content settings</h3>
         <Badge>{block.type === "image" ? "Image" : block.type === "video" ? "Video" : "Text"}</Badge>
@@ -1006,7 +1006,7 @@ export function ContentSettings({ block, imageUrl }: { block: Doc<"blocks">; ima
               help="PNG, JPEG, WebP or SVG, up to 5 MB."
               hasImage={!!imageUrl}
               preview={
-                <span className="fk-logo-plate" data-shape="wide">
+                <span className="lf-logo-plate" data-shape="wide">
                   {/* eslint-disable-next-line @next/next/no-img-element -- a stored upload */}
                   {imageUrl ? <img src={imageUrl} alt="" /> : null}
                 </span>
@@ -1050,13 +1050,13 @@ function TranscribeSetting({
 }) {
   const gate = useGate("ai.transcribe");
   return (
-    <div className="fk-proprow">
+    <div className="lf-proprow">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
           Write out recordings with AI
           {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "ai.transcribe" })} />}
         </div>
-        <div className="fk-proprow-hint">
+        <div className="lf-proprow-hint">
           Each recording is written out after it is sent. You can search it, export it, and AI replies read it.
         </div>
       </div>
@@ -1084,13 +1084,13 @@ function FollowUpSetting({
   const on = !!block.followUp?.on;
   return (
     <>
-      <div className="fk-proprow">
+      <div className="lf-proprow">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
             AI follow-up question
             {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "logic.ai" })} />}
           </div>
-          <div className="fk-proprow-hint">
+          <div className="lf-proprow-hint">
             When an answer is vague, the AI asks one short question about it before they move on. They can skip it.
           </div>
         </div>

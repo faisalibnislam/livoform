@@ -30,7 +30,7 @@ const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
     lead: "The whole form builder, and",
     points: [
       "Your own domain, like forms.acme.com",
-      "No “Powered by Formkit”, emails from your domain",
+      "No “Powered by Livoform”, emails from your domain",
       "Custom fonts and CSS",
       "Calculations, hidden fields, answer piping, redirects",
       "Several endings, hidden options and limited places",
@@ -39,14 +39,14 @@ const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
       "Take payments with your own Stripe",
       "Excel export, where people come from, their devices",
       `Unlimited guests, ${PLANS.core.uploadMb} MB uploads`,
-      "AI-free: Formkit AI is off, so nothing you collect is sent to an AI model",
+      "AI-free: Livoform AI is off, so nothing you collect is sent to an AI model",
     ],
   },
   pro: {
     lead: "Everything in Free, and",
     points: [
       "Your own domain, like forms.acme.com",
-      "No “Powered by Formkit”, emails from your domain",
+      "No “Powered by Livoform”, emails from your domain",
       "Custom fonts and CSS",
       "Calculations, hidden fields, answer piping, redirects",
       "Several endings, hidden options and limited places",
@@ -55,7 +55,7 @@ const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
       "Take payments with your own Stripe",
       "Excel export, where people come from, their devices",
       `AI replies, AI logic and insights on ${PLANS.pro.ai.responses} responses a month`,
-      "Formkit AI answers people’s questions on your live forms",
+      "Livoform AI answers people’s questions on your live forms",
       `AI builds ${PLANS.pro.ai.builds} forms and makes ${PLANS.pro.ai.edits} edits a month`,
       `Unlimited guests, ${PLANS.pro.uploadMb} MB uploads`,
     ],
@@ -77,11 +77,11 @@ const PLAN_POINTS: Record<PlanId, { lead?: string; points: string[] }> = {
 
 /** Pro's points next to Core: only what Core does not have. */
 const PRO_OVER_CORE = {
-  lead: "Everything in Core, and Formkit AI",
+  lead: "Everything in Core, and Livoform AI",
   points: [
     `AI builds ${PLANS.pro.ai.builds} forms and makes ${PLANS.pro.ai.edits} edits a month`,
     `AI replies, AI logic and insights on ${PLANS.pro.ai.responses} responses a month`,
-    "Formkit AI answers people’s questions on your live forms",
+    "Livoform AI answers people’s questions on your live forms",
     "Voice answers written out, searchable and in exports",
     "Forms translated into other languages by AI",
     "Forms built from a brief, a document or another form",
@@ -148,7 +148,7 @@ export function PlanCards({
 }) {
   const plans = shownPlans(core, current).filter((p) => !compact || p !== "free");
   return (
-    <div className="fk-plans" data-count={plans.length}>
+    <div className="lf-plans" data-count={plans.length}>
       {plans.map((id) => {
         const plan = PLANS[id];
         const price = priceLine(id, interval);
@@ -157,24 +157,24 @@ export function PlanCards({
         return (
           <article
             key={id}
-            className="fk-plan"
+            className="lf-plan"
             data-plan={id}
             data-highlight={highlight === id ? "true" : undefined}
             data-current={current === id ? "true" : undefined}
           >
-            <header className="fk-plan-head">
-              <div className="fk-plan-name">
+            <header className="lf-plan-head">
+              <div className="lf-plan-name">
                 {plan.name}
                 {id === "core" && <NoAiBadge />}
-                {current === id && <span className="fk-plan-tag">Your plan</span>}
-                {current !== id && highlight === id && <span className="fk-plan-tag" data-tone="accent">Recommended</span>}
+                {current === id && <span className="lf-plan-tag">Your plan</span>}
+                {current !== id && highlight === id && <span className="lf-plan-tag" data-tone="accent">Recommended</span>}
               </div>
-              <p className="fk-plan-tagline">{plan.tagline}</p>
-              <div className="fk-plan-price">
-                <span className="fk-plan-amount">{price.amount}</span>
-                <span className="fk-plan-per">{price.per}</span>
+              <p className="lf-plan-tagline">{plan.tagline}</p>
+              <div className="lf-plan-price">
+                <span className="lf-plan-amount">{price.amount}</span>
+                <span className="lf-plan-per">{price.per}</span>
               </div>
-              <div className="fk-plan-note">
+              <div className="lf-plan-note">
                 {id === "free"
                   ? "No card needed"
                   : interval === "month"
@@ -184,9 +184,9 @@ export function PlanCards({
                       }`}
               </div>
             </header>
-            <div className="fk-plan-cta">{cta(id)}</div>
-            {points.lead && <div className="fk-plan-lead">{points.lead}</div>}
-            <ul className="fk-plan-points">
+            <div className="lf-plan-cta">{cta(id)}</div>
+            {points.lead && <div className="lf-plan-lead">{points.lead}</div>}
+            <ul className="lf-plan-points">
               {points.points.map((p) => (
                 <li key={p}>
                   <Check size={16} strokeWidth={2} aria-hidden />

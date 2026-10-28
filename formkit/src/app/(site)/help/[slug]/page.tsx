@@ -60,9 +60,9 @@ export async function generateMetadata(
     alternates: { canonical: `${SITE_URL}/help/${article.id}` },
     openGraph: {
       type: "article",
-      siteName: "Formkit",
+      siteName: "Livoform",
       url: `${SITE_URL}/help/${article.id}`,
-      title: `${article.title} | Formkit help`,
+      title: `${article.title} | Livoform help`,
       description,
     },
   };
@@ -106,7 +106,7 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
               section: cat.name,
             }),
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Help center", url: `${SITE_URL}/help` },
               { name: cat.name, url: `${SITE_URL}/help#${cat.id}` },
               { name: article.title, url: `${SITE_URL}/help/${article.id}` },
@@ -117,15 +117,15 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
 
       <PublicPage current="help">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{
             padding:
               "calc(104px + clamp(20px,4vw,40px)) clamp(20px,5vw,56px) clamp(40px,5vw,60px)",
           }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
               <Link href="/help">Help center</Link>
               <span>/</span>
               <span style={{ color: "#ffffff" }}>{cat.name}</span>
@@ -156,21 +156,21 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
             >
               {article.summary}
             </p>
-            <div className="fk-help-hero-search">
+            <div className="lf-help-hero-search">
               <HelpSearch />
             </div>
           </div>
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{
             padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)",
           }}
         >
-          <div className="fk-measure fk-help-article">
-            <nav className="fk-help-side" aria-label={`${cat.name} articles`}>
+          <div className="lf-measure lf-help-article">
+            <nav className="lf-help-side" aria-label={`${cat.name} articles`}>
               <span
                 style={{
                   padding: "0 12px 8px",
@@ -209,14 +209,14 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
             </nav>
 
             <div style={{ minWidth: 0 }}>
-              <p className="fk-help-updated">
+              <p className="lf-help-updated">
                 <span>{minutes} min read</span>
                 <span>
                   Updated <time dateTime={updated}>{UPDATED.format(new Date(`${updated}T00:00:00Z`))}</time>
                 </span>
               </p>
               {toc.length > 1 && (
-                <nav className="fk-help-toc" aria-label="On this page">
+                <nav className="lf-help-toc" aria-label="On this page">
                   <span>On this page</span>
                   <ol>
                     {toc.map((h) => (
@@ -231,9 +231,9 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
               <HelpArticleBody body={article.body} />
 
               {related.length > 0 && (
-                <section className="fk-help-related">
+                <section className="lf-help-related">
                   <h2>Related articles</h2>
-                  <ul className="fk-story-links">
+                  <ul className="lf-story-links">
                     {related.map((a) => (
                       <li key={a.id}>
                         <Link href={`/help/${a.id}`}>
@@ -248,9 +248,9 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
 
               <HelpFeedback articleId={article.id} />
 
-              <div className="fk-help-prevnext">
+              <div className="lf-help-prevnext">
                 {prev ? (
-                  <Link href={`/help/${prev.id}`} className="fk-help-step">
+                  <Link href={`/help/${prev.id}`} className="lf-help-step">
                     <span
                       style={{
                         display: "inline-flex",
@@ -280,7 +280,7 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
                 {next && (
                   <Link
                     href={`/help/${next.id}`}
-                    className="fk-help-step"
+                    className="lf-help-step"
                     style={{ textAlign: "right" }}
                   >
                     <span

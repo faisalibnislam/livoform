@@ -132,16 +132,16 @@ const ORBS = [
 
 export function NightSky() {
   return (
-    <div className="fk-sky" aria-hidden="true">
-      <div className="fk-sky-grad" />
-      <div className="fk-sky-wash-top" />
-      <div className="fk-sky-wash-bottom" />
-      <div className="fk-sky-horizon" />
+    <div className="lf-sky" aria-hidden="true">
+      <div className="lf-sky-grad" />
+      <div className="lf-sky-wash-top" />
+      <div className="lf-sky-wash-bottom" />
+      <div className="lf-sky-horizon" />
 
       {WISPS.map((w, i) => (
         <div
           key={`w${i}`}
-          className="fk-sky-wisp"
+          className="lf-sky-wisp"
           style={{
             top: w.top,
             width: w.width,
@@ -169,7 +169,7 @@ export function NightSky() {
       {ORBS.map((o, i) => (
         <div
           key={`o${i}`}
-          className="fk-sky-orb"
+          className="lf-sky-orb"
           style={{
             left: o.left,
             right: o.right,
@@ -185,12 +185,12 @@ export function NightSky() {
         />
       ))}
 
-      <div className="fk-sky-flash" />
+      <div className="lf-sky-flash" />
 
       {STARS.map((s, i) => (
         <span
           key={`s${i}`}
-          className="fk-sky-star"
+          className="lf-sky-star"
           style={{
             left: s.left,
             top: s.top,
@@ -211,7 +211,7 @@ export function NightSky() {
       ))}
 
       <div
-        className="fk-sky-shoot"
+        className="lf-sky-shoot"
         style={{
           left: "62%",
           top: "8%",
@@ -222,7 +222,7 @@ export function NightSky() {
         }}
       />
       <div
-        className="fk-sky-shoot"
+        className="lf-sky-shoot"
         style={{
           left: "18%",
           top: "38%",
@@ -234,7 +234,7 @@ export function NightSky() {
         }}
       />
 
-      <div className="fk-sky-foot" />
+      <div className="lf-sky-foot" />
     </div>
   );
 }

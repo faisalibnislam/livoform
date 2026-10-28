@@ -36,24 +36,24 @@ export function TemplateWorkbench({
   if (!t) return null;
 
   return (
-    <div className="fk-wb" data-compact={compact || undefined}>
-      <div className="fk-wb-list" role="tablist" aria-label="Templates">
+    <div className="lf-wb" data-compact={compact || undefined}>
+      <div className="lf-wb-list" role="tablist" aria-label="Templates">
         {templates.map((x, i) => (
           <button
             key={x.slug}
             type="button"
             role="tab"
             aria-selected={i === at}
-            aria-controls="fk-wb-panel"
+            aria-controls="lf-wb-panel"
             onClick={() => setAt(i)}
           >
             <span
-              className="fk-wb-icon"
+              className="lf-wb-icon"
               style={{ ["--accent" as string]: x.preview.accent }}
             >
               <Glyph name={x.icon} size={17} />
             </span>
-            <span className="fk-wb-name">
+            <span className="lf-wb-name">
               <b>{x.name}</b>
               <small>
                 {x.count} questions · {x.time}
@@ -69,31 +69,31 @@ export function TemplateWorkbench({
         ))}
       </div>
 
-      <div className="fk-wb-stage" id="fk-wb-panel" role="tabpanel">
-        <div className="fk-wb-phone" key={t.slug}>
+      <div className="lf-wb-stage" id="lf-wb-panel" role="tabpanel">
+        <div className="lf-wb-phone" key={t.slug}>
           <TemplatePreviewer preview={t.preview} slug={t.slug} name={t.name} />
         </div>
         {!compact && (
-          <div className="fk-wb-about" key={`${t.slug}-about`}>
-            <span className="fk-wb-live">Live preview · try it</span>
+          <div className="lf-wb-about" key={`${t.slug}-about`}>
+            <span className="lf-wb-live">Live preview · try it</span>
             <h3>{t.name}</h3>
             <p>{t.blurb}</p>
-            <ol className="fk-wb-pages">
+            <ol className="lf-wb-pages">
               {t.preview.pages.map((p, i) => (
                 <li key={p}>
                   <em>{i + 1}</em> {p}
                 </li>
               ))}
             </ol>
-            <div className="fk-wb-ctas">
+            <div className="lf-wb-ctas">
               <Link
                 href={`/signup?template=${t.slug}`}
-                className="fk-pill fk-pill-dark fk-pill-md"
+                className="lf-pill lf-pill-dark lf-pill-md"
               >
                 Use this template{" "}
                 <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
               </Link>
-              <Link href={`/templates/${t.slug}`} className="fk-wb-more">
+              <Link href={`/templates/${t.slug}`} className="lf-wb-more">
                 Every question{" "}
                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
               </Link>

@@ -1,5 +1,5 @@
 /**
- * Formkit's MCP apps: small views an AI assistant shows in the conversation
+ * Livoform's MCP apps: small views an AI assistant shows in the conversation
  * instead of a wall of JSON - a preview of a form (with get_form) and a table
  * of responses (with list_responses).
  *
@@ -79,12 +79,12 @@ const BRIDGE = `
   function fromOpenAI(){ if (window.openai) { theme(window.openai.theme); if (window.openai.toolOutput) show(window.openai.toolOutput); } }
   window.addEventListener("openai:set_globals", fromOpenAI);
   fromOpenAI();
-  request("ui/initialize", { appInfo: { name: "formkit", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" }).then(function(r){
+  request("ui/initialize", { appInfo: { name: "livoform", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" }).then(function(r){
     if (r && r.hostContext) theme(r.hostContext.theme);
     post({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
   });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body);
-  setTimeout(function(){ if (!shown) { var p = document.querySelector(".empty"); if (p) p.textContent = "Waiting for Formkit…"; } }, 1500);
+  setTimeout(function(){ if (!shown) { var p = document.querySelector(".empty"); if (p) p.textContent = "Waiting for Livoform…"; } }, 1500);
 })();
 `;
 
@@ -150,7 +150,7 @@ window.render = function(f){
   var n = (f.questions || []).length;
   root.appendChild(el("p", { class: "sub" }, n + (n === 1 ? " question" : " questions") + (f.responses != null ? " · " + f.responses + " responses" : "") + (f.unpublishedChanges ? " · changes not published yet" : "")));
   var links = el("div", { class: "links" });
-  if (f.editUrl) links.appendChild(linkButton("Edit in Formkit", f.editUrl));
+  if (f.editUrl) links.appendChild(linkButton("Edit in Livoform", f.editUrl));
   if (f.url) links.appendChild(linkButton("Open the form", f.url));
   root.appendChild(links);
   if (f.welcome && (f.welcome.title || f.welcome.message)) {
@@ -243,7 +243,7 @@ function build(){
   cols.forEach(function(c){ head.appendChild(header(c.title.length > 32 ? c.title.slice(0, 31) + "…" : c.title, c.id)); });
   head.appendChild(el("th", { scope: "col" }, ""));
   root.appendChild(el("div", { class: "wrap" }, el("table", {}, el("thead", {}, head), el("tbody", { id: "body" }))));
-  if (window.__more) root.appendChild(el("p", { class: "more" }, "More responses are in Formkit. Ask for the next page to see them."));
+  if (window.__more) root.appendChild(el("p", { class: "more" }, "More responses are in Livoform. Ask for the next page to see them."));
   draw();
 }
 window.render = function(d){
@@ -258,14 +258,14 @@ window.render = function(d){
 
 export const APPS = [
   {
-    uri: "ui://formkit/form-preview.html",
+    uri: "ui://livoform/form-preview.html",
     name: "form-preview",
     title: "Form preview",
     description: "A preview of a form's questions, as people will see them.",
     html: page("Form preview", FORM_STYLE, FORM_SCRIPT),
   },
   {
-    uri: "ui://formkit/responses.html",
+    uri: "ui://livoform/responses.html",
     name: "responses-table",
     title: "Responses",
     description: "A form's responses in a table you can search, filter and sort.",

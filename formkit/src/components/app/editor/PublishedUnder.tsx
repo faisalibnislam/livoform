@@ -51,7 +51,7 @@ export function PublishedUnderPicker({ formId, form }: { formId: Id<"forms">; fo
           const co = companies.find((c) => c._id === v);
           toast(`Published under ${co ? co.name : "your own name"}`, {
             detail:
-              co && !co.handle ? "It has no link claimed yet, so this form shares from formkit.app/f/" : undefined,
+              co && !co.handle ? "It has no link claimed yet, so this form shares from livoform.com/f/" : undefined,
           });
         }}
         options={[
@@ -74,11 +74,11 @@ export function PublishedUnderPicker({ formId, form }: { formId: Id<"forms">; fo
 export function OwnerSummary({ form, action }: { form: Form; action?: React.ReactNode }) {
   const owner = ownerOfForm(form);
   return (
-    <div className="fk-pubowner">
+    <div className="lf-pubowner">
       <OwnerMark owner={owner} size={40} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span className="fk-pubowner-name">{owner.name}</span>
-        <span className="fk-pubowner-meta">
+        <span className="lf-pubowner-name">{owner.name}</span>
+        <span className="lf-pubowner-meta">
           {owner.kind === "company" ? "Company" : "Personal"}
           {form.ownerName && (owner.kind === "company" || owner.name !== form.ownerName)
             ? ` · Owned by ${form.ownerName}`
@@ -104,10 +104,10 @@ export function FormLinks({
 }) {
   const rows = [
     { url: form.links.primary, note: label ?? (live ? "Link" : "Goes live at") },
-    ...(form.links.formkit ? [{ url: form.links.formkit, note: alsoLabel }] : []),
+    ...(form.links.livoform ? [{ url: form.links.livoform, note: alsoLabel }] : []),
   ];
   return (
-    <div className="fk-publinks">
+    <div className="lf-publinks">
       {rows.map((r) => (
         <LinkRow key={r.url} url={r.url} note={r.note} live={live} />
       ))}
@@ -119,14 +119,14 @@ function LinkRow({ url, note, live }: { url: string; note: string; live: boolean
   const [copied, setCopied] = useState(false);
   const full = `https://${url}`;
   return (
-    <div className="fk-publink" data-live={live ? "true" : undefined}>
-      <span className="fk-publink-note">{note}</span>
-      <span className="fk-publink-url" title={full}>
+    <div className="lf-publink" data-live={live ? "true" : undefined}>
+      <span className="lf-publink-note">{note}</span>
+      <span className="lf-publink-url" title={full}>
         {url}
       </span>
       <button
         type="button"
-        className="fk-publink-btn"
+        className="lf-publink-btn"
         aria-label={`Copy ${url}`}
         onClick={async () => {
           try {
@@ -141,7 +141,7 @@ function LinkRow({ url, note, live }: { url: string; note: string; live: boolean
         {copied ? <Check size={15} strokeWidth={2} aria-hidden /> : <Copy size={15} strokeWidth={1.8} aria-hidden />}
       </button>
       {live && (
-        <Link href={full} target="_blank" rel="noopener" className="fk-publink-btn" aria-label={`Open ${url}`}>
+        <Link href={full} target="_blank" rel="noopener" className="lf-publink-btn" aria-label={`Open ${url}`}>
           <ExternalLink size={15} strokeWidth={1.8} aria-hidden />
         </Link>
       )}

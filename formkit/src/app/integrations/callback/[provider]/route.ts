@@ -1,8 +1,8 @@
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 
 /**
- * formkit.app/integrations/callback/{provider}: where Google, Notion,
- * Airtable and HubSpot send someone back after they allow Formkit in. The
+ * livoform.com/integrations/callback/{provider}: where Google, Notion,
+ * Airtable and HubSpot send someone back after they allow Livoform in. The
  * Convex deployment (convex/integrations.ts) swaps the code for tokens and
  * says where to go next.
  *
@@ -27,5 +27,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   const to = res.headers.get("location");
-  return to ? Response.redirect(to, 302) : new Response("That did not work. Close this tab and try again from Formkit.", { status: 400 });
+  return to ? Response.redirect(to, 302) : new Response("That did not work. Close this tab and try again from Livoform.", { status: 400 });
 }

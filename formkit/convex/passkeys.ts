@@ -74,8 +74,8 @@ export const registerOptions = mutation({
     const rp = relyingParty();
     return {
       challenge: await issue(ctx, "register", me._id),
-      rp: { id: rp.id, name: "Formkit" },
-      user: { id: b64url(new TextEncoder().encode(me._id)), name: me.email ?? me._id, displayName: me.name ?? me.email ?? "Formkit" },
+      rp: { id: rp.id, name: "Livoform" },
+      user: { id: b64url(new TextEncoder().encode(me._id)), name: me.email ?? me._id, displayName: me.name ?? me.email ?? "Livoform" },
       pubKeyCredParams: [
         { type: "public-key" as const, alg: ES256 },
         { type: "public-key" as const, alg: RS256 },
@@ -195,7 +195,7 @@ export const forSignIn = internalMutation({
       .first();
     const user = key ? await ctx.db.get(key.userId) : null;
     if (!key || !user || user.selfDeletedAt) {
-      return { ok: false as const, message: "That passkey isn't on a Formkit account. Sign in with your password, then add it again." };
+      return { ok: false as const, message: "That passkey isn't on a Livoform account. Sign in with your password, then add it again." };
     }
     return {
       ok: true as const,

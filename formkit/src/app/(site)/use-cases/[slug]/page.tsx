@@ -17,8 +17,8 @@ export async function generateMetadata(props: PageProps<"/use-cases/[slug]">): P
     title: u.seo,
     description: u.meta,
     alternates: { canonical: url },
-    openGraph: { type: "article", siteName: "Formkit", url, title: `${u.seo} | Formkit`, description: u.meta },
-    twitter: { card: "summary_large_image", title: `${u.seo} | Formkit`, description: u.meta },
+    openGraph: { type: "article", siteName: "Livoform", url, title: `${u.seo} | Livoform`, description: u.meta },
+    twitter: { card: "summary_large_image", title: `${u.seo} | Livoform`, description: u.meta },
   };
 }
 

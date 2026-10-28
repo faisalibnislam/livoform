@@ -6,7 +6,7 @@ import { twoFactorPassed } from "../model/identity";
 import { backend, person, type Backend } from "./fixtures.helpers";
 
 const enc = new TextEncoder();
-const SITE = "https://formkit.app";
+const SITE = "https://livoform.com";
 
 /* A small CBOR writer, for the authenticator's side. */
 function cbor(value: unknown): Uint8Array {
@@ -41,7 +41,7 @@ function rawToDer(raw: Uint8Array) {
 }
 
 /** A phone with one passkey on it. */
-async function authenticator(rpId = "formkit.app") {
+async function authenticator(rpId = "livoform.com") {
   const keys = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])) as CryptoKeyPair;
   const jwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
   const id = crypto.getRandomValues(new Uint8Array(16));
@@ -99,7 +99,7 @@ async function withPasskey(t: Backend) {
   const me = await person(t, "owner@example.com");
   const phone = await authenticator();
   const options = await me.as.mutation(api.passkeys.registerOptions, {});
-  expect(options.rp.id).toBe("formkit.app");
+  expect(options.rp.id).toBe("livoform.com");
   await me.as.action(api.passkeys.register, { credential: await phone.create(options.challenge), name: "My phone" });
   return { me, phone };
 }
@@ -132,10 +132,10 @@ test("a forged, foreign or unverified sign-in is refused", async () => {
   const { phone } = await withPasskey(t);
   const fresh = async () => (await t.mutation(api.passkeys.signInOptions, {})).challenge;
   await expect(signIn(t, await phone.sign(await fresh(), { tamper: true }))).rejects.toThrow(/didn't check out/);
-  await expect(signIn(t, await phone.sign(await fresh(), { origin: "https://formkit.app.evil.example" }))).rejects.toThrow(/another site/);
+  await expect(signIn(t, await phone.sign(await fresh(), { origin: "https://livoform.com.evil.example" }))).rejects.toThrow(/another site/);
   await expect(signIn(t, await phone.sign(await fresh(), { flags: 0x01 }))).rejects.toThrow(/check it's you/);
   const stranger = await authenticator();
-  await expect(signIn(t, await stranger.sign(await fresh()))).rejects.toThrow(/isn't on a Formkit account/);
+  await expect(signIn(t, await stranger.sign(await fresh()))).rejects.toThrow(/isn't on a Livoform account/);
 });
 
 test("a passkey made for another site, or answering someone else's challenge, is not added", async () => {

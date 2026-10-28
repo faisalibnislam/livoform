@@ -2,7 +2,7 @@ import { resolvesPublic } from "./publicUrl";
 /**
  * Web Push with nothing but Web Crypto: the VAPID signature that tells the
  * push service who is sending (RFC 8292), and the encryption that keeps the
- * message between Formkit and the browser (RFC 8291, aes128gcm).
+ * message between Livoform and the browser (RFC 8291, aes128gcm).
  *
  * Keys come from the environment as base64url: VAPID_PUBLIC_KEY is the
  * 65-byte uncompressed P-256 point, VAPID_PRIVATE_KEY the 32-byte scalar.
@@ -41,7 +41,7 @@ export function vapidFromEnv(): Vapid | null {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) return null;
-  return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || "mailto:support@formkit.app" };
+  return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || "mailto:support@livoform.com" };
 }
 
 /** The Authorization header for one push service. */

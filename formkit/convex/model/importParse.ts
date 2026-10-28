@@ -1,7 +1,7 @@
 import type { RawDraft, RawItem } from "./aiForms";
 
 /**
- * Reading another tool's form into a Formkit spec (model/aiForms.ts RawDraft),
+ * Reading another tool's form into a Livoform spec (model/aiForms.ts RawDraft),
  * without AI where the form's own data is on its public page: Google Forms
  * publishes its whole structure there, and a Typeform page or export carries
  * its field list. Anything that cannot be carried over is named in `skipped`,
@@ -100,7 +100,7 @@ export function googleForm(html: string): Parsed | null {
     }
     const mapped = GOOGLE_TYPES[type];
     if (!mapped) {
-      skipped.push(`${title || "Untitled"} (${GOOGLE_SKIPPED[type] ?? "a kind of question Formkit does not have"})`);
+      skipped.push(`${title || "Untitled"} (${GOOGLE_SKIPPED[type] ?? "a kind of question Livoform does not have"})`);
       continue;
     }
     const answer = (Array.isArray(it[4]) ? it[4][0] : undefined) as unknown[] | undefined;
@@ -174,7 +174,7 @@ function typeformItems(fields: TypeformField[], items: RawItem[], skipped: strin
       if (f.type !== "multiple_choice") skipped.push(`${title} (a ${f.type.replace("_", " ")} question, brought in as plain choices)`);
     }
     if (!type) {
-      skipped.push(`${title} (a ${String(f.type ?? "kind of").replace(/_/g, " ")} question Formkit does not have)`);
+      skipped.push(`${title} (a ${String(f.type ?? "kind of").replace(/_/g, " ")} question Livoform does not have)`);
       continue;
     }
     const item: RawItem = { kind: "field", type, title, required: f.validations?.required === true };
@@ -229,9 +229,9 @@ export function typeformPage(html: string): Parsed | null {
   return null;
 }
 
-/* ---------- Formkit's own spec ---------- */
+/* ---------- Livoform's own spec ---------- */
 
-export function formkitSpec(def: unknown): Parsed | null {
+export function livoformSpec(def: unknown): Parsed | null {
   const d = def as RawDraft & { questions?: RawItem[]; welcome?: { title?: string; message?: string }; thanks?: { title?: string; message?: string } };
   const items = Array.isArray(d?.items) ? d.items : Array.isArray(d?.questions) ? d.questions : null;
   if (!items || !items.some((i) => i && typeof i === "object" && "title" in i)) return null;
@@ -246,7 +246,7 @@ export function formkitSpec(def: unknown): Parsed | null {
       rules: Array.isArray(d.rules) ? d.rules : [],
     },
     skipped: [],
-    from: "a Formkit spec",
+    from: "a Livoform spec",
   };
 }
 

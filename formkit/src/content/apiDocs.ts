@@ -1,7 +1,7 @@
 import type { LegalSection } from "./legal";
 
 /**
- * formkit.app/api-docs - API v2 (every plan), the MCP server for AI
+ * livoform.com/api-docs - API v2 (every plan), the MCP server for AI
  * assistants, webhook signatures, and the first, read-only API (v1).
  */
 export const API_DOCS: LegalSection[] = [
@@ -9,8 +9,8 @@ export const API_DOCS: LegalSection[] = [
     id: "overview",
     title: "Overview",
     paras: [
-      "The Formkit API builds forms, edits their drafts, publishes them, and reads and tags their responses. It is on every plan and answers in JSON. Summaries and AI insight reports are on Pro and Business.",
-      "Everything lives under https://formkit.app/api/v2. Times are ISO 8601 in UTC. Nothing can be deleted through the API: edits change a form's draft, which goes live only when it is published, and team approvals still apply.",
+      "The Livoform API builds forms, edits their drafts, publishes them, and reads and tags their responses. It is on every plan and answers in JSON. Summaries and AI insight reports are on Pro and Business.",
+      "Everything lives under https://livoform.com/api/v2. Times are ISO 8601 in UTC. Nothing can be deleted through the API: edits change a form's draft, which goes live only when it is published, and team approvals still apply.",
     ],
   },
   {
@@ -19,7 +19,7 @@ export const API_DOCS: LegalSection[] = [
     paras: [
       "Make a key in Settings → Developers and tick only what it may do. It is shown once, so keep it somewhere safe, and revoke it there if it leaks. Send it on every request:",
     ],
-    code: ['curl https://formkit.app/api/v2/forms \\\n  -H "Authorization: Bearer fk_live_…"'],
+    code: ['curl https://livoform.com/api/v2/forms \\\n  -H "Authorization: Bearer lf_live_…"'],
     bullets: [
       "forms:read: list forms and read their questions, logic and settings.",
       "forms:write: make new forms and change drafts.",
@@ -44,8 +44,8 @@ export const API_DOCS: LegalSection[] = [
       "Rules show, hide or require a later question from an earlier answer. Name questions by their number (from 1, pages not counted) or their exact wording. Operators: is, is-not, contains, is-empty, is-not-empty, at-least, at-most, greater, less.",
     ],
     code: [
-      `curl -X POST https://formkit.app/api/v2/forms \\
-  -H "Authorization: Bearer fk_live_…" -H "Content-Type: application/json" \\
+      `curl -X POST https://livoform.com/api/v2/forms \\
+  -H "Authorization: Bearer lf_live_…" -H "Content-Type: application/json" \\
   -d '{
     "title": "Workshop sign-up",
     "welcome": { "title": "Join the workshop", "message": "Two minutes, four questions." },
@@ -96,7 +96,7 @@ export const API_DOCS: LegalSection[] = [
     title: "Summaries and insights (Pro)",
     paras: [
       "GET /api/v2/forms/{id}/summary totals each question across finished responses: choices counted, ratings averaged, NPS worked out. No individual answers.",
-      "GET /api/v2/forms/{id}/insights returns the latest AI insight report already written for the form, or null. New reports are written in Formkit.",
+      "GET /api/v2/forms/{id}/insights returns the latest AI insight report already written for the form, or null. New reports are written in Livoform.",
     ],
   },
   {
@@ -110,20 +110,20 @@ export const API_DOCS: LegalSection[] = [
     id: "mcp",
     title: "AI assistants (MCP)",
     paras: [
-      "Formkit's MCP server at https://formkit.app/api/mcp lets Claude, ChatGPT, Cursor and other assistants use the API for you: build a form from a description, publish it when you say, and tell you what people said. Its tools are list_forms, get_form, create_form, update_form, publish_form, close_form, reopen_form, list_responses, get_response, search_responses, set_response_status, tag_response, form_summary and get_ai_insights. None of them can delete anything.",
-      "In assistants that show apps, get_form arrives as a preview of the form and list_responses as a table you can search and sort. In Claude or ChatGPT, add a custom connector with that address: you sign in to Formkit and choose what it may do, and you can disconnect it in Settings → Developers. Tools that take a key, like Claude Code, use an API key instead:",
+      "Livoform's MCP server at https://livoform.com/api/mcp lets Claude, ChatGPT, Cursor and other assistants use the API for you: build a form from a description, publish it when you say, and tell you what people said. Its tools are list_forms, get_form, create_form, update_form, publish_form, close_form, reopen_form, list_responses, get_response, search_responses, set_response_status, tag_response, form_summary and get_ai_insights. None of them can delete anything.",
+      "In assistants that show apps, get_form arrives as a preview of the form and list_responses as a table you can search and sort. In Claude or ChatGPT, add a custom connector with that address: you sign in to Livoform and choose what it may do, and you can disconnect it in Settings → Developers. Tools that take a key, like Claude Code, use an API key instead:",
     ],
-    code: ['claude mcp add --transport http formkit https://formkit.app/api/mcp \\\n  --header "Authorization: Bearer fk_live_…"'],
+    code: ['claude mcp add --transport http livoform https://livoform.com/api/mcp \\\n  --header "Authorization: Bearer lf_live_…"'],
   },
   {
     id: "agents",
     title: "Forms AI agents can fill in",
     paras: [
-      "When a form's owner switches on Settings → Security → Let AI agents fill it in, someone's AI assistant can answer it for them without a browser. No key is needed: GET https://formkit.app/api/agent/forms/{slug} describes the questions (their ids, keys, types, options and whether they're required), and a POST to the same address sends the answers. The form's page also names this address in a link rel=\"alternate\" tag.",
+      "When a form's owner switches on Settings → Security → Let AI agents fill it in, someone's AI assistant can answer it for them without a browser. No key is needed: GET https://livoform.com/api/agent/forms/{slug} describes the questions (their ids, keys, types, options and whether they're required), and a POST to the same address sends the answers. The form's page also names this address in a link rel=\"alternate\" tag.",
       "The answers go through the same checks as the form in a browser - its rules, required questions, places left and one answer per person - plus a spam check, at most 10 an hour from one caller and 60 an hour for the form. A reply of 422 lists what to fix, question by question. The response reaches the owner labelled as sent by an AI agent. Forms with a password, a payment, a quiz, or a required upload, signature or recording can't be filled in this way.",
     ],
     code: [
-      'curl https://formkit.app/api/agent/forms/book-a-call \\\n  -H "Content-Type: application/json" \\\n  -d \'{"agent": {"name": "Ada"}, "onBehalfOf": "Sam Lee",\n       "answers": {"<question id>": "Sam Lee", "<question id>": "sam@example.com"}}\'',
+      'curl https://livoform.com/api/agent/forms/book-a-call \\\n  -H "Content-Type: application/json" \\\n  -d \'{"agent": {"name": "Ada"}, "onBehalfOf": "Sam Lee",\n       "answers": {"<question id>": "Sam Lee", "<question id>": "sam@example.com"}}\'',
     ],
   },
   {
@@ -144,8 +144,8 @@ export const API_DOCS: LegalSection[] = [
     id: "webhooks",
     title: "Webhook signatures",
     paras: [
-      "Webhooks (Pro and Business, in a form's Settings → Connections) POST each new response as JSON. The Formkit-Event header says what happened (response.created, response.updated when someone changes a response they sent, response.paid, response.deleted with only the response id, or response.test; each webhook picks which it is sent) and Formkit-Signature proves it came from Formkit:",
-      "Formkit-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" keyed with the webhook's secret>. Check it, and refuse anything older than five minutes. In Node:",
+      "Webhooks (Pro and Business, in a form's Settings → Connections) POST each new response as JSON. The Livoform-Event header says what happened (response.created, response.updated when someone changes a response they sent, response.paid, response.deleted with only the response id, or response.test; each webhook picks which it is sent) and Livoform-Signature proves it came from Livoform:",
+      "Livoform-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" keyed with the webhook's secret>. Check it, and refuse anything older than five minutes. In Node:",
     ],
     code: [
       `import crypto from "node:crypto";

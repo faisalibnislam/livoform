@@ -19,13 +19,13 @@ export const FLAGS = [
     key: "ai.live",
     label: "Live AI generation",
     description:
-      "Formkit AI calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.",
+      "Livoform AI calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.",
     defaultOn: true,
   },
   {
     key: "ai.brief",
     label: "Build from a brief",
-    description: "Formkit AI can work from a pasted brief, an uploaded document or an existing form.",
+    description: "Livoform AI can work from a pasted brief, an uploaded document or an existing form.",
     defaultOn: true,
   },
   {
@@ -89,7 +89,7 @@ export const FLAGS = [
   {
     key: "api.connectedApps",
     label: "Connected apps (MCP and OAuth)",
-    description: "Claude, ChatGPT and other apps people connected can use their Formkit. Off, those apps are refused; API keys still work.",
+    description: "Claude, ChatGPT and other apps people connected can use their Livoform. Off, those apps are refused; API keys still work.",
     defaultOn: true,
   },
   {

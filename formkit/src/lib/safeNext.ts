@@ -9,8 +9,8 @@ export function safeNext(next: string | null | undefined): string | null {
   // Browsers drop tabs and newlines and treat backslashes as slashes in URLs.
   if (/[\u0000-\u001f\u007f\\]/.test(next)) return null;
   try {
-    const url = new URL(next, "https://formkit.invalid");
-    if (url.origin !== "https://formkit.invalid") return null;
+    const url = new URL(next, "https://livoform.invalid");
+    if (url.origin !== "https://livoform.invalid") return null;
     return url.pathname + url.search + url.hash;
   } catch {
     return null;

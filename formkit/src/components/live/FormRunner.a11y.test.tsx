@@ -74,7 +74,7 @@ describe("the live form, for assistive technology", () => {
   });
 
   test("progress is announced, not hidden", () => {
-    expect(html).not.toMatch(/fk-live-progress"[^>]*aria-hidden/);
+    expect(html).not.toMatch(/lf-live-progress"[^>]*aria-hidden/);
   });
 
   test("a signature is a drawing pad with a name, and the typed name carries the question's label", () => {
@@ -92,7 +92,7 @@ describe("the live form, for assistive technology", () => {
     expect(html).toContain('aria-label="Move B up"');
   });
 
-  test("dates, times, numbers and dropdowns are Formkit's own controls, named by the question", () => {
+  test("dates, times, numbers and dropdowns are Livoform's own controls, named by the question", () => {
     // On the server (and on a desktop) never the system's pickers or spinners.
     expect(html).not.toMatch(/type="(date|time|number)"/);
     expect(html).not.toContain("<select");

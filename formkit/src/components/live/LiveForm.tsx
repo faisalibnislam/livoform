@@ -100,12 +100,12 @@ export function LiveForm({
     // The page fills its frame (min-height 100vh), so measure what is in it:
     // the form's content and the padding below it.
     const post = () => {
-      const live = document.querySelector<HTMLElement>(".fk-live");
-      const inner = document.querySelector<HTMLElement>(".fk-live-inner");
+      const live = document.querySelector<HTMLElement>(".lf-live");
+      const inner = document.querySelector<HTMLElement>(".lf-live-inner");
       const height = inner && live
         ? inner.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(live).paddingBottom || "0")
         : document.documentElement.scrollHeight;
-      window.parent.postMessage({ type: "formkit:resize", height: Math.ceil(height) }, "*");
+      window.parent.postMessage({ type: "livoform:resize", height: Math.ceil(height) }, "*");
     };
     // Pages swap their content, so any change in the form is a cue to
     // measure again (debounced; a timer, since animation frames pause in a
@@ -116,7 +116,7 @@ export function LiveForm({
       if (queued) return;
       queued = window.setTimeout(() => {
         queued = 0;
-        const inner = document.querySelector(".fk-live-inner");
+        const inner = document.querySelector(".lf-live-inner");
         if (inner) watch.observe(inner);
         post();
       }, 60);
@@ -134,7 +134,7 @@ export function LiveForm({
 
   // The token a partial save comes back with is kept for this visit, so the
   // final send (or a later partial) updates that record, not a second one.
-  const tokenKey = open ? `fk_partial_${open.formId}` : "";
+  const tokenKey = open ? `lf_partial_${open.formId}` : "";
   const keptToken = () => {
     try {
       return tokenKey ? (window.sessionStorage.getItem(tokenKey) ?? undefined) : undefined;
@@ -176,7 +176,7 @@ export function LiveForm({
         // knowing that page, everyone may hear it was sent, but not which one.
         const host = embedderOrigin();
         window.parent.postMessage(
-          host ? { type: "formkit:submit", responseId: sent.responseId, formId: open!.formId } : { type: "formkit:submit", formId: open!.formId },
+          host ? { type: "livoform:submit", responseId: sent.responseId, formId: open!.formId } : { type: "livoform:submit", formId: open!.formId },
           host ?? "*",
         );
       }
@@ -221,7 +221,7 @@ export function LiveForm({
     return (
       <Shell theme={null}>
         <h1>That form is not here</h1>
-        <p className="fk-live-lede">The link may be mistyped, or the form may have been deleted.</p>
+        <p className="lf-live-lede">The link may be mistyped, or the form may have been deleted.</p>
       </Shell>
     );
   }
@@ -230,7 +230,7 @@ export function LiveForm({
     return (
       <Shell theme={null}>
         <h1>This form is not available</h1>
-        <p className="fk-live-lede">
+        <p className="lf-live-lede">
           It is not open for answers at the moment. Check with whoever sent you the link.
         </p>
       </Shell>
@@ -246,11 +246,11 @@ export function LiveForm({
     return (
       <Shell theme={themeOf(data.theme)} brand={data.brand} logos={data.logos}>
         <div style={{ paddingTop: "8vh", textAlign: "center" }}>
-          <span className="fk-live-lock">
+          <span className="lf-live-lock">
             <Clock size={30} strokeWidth={1.8} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{data.title}</h1>
-          <p className="fk-live-lede">{tr(langOf(data.language), "opensOn", { when })}</p>
+          <p className="lf-live-lede">{tr(langOf(data.language), "opensOn", { when })}</p>
         </div>
       </Shell>
     );
@@ -260,11 +260,11 @@ export function LiveForm({
     return (
       <Shell theme={themeOf(data.theme)} brand={data.brand} logos={data.logos}>
         <div style={{ paddingTop: "8vh", textAlign: "center" }}>
-          <span className="fk-live-lock">
+          <span className="lf-live-lock">
             <Lock size={30} strokeWidth={1.8} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{data.title}</h1>
-          <p className="fk-live-lede">{data.message}</p>
+          <p className="lf-live-lede">{data.message}</p>
         </div>
       </Shell>
     );
@@ -291,13 +291,13 @@ export function LiveForm({
             }
           }}
         >
-          <span className="fk-live-lock">
+          <span className="lf-live-lock">
             <Lock size={30} strokeWidth={1.8} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{data.title}</h1>
-          <p className="fk-live-lede">{tr(langOf(data.language), "private")}</p>
+          <p className="lf-live-lede">{tr(langOf(data.language), "private")}</p>
           <input
-            className="fk-live-input"
+            className="lf-live-input"
             type="password"
             autoComplete="current-password"
             aria-label={tr(langOf(data.language), "password")}
@@ -307,14 +307,14 @@ export function LiveForm({
             style={{ marginTop: 22, borderRadius: Math.min(theme.radius, 24) }}
           />
           {(data.reset || lockProblem) && (
-            <div className="fk-live-err" role="alert">
+            <div className="lf-live-err" role="alert">
               {tr(
                 langOf(data.language),
                 data.reset || lockProblem === "reset" ? "passwordReset" : lockProblem === "slow" ? "passwordSlow" : "wrongPassword",
               )}
             </div>
           )}
-          <div className="fk-live-foot">
+          <div className="lf-live-foot">
             <button
               type="submit"
               style={{

@@ -116,10 +116,10 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
   }
 
   const toggle = (label: string, hint: string, key: keyof Settings) => (
-    <div className="fk-proprow">
+    <div className="lf-proprow">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14 }}>{label}</div>
-        <div className="fk-proprow-hint">{hint}</div>
+        <div className="lf-proprow-hint">{hint}</div>
       </div>
       <Switch checked={!!stored[key]} label={label} onChange={gate.guard((on: boolean) => void put({ [key]: on }))} />
     </div>
@@ -127,20 +127,20 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
 
   return (
     <>
-      <section className="fk-panel">
+      <section className="lf-panel">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <GraduationCap size={18} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
           <h3 style={{ flex: 1, margin: 0 }}>Quiz or exam</h3>
           {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "quiz" })} />}
         </div>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           Mark every response as it arrives. Set the right answers and marks on each question under Build. Written answers
           wait for you to mark them by hand.
         </p>
-        <div className="fk-proprow">
+        <div className="lf-proprow">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14 }}>This form is a quiz</div>
-            <div className="fk-proprow-hint">
+            <div className="lf-proprow-hint">
               {stored.enabled
                 ? `${marked.length} question${marked.length === 1 ? "" : "s"} marked so far.`
                 : "Adds right answers and marks to your questions."}
@@ -151,7 +151,7 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
 
         {stored.enabled && (
           <>
-            <div className="fk-quiz-grid">
+            <div className="lf-quiz-grid">
               <Field label="Time limit (minutes)">
                 <DraftPill
                   size="md"
@@ -171,7 +171,7 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
                 />
               </Field>
             </div>
-            <p className="fk-proprow-hint" style={{ margin: "6px 0 4px" }}>
+            <p className="lf-proprow-hint" style={{ margin: "6px 0 4px" }}>
               {stored.timeLimit
                 ? `A countdown shows from the moment they start. At ${stored.timeLimit} minutes the quiz sends itself with whatever is answered.`
                 : "Without a limit, people take as long as they like."}
@@ -184,13 +184,13 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
       </section>
 
       {stored.enabled && (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <h3 style={{ margin: "0 0 6px" }}>Results</h3>
-          <p className="fk-panel-lede">What people see after sending, and when.</p>
-          <div className="fk-proprow">
+          <p className="lf-panel-lede">What people see after sending, and when.</p>
+          <div className="lf-proprow">
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14 }}>When people see their results</div>
-              <div className="fk-proprow-hint">
+              <div className="lf-proprow-hint">
                 {stored.results === "instant"
                   ? "On the thank-you screen, as soon as they send."
                   : stored.releaseAt
@@ -210,19 +210,19 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
             />
           </div>
           {stored.results === "later" && (
-            <div className="fk-proprow">
+            <div className="lf-proprow">
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14 }}>Release them at</div>
-                <div className="fk-proprow-hint">Optional. Or release them yourself below.</div>
+                <div className="lf-proprow-hint">Optional. Or release them yourself below.</div>
               </div>
               <ReleaseAt at={stored.releaseAt} onChange={(releaseAt) => void put({ releaseAt })} />
             </div>
           )}
           {toggle("Show the right answers", "Their results list every question, what they answered and the right answer.", "showAnswers")}
-          <div className="fk-proprow">
+          <div className="lf-proprow">
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14 }}>Email people their results</div>
-              <div className="fk-proprow-hint">
+              <div className="lf-proprow-hint">
                 {hasEmail
                   ? "A link to their results page, once they’re out and fully marked."
                   : "Needs an email question on the form."}
@@ -238,12 +238,12 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
       )}
 
       {stored.enabled && summary && (
-        <section className="fk-panel">
+        <section className="lf-panel">
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <h3 style={{ flex: 1, margin: 0 }}>How it’s going</h3>
             {stored.results === "later" &&
               (summary.released ? (
-                <span className="fk-proprow-hint" style={{ margin: 0 }}>
+                <span className="lf-proprow-hint" style={{ margin: 0 }}>
                   Released {summary.releasedAt ? fullTime(summary.releasedAt) : ""}
                 </span>
               ) : (
@@ -269,7 +269,7 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
                 </Button>
               ))}
           </div>
-          <div className="fk-grid" data-cols="stats-sm" style={{ marginTop: 16 }}>
+          <div className="lf-grid" data-cols="stats-sm" style={{ marginTop: 16 }}>
             <StatCard label="Taken" value={summary.count.toLocaleString("en-US")} tone="sunken" />
             <StatCard label="Average" value={summary.average === null ? "-" : `${summary.average}%`} tone="sunken" />
             <StatCard label="Passed" value={summary.passRate === null ? "-" : `${summary.passRate}%`} tone="sunken" />
@@ -281,23 +281,23 @@ export function QuizSection({ formId, form }: { formId: Id<"forms">; form: Form 
             />
           </div>
           {summary.count > 0 && (
-            <div className="fk-grid" data-cols="two" style={{ marginTop: 18, alignItems: "start" }}>
+            <div className="lf-grid" data-cols="two" style={{ marginTop: 18, alignItems: "start" }}>
               <div>
-                <div className="fk-resp-group-title">Scores</div>
+                <div className="lf-resp-group-title">Scores</div>
                 <BarChart height={150} bars={summary.spread.map((b) => ({ label: b.label, value: b.count }))} />
               </div>
               <div>
-                <div className="fk-resp-group-title">Got it right</div>
-                <div className="fk-droprows">
+                <div className="lf-resp-group-title">Got it right</div>
+                <div className="lf-droprows">
                   {summary.questions.map((q) => (
-                    <div key={q._id} className="fk-droprow">
-                      <span className="fk-droprow-label">{q.title}</span>
-                      <span className="fk-droprow-meter">
+                    <div key={q._id} className="lf-droprow">
+                      <span className="lf-droprow-label">{q.title}</span>
+                      <span className="lf-droprow-meter">
                         {q.right !== null ? (
                           <TickBars value={q.right} ticks={26} height={16} tone={q.right < 40 ? "negative" : "positive"} />
                         ) : null}
                       </span>
-                      <span className="fk-droprow-pct" style={{ whiteSpace: "nowrap" }}>
+                      <span className="lf-droprow-pct" style={{ whiteSpace: "nowrap" }}>
                         {q.right === null ? (q.keyed ? "-" : "by hand") : `${q.right}%`}
                       </span>
                     </div>

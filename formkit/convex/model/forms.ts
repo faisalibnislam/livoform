@@ -74,7 +74,7 @@ export async function formFor(
 /**
  * Every mutation must refuse while a support view is open.
  *
- * `Formkit Main App?viewAs=…` shows staff a customer's dashboard read-only. The
+ * `Livoform Main App?viewAs=…` shows staff a customer's dashboard read-only. The
  * flag lives on the request, not the document, so the guard is a parameter the
  * client passes and the server re-checks against the staff role.
  */
@@ -165,7 +165,7 @@ export async function identityOf(ctx: QueryCtx, form: Pick<Doc<"forms">, "ownerI
 export async function brandOf(ctx: QueryCtx, form: Doc<"forms">) {
   const identity = await identityOf(ctx, form);
   return {
-    name: (identity as { name?: string } | null)?.name ?? "Formkit",
+    name: (identity as { name?: string } | null)?.name ?? "Livoform",
     logoUrl:
       identity && "logoId" in identity && identity.logoId
         ? await ctx.storage.getUrl(identity.logoId)
@@ -178,7 +178,7 @@ export async function brandOf(ctx: QueryCtx, form: Doc<"forms">) {
           ? await ctx.storage.getUrl(identity.avatarId)
           : null,
     color: (identity as { brandColor?: string } | null)?.brandColor ?? null,
-    // The "Made with Formkit" credit comes off only when its owner asked
+    // The "Made with Livoform" credit comes off only when its owner asked
     // (per company, or once for their own forms) and their plan includes it.
     badge: !(
       (form.brand === "me"
