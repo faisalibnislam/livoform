@@ -288,7 +288,7 @@ export function ConnectionsSection({
   const thing = app?.kind === "gsheets" ? "spreadsheet" : app?.kind === "notion" ? "database" : app?.kind === "airtable" ? "table" : "account";
 
   return (
-    <section className="lf-panel">
+    <section className="lf-panel" data-ask-spot="form.connections">
       <h3 style={{ margin: "0 0 6px" }}>Connections</h3>
       <p className="lf-panel-lede">Send each new response somewhere else the moment it arrives.</p>
 

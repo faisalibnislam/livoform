@@ -74,6 +74,7 @@ export function TeamSection() {
               <Button
                 iconLeft={<UserPlus size={16} strokeWidth={1.8} aria-hidden />}
                 disabled={!emails.trim() || busy}
+                data-ask-spot="team.invite"
                 onClick={async () => {
                   setBusy(true);
                   try {

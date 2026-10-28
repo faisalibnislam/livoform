@@ -34,6 +34,10 @@ export function aiIntent(raw: string, context: { hasForm: boolean; hasDraft: boo
     return "insight";
   }
 
+  // "How do I…", "where is…": a question about Livoform, answered with the way there,
+  // never a change made. "How do I add logic?" is asking how, not for rules.
+  if (HOW.test(t)) return "chat";
+
   const wantsNew = has(/\b(new|another|different|second|separate) (form|survey|questionnaire)\b/);
   const createAsk = KIND.test(p) && ASKS.test(t) && !has(/\b(this|that|these|the|my) (form|one|survey)\b/);
 
@@ -51,6 +55,10 @@ export function aiIntent(raw: string, context: { hasForm: boolean; hasDraft: boo
   if (KIND.test(p) && !context.hasForm) return "create";
   return context.hasForm ? "chat" : words >= 5 ? "create" : "chat";
 }
+
+/** Asking how to do something, or where it is. */
+const HOW =
+  /^\s*(please\s+)?(how (do|does|can|could|would|should|to)\b|where (do|can|is|are|would|should)\b|where's\b|is (it|there) (possible|a way)\b|what happens (if|when)\b|why can'?t (i|we)\b|i can'?t find\b|show me how\b)/i;
 
 function isTalk(t: string, p: string, words: number) {
   if (/^\s*(hi|hey|hello|yo|hiya|morning|afternoon|evening|good (morning|afternoon|evening))\b/.test(p)) return true;

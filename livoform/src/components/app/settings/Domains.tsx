@@ -87,6 +87,7 @@ export function DomainsPanel({
   return (
     <Panel
       title="Custom domains"
+      spot="company.domains"
       lede="Put your forms on a domain of your own: forms.acme.com/intake instead of livoform.com/acme/intake. The livoform.com link keeps working too."
       aside={gate.locked ? <ProChip onClick={() => openUpgrade({ feature: "domains" })} /> : null}
     >

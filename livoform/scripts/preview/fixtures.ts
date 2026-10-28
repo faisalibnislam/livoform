@@ -1364,7 +1364,7 @@ export const QUERIES: Record<string, unknown> = {
       recent: [
         { _id: "f1", title: "Client Onboarding", status: "published", responses: 248 },
         { _id: "f2", title: "Website Project Questionnaire", status: "published", responses: 86 },
-        { _id: "f5", title: "Event RSVP", status: "draft", responses: 0 },
+        { _id: "f5", title: "Website Project Questionnaire", status: "draft", responses: 0 },
       ],
     },
     ai: {
@@ -1480,7 +1480,7 @@ export const QUERIES: Record<string, unknown> = {
     };
   },
   "approvals:waiting": [
-    { formId: "f2", title: "Event RSVP", by: "Priya Shah", at: now - 3 * HOUR, note: "New venue details added" },
+    { formId: "f2", title: "Website Project Questionnaire", by: "Priya Shah", at: now - 3 * HOUR, note: "New venue details added" },
   ],
   "controls:auditLog": {
     enabled: true,
@@ -1638,6 +1638,81 @@ export function aiReply({ text, formId, draft }: { text: string; formId?: string
     rules: [{ name: "Only for a new website", when: 4, operator: "is", value: "A new website", action: "show", target: 5 }],
     theme: "sky",
   };
+  // "How do I…": the helper's steps, choices and places, as the server returns them.
+  const helper = (text: string, more: { steps?: string[]; choices?: { label: string; send: string }[]; go?: unknown[] }) => ({
+    kind: "screen",
+    text,
+    actions: [],
+    steps: more.steps ?? [],
+    choices: more.choices ?? [],
+    go: more.go ?? [],
+  });
+  if (/delete (a |my )?compan/.test(t)) {
+    return helper("Which company do you want to delete? Your personal company can't be deleted.", {
+      choices: [
+        { label: "Studio Nine", send: "Studio Nine" },
+        { label: "Northstar Labs", send: "Northstar Labs" },
+      ],
+    });
+  }
+  if (/^(studio nine|northstar labs)$/.test(t)) {
+    const [key, name] = t === "studio nine" ? ["c1", "Studio Nine"] : ["c2", "Northstar Labs"];
+    return helper(`Here is where you delete ${name}. Nothing happens until you confirm.`, {
+      steps: [
+        `Open Settings → Company for ${name}.`,
+        "Press Delete company, under Company details.",
+        `Type ${name} in the dialog and press Delete company. Its forms move to your own company and its members lose access.`,
+      ],
+      go: [
+        {
+          place: "settings.company",
+          label: `Open Settings → Company for ${name}`,
+          href: "/app/settings?tab=company",
+          ...(key === "c1" ? {} : { company: key }),
+          spot: "company.delete",
+          spotLabel: "Delete company",
+        },
+      ],
+    });
+  }
+  if (/invite/.test(t)) {
+    return helper("You invite people to Studio Nine from Settings → Members.", {
+      steps: [
+        "Open Settings → Members.",
+        "Type their email addresses, separated by commas.",
+        "Pick a role: Admin, Editor or Viewer.",
+        "Press Invite. They get an email to join.",
+      ],
+      go: [{ place: "settings.team", label: "Open Settings → Members", href: "/app/settings?tab=team", spot: "team.invite", spotLabel: "Invite" }],
+      choices: [{ label: "Share one form instead", send: "How do I share just one form with someone?" }],
+    });
+  }
+  if (/google sheets|sheets/.test(t)) {
+    return helper("Google Sheets is connected per form, from its Connections. Which form?", {
+      choices: [
+        { label: "Client Onboarding", send: "Client Onboarding" },
+        { label: "Website Project Questionnaire", send: "Website Project Questionnaire" },
+      ],
+    });
+  }
+  if (t === "client onboarding") {
+    return helper("Each new response to Client Onboarding will be added as a row.", {
+      steps: [
+        "Open Client Onboarding's Connections.",
+        "Choose Google Sheets and sign in to Google in the tab that opens.",
+        "Press Make the spreadsheet.",
+      ],
+      go: [
+        {
+          place: "form.connections",
+          label: "Open Client Onboarding's Connections",
+          href: "/app/forms/f1?tab=settings&section=connections",
+          spot: "form.connections",
+          spotLabel: "Connections",
+        },
+      ],
+    });
+  }
   if (/^(hi|hello|hey)\b/.test(t) || t.endsWith("?")) {
     return { kind: "chat", text: "Hello. Describe the form you need in a sentence and I will write it, or pick one of yours and ask for a change." };
   }

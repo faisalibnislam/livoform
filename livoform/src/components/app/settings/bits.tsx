@@ -8,15 +8,18 @@ export function Panel({
   title,
   lede,
   aside,
+  spot,
   children,
 }: {
   title: string;
   lede?: ReactNode;
   aside?: ReactNode;
+  /** Livoform AI can point here (convex/model/appGuide.ts). */
+  spot?: string;
   children?: ReactNode;
 }) {
   return (
-    <section className="lf-panel lf-setpanel">
+    <section className="lf-panel lf-setpanel" data-ask-spot={spot}>
       <div className="lf-setpanel-head">
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3>{title}</h3>

@@ -199,6 +199,7 @@ function PlanBody({ viewer }: { viewer: NonNullable<FunctionReturnType<typeof ap
 
       <Panel
         title={plan.id === "business" ? "Plans" : "Upgrade"}
+        spot="plan.change"
         lede={
           canChange
             ? `${plans.includes("core") ? "Core and Pro are" : "Pro is"} one price for ${company}; Business is per seat, every member one. Change or cancel any time; Polar prorates the difference.`
@@ -514,6 +515,7 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
   return (
     <Panel
       title="AI this month"
+      spot="plan.credits"
       lede={
         s.plan === "free"
           ? "Free includes AI form building and edits. Everything resets on the 1st."

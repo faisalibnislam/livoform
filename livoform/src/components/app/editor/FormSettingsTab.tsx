@@ -1007,6 +1007,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
           variant="destructive"
           iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />}
           onClick={() => setTrash(true)}
+          data-ask-spot="form.delete"
         >
           Delete form
         </Button>

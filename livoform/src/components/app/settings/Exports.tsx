@@ -73,6 +73,7 @@ function ExportPanel() {
   return (
     <Panel
       title="Export responses"
+      spot="exports.export"
       lede="Download everything people have sent you. Exports include every answer, the submission time and the source."
     >
       <div className="lf-fieldgrid">

@@ -75,7 +75,7 @@ export function AskDock() {
               <p className="lf-ask-quiet" style={{ margin: 0 }}>
                 {inBuilder
                   ? "I can see this page. Ask me about it, to add questions, rewrite them, write logic, pick a theme or read the responses."
-                  : "I can see this page. Ask me about it or to do something here, describe a form and I will write it, or pick one of yours to change."}
+                  : "I can see this page. Ask me how to do anything in Livoform and I will take you there, ask about this page, or describe a form and I will write it."}
               </p>
             )}
             <AskThread />

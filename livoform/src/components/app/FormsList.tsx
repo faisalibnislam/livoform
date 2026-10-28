@@ -297,7 +297,7 @@ export function FormsList() {
           </button>
         </div>
 
-        <Button iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setCreateOpen(true)}>
+        <Button iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setCreateOpen(true)} data-ask-spot="forms.create">
           Create form
         </Button>
       </div>
