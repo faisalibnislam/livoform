@@ -33,6 +33,7 @@ export type NavKey = (typeof NAV_LINKS)[number]["id"];
  */
 export const SOCIAL_PROFILES = [
   { label: "X", href: "https://x.com/livoform" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/livoform/" },
   { label: "Facebook", href: "https://www.facebook.com/livoform" },
 ] as const;
 
