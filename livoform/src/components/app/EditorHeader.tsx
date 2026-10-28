@@ -285,6 +285,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
                 type="button"
                 onClick={onPublish}
                 className="lf-publish"
+                data-ask-spot="form.publish"
                 title={form.status === "published" ? "Publishing and status" : undefined}
               >
                 <Rocket size={16} strokeWidth={1.8} aria-hidden />
@@ -297,6 +298,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
                 aria-haspopup="menu"
                 aria-expanded={actionsOpen}
                 aria-label="More form actions"
+                data-ask-spot="form.more"
                 onClick={() => setActionsOpen((v) => !v)}
               >
                 <ChevronDown size={15} strokeWidth={1.8} aria-hidden />

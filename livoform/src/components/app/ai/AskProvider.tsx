@@ -17,6 +17,7 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { aiIntent, aiPlan } from "../../../../convex/model/aiIntent";
 import { useToast } from "@/components/ui/Toast";
+import { spotlight } from "./spotlight";
 import type { AiMood } from "@/components/brand/LivoformAiMark";
 
 /**
@@ -34,7 +35,22 @@ import type { AiMood } from "@/components/brand/LivoformAiMark";
 export type AskResult = FunctionReturnType<typeof api.ai.run>;
 export type Draft = Extract<AskResult, { kind: "draft" }>["draft"];
 
-export type Message = { id: string; from: "user" | "fk"; text: string; note?: string };
+/** A place Livoform AI offers to open, and a choice it offers to tap. */
+export type Go = Extract<AskResult, { kind: "screen" }>["go"][number];
+export type Choice = Extract<AskResult, { kind: "screen" }>["choices"][number];
+
+export type Message = {
+  id: string;
+  from: "user" | "fk";
+  text: string;
+  note?: string;
+  /** The way there, one step at a time. */
+  steps?: string[];
+  /** Answers to tap, sent as if typed. */
+  choices?: Choice[];
+  /** Places to open, each pointing at the button that does the job. */
+  go?: Go[];
+};
 
 export type Canvas =
   | { kind: "draft"; draft: Draft; revised: boolean }
@@ -108,6 +124,8 @@ type Ask = {
   /** The chat box says someone is typing. */
   noteTyping: () => void;
   send: (text: string) => Promise<void>;
+  /** Opens a place Livoform AI offered and points at its button. Never clicks it. */
+  open: (go: Go) => Promise<void>;
   commit: () => Promise<void>;
   discard: () => void;
   applyRewrite: () => Promise<void>;
@@ -209,6 +227,7 @@ export function AskProvider({
   const run = useAction(api.ai.run);
   const commitDraft = useMutation(api.ai.commit);
   const rewrite = useMutation(api.ai.applyRewrite);
+  const switchCompany = useMutation(api.spaces.setCurrent);
 
   const [thread, setThread] = useState<Message[]>([]);
   const [canvas, setCanvas] = useState<Canvas | null>(null);
@@ -288,8 +307,8 @@ export function AskProvider({
   };
   useEffect(() => clearTimers, []);
 
-  const say = useCallback((text: string, note?: string) => {
-    setThread((t) => [...t, { id: nextId(), from: "fk", text, note }]);
+  const say = useCallback((text: string, note?: string, more?: Pick<Message, "steps" | "choices" | "go">) => {
+    setThread((t) => [...t, { id: nextId(), from: "fk", text, note, ...more }]);
   }, []);
 
   /** Canvas rows arrive one at a time, unless motion is reduced. */
@@ -455,7 +474,11 @@ export function AskProvider({
             say(result.text);
             break;
           case "screen": {
-            say(result.text);
+            say(result.text, undefined, {
+              steps: result.steps.length ? result.steps : undefined,
+              choices: result.choices.length ? result.choices : undefined,
+              go: result.go.length ? result.go : undefined,
+            });
             const now = result.actions.filter((a) => !a.confirm);
             const later = result.actions.filter((a) => a.confirm);
             // Views, filters and moves happen at once; anything that changes data waits.
@@ -482,6 +505,26 @@ export function AskProvider({
       }
     },
     [attach, busy, draft, formId, left, reveal, run, runOne, say, thread, offered, signal],
+  );
+
+  const open = useCallback(
+    async (go: Go) => {
+      try {
+        // A company's place is that company's: the app switches to it first.
+        if (go.company) await switchCompany({ key: go.company });
+      } catch (e) {
+        say(e instanceof Error ? e.message.replace(/^[\s\S]*Uncaught Error:\s*/, "").split("\n")[0]! : "That company could not be opened.");
+        return;
+      }
+      router.push(go.href, { scroll: false });
+      // On a phone the chat covers the page: it steps aside so the button can be seen.
+      if (window.matchMedia("(max-width: 640px)").matches) setDrawerOpen(false);
+      if (!go.spot) return;
+      // Pointing only: the person clicks it, and confirms whatever it asks.
+      const found = await spotlight(go.spot);
+      if (!found) say(`I could not find ${go.spotLabel ?? "that button"} on this page. It may need a different role or plan.`);
+    },
+    [router, say, switchCompany],
   );
 
   const commit = useCallback(async () => {
@@ -556,12 +599,13 @@ export function AskProvider({
       mood,
       noteTyping,
       send,
+      open,
       commit,
       discard,
       applyRewrite,
       newChat,
     }),
-    [thread, canvas, busy, plan, shown, attach, target, formId, left, limit, limitOpen, drawerOpen, hint, register, confirmActions, mood, noteTyping, send, commit, discard, applyRewrite, newChat],
+    [thread, canvas, busy, plan, shown, attach, target, formId, left, limit, limitOpen, drawerOpen, hint, register, confirmActions, mood, noteTyping, send, open, commit, discard, applyRewrite, newChat],
   );
 
   return <AskContext.Provider value={userId ? value : null}>{children}</AskContext.Provider>;

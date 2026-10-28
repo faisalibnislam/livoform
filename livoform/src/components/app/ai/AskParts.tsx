@@ -35,7 +35,8 @@ const statusNote = (s: string) =>
 /* ---------- the conversation ---------- */
 
 export function AskThread() {
-  const { thread, busy, plan } = useAsk();
+  const { thread, busy, plan, send, open } = useAsk();
+  const last = thread.length - 1;
   const end = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
@@ -43,7 +44,7 @@ export function AskThread() {
 
   return (
     <div className="lf-ask-thread" aria-live="polite">
-      {thread.map((m) => (
+      {thread.map((m, i) => (
         <div key={m.id} className="lf-ask-msg" data-from={m.from}>
           {m.from === "fk" && (
             <span className="lf-ask-mark" aria-hidden>
@@ -52,6 +53,36 @@ export function AskThread() {
           )}
           <div>
             <p>{m.text}</p>
+            {m.steps && (
+              <ol className="lf-ask-steps">
+                {m.steps.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+            )}
+            {m.go && (
+              <div className="lf-ask-go">
+                {m.go.map((g, i) => (
+                  <button key={i} type="button" className="lf-ask-go-btn" onClick={() => void open(g)}>
+                    <span>
+                      <strong>{g.label}</strong>
+                      {g.spotLabel && <span>Points at {g.spotLabel}</span>}
+                    </span>
+                    <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Only the newest reply's choices can be tapped: an older question has been answered. */}
+            {m.choices && i === last && (
+              <div className="lf-ask-chips" role="group" aria-label="Suggested replies">
+                {m.choices.map((c, j) => (
+                  <button key={j} type="button" className="lf-ask-chip" disabled={busy} onClick={() => void send(c.send)}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            )}
             {m.note && <span className="lf-ask-note">{m.note}</span>}
           </div>
         </div>
@@ -237,7 +268,7 @@ export function AskComposer({ placeholder, autoFocus }: { placeholder?: string; 
           value={value}
           autoFocus={autoFocus}
           aria-label="Livoform AI"
-          placeholder={placeholder ?? (ask.formId ? "Ask for a change, or describe a new form" : "Describe the form you need")}
+          placeholder={placeholder ?? (ask.formId ? "Ask for a change, or how to do something" : "Ask how to do something, or describe a form")}
           onChange={(e) => {
             setValue(e.target.value);
             ask.noteTyping();

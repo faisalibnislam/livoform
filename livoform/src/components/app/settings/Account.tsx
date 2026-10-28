@@ -479,6 +479,7 @@ function Security({ viewer }: { viewer: Viewer }) {
           variant="destructive"
           iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />}
           onClick={() => setDialog("delete")}
+          data-ask-spot="account.delete"
         >
           Delete account
         </Button>

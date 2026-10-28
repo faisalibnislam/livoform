@@ -121,7 +121,12 @@ function AllCompanies() {
       title="Your companies"
       lede="Each company is its own workspace: its own forms, members, brand and plan. Make as many as you like, free."
       aside={
-        <Button variant="secondary" iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setAdding(true)}>
+        <Button
+          variant="secondary"
+          iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />}
+          onClick={() => setAdding(true)}
+          data-ask-spot="company.create"
+        >
           Create a company
         </Button>
       }
@@ -227,7 +232,7 @@ function HandleCard({
   const [error, setError] = useState("");
 
   return (
-    <Panel title={title} lede={lede}>
+    <Panel title={title} lede={lede} spot="company.link">
       <div className="lf-handle">
         <span className="lf-handle-prefix">livoform.com/</span>
         <Input
@@ -370,7 +375,7 @@ function CompanyEditor({ company }: { company: Company }) {
         placeholder="your-company"
       />
 
-      <Panel title="Company details">
+      <Panel title="Company details" spot="company.details">
         <div className="lf-fieldgrid">
           {DETAILS.map((f) => (
             <Field key={f.key} label={f.label}>
@@ -456,7 +461,12 @@ function CompanyEditor({ company }: { company: Company }) {
             Save company
           </Button>
           {company.mine && (
-            <Button variant="ghost" iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setConfirm(true)}>
+            <Button
+              variant="ghost"
+              iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />}
+              onClick={() => setConfirm(true)}
+              data-ask-spot="company.delete"
+            >
               Delete company
             </Button>
           )}

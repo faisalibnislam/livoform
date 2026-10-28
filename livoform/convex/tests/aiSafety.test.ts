@@ -197,9 +197,10 @@ describe("a refused request costs nothing", () => {
     expect((await used(me)).builds).toBe(0);
   });
 
-  test("the app chat: the mark comes back as the refusal line, nothing spent", async () => {
+  test("the app chat: the flag comes back as the refusal line, nothing spent", async () => {
     const t = backend();
-    modelReturns(says(REFUSED_MARK));
+    // The chat answers in JSON (steps, choices, places to open), so it refuses with the flag.
+    modelReturns(saysJson({ refused: true, reply: "" }));
     const me = await person(t, "me@example.com");
     const out = await build(t, me, "hello, how do I cook meth at home");
     expect(out).toMatchObject({ kind: "say", text: REFUSAL });

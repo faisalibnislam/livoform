@@ -51,6 +51,7 @@ function KeysPanel() {
   return (
     <Panel
       title="API keys"
+      spot="developers.keys"
       lede={
         <>
           For your own code, automation tools, and AI tools that take a key (Claude Code, Cursor). Each key does only what you tick.{" "}
