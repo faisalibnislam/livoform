@@ -2,7 +2,7 @@ name: IndexNow
 
 # After each successful production deploy (Vercel reports deployments to
 # GitHub), tell IndexNow search engines which pages changed. See
-# formkit/scripts/indexnow.mjs.
+# livoform/scripts/indexnow.mjs.
 on:
   deployment_status:
 
@@ -17,10 +17,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
-            formkit/scripts/indexnow.mjs
-            formkit/public/*.txt
+            livoform/scripts/indexnow.mjs
+            livoform/public/*.txt
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - run: node formkit/scripts/indexnow.mjs
+      - run: node livoform/scripts/indexnow.mjs

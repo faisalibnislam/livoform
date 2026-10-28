@@ -1,7 +1,7 @@
 name: CI
 
 # Typecheck, lint and unit tests on every pull request and every push to main.
-# The app lives in formkit/; Convex functions are tested in-memory with
+# The app lives in livoform/; Convex functions are tested in-memory with
 # convex-test, so no deployment or secrets are needed here.
 on:
   pull_request:
@@ -21,14 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: formkit
+        working-directory: livoform
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: formkit/package-lock.json
+          cache-dependency-path: livoform/package-lock.json
       - run: npm ci
       # Known vulnerabilities in what ships (not dev tools) fail the build.
       - run: npm audit --omit=dev --audit-level=high
@@ -63,14 +63,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: formkit
+        working-directory: livoform
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: formkit/package-lock.json
+          cache-dependency-path: livoform/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
@@ -83,5 +83,5 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: formkit/playwright-report
+          path: livoform/playwright-report
           retention-days: 7
