@@ -51,13 +51,13 @@ export function MoreScenes({ core = false }: { core?: boolean }) {
 
 function Kicker({ children, tone }: { children: string; tone?: "inverse" }) {
   return (
-    <span className="fk-more-kicker" data-tone={tone}>
+    <span className="lf-more-kicker" data-tone={tone}>
       {children}
     </span>
   );
 }
 
-/** The plans in brief, and the reasons to trust Formkit with answers. Core shows once it is on sale. */
+/** The plans in brief, and the reasons to trust Livoform with answers. Core shows once it is on sale. */
 function Plans({ core }: { core: boolean }) {
   const cards = [
     {
@@ -81,7 +81,7 @@ function Plans({ core }: { core: boolean }) {
       price: `$${PLANS.pro.price.month}`,
       per: "a month",
       points: core
-        ? ["Everything in Core, and Formkit AI", "AI replies, AI logic and insights", "AI on your live forms and voice answers"]
+        ? ["Everything in Core, and Livoform AI", "AI replies, AI logic and insights", "AI on your live forms and voice answers"]
         : ["AI replies, AI logic and insights", "Your domain, payments and connections", "Quizzes, calculations and several endings"],
     },
     {
@@ -92,28 +92,28 @@ function Plans({ core }: { core: boolean }) {
     },
   ];
   return (
-    <section id="plans" className="fk-more fk-more-plans">
+    <section id="plans" className="lf-more lf-more-plans">
       <StarField />
-      <div className="fk-aib-glow" aria-hidden />
-      <div className="fk-aib-glow fk-aib-glow-3" aria-hidden />
-      <div className="fk-more-head" style={{ textAlign: "center", marginInline: "auto" }}>
+      <div className="lf-aib-glow" aria-hidden />
+      <div className="lf-aib-glow lf-aib-glow-3" aria-hidden />
+      <div className="lf-more-head" style={{ textAlign: "center", marginInline: "auto" }}>
         <Kicker tone="inverse">Pricing</Kicker>
-        <h2 className="fk-lp-h2" style={{ marginInline: "auto" }}>
+        <h2 className="lf-lp-h2" style={{ marginInline: "auto" }}>
           Free to start. Simple when you grow.
         </h2>
-        <p className="fk-lp-lede" style={{ marginInline: "auto" }}>
+        <p className="lf-lp-lede" style={{ marginInline: "auto" }}>
           Plans belong to a company. {core ? "Core and Pro are" : "Pro is"} one price for the whole team; Business is per seat. Yearly is two
           months free.
         </p>
       </div>
-      <div className="fk-plan-teaser" data-count={cards.length}>
+      <div className="lf-plan-teaser" data-count={cards.length}>
         {cards.map((c) => (
-          <div key={c.id} className="fk-plan-teaser-card" data-plan={c.id}>
+          <div key={c.id} className="lf-plan-teaser-card" data-plan={c.id}>
             <b>
               {PLANS[c.id].name}
               {c.id === "core" && <NoAiBadge />}
             </b>
-            <span className="fk-plan-teaser-price">
+            <span className="lf-plan-teaser-price">
               {c.price} <em>{c.per}</em>
             </span>
             <ul>
@@ -126,22 +126,22 @@ function Plans({ core }: { core: boolean }) {
           </div>
         ))}
       </div>
-      <div className="fk-plan-teaser-cta">
-        <Link href="/pricing" className="fk-pill fk-pill-light">
+      <div className="lf-plan-teaser-cta">
+        <Link href="/pricing" className="lf-pill lf-pill-light">
           See every plan <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
         </Link>
       </div>
 
-      <div className="fk-trust">
+      <div className="lf-trust">
         {TRUST_POINTS.map((t) => (
-          <div key={t.title} className="fk-trust-item">
-            <span className="fk-trust-icon">
+          <div key={t.title} className="lf-trust-item">
+            <span className="lf-trust-icon">
               <Glyph name={t.icon} size={18} />
             </span>
             <b>{t.title}</b>
             <p>{t.body}</p>
             {t.href && (
-              <Link href={t.href} className="fk-trust-link">
+              <Link href={t.href} className="lf-trust-link">
                 Learn more <ArrowRight size={14} strokeWidth={2} aria-hidden />
               </Link>
             )}

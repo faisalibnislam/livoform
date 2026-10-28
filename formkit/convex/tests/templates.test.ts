@@ -5,7 +5,7 @@ import { unknownKeys, validKey } from "../model/calc";
 import { RULE_OPERATORS } from "../model/questionTypes";
 
 /**
- * Every template Formkit ships with, checked the way the builder would check
+ * Every template Livoform ships with, checked the way the builder would check
  * a form: each rule names real questions and real options, every formula
  * reads real keys, quizzes have answers, payments have a price.
  */

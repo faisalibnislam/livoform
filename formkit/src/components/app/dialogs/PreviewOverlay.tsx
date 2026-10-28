@@ -83,8 +83,8 @@ export function PreviewOverlay({
 
   return (
     <Portal>
-      <div className="fk-preview" role="dialog" aria-modal="true" aria-label="Preview">
-        <div className="fk-preview-bar">
+      <div className="lf-preview" role="dialog" aria-modal="true" aria-label="Preview">
+        <div className="lf-preview-bar">
           <Badge>
             <Eye size={13} strokeWidth={1.8} aria-hidden /> Preview
           </Badge>
@@ -114,16 +114,16 @@ export function PreviewOverlay({
           </IconButton>
         </div>
 
-        <div className="fk-preview-stage">
-          <div className="fk-preview-device" data-device={device}>
+        <div className="lf-preview-stage">
+          <div className="lf-preview-device" data-device={device}>
             {device === "desktop" && (
-              <div className="fk-preview-chrome">
-                <span className="fk-preview-lights">
+              <div className="lf-preview-chrome">
+                <span className="lf-preview-lights">
                   <span style={{ background: "#ff5f57" }} />
                   <span style={{ background: "#febc2e" }} />
                   <span style={{ background: "#28c840" }} />
                 </span>
-                <span className="fk-preview-url">
+                <span className="lf-preview-url">
                   <Lock size={12} strokeWidth={1.8} aria-hidden />
                   <span>{url}</span>
                 </span>
@@ -131,22 +131,22 @@ export function PreviewOverlay({
               </div>
             )}
             {device === "tablet" && (
-              <div className="fk-preview-camera">
+              <div className="lf-preview-camera">
                 <span />
               </div>
             )}
             {device === "mobile" && (
-              <div className="fk-preview-status" style={{ background: theme.bg, color: theme.text }}>
+              <div className="lf-preview-status" style={{ background: theme.bg, color: theme.text }}>
                 <span style={{ flex: 1, opacity: 0.75 }}>{clock}</span>
-                <span className="fk-preview-notch" />
+                <span className="lf-preview-notch" />
                 <span style={{ flex: 1, display: "flex", justifyContent: "flex-end", gap: 5, opacity: 0.75 }}>
                   <Wifi size={13} strokeWidth={1.8} aria-hidden />
                   <BatteryFull size={15} strokeWidth={1.8} aria-hidden />
                 </span>
               </div>
             )}
-            <div className="fk-preview-screen">
-              <div className="fk-preview-frame" ref={frame}>
+            <div className="lf-preview-screen">
+              <div className="lf-preview-frame" ref={frame}>
                 {data && (
                   <FormRunner
                     key={`${run}-${closed}`}

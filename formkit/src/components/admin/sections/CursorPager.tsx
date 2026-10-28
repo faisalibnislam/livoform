@@ -44,7 +44,7 @@ export function CursorPager({
 }) {
   const range = shown ? `${(pages.start + 1).toLocaleString()}–${(pages.start + shown).toLocaleString()}` : "None here";
   return (
-    <div className="fk-admin-pager">
+    <div className="lf-admin-pager">
       <span style={{ flex: 1 }}>
         {range}
         {total !== null && shown ? ` of ${total.toLocaleString()}` : ""}

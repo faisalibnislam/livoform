@@ -1,4 +1,4 @@
-# Formkit's HubSpot app
+# Livoform's HubSpot app
 
 The OAuth app customers connect from a form's Settings → Connections → HubSpot
 (convex/integrations.ts). Each response creates or updates a contact and adds
@@ -7,7 +7,7 @@ a note with the answers.
 ## Upload a change
 
 ```bash
-npx -p @hubspot/cli@8.15.0 hs account auth    # once: signs the CLI in to the Formkit HubSpot account
+npx -p @hubspot/cli@8.15.0 hs account auth    # once: signs the CLI in to the Livoform HubSpot account
 cd integrations/hubspot
 npx -p @hubspot/cli@8.15.0 hs project upload
 ```

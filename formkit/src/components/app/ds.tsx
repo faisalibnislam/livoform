@@ -11,7 +11,7 @@ import { PlanAvatar } from "@/components/plan/PlanBadge";
  * These are the pieces the signed-in application is drawn from - the record
  * tabs docked under the sky band, the metric cards, the tick meter and the
  * account capsule. They are ports of
- * `_ds/formkit-design-system-e346e922-…/_ds_bundle.js`, not approximations of
+ * `_ds/livoform-design-system-e346e922-…/_ds_bundle.js`, not approximations of
  * it: where the bundle fixes a number, the number is here. Styling that does
  * not vary lives in src/styles/app.css.
  */
@@ -31,7 +31,7 @@ export function StatDot({
   const Icon = { up: ArrowUpRight, down: ArrowDownRight, success: Check, warning: X }[tone];
   return (
     <span
-      className="fk-statdot"
+      className="lf-statdot"
       data-tone={tone}
       style={{ width: size, height: size }}
       role={label ? "img" : undefined}
@@ -73,23 +73,23 @@ export function TickBars({
   const filled = Math.round((Math.max(0, Math.min(100, value)) / 100) * ticks);
   return (
     <div
-      className="fk-tickbars"
+      className="lf-tickbars"
       role="img"
       aria-label={`${typeof labelLeft === "string" ? labelLeft : ""} ${Math.round(value)}%`}
     >
       {(labelLeft || labelRight) && (
-        <div className="fk-tickbars-row" data-kind="label">
+        <div className="lf-tickbars-row" data-kind="label">
           <span>{labelLeft}</span>
           <span>{labelRight}</span>
         </div>
       )}
-      <div className="fk-tickbars-plot" style={{ height }}>
+      <div className="lf-tickbars-plot" style={{ height }}>
         {Array.from({ length: ticks }, (_, i) => (
           <span key={i} data-on={i < filled ? "true" : undefined} data-tone={tone} />
         ))}
       </div>
       {(footLeft || footRight) && (
-        <div className="fk-tickbars-row" data-kind="foot">
+        <div className="lf-tickbars-row" data-kind="foot">
           <span>{footLeft}</span>
           <span>{footRight}</span>
         </div>
@@ -131,28 +131,28 @@ export function MetricCard({
   tone?: "default" | "sunken";
 }) {
   return (
-    <section className="fk-metric" data-tone={tone}>
-      <header className="fk-metric-head">
-        <div className="fk-metric-title">
+    <section className="lf-metric" data-tone={tone}>
+      <header className="lf-metric-head">
+        <div className="lf-metric-title">
           {icon}
           <h3>{title}</h3>
         </div>
         {href && (
-          <Link href={href} className="fk-ring-btn" aria-label={expandLabel ?? `Open ${title}`}>
+          <Link href={href} className="lf-ring-btn" aria-label={expandLabel ?? `Open ${title}`}>
             <ArrowUpRight size={17} strokeWidth={1.9} aria-hidden />
           </Link>
         )}
       </header>
-      {eyebrow && <p className="fk-metric-eyebrow">{eyebrow}</p>}
+      {eyebrow && <p className="lf-metric-eyebrow">{eyebrow}</p>}
       {value != null && (
-        <div className="fk-metric-value">
+        <div className="lf-metric-value">
           <span>{value}</span>
-          {unit && <span className="fk-metric-unit">{unit}</span>}
+          {unit && <span className="lf-metric-unit">{unit}</span>}
           {valueTone && <StatDot tone={valueTone} size={20} />}
         </div>
       )}
       {children}
-      {chart && <div className="fk-metric-chart">{chart}</div>}
+      {chart && <div className="lf-metric-chart">{chart}</div>}
     </section>
   );
 }
@@ -178,17 +178,17 @@ export function StatCard({
   icon?: ReactNode;
 }) {
   return (
-    <div className="fk-statcard" data-tone={tone}>
-      <div className="fk-statcard-label">
+    <div className="lf-statcard" data-tone={tone}>
+      <div className="lf-statcard-label">
         {icon}
         <span>{label}</span>
       </div>
-      <div className="fk-statcard-value">
+      <div className="lf-statcard-value">
         <span>{value}</span>
         {delta && <StatDot tone={deltaTone} />}
-        {delta && <span className="fk-statcard-delta">{delta}</span>}
+        {delta && <span className="lf-statcard-delta">{delta}</span>}
       </div>
-      {caption && <span className="fk-statcard-caption">{caption}</span>}
+      {caption && <span className="lf-statcard-caption">{caption}</span>}
     </div>
   );
 }
@@ -221,30 +221,30 @@ export function FormCard({
   actions?: ReactNode;
 }) {
   return (
-    <div className="fk-formcard">
-      <Link href={href} className="fk-formcard-plate" style={{ background: accent }} aria-label={title}>
-        <span className="fk-formcard-preview" aria-hidden>
+    <div className="lf-formcard">
+      <Link href={href} className="lf-formcard-plate" style={{ background: accent }} aria-label={title}>
+        <span className="lf-formcard-preview" aria-hidden>
           <span />
           <span />
           <span />
         </span>
       </Link>
-      <div className="fk-formcard-body">
-        <div className="fk-formcard-head">
+      <div className="lf-formcard-body">
+        <div className="lf-formcard-head">
           <h3>
             <Link href={href}>{title}</Link>
           </h3>
           {status}
         </div>
         {description && <p>{description}</p>}
-        <div className="fk-formcard-foot">
+        <div className="lf-formcard-foot">
           <span data-strong="true">{responses.toLocaleString()} responses</span>
           <span>
             {fields} {fields === 1 ? "question" : "questions"}
           </span>
-          <span className="fk-formcard-updated">{updated}</span>
+          <span className="lf-formcard-updated">{updated}</span>
         </div>
-        {actions && <div className="fk-formcard-actions">{actions}</div>}
+        {actions && <div className="lf-formcard-actions">{actions}</div>}
       </div>
     </div>
   );
@@ -279,7 +279,7 @@ function Shoulder({ side }: { side: "left" | "right" }) {
     height: SHOULDER,
     background: `radial-gradient(circle at ${side === "left" ? "0 0" : "100% 0"},rgba(0,0,0,0) ${SHOULDER - 0.5}px,var(--paper) ${SHOULDER}px)`,
   } as CSSProperties;
-  return <span className="fk-tab-shoulder" aria-hidden style={style} />;
+  return <span className="lf-tab-shoulder" aria-hidden style={style} />;
 }
 
 export function ClientTab({
@@ -300,18 +300,18 @@ export function ClientTab({
   return (
     <Link
       href={href}
-      className="fk-tab"
+      className="lf-tab"
       data-active={active ? "true" : undefined}
       aria-current={active ? "page" : undefined}
       style={{ minWidth: MIN_WIDTH }}
     >
       {active && <Shoulder side="left" />}
       {active && <Shoulder side="right" />}
-      <span className="fk-tab-head">
-        {mark && <span className="fk-tab-mark">{mark}</span>}
-        <span className="fk-tab-text">
-          <span className="fk-tab-name">{name}</span>
-          {meta && <span className="fk-tab-meta">{meta}</span>}
+      <span className="lf-tab-head">
+        {mark && <span className="lf-tab-mark">{mark}</span>}
+        <span className="lf-tab-text">
+          <span className="lf-tab-name">{name}</span>
+          {meta && <span className="lf-tab-meta">{meta}</span>}
         </span>
       </span>
       {children}
@@ -322,7 +322,7 @@ export function ClientTab({
 /** The summary line an active record tab carries. */
 export function TabSummary({ label, value, tone }: { label: string; value: string; tone?: "up" | "down" }) {
   return (
-    <span className="fk-tab-sum">
+    <span className="lf-tab-sum">
       <span>{label}</span>
       {value ? (
         <>
@@ -330,7 +330,7 @@ export function TabSummary({ label, value, tone }: { label: string; value: strin
           {tone && <StatDot tone={tone} size={20} />}
         </>
       ) : (
-        <span className="fk-skel" aria-hidden style={{ width: 44, height: 16, borderRadius: 6 }} />
+        <span className="lf-skel" aria-hidden style={{ width: 44, height: 16, borderRadius: 6 }} />
       )}
     </span>
   );
@@ -348,16 +348,16 @@ export function BarChart({
 }) {
   const peak = Math.max(1, ...bars.map((b) => b.value));
   return (
-    <div className="fk-barchart" style={{ height }}>
+    <div className="lf-barchart" style={{ height }}>
       {bars.map((b, i) => (
-        <span className="fk-barchart-col" key={`${b.label}-${i}`}>
-          <span className="fk-barchart-figure">{b.value}</span>
+        <span className="lf-barchart-col" key={`${b.label}-${i}`}>
+          <span className="lf-barchart-figure">{b.value}</span>
           <span
-            className="fk-barchart-bar"
+            className="lf-barchart-bar"
             data-tone={b.tone ?? "positive"}
             style={{ height: `${Math.max(2, (b.value / peak) * 100)}%` }}
           />
-          <span className="fk-barchart-label">{b.label}</span>
+          <span className="lf-barchart-label">{b.label}</span>
         </span>
       ))}
     </div>
@@ -383,7 +383,7 @@ export function Avatar({
   size?: "sm" | "lg" | "xl";
 }) {
   return (
-    <span className="fk-avatar" data-size={size} aria-hidden>
+    <span className="lf-avatar" data-size={size} aria-hidden>
       {image ? <img src={image} alt="" /> : initials(name)}
     </span>
   );
@@ -411,12 +411,12 @@ export function AvatarPill({
   return (
     <button
       type="button"
-      className="fk-avatarpill"
+      className="lf-avatarpill"
       aria-haspopup="menu"
       aria-expanded={expanded}
       onClick={onClick}
     >
-      <span className="fk-avatarpill-name">{name || "Account"}</span>
+      <span className="lf-avatarpill-name">{name || "Account"}</span>
       <PlanAvatar plan={plan}>
         <Avatar name={name} image={image} />
       </PlanAvatar>
@@ -427,7 +427,7 @@ export function AvatarPill({
 /** The plain document mark a form row leads with. */
 export function FormMark({ accent }: { accent?: string }) {
   return (
-    <span className="fk-formmark" style={accent ? { background: accent } : undefined} aria-hidden>
+    <span className="lf-formmark" style={accent ? { background: accent } : undefined} aria-hidden>
       <FileText size={19} strokeWidth={1.8} />
     </span>
   );
@@ -439,7 +439,7 @@ export function FormMark({ accent }: { accent?: string }) {
 export function Sparkbars({ values, height = 92 }: { values: number[]; height?: number }) {
   const peak = Math.max(1, ...values);
   return (
-    <div className="fk-sparkbars" style={{ height }} aria-hidden>
+    <div className="lf-sparkbars" style={{ height }} aria-hidden>
       {values.map((v, i) => (
         <span key={i} style={{ height: `${Math.max(3, (v / peak) * 100)}%` }} data-empty={v === 0 ? "true" : undefined} />
       ))}
@@ -460,10 +460,10 @@ export function SectionHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="fk-section-head">
+    <div className="lf-section-head">
       <h2>{title}</h2>
-      {count != null && <span className="fk-section-count">{count}</span>}
-      <span className="fk-section-spacer" />
+      {count != null && <span className="lf-section-count">{count}</span>}
+      <span className="lf-section-spacer" />
       {action}
     </div>
   );

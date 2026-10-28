@@ -1,7 +1,7 @@
 /* The analytics consent banner (components/site/Analytics.tsx): a card in the
    bottom-left corner of the marketing pages, never a full-width bar. Decline
    and Accept are the same size, so neither answer is the easy one. */
-.fk-consent {
+.lf-consent {
   position: fixed;
   left: 20px;
   bottom: 20px;
@@ -18,22 +18,22 @@
   font-size: 13.5px;
   line-height: 1.5;
 }
-.fk-consent p {
+.lf-consent p {
   margin: 0;
   color: var(--color-text-secondary);
 }
-.fk-consent a {
+.lf-consent a {
   color: var(--color-text-primary);
   font-weight: 550;
 }
-.fk-consent-actions {
+.lf-consent-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
 @media (max-width: 560px) {
-  .fk-consent {
+  .lf-consent {
     left: 12px;
     right: 12px;
     bottom: 12px;
@@ -42,7 +42,7 @@
 }
 
 /* "Cookie settings" in the footer is a button styled as one of its links. */
-.fk-foot-bottom button {
+.lf-foot-bottom button {
   padding: 0;
   border: none;
   background: none;
@@ -50,6 +50,6 @@
   color: rgba(255, 255, 255, 0.48);
   cursor: pointer;
 }
-.fk-foot-bottom button:hover {
+.lf-foot-bottom button:hover {
   color: var(--neutral-0);
 }

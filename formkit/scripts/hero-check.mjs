@@ -12,8 +12,8 @@
  */
 import { chromium } from "playwright";
 
-const base = process.env.FK_BASE || "http://localhost:3001";
-const executablePath = process.env.FK_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const base = process.env.LF_BASE || "http://localhost:3001";
+const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 
 const browser = await chromium.launch({
   executablePath,
@@ -63,12 +63,12 @@ report(
 
 // The tilt is real 3D, so the stage needs its perspective.
 const perspective = await page
-  .locator(".fk-floaties")
+  .locator(".lf-floaties")
   .evaluate((el) => getComputedStyle(el).perspective);
 report("the stage has perspective", perspective !== "none", perspective);
 
 // The word in the headline leans with everything else.
-const pill = await page.locator(".fk-hero-pill").evaluate((el) => el.style.transform || "");
+const pill = await page.locator(".lf-hero-pill").evaluate((el) => el.style.transform || "");
 report("the headline's pill moves too", pill.includes("rotateY"), pill.slice(0, 48));
 
 await page.close();

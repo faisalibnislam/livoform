@@ -19,8 +19,8 @@ async function lockedForm(t: Backend) {
   return formId;
 }
 
-test("a ticket is Formkit's, unchanged and recent, or it is nothing", async () => {
-  vi.stubEnv("FORMKIT_PROXY_SECRET", SECRET);
+test("a ticket is Livoform's, unchanged and recent, or it is nothing", async () => {
+  vi.stubEnv("LIVOFORM_PROXY_SECRET", SECRET);
   const good = await signTicket(SECRET, "203.0.113.7");
   expect(await ticketAddress(good)).toBe("203.0.113.7");
   expect(await ticketAddress(await signTicket("someone-else", "203.0.113.7"))).toBeNull();
@@ -30,7 +30,7 @@ test("a ticket is Formkit's, unchanged and recent, or it is nothing", async () =
 });
 
 test("new device ids don't buy more password guesses from the same address", async () => {
-  vi.stubEnv("FORMKIT_PROXY_SECRET", SECRET);
+  vi.stubEnv("LIVOFORM_PROXY_SECRET", SECRET);
   const t = backend();
   await lockedForm(t);
   const ticket = await signTicket(SECRET, "203.0.113.7");
@@ -45,7 +45,7 @@ test("new device ids don't buy more password guesses from the same address", asy
 });
 
 test("with the flag on, callers without a ticket share one small allowance per form", async () => {
-  vi.stubEnv("FORMKIT_PROXY_SECRET", SECRET);
+  vi.stubEnv("LIVOFORM_PROXY_SECRET", SECRET);
   const t = backend();
   await lockedForm(t);
   await t.run((ctx) => ctx.db.insert("featureFlags", { key: "forms.ipLimits", label: "x", description: "x", enabled: true, rollout: 100 }));

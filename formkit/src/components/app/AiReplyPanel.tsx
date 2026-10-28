@@ -73,35 +73,35 @@ export function AiReplyPanel({
   };
 
   return (
-    <div className="fk-resp-ai">
+    <div className="lf-resp-ai">
       {insight && (
-        <div className="fk-resp-ai-block">
-          <div className="fk-resp-group-title">What the AI read</div>
+        <div className="lf-resp-ai-block">
+          <div className="lf-resp-group-title">What the AI read</div>
           <InsightChips insight={insight} />
         </div>
       )}
       {reply && (
-        <div className="fk-resp-ai-block">
-          <div className="fk-resp-group-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="lf-resp-ai-block">
+          <div className="lf-resp-group-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <AiIcon size={14} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
             AI reply
-            {reply.edited && <span className="fk-insight-chip">edited</span>}
+            {reply.edited && <span className="lf-insight-chip">edited</span>}
           </div>
-          {reply.status === "pending" && <p className="fk-resp-ai-note">Being written…</p>}
+          {reply.status === "pending" && <p className="lf-resp-ai-note">Being written…</p>}
           {reply.status === "skipped" && (
-            <p className="fk-resp-ai-note">
+            <p className="lf-resp-ai-note">
               Not written: {reply.reason === "allowance" ? "the month’s AI replies had run out, so they got your usual confirmation." : (reply.reason ?? "it was skipped.")}
             </p>
           )}
           {reply.status === "failed" && (
-            <p className="fk-resp-ai-note">
+            <p className="lf-resp-ai-note">
               The AI couldn’t write this one{reply.reason ? ` (${reply.reason})` : ""}. They got your usual confirmation instead.
             </p>
           )}
           {reply.status === "ready" && !editing && (
-            <div className="fk-aireply-letter">
-              {reply.subject && <div className="fk-aireply-subject">{reply.subject}</div>}
-              <div className="fk-aireply-body">{reply.text}</div>
+            <div className="lf-aireply-letter">
+              {reply.subject && <div className="lf-aireply-subject">{reply.subject}</div>}
+              <div className="lf-aireply-body">{reply.text}</div>
             </div>
           )}
           {editing && (
@@ -121,15 +121,15 @@ export function AiReplyPanel({
             </div>
           )}
           {reply.status === "ready" && (
-            <div className="fk-resp-ai-meta">
+            <div className="lf-resp-ai-meta">
               {reply.held ? (
-                <span className="fk-aireply-flag">
+                <span className="lf-aireply-flag">
                   <AlertTriangle size={14} strokeWidth={1.8} aria-hidden /> Held for you: the AI thought a person should
                   answer this, so it was not sent. Check it, edit if needed, then send it.
                 </span>
               ) : (
                 reply.needsHuman && (
-                  <span className="fk-aireply-flag">
+                  <span className="lf-aireply-flag">
                     <AlertTriangle size={14} strokeWidth={1.8} aria-hidden /> Worth a personal follow-up
                   </span>
                 )
@@ -154,7 +154,7 @@ export function AiReplyPanel({
               )}
             </div>
           )}
-          <div className="fk-resp-ai-actions">
+          <div className="lf-resp-ai-actions">
             {reply.status === "ready" &&
               (editing ? (
                 <>

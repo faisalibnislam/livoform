@@ -1,6 +1,6 @@
 import { OG_SIZE, OG_TYPE, ogImage } from "@/lib/og";
 
-export const alt = "Formkit guides";
+export const alt = "Livoform guides";
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

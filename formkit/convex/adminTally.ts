@@ -23,8 +23,8 @@ const DAYS = 90;
 const USERS_PAGE = 200;
 const FORMS_PAGE = 500;
 const ROWS_PAGE = 1000;
-/** What a form built by AI logs; it read "Ask Formkit" before the assistant was renamed. */
-const AI_BUILT = new Set(["created the form with Formkit AI", "created the form with Ask Formkit"]);
+/** What a form built by AI logs; it read "Ask Livoform" before the assistant was renamed. */
+const AI_BUILT = new Set(["created the form with Livoform AI", "created the form with Ask Livoform"]);
 
 /** "2026-10-03" for the UTC day `at` falls on. */
 export function dayKey(at: number) {
@@ -37,7 +37,7 @@ export function lastDays(n: number, now = Date.now()) {
   return Array.from({ length: n }, (_, i) => dayKey(today - (n - 1 - i) * DAY));
 }
 
-/** One page of users, summed: standing, sign-ups by day, and Formkit AI use. */
+/** One page of users, summed: standing, sign-ups by day, and Livoform AI use. */
 export const usersPage = internalQuery({
   args: { cursor: v.union(v.string(), v.null()) },
   handler: async (ctx, { cursor }) => {
@@ -72,7 +72,7 @@ export const usersPage = internalQuery({
         const k = dayKey(u._creationTime);
         t.signups[k] = (t.signups[k] ?? 0) + 1;
       }
-      // Formkit AI: on for every customer unless turned off, builds by plan.
+      // Livoform AI: on for every customer unless turned off, builds by plan.
       const access = await ctx.db
         .query("aiAccess")
         .withIndex("by_user", (q) => q.eq("userId", u._id))
@@ -127,7 +127,7 @@ export const responsesInDay = internalQuery({
   },
 });
 
-/** Forms built with Formkit AI in [from, to), one page at a time. */
+/** Forms built with Livoform AI in [from, to), one page at a time. */
 export const aiFormsInDay = internalQuery({
   args: { from: v.number(), to: v.number(), cursor: v.union(v.string(), v.null()) },
   handler: async (ctx, { from, to, cursor }) => {

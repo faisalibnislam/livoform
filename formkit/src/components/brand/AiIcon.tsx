@@ -2,10 +2,10 @@
 
 import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
-import { FormkitAiMark } from "./FormkitAiMark";
+import { LivoformAiMark } from "./LivoformAiMark";
 
 /**
- * The Formkit AI mark wherever an AI feature is shown, as a drop-in for an
+ * The Livoform AI mark wherever an AI feature is shown, as a drop-in for an
  * icon (it takes and ignores an icon's stroke props). `lively` lets it blink
  * and glance now and then, for the demo screens on the marketing site.
  */
@@ -25,7 +25,7 @@ export function AiIcon({
   const px = typeof size === "number" ? size : parseFloat(size) || 16;
   return (
     <span className={className} aria-hidden style={{ display: "inline-flex", verticalAlign: "-0.2em", ...style }}>
-      <FormkitAiMark size={px} lively={lively} />
+      <LivoformAiMark size={px} lively={lively} />
     </span>
   );
 }

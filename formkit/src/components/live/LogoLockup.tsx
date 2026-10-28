@@ -21,7 +21,7 @@ export function LogoLockup({
   if (!items.length) return null;
   return (
     <div
-      className="fk-lockup"
+      className="lf-lockup"
       style={{
         display: "flex",
         alignItems: "center",

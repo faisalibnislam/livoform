@@ -18,11 +18,11 @@ export function HelpFeedback({ articleId }: { articleId: string }) {
   };
 
   return (
-    <div className="fk-help-fb" data-answered={answer ?? undefined}>
+    <div className="lf-help-fb" data-answered={answer ?? undefined}>
       {answer === null ? (
         <>
-          <span className="fk-help-fb-q">Was this helpful?</span>
-          <span className="fk-help-fb-btns">
+          <span className="lf-help-fb-q">Was this helpful?</span>
+          <span className="lf-help-fb-btns">
             <button type="button" onClick={() => choose("yes")} data-article={articleId}>
               <ThumbsUp size={16} strokeWidth={2} aria-hidden /> Yes
             </button>

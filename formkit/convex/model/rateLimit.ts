@@ -49,11 +49,11 @@ export const RULES = {
   aiLogicPerDevice: { max: 30, windowMs: HOUR },
   /** And a day's ceiling per form, since device ids are the browser's to choose. */
   aiLogicPerFormDay: { max: 2000, windowMs: DAY },
-  /** Questions to Formkit AI on a live form (formHelper.ts). */
+  /** Questions to Livoform AI on a live form (formHelper.ts). */
   helperPerForm: { max: 300, windowMs: HOUR },
   helperPerDevice: { max: 20, windowMs: HOUR },
   helperPerFormDay: { max: 1000, windowMs: DAY },
-  /** Requests to Formkit AI in the app (ai.run), per person. */
+  /** Requests to Livoform AI in the app (ai.run), per person. */
   aiRunsPerUser: { max: 60, windowMs: 10 * MINUTE },
   /** Reports about a form (publicForm.report): per form and per device, and for everyone together. */
   reportsPerForm: { max: 30, windowMs: HOUR },

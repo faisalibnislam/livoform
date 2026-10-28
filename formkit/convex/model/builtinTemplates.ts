@@ -1,5 +1,5 @@
 /**
- * The hundred templates Formkit ships with: the first thirteen here, forty
+ * The hundred templates Livoform ships with: the first thirteen here, forty
  * more in moreTemplates.ts, and the rest by industry under templates/.
  *
  * These are the real questions a new form is built from, and what comes with

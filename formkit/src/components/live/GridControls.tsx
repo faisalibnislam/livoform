@@ -39,17 +39,17 @@ export function MatrixControl({ rows, columns, rowLabels, columnLabels, multi, v
     else onChange([...values.filter((x) => !x.startsWith(`${row}: `)), v]);
   };
   return (
-    <div className="fk-live-matrix" role="group" {...group}>
-      <div className="fk-live-matrix-grid" style={{ gridTemplateColumns: `minmax(120px, 1.6fr) repeat(${columns.length}, minmax(52px, 1fr))` }}>
+    <div className="lf-live-matrix" role="group" {...group}>
+      <div className="lf-live-matrix-grid" style={{ gridTemplateColumns: `minmax(120px, 1.6fr) repeat(${columns.length}, minmax(52px, 1fr))` }}>
         <span aria-hidden />
         {columns.map((c) => (
-          <span key={c} className="fk-live-matrix-head" aria-hidden>
+          <span key={c} className="lf-live-matrix-head" aria-hidden>
             {colLabel(c)}
           </span>
         ))}
         {rows.map((r) => (
           <div key={r} role={multi ? "group" : "radiogroup"} aria-label={`${label}: ${rowLabel(r)}`} style={{ display: "contents" }}>
-            <span className="fk-live-matrix-row">{rowLabel(r)}</span>
+            <span className="lf-live-matrix-row">{rowLabel(r)}</span>
             {columns.map((c, j) => {
               const on = picked.has(cell(r, c));
               const firstInRow = !values.some((x) => x.startsWith(`${r}: `)) && j === 0;
@@ -61,7 +61,7 @@ export function MatrixControl({ rows, columns, rowLabels, columnLabels, multi, v
                   aria-checked={on}
                   aria-label={colLabel(c)}
                   tabIndex={multi || on || firstInRow ? 0 : -1}
-                  className="fk-live-matrix-cell"
+                  className="lf-live-matrix-cell"
                   data-picked={on ? "true" : undefined}
                   style={{ borderRadius: Math.min(radius, 999) }}
                   onClick={() => toggle(r, c)}
@@ -73,7 +73,7 @@ export function MatrixControl({ rows, columns, rowLabels, columnLabels, multi, v
                     (e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("button")[columns.indexOf(next)])?.focus();
                   }}
                 >
-                  <span className="fk-live-matrix-dot" data-square={multi ? "true" : undefined} />
+                  <span className="lf-live-matrix-dot" data-square={multi ? "true" : undefined} />
                 </button>
               );
             })}
@@ -116,11 +116,11 @@ export function RankingControl({
   };
   return (
     <div {...group} role="group">
-      <ol className="fk-live-rank" aria-label={`${label}, in order`}>
+      <ol className="lf-live-rank" aria-label={`${label}, in order`}>
         {order.map((o, i) => (
           <li
             key={o}
-            className="fk-live-rank-item"
+            className="lf-live-rank-item"
             draggable
             style={{ borderRadius: radius }}
             onDragStart={() => (dragging.current = i)}
@@ -131,7 +131,7 @@ export function RankingControl({
               dragging.current = null;
             }}
           >
-            <span className="fk-live-rank-n">{i + 1}</span>
+            <span className="lf-live-rank-n">{i + 1}</span>
             <span style={{ flex: 1, minWidth: 0 }}>{show(o)}</span>
             <button type="button" aria-label={tx("moveUp", { item: show(o) })} disabled={i === 0} onClick={() => move(i, i - 1)}>
               <ArrowUp size={16} strokeWidth={1.8} aria-hidden />
@@ -143,7 +143,7 @@ export function RankingControl({
         ))}
       </ol>
       {!answered && (
-        <button type="button" className="fk-live-rank-keep" onClick={() => onChange([...order])}>
+        <button type="button" className="lf-live-rank-keep" onClick={() => onChange([...order])}>
           {tx("orderRight")}
         </button>
       )}

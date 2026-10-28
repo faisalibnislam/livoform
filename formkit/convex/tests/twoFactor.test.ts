@@ -58,7 +58,7 @@ test("with SECRETS_KEY set, the authenticator secret is kept encrypted", async (
 });
 
 test("production will not store a secret unencrypted", async () => {
-  vi.stubEnv("SITE_URL", "https://formkit.app");
+  vi.stubEnv("SITE_URL", "https://livoform.com");
   vi.stubEnv("SECRETS_KEY", "");
   const { seal } = await import("../model/sealed");
   await expect(seal("sk_live_x")).rejects.toThrow(/SECRETS_KEY/);

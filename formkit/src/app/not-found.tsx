@@ -28,8 +28,8 @@ export default function NotFound() {
     <SiteSession>
       <PublicPage>
         <section
-          id="fk-main"
-          className="fk-hero"
+          id="lf-main"
+          className="lf-hero"
           style={{
             flex: 1,
             display: "flex",
@@ -40,7 +40,7 @@ export default function NotFound() {
         >
           <NightSky />
           <div
-            className="fk-hero-inner"
+            className="lf-hero-inner"
             style={{
               width: "100%",
               maxWidth: 820,
@@ -96,13 +96,13 @@ export default function NotFound() {
             >
               <Link
                 href="/"
-                className="fk-pill fk-pill-light"
+                className="lf-pill lf-pill-light"
                 style={{ height: 50, padding: "0 24px", fontSize: 15.5 }}
               >
-                Formkit home
+                Livoform home
                 <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
               </Link>
-              <Link href="/help" className="fk-ghost-pill">
+              <Link href="/help" className="lf-ghost-pill">
                 Search the help center
               </Link>
             </div>
@@ -133,7 +133,7 @@ export default function NotFound() {
                 }}
               >
                 {TRY_THESE.map((l) => (
-                  <Link key={l.href} href={l.href} className="fk-chip-on-sky">
+                  <Link key={l.href} href={l.href} className="lf-chip-on-sky">
                     {l.label}
                   </Link>
                 ))}

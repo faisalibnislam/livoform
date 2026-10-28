@@ -75,7 +75,7 @@ export async function ogImage({
             boxShadow: "0 0 160px 80px rgba(255,200,150,0.25)",
           }}
         />
-        <svg width={4076 * (44 / 763)} height={44} viewBox="0 0 4076 763" fill="#ffffff">
+        <svg width={4600 * (44 / 763)} height={44} viewBox="0 0 4600 763" fill="#ffffff">
           {[...MARK, ...WORD].map((d, i) => (
             <path key={i} d={d} />
           ))}
@@ -108,7 +108,7 @@ export async function ogImage({
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 24 }}>
           <span style={{ color: "rgba(255,255,255,0.8)" }}>Free to start. Forms people finish.</span>
-          <span style={{ fontWeight: 600 }}>formkit.app</span>
+          <span style={{ fontWeight: 600 }}>livoform.com</span>
         </div>
       </div>
     ),
@@ -119,7 +119,7 @@ export async function ogImage({
 
 /**
  * A shared link to a customer's form: their name and colour, the form's
- * title and welcome line. It is their form, so no Formkit marketing on it.
+ * title and welcome line. It is their form, so no Livoform marketing on it.
  */
 export async function formCard({ title, owner, about, color }: { title: string; owner: string | null; about: string | null; color: string | null }) {
   const [regular, bold] = await Promise.all([outfit(400), outfit(600)]);

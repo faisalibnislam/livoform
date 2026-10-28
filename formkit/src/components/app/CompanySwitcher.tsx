@@ -48,7 +48,7 @@ export function CompanySwitcher() {
     return () => window.clearTimeout(t);
   }, [search, pathname, router, setCurrent, toast]);
 
-  if (!data) return <span className="fk-switcher" aria-hidden data-loading="true" />;
+  if (!data) return <span className="lf-switcher" aria-hidden data-loading="true" />;
   const current = data.spaces.find((s) => s.key === data.current) ?? data.spaces[0]!;
   const mark = (s: (typeof data.spaces)[number], size: number) => (
     <OwnerMark owner={{ key: s.key, kind: s.kind, name: s.name, imageUrl: s.imageUrl }} size={size} />
@@ -67,38 +67,38 @@ export function CompanySwitcher() {
   }
 
   return (
-    <span className="fk-switcher">
+    <span className="lf-switcher">
       <button
         type="button"
-        className="fk-switcher-btn"
+        className="lf-switcher-btn"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Company: ${current.name}. Switch company`}
         onClick={() => setOpen((v) => !v)}
       >
         {mark(current, 24)}
-        <span className="fk-switcher-name">{current.name}</span>
-        <span className="fk-switcher-plan">{PLAN_WORD[current.plan]}</span>
+        <span className="lf-switcher-name">{current.name}</span>
+        <span className="lf-switcher-plan">{PLAN_WORD[current.plan]}</span>
         <ChevronsUpDown size={15} strokeWidth={1.8} aria-hidden />
       </button>
       {open && (
         <>
-          <span className="fk-menu-scrim" onClick={() => setOpen(false)} aria-hidden />
-          <span className="fk-menu fk-switcher-menu" data-align="left" role="menu">
-            <span className="fk-menu-head">Your companies</span>
+          <span className="lf-menu-scrim" onClick={() => setOpen(false)} aria-hidden />
+          <span className="lf-menu lf-switcher-menu" data-align="left" role="menu">
+            <span className="lf-menu-head">Your companies</span>
             {data.spaces.map((s) => (
               <button
                 key={s.key}
                 type="button"
                 role="menuitemradio"
                 aria-checked={s.key === data.current}
-                className="fk-menu-item fk-switcher-item"
+                className="lf-menu-item lf-switcher-item"
                 onClick={() => void pick(s.key)}
               >
                 {mark(s, 28)}
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="fk-switcher-item-name">{s.name}</span>
-                  <span className="fk-switcher-item-meta">
+                  <span className="lf-switcher-item-name">{s.name}</span>
+                  <span className="lf-switcher-item-meta">
                     {s.kind === "me" && s.mine ? "Personal" : ROLE_WORD[s.role]} · {PLAN_WORD[s.plan]}
                     {s.plan !== "free" ? ` · ${s.seats} ${s.seats === 1 ? "seat" : "seats"}` : ""}
                   </span>
@@ -106,11 +106,11 @@ export function CompanySwitcher() {
                 {s.key === data.current && <Check size={16} strokeWidth={2} aria-hidden />}
               </button>
             ))}
-            <span className="fk-menu-rule" />
+            <span className="lf-menu-rule" />
             <button
               type="button"
               role="menuitem"
-              className="fk-menu-item"
+              className="lf-menu-item"
               onClick={() => {
                 setOpen(false);
                 setCreating(true);
@@ -119,7 +119,7 @@ export function CompanySwitcher() {
               <Plus size={16} strokeWidth={1.8} aria-hidden />
               Create a company
             </button>
-            <Link role="menuitem" href="/app/settings?tab=company" className="fk-menu-item" onClick={() => setOpen(false)}>
+            <Link role="menuitem" href="/app/settings?tab=company" className="lf-menu-item" onClick={() => setOpen(false)}>
               <Settings2 size={16} strokeWidth={1.8} aria-hidden />
               {current.name} settings
             </Link>

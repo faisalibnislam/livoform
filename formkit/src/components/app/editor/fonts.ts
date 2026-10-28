@@ -1,7 +1,7 @@
 /**
  * The fonts a form can be set in, loaded from Google Fonts only when chosen.
  *
- * There is deliberately no monospace category: Formkit never renders a
+ * There is deliberately no monospace category: Livoform never renders a
  * monospace face, and a form theme is no exception.
  */
 export type Font = { name: string; cat: "Sans" | "Serif" | "Display" | "Handwriting" | "System" };

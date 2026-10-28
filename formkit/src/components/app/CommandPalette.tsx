@@ -21,7 +21,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { Input, Modal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useAskMaybe } from "./ai/AskProvider";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 
 /**
  * Cmd-K. Things to do first - make a form, and, inside the builder, publish
@@ -100,7 +100,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
                   detail: editing.status === "published" ? editing.url : `${editing.url} (opens once the form is published)`,
                 }),
               )
-              .catch(() => toast("Formkit could not reach the clipboard", { tone: "error" }));
+              .catch(() => toast("Livoform could not reach the clipboard", { tone: "error" }));
           },
         },
       );
@@ -108,9 +108,9 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
     if (ask) {
       actions.push({
         key: "ask",
-        label: editing ? "Ask Formkit AI about this form" : "Formkit AI",
+        label: editing ? "Ask Livoform AI about this form" : "Livoform AI",
         meta: `${ask.left} form ${ask.left === 1 ? "credit" : "credits"} left`,
-        icon: <FormkitAiMark size={18} />,
+        icon: <LivoformAiMark size={18} />,
         group: "Actions",
         also: "ai assistant",
         run: () => {
@@ -169,8 +169,8 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
         icon={<Search size={17} strokeWidth={1.8} aria-hidden />}
         role="combobox"
         aria-expanded
-        aria-controls="fk-palette-list"
-        aria-activedescendant={entries[at] ? `fk-palette-${entries[at].key}` : undefined}
+        aria-controls="lf-palette-list"
+        aria-activedescendant={entries[at] ? `lf-palette-${entries[at].key}` : undefined}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -184,30 +184,30 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
           }
         }}
       />
-      <div ref={list} id="fk-palette-list" role="listbox" aria-label="Results" className="fk-rows fk-palette-list">
+      <div ref={list} id="lf-palette-list" role="listbox" aria-label="Results" className="lf-rows lf-palette-list">
         {entries.length === 0 ? (
-          <p className="fk-palette-empty">Nothing matches “{term}”. Try a form’s name, or “create”.</p>
+          <p className="lf-palette-empty">Nothing matches “{term}”. Try a form’s name, or “create”.</p>
         ) : (
           entries.map((e, i) => {
             const heading = e.group !== lastGroup ? e.group : null;
             lastGroup = e.group;
             return (
               <div key={e.key}>
-                {heading && <div className="fk-palette-group">{heading}</div>}
+                {heading && <div className="lf-palette-group">{heading}</div>}
                 <button
                   type="button"
                   role="option"
-                  id={`fk-palette-${e.key}`}
+                  id={`lf-palette-${e.key}`}
                   data-index={i}
                   aria-selected={i === at}
-                  className="fk-row fk-palette-row"
+                  className="lf-row lf-palette-row"
                   onMouseMove={() => i !== at && setCursor(i)}
                   onClick={e.run}
                 >
                   {e.icon}
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">{e.label}</span>
-                    <span className="fk-row-meta">{e.meta}</span>
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">{e.label}</span>
+                    <span className="lf-row-meta">{e.meta}</span>
                   </span>
                 </button>
               </div>
@@ -215,7 +215,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
           })
         )}
       </div>
-      <div className="fk-palette-keys" aria-hidden>
+      <div className="lf-palette-keys" aria-hidden>
         <span>↑ ↓ to move</span>
         <span>Enter to open</span>
         <span>Esc to close</span>

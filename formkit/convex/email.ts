@@ -13,7 +13,7 @@ function verificationCode(length = 6) {
   return out;
 }
 
-const FROM = process.env.AUTH_EMAIL_FROM ?? "Formkit <onboarding@resend.dev>";
+const FROM = process.env.AUTH_EMAIL_FROM ?? "Livoform <onboarding@resend.dev>";
 
 /** The one way an address is written down, everywhere. */
 export function normaliseEmail(value: unknown) {
@@ -43,7 +43,7 @@ const sameAddress = async (params: Record<string, unknown>, account: unknown) =>
 };
 
 /**
- * The code Formkit emails when somebody signs up, so the address is verified
+ * The code Livoform emails when somebody signs up, so the address is verified
  * before the account is usable.
  */
 export const ResendVerifyOTP = Email({
@@ -59,20 +59,20 @@ export const ResendVerifyOTP = Email({
     const { error } = await resend.emails.send({
       from: FROM,
       to: [email],
-      subject: `${token} is your Formkit code`,
+      subject: `${token} is your Livoform code`,
       html: renderAuthCodeEmail({
         token,
         expires,
         heading: "Confirm your email",
-        lede: "Enter this code in Formkit to finish setting up your account.",
+        lede: "Enter this code in Livoform to finish setting up your account.",
       }),
     });
     // Errors name the fix rather than failing silently.
-    if (error) throw new Error(`Formkit could not send the code: ${error.message}`);
+    if (error) throw new Error(`Livoform could not send the code: ${error.message}`);
   },
 });
 
-/** The code Formkit emails before a password reset. */
+/** The code Livoform emails before a password reset. */
 export const ResendResetOTP = Email({
   id: "resend-reset",
   apiKey: process.env.AUTH_RESEND_KEY,
@@ -86,14 +86,14 @@ export const ResendResetOTP = Email({
     const { error } = await resend.emails.send({
       from: FROM,
       to: [email],
-      subject: `${token} is your Formkit reset code`,
+      subject: `${token} is your Livoform reset code`,
       html: renderAuthCodeEmail({
         token,
         expires,
         heading: "Reset your password",
-        lede: "Enter this code in Formkit, then choose a new password. If you did not ask for this, you can ignore it.",
+        lede: "Enter this code in Livoform, then choose a new password. If you did not ask for this, you can ignore it.",
       }),
     });
-    if (error) throw new Error(`Formkit could not send the code: ${error.message}`);
+    if (error) throw new Error(`Livoform could not send the code: ${error.message}`);
   },
 });

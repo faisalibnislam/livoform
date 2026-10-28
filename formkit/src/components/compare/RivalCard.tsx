@@ -20,7 +20,7 @@ function initials(name: string) {
 function Side({ name, cell, ours }: { name: string; cell: Cell; ours?: boolean }) {
   const Icon = ICON[cell.kind];
   return (
-    <span className="fk-rc-side" data-kind={cell.kind} data-ours={ours || undefined}>
+    <span className="lf-rc-side" data-kind={cell.kind} data-ours={ours || undefined}>
       <small>{name}</small>
       <span>
         <i aria-hidden>
@@ -35,25 +35,25 @@ function Side({ name, cell, ours }: { name: string; cell: Cell; ours?: boolean }
 export function RivalCard({ r }: { r: Rival }) {
   const diff = keyDifference(r);
   return (
-    <Link href={`/compare/${r.slug}`} className="fk-rc">
-      <span className="fk-rc-head">
-        <span className="fk-rc-mono" aria-hidden>
+    <Link href={`/compare/${r.slug}`} className="lf-rc">
+      <span className="lf-rc-head">
+        <span className="lf-rc-mono" aria-hidden>
           {initials(r.name)}
         </span>
-        <span className="fk-rc-vs">
-          <small>Formkit vs</small>
+        <span className="lf-rc-vs">
+          <small>Livoform vs</small>
           <b>{r.name}</b>
         </span>
       </span>
-      <span className="fk-rc-line">{r.line}</span>
+      <span className="lf-rc-line">{r.line}</span>
       {diff && (
-        <span className="fk-rc-diff">
-          <span className="fk-rc-label">{diff.label}</span>
+        <span className="lf-rc-diff">
+          <span className="lf-rc-label">{diff.label}</span>
           <Side name={r.name} cell={diff.them} />
-          <Side name="Formkit" cell={diff.us} ours />
+          <Side name="Livoform" cell={diff.us} ours />
         </span>
       )}
-      <span className="fk-rc-go">
+      <span className="lf-rc-go">
         Read the comparison <ArrowRight size={15} strokeWidth={2} aria-hidden />
       </span>
     </Link>

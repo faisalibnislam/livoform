@@ -10,7 +10,7 @@ import { mergeSorted, scanPage } from "./model/scan";
 import { readReport, type CompaniesReport } from "./adminReports";
 
 /**
- * Admin → Companies: every company on Formkit, personal ones included, with
+ * Admin → Companies: every company on Livoform, personal ones included, with
  * who owns it, its plan and how it is had (paid, given free, inherited from
  * the owner, or Free), its seats and forms. Staff with billing can give a
  * company Pro or Business free of charge, for a while or for good, and give
@@ -54,7 +54,7 @@ const planFilter = v.union(
 );
 
 /**
- * Admin → Companies: every company on Formkit, personal ones included, a
+ * Admin → Companies: every company on Livoform, personal ones included, a
  * page at a time. Lists are read through indexes, a page and a bounded number
  * of rows at a time, so the page works however many accounts there are; the
  * cards above come from the hourly count (adminReports.ts).

@@ -3,10 +3,10 @@ import { respond, TOOLS, Unauthorised, type ApiCall } from "./server";
 
 const api = (status = 200, body: unknown = { ok: true }) => vi.fn<ApiCall>(async () => ({ status, body }));
 
-describe("Formkit's MCP server", () => {
+describe("Livoform's MCP server", () => {
   it("agrees a protocol version and names itself", async () => {
     const r = await respond({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }, api());
-    expect(r?.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "formkit" } });
+    expect(r?.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "livoform" } });
     const later = await respond({ jsonrpc: "2.0", id: 2, method: "initialize", params: { protocolVersion: "2099-01-01" } }, api());
     expect((later?.result as { protocolVersion: string }).protocolVersion).toBe("2025-11-25");
   });
@@ -42,9 +42,9 @@ describe("Formkit's MCP server", () => {
 
   it("reads a form as a resource", async () => {
     const call = api(200, { id: "f1" });
-    const r = await respond({ jsonrpc: "2.0", id: 1, method: "resources/read", params: { uri: "formkit://forms/f1/summary" } }, call);
+    const r = await respond({ jsonrpc: "2.0", id: 1, method: "resources/read", params: { uri: "livoform://forms/f1/summary" } }, call);
     expect(call).toHaveBeenCalledWith("GET", "forms/f1/summary");
-    expect((r?.result as { contents: { uri: string }[] }).contents[0]!.uri).toBe("formkit://forms/f1/summary");
+    expect((r?.result as { contents: { uri: string }[] }).contents[0]!.uri).toBe("livoform://forms/f1/summary");
   });
 
   it("refuses an unknown method", async () => {
@@ -55,22 +55,22 @@ describe("Formkit's MCP server", () => {
   it("shows a form and responses in views, for hosts that can", async () => {
     const r = await respond({ jsonrpc: "2.0", id: 1, method: "tools/list" }, api());
     const tools = (r?.result as { tools: { name: string; _meta?: { ui?: { resourceUri: string } } }[] }).tools;
-    expect(tools.find((t) => t.name === "get_form")?._meta?.ui?.resourceUri).toBe("ui://formkit/form-preview.html");
-    expect(tools.find((t) => t.name === "list_responses")?._meta?.ui?.resourceUri).toBe("ui://formkit/responses.html");
+    expect(tools.find((t) => t.name === "get_form")?._meta?.ui?.resourceUri).toBe("ui://livoform/form-preview.html");
+    expect(tools.find((t) => t.name === "list_responses")?._meta?.ui?.resourceUri).toBe("ui://livoform/responses.html");
 
     const listed = await respond({ jsonrpc: "2.0", id: 2, method: "resources/list" }, api(200, { data: [] }));
     expect((listed?.result as { resources: { uri: string; mimeType: string }[] }).resources).toEqual(
-      expect.arrayContaining([expect.objectContaining({ uri: "ui://formkit/responses.html", mimeType: "text/html;profile=mcp-app" })]),
+      expect.arrayContaining([expect.objectContaining({ uri: "ui://livoform/responses.html", mimeType: "text/html;profile=mcp-app" })]),
     );
 
-    const page = await respond({ jsonrpc: "2.0", id: 3, method: "resources/read", params: { uri: "ui://formkit/form-preview.html" } }, api());
+    const page = await respond({ jsonrpc: "2.0", id: 3, method: "resources/read", params: { uri: "ui://livoform/form-preview.html" } }, api());
     const content = (page?.result as { contents: { mimeType: string; text: string }[] }).contents[0]!;
     expect(content.mimeType).toBe("text/html;profile=mcp-app");
     expect(content.text).toMatch(/^<!doctype html>/);
     // Self-contained: nothing loaded from elsewhere, and data never written as HTML.
     expect(content.text).not.toMatch(/<script[^>]+src=|<link[^>]+href=|innerHTML/);
 
-    const chatgpt = await respond({ jsonrpc: "2.0", id: 4, method: "resources/read", params: { uri: "ui://formkit/responses.skybridge.html" } }, api());
+    const chatgpt = await respond({ jsonrpc: "2.0", id: 4, method: "resources/read", params: { uri: "ui://livoform/responses.skybridge.html" } }, api());
     expect((chatgpt?.result as { contents: { mimeType: string }[] }).contents[0]!.mimeType).toBe("text/html+skybridge");
   });
 });

@@ -147,7 +147,7 @@ export type OpenForm = {
   translations?: Translation[];
   quiz?: QuizSettings | null;
   aiReply?: { delivery: "form" | "email" | "both" } | null;
-  /** Formkit AI answers questions about the form (FormHelper). */
+  /** Livoform AI answers questions about the form (FormHelper). */
   helper?: true | null;
   formId: Id<"forms">;
   title: string;
@@ -270,7 +270,7 @@ function LangSwitch({ lang, offered, onChange, theme }: { lang: Lang; offered: L
   const t = themeOf(theme);
   if (coarse) {
     return (
-      <label className="fk-live-lang">
+      <label className="lf-live-lang">
         <span className="sr-only">{tr(lang, "language")}</span>
         <select value={lang} onChange={(e) => onChange(e.target.value as Lang)}>
           {offered.map((l) => (
@@ -283,10 +283,10 @@ function LangSwitch({ lang, offered, onChange, theme }: { lang: Lang; offered: L
     );
   }
   return (
-    <div className="fk-live-lang">
+    <div className="lf-live-lang">
       <Select
         size="sm"
-        className="fk-live-lang-btn"
+        className="lf-live-lang-btn"
         ariaLabel={tr(lang, "language")}
         value={lang}
         options={offered.map((l) => ({ value: l, label: LANG_NAMES[l] }))}
@@ -867,8 +867,8 @@ function FormRunnerInner({
 
   const credit =
     data.brand.badge === false ? null : (
-      <a className="fk-live-credit" href="https://formkit.app" target="_blank" rel="noopener" aria-label="Powered by Formkit (opens in a new tab)">
-        <span className="fk-live-credit-by">Powered by</span>
+      <a className="lf-live-credit" href="https://livoform.com" target="_blank" rel="noopener" aria-label="Powered by Livoform (opens in a new tab)">
+        <span className="lf-live-credit-by">Powered by</span>
         <Logo size={14} tone="current" />
       </a>
     );
@@ -879,11 +879,11 @@ function FormRunnerInner({
     return (
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         <div style={{ paddingTop: "8vh", textAlign: "center" }}>
-          <span className="fk-live-lock">
+          <span className="lf-live-lock">
             <Lock size={30} strokeWidth={1.8} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{tx("closed")}</h1>
-          <p className="fk-live-lede">{data.closedMessage}</p>
+          <p className="lf-live-lede">{data.closedMessage}</p>
         </div>
       </Shell>
     );
@@ -894,11 +894,11 @@ function FormRunnerInner({
     return (
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         <div style={{ textAlign: split ? "left" : "center", paddingTop: "4vh" }}>
-          <span className="fk-live-lock" style={{ background: theme.primary, color: ink }}>
+          <span className="lf-live-lock" style={{ background: theme.primary, color: ink }}>
             <CreditCard size={30} strokeWidth={1.8} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{tx("toPayment")}</h1>
-          <p className="fk-live-lede">{tx("payFirstNote")}</p>
+          <p className="lf-live-lede">{tx("payFirstNote")}</p>
         </div>
         {credit}
       </Shell>
@@ -908,15 +908,15 @@ function FormRunnerInner({
     return (
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         <div style={{ textAlign: split ? "left" : "center", paddingTop: "4vh" }}>
-          <span className="fk-live-lock" style={{ background: theme.primary, color: ink }}>
+          <span className="lf-live-lock" style={{ background: theme.primary, color: ink }}>
             <CreditCard size={30} strokeWidth={1.8} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{payProblem ? tx("oneMoreStep") : tx("toPayment")}</h1>
-          <p className="fk-live-lede">
+          <p className="lf-live-lede">
             {payProblem ?? tx("paymentNote")}
           </p>
           {payProblem && (
-            <div className="fk-live-foot" style={{ justifyContent: split ? "flex-start" : "center" }}>
+            <div className="lf-live-foot" style={{ justifyContent: split ? "flex-start" : "center" }}>
               <button type="button" style={button(true)} onClick={() => void goPay(done.responseId!, done.token)}>
                 {tx("tryAgain")}
               </button>
@@ -933,7 +933,7 @@ function FormRunnerInner({
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         <div style={{ textAlign: "center", paddingTop: "8vh" }}>
           <h1>{data.title}</h1>
-          <p className="fk-live-lede">{quizBlocked}</p>
+          <p className="lf-live-lede">{quizBlocked}</p>
         </div>
         {credit}
       </Shell>
@@ -945,14 +945,14 @@ function FormRunnerInner({
     return (
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         <div style={{ textAlign: split ? "left" : "center", paddingTop: "4vh" }}>
-          <span className="fk-live-lock" style={{ background: theme.primary, color: ink }}>
+          <span className="lf-live-lock" style={{ background: theme.primary, color: ink }}>
             <Check size={30} strokeWidth={2} aria-hidden />
           </span>
           <h1 style={{ marginTop: 22 }}>{say(t?.title) || tx("thankYou")}</h1>
-          <p className="fk-live-lede">{say(t?.message) || "Your answers are in."}</p>
+          <p className="lf-live-lede">{say(t?.message) || "Your answers are in."}</p>
           {quiz && mode === "live" && <QuizResult token={done.token} />}
           {quiz && mode === "preview" && (
-            <p className="fk-live-note">
+            <p className="lf-live-note">
               On the live form, {quiz.results === "instant" ? "their mark shows here straight away" : "people are told their results come later"}.
             </p>
           )}
@@ -960,13 +960,13 @@ function FormRunnerInner({
             <LiveReply responseId={done.responseId} token={done.token} />
           )}
           {data.aiReply && mode === "preview" && (
-            <p className="fk-live-note">
+            <p className="lf-live-note">
               On the live form, a reply written by AI for this person shows here
               {data.aiReply.delivery === "form" ? "" : data.aiReply.delivery === "email" ? ", by email instead" : " and goes by email"}.
             </p>
           )}
           {mode === "preview" && data.payment && (
-            <p className="fk-live-note">
+            <p className="lf-live-note">
               On the live form, people go on to pay
               {data.payment.amount !== null
                 ? ` ${data.payment.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${data.payment.currency.toUpperCase()}`
@@ -975,13 +975,13 @@ function FormRunnerInner({
             </p>
           )}
           {redirectTo && (
-            <p className="fk-live-note">
+            <p className="lf-live-note">
               {mode === "live"
                 ? "Taking you on…"
                 : `On the live form, people go straight to ${redirectTo} from here.`}
             </p>
           )}
-          <div className="fk-live-foot" style={{ justifyContent: split ? "flex-start" : "center" }}>
+          <div className="lf-live-foot" style={{ justifyContent: split ? "flex-start" : "center" }}>
             {t?.buttonLabel && t.buttonUrl && (
               <a href={t.buttonUrl} style={{ ...button(true), textDecoration: "none" }}>
                 {t.buttonLabel}
@@ -1005,7 +1005,7 @@ function FormRunnerInner({
         {say(data.welcome?.title) || data.title}
       </h1>
       {data.welcome?.message && (
-        <p className="fk-live-lede" style={{ textAlign: split ? undefined : "center" }}>
+        <p className="lf-live-lede" style={{ textAlign: split ? undefined : "center" }}>
           {say(data.welcome.message)}
         </p>
       )}
@@ -1017,7 +1017,7 @@ function FormRunnerInner({
     return (
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         <div style={{ paddingTop: "4vh" }}>{intro}</div>
-        <div className="fk-live-foot" style={{ justifyContent: split ? "flex-start" : "center" }}>
+        <div className="lf-live-foot" style={{ justifyContent: split ? "flex-start" : "center" }}>
           <button
             type="button"
             style={button(true)}
@@ -1041,7 +1041,7 @@ function FormRunnerInner({
   const trapField = data.rules.spam && (
     // A field no person sees; a script fills in everything it finds.
     <input
-      className="fk-live-trap"
+      className="lf-live-trap"
       tabIndex={-1}
       autoComplete="off"
       aria-hidden
@@ -1074,13 +1074,13 @@ function FormRunnerInner({
   const emailAnswer = fields.find((b) => b.type === "email" && kept[b._id]?.value)?._id;
   const laterBox =
     onSaveForLater && mode === "live" && !resume?.editing && answeredCount > 0 && !quiz ? (
-      <div className="fk-live-later">
+      <div className="lf-live-later">
         {later.state === "sent" ? (
           <p role="status">{tx("emailed")}</p>
         ) : !later.open ? (
           <button
             type="button"
-            className="fk-live-later-open"
+            className="lf-live-later-open"
             onClick={() => setLater((l) => ({ ...l, open: true, email: l.email || (emailAnswer ? (kept[emailAnswer]?.value ?? "") : "") }))}
           >
             {tx("saveLater")}
@@ -1092,10 +1092,10 @@ function FormRunnerInner({
               void saveForLater();
             }}
           >
-            <label htmlFor="fk-later-email">{tx("saveLaterHow")}</label>
-            <div className="fk-live-later-row">
+            <label htmlFor="lf-later-email">{tx("saveLaterHow")}</label>
+            <div className="lf-live-later-row">
               <input
-                id="fk-later-email"
+                id="lf-later-email"
                 type="email"
                 required
                 autoComplete="email"
@@ -1107,7 +1107,7 @@ function FormRunnerInner({
                 {later.state === "sending" ? tx("sending") : tx("emailMe")}
               </button>
             </div>
-            {later.error && <p role="alert" className="fk-live-err">{later.error}</p>}
+            {later.error && <p role="alert" className="lf-live-err">{later.error}</p>}
           </form>
         )}
       </div>
@@ -1116,29 +1116,29 @@ function FormRunnerInner({
   // Pay what you want: asked just before "Pay and send".
   const choose = payFirst ? data.payment?.choose : null;
   const amountField = choose ? (
-    <div className="fk-live-q">
-      <label htmlFor="fk-pay-amount" className="fk-live-q-title" style={{ display: "block" }}>
+    <div className="lf-live-q">
+      <label htmlFor="lf-pay-amount" className="lf-live-q-title" style={{ display: "block" }}>
         {tx("youPay", { currency: data.payment!.currency.toUpperCase() })}
       </label>
-      <div className="fk-live-q-help" id="fk-pay-min">
+      <div className="lf-live-q-help" id="lf-pay-min">
         {tx("atLeast", { amount: money(choose.minimum, data.payment!.currency) })}
       </div>
-      <div className="fk-live-q-control">
+      <div className="lf-live-q-control">
         <NumberInput
-          id="fk-pay-amount"
-          className="fk-live-input"
+          id="lf-pay-amount"
+          className="lf-live-input"
           decimal
           min={choose.minimum}
           step={0.01}
           value={chosen}
           onChange={(e) => setChosen(e.target.value)}
           style={{ maxWidth: 220 }}
-          aria-describedby="fk-pay-min"
+          aria-describedby="lf-pay-min"
         />
       </div>
     </div>
   ) : null;
-  const failure = failed && <div className="fk-live-err" role="alert" style={{ marginTop: 18 }}>{failed}</div>;
+  const failure = failed && <div className="lf-live-err" role="alert" style={{ marginTop: 18 }}>{failed}</div>;
 
   const question = (b: Block, big = false) => {
     if (b.kind === "content") return <ContentBlock key={b._id} block={b} say={say} big={big} />;
@@ -1152,26 +1152,26 @@ function FormRunnerInner({
       invalid: !!err,
     };
     return (
-    <div key={b._id} className="fk-live-q" id={`q-${b._id}`} data-big={big ? "true" : undefined}>
-      <div className="fk-live-q-title" id={`q-${b._id}-title`}>
+    <div key={b._id} className="lf-live-q" id={`q-${b._id}`} data-big={big ? "true" : undefined}>
+      <div className="lf-live-q-title" id={`q-${b._id}-title`}>
         {say(b.title)}
         {isRequired(b) && (
-          <span className="fk-live-req" aria-hidden>
+          <span className="lf-live-req" aria-hidden>
             *
           </span>
         )}
         {quiz && b.marks ? (
-          <span className="fk-live-marks">
+          <span className="lf-live-marks">
             {b.marks} {b.marks === 1 ? "mark" : "marks"}
           </span>
         ) : null}
       </div>
       {b.help && (
-        <div className="fk-live-q-help" id={`q-${b._id}-help`}>
+        <div className="lf-live-q-help" id={`q-${b._id}-help`}>
           {say(b.help)}
         </div>
       )}
-      <div className="fk-live-q-control">
+      <div className="lf-live-q-control">
         <Control
           a11y={a11y}
           block={b}
@@ -1190,12 +1190,12 @@ function FormRunnerInner({
         />
       </div>
       {err && (
-        <div className="fk-live-err" id={`q-${b._id}-err`} role="alert">
+        <div className="lf-live-err" id={`q-${b._id}-err`} role="alert">
           {err}
         </div>
       )}
       {kept[b._id]?.followUp && (
-        <div className="fk-live-followup">
+        <div className="lf-live-followup">
           <label htmlFor={`q-${b._id}-followup`}>
             <AiIcon size={14} strokeWidth={1.8} aria-hidden /> {kept[b._id]!.followUp!.question}
           </label>
@@ -1220,7 +1220,7 @@ function FormRunnerInner({
 
   const progress = (n: number, of: number) => (
     <div
-      className="fk-live-progress"
+      className="lf-live-progress"
       role="progressbar"
       aria-label={tx("progress")}
       aria-valuemin={0}
@@ -1234,7 +1234,7 @@ function FormRunnerInner({
   const left = attempt?.endsAt ? Math.max(0, attempt.endsAt - clock) : null;
   const timer =
     left !== null ? (
-      <div className="fk-live-timer" data-low={left < 60_000 ? "true" : undefined} role="timer" aria-live="off">
+      <div className="lf-live-timer" data-low={left < 60_000 ? "true" : undefined} role="timer" aria-live="off">
         <Clock3 size={15} strokeWidth={1.9} aria-hidden />
         {Math.floor(left / 60_000)}:{String(Math.floor((left % 60_000) / 1000)).padStart(2, "0")} left
       </div>
@@ -1246,7 +1246,7 @@ function FormRunnerInner({
       return (
         <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
           {intro}
-          <p className="fk-live-note">{tx("noQuestions")}</p>
+          <p className="lf-live-note">{tx("noQuestions")}</p>
         </Shell>
       );
     }
@@ -1254,7 +1254,7 @@ function FormRunnerInner({
       <Shell theme={theme} brand={data.brand} logos={data.logos} custom={data.custom}>
         {timer}
         {step === 0 && !standalone && <div style={{ marginBottom: 28 }}>{intro}</div>}
-        <div className="fk-live-steplabel">
+        <div className="lf-live-steplabel">
           <span>
             {String(step + 1).padStart(2, "0")} / {String(fields.length).padStart(2, "0")}
           </span>
@@ -1276,7 +1276,7 @@ function FormRunnerInner({
           {question(cur, true)}
           {lastStep && amountField}
           {failure}
-          <div className="fk-live-foot fk-live-sticky" style={{ background: theme.bg }}>
+          <div className="lf-live-foot lf-live-sticky" style={{ background: theme.bg }}>
             {step > 0 && (
               <button
                 type="button"
@@ -1290,7 +1290,7 @@ function FormRunnerInner({
               {thinking ? tx("oneMoment") : busy ? tx("sending") : lastStep ? (payFirst ? tx("payAndSend") : tx("submit")) : tx("ok")}
             </button>
             {!lastStep && (
-              <span className="fk-live-hint">
+              <span className="lf-live-hint">
                 press Enter <CornerDownLeft size={14} strokeWidth={1.9} aria-hidden />
               </span>
             )}
@@ -1309,13 +1309,13 @@ function FormRunnerInner({
       {page === 0 && !standalone && intro}
       {live.length > 1 && (
         <div style={{ marginTop: page === 0 && !standalone ? 34 : 0 }}>
-          <div className="fk-live-steplabel">
+          <div className="lf-live-steplabel">
             <span>
               {tx("pageOf", { n: page + 1, total: live.length })}
             </span>
             {progress(page + 1, live.length)}
           </div>
-          {current?.name && <h2 className="fk-live-pagetitle">{say(current.name)}</h2>}
+          {current?.name && <h2 className="lf-live-pagetitle">{say(current.name)}</h2>}
         </div>
       )}
       <form
@@ -1326,10 +1326,10 @@ function FormRunnerInner({
       >
         {trapField}
         <div style={{ marginTop: 10 }}>{(current?.fields ?? []).map((b) => question(b))}</div>
-        {!fields.length && <p className="fk-live-note">{tx("noQuestions")}</p>}
+        {!fields.length && <p className="lf-live-note">{tx("noQuestions")}</p>}
         {lastPage && amountField}
         {failure}
-        <div className="fk-live-foot">
+        <div className="lf-live-foot">
           {page > 0 && (
             <button type="button" style={button(false)} onClick={goBack}>
               {tx("back")}
@@ -1366,7 +1366,7 @@ export function Shell({
 }) {
   const t = theme ?? themeOf(null);
   // Written into a <style>: nothing that could end the string, the rule or the element.
-  const brandFont = custom?.font ? `${custom.font.name.replace(/["\\<>{};]/g, "")} Formkit brand` : null;
+  const brandFont = custom?.font ? `${custom.font.name.replace(/["\\<>{};]/g, "")} Livoform brand` : null;
   const css = cleanCss(custom?.css);
   useEffect(() => {
     loadFont(t.font);
@@ -1375,7 +1375,7 @@ export function Shell({
   const split = t.layout === "split";
   return (
     <div
-      className="fk-live"
+      className="lf-live"
       data-layout={t.layout}
       data-custom={css ? "true" : undefined}
       style={
@@ -1384,19 +1384,19 @@ export function Shell({
           color: t.text,
           fontSize: 16 * SIZE_SCALE[t.size],
           fontFamily: brandFont ? `"${brandFont}", ${fontStack(t.font)}` : fontStack(t.font),
-          "--fk-live-heading": brandFont ? `"${brandFont}", ${fontStack(t.heading)}` : fontStack(t.heading),
-          "--fk-live-weight": WEIGHTS[t.weight],
-          "--fk-live-accent": t.primary,
+          "--lf-live-heading": brandFont ? `"${brandFont}", ${fontStack(t.heading)}` : fontStack(t.heading),
+          "--lf-live-weight": WEIGHTS[t.weight],
+          "--lf-live-accent": t.primary,
         } as React.CSSProperties
       }
     >
       {brandFont && custom?.font && (
         <style>{`@font-face{font-family:"${brandFont}";src:url("${encodeURI(custom.font.url)}");font-display:swap}`}</style>
       )}
-      {css && <style>{`.fk-live[data-custom="true"]{${css}}`}</style>}
-      <div className="fk-live-inner">
+      {css && <style>{`.lf-live[data-custom="true"]{${css}}`}</style>}
+      <div className="lf-live-inner">
         {brand && t.showLogo && (
-          <div className="fk-live-brand">
+          <div className="lf-live-brand">
             <LogoLockup
               lead={{ name: brand.name, logoUrl: brand.logoUrl }}
               extras={logos ?? []}
@@ -1557,7 +1557,7 @@ function Control({
         : (options.find((x) => x.o === value?.value)?.o ?? options.find((x) => !(x.left !== null && x.left <= 0))?.o);
       return (
         <>
-        <div className="fk-live-choices" role="radiogroup" {...group} onKeyDown={radioKeys}>
+        <div className="lf-live-choices" role="radiogroup" {...group} onKeyDown={radioKeys}>
           {options.map(({ o, left }) => (
             <button
               key={o}
@@ -1565,7 +1565,7 @@ function Control({
               role="radio"
               aria-checked={value?.value === o}
               tabIndex={o === focusable ? 0 : -1}
-              className="fk-live-choice"
+              className="lf-live-choice"
               data-picked={value?.value === o ? "true" : undefined}
               data-full={left !== null && left <= 0 ? "true" : undefined}
               disabled={left !== null && left <= 0}
@@ -1576,7 +1576,7 @@ function Control({
               }}
             >
               {optionLabel(o)}
-              {placeNote(left) && <span className="fk-live-places">{placeNote(left)}</span>}
+              {placeNote(left) && <span className="lf-live-places">{placeNote(left)}</span>}
             </button>
           ))}
           {other && (
@@ -1585,7 +1585,7 @@ function Control({
               role="radio"
               aria-checked={otherOn}
               tabIndex={focusable === "__other" ? 0 : -1}
-              className="fk-live-choice"
+              className="lf-live-choice"
               data-picked={otherOn ? "true" : undefined}
               style={{ borderRadius: radius }}
               onClick={() => {
@@ -1621,14 +1621,14 @@ function Control({
       const withOther = (list: string[]) => (otherOn && typed ? [...list, typed] : list);
       return (
         <>
-        <div className="fk-live-choices" role="group" {...group}>
+        <div className="lf-live-choices" role="group" {...group}>
           {offered.map(({ o, left }) => (
             <button
               key={o}
               type="button"
               role="checkbox"
               aria-checked={picked.includes(o)}
-              className="fk-live-choice"
+              className="lf-live-choice"
               data-picked={picked.includes(o) ? "true" : undefined}
               data-full={left !== null && left <= 0 && !picked.includes(o) ? "true" : undefined}
               disabled={left !== null && left <= 0 && !picked.includes(o)}
@@ -1640,7 +1640,7 @@ function Control({
               }
             >
               {optionLabel(o)}
-              {placeNote(left) && <span className="fk-live-places">{placeNote(left)}</span>}
+              {placeNote(left) && <span className="lf-live-places">{placeNote(left)}</span>}
             </button>
           ))}
           {block.allowOther && (
@@ -1648,7 +1648,7 @@ function Control({
               type="button"
               role="checkbox"
               aria-checked={otherOn}
-              className="fk-live-choice"
+              className="lf-live-choice"
               data-picked={otherOn ? "true" : undefined}
               style={{ borderRadius: radius }}
               onClick={() => {
@@ -1733,7 +1733,7 @@ function Control({
       }
       return (
         <Select
-          className="fk-live-select"
+          className="lf-live-select"
           style={row}
           value={value?.value || null}
           options={choices}
@@ -1748,7 +1748,7 @@ function Control({
     case "date":
       return (
         <DateField
-          className="fk-live-field"
+          className="lf-live-field"
           style={row}
           value={value?.value ?? ""}
           min={r.minDate}
@@ -1765,7 +1765,7 @@ function Control({
     case "time":
       return (
         <TimeField
-          className="fk-live-field"
+          className="lf-live-field"
           style={row}
           value={value?.value ?? ""}
           locale={locale}
@@ -1794,7 +1794,7 @@ function Control({
     case "rating": {
       const max = block.scaleMax ?? 5;
       return (
-        <div className="fk-live-scale" role="radiogroup" {...group} onKeyDown={radioKeys}>
+        <div className="lf-live-scale" role="radiogroup" {...group} onKeyDown={radioKeys}>
           {Array.from({ length: max }).map((_, i) => (
             <button
               key={i}
@@ -1818,7 +1818,7 @@ function Control({
       const to = block.scaleMax ?? 5;
       return (
         <div>
-          <div className="fk-live-scale" role="radiogroup" {...group} onKeyDown={radioKeys}>
+          <div className="lf-live-scale" role="radiogroup" {...group} onKeyDown={radioKeys}>
           {Array.from({ length: Math.max(0, to - from + 1) }).map((_, i) => {
             const n = from + i;
             const chosen = value?.value === String(n);
@@ -1845,7 +1845,7 @@ function Control({
           })}
         </div>
           {(block.scaleLabels?.start || block.scaleLabels?.end) && (
-            <div className="fk-live-scale-labels" aria-hidden>
+            <div className="lf-live-scale-labels" aria-hidden>
               <span>{block.scaleLabels?.start}</span>
               <span>{block.scaleLabels?.end}</span>
             </div>
@@ -1859,7 +1859,7 @@ function Control({
       // checks its size and type).
       return (
         <label
-          className="fk-live-file"
+          className="lf-live-file"
           data-drag={dragging ? "true" : undefined}
           style={{
             ...box,
@@ -1984,24 +1984,24 @@ function Control({
 function ContentBlock({ block, say, big }: { block: Block; say: (t: string | null | undefined) => string; big: boolean }) {
   const embed = block.type === "video" && block.videoUrl ? videoEmbed(block.videoUrl) : null;
   return (
-    <div className="fk-live-q fk-live-content" id={`q-${block._id}`} data-big={big ? "true" : undefined}>
+    <div className="lf-live-q lf-live-content" id={`q-${block._id}`} data-big={big ? "true" : undefined}>
       {block.type === "statement" && (
         <>
-          {block.title && <h2 className="fk-live-q-title">{say(block.title)}</h2>}
-          {block.help && <p className="fk-live-content-text">{say(block.help)}</p>}
+          {block.title && <h2 className="lf-live-q-title">{say(block.title)}</h2>}
+          {block.help && <p className="lf-live-content-text">{say(block.help)}</p>}
         </>
       )}
       {block.type === "image" && block.imageUrl && block.alt && (
         <figure style={{ margin: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the owner's own upload, at its own size */}
-          <img src={block.imageUrl} alt={block.alt} className="fk-live-content-image" loading="lazy" />
-          {block.title && <figcaption className="fk-live-q-help">{say(block.title)}</figcaption>}
+          <img src={block.imageUrl} alt={block.alt} className="lf-live-content-image" loading="lazy" />
+          {block.title && <figcaption className="lf-live-q-help">{say(block.title)}</figcaption>}
         </figure>
       )}
       {embed && (
         <>
-          {block.title && <div className="fk-live-q-title">{say(block.title)}</div>}
-          <div className="fk-live-video">
+          {block.title && <div className="lf-live-q-title">{say(block.title)}</div>}
+          <div className="lf-live-video">
             <iframe
               src={embed}
               title={block.title || "Video"}

@@ -81,7 +81,7 @@ export function ImportFormDialog({
       >
         {done.skipped.length > 0 ? (
           <>
-            <p style={{ margin: "0 0 8px", fontSize: 14.5 }}>Add these by hand. Formkit could not bring them over:</p>
+            <p style={{ margin: "0 0 8px", fontSize: 14.5 }}>Add these by hand. Livoform could not bring them over:</p>
             <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>
               {done.skipped.map((s, i) => (
                 <li key={i}>{s}</li>
@@ -133,16 +133,16 @@ export function ImportFormDialog({
           Or choose an exported file
         </Button>
         <span style={{ fontSize: 13, color: "var(--color-text-tertiary)" }}>
-          JSON from Typeform or Formkit, CSV or text. For a PDF or document,{" "}
+          JSON from Typeform or Livoform, CSV or text. For a PDF or document,{" "}
           <button
             type="button"
-            className="fk-linkbtn"
+            className="lf-linkbtn"
             onClick={() => {
               onClose();
               ask?.setDrawerOpen(true);
             }}
           >
-            ask Formkit AI
+            ask Livoform AI
           </button>
           .
         </span>

@@ -43,7 +43,7 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
   if (!data) return null;
   if (data.locked) {
     return (
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>AI insights</h3>
         <LockedNote feature="ai.insights">
           How people feel, what they want and which responses are worth a call, read by AI from every response.
@@ -91,14 +91,14 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
   })();
 
   return (
-    <div className="fk-insights">
-      <div className="fk-insights-head">
+    <div className="lf-insights">
+      <div className="lf-insights-head">
         <div>
           <h2 style={{ display: "flex", alignItems: "center", gap: 10, margin: 0 }}>
             <AiIcon size={20} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
             AI insights
           </h2>
-          <p className="fk-panel-lede" style={{ margin: "6px 0 0" }}>
+          <p className="lf-panel-lede" style={{ margin: "6px 0 0" }}>
             Read by AI from {n.toLocaleString("en-US")} of {data.total.toLocaleString("en-US")} responses in this range.
           </p>
           <div style={{ marginTop: 12 }}>
@@ -108,14 +108,14 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
       </div>
 
       {n === 0 ? (
-        <section className="fk-panel">
-          <p className="fk-quiet" style={{ margin: 0 }}>
+        <section className="lf-panel">
+          <p className="lf-quiet" style={{ margin: 0 }}>
             Nothing read yet in this range. Insights appear as responses get their AI replies.
           </p>
         </section>
       ) : (
         <>
-          <div className="fk-grid" data-cols="stats-sm">
+          <div className="lf-grid" data-cols="stats-sm">
             <StatCard
               icon={<Smile size={16} strokeWidth={1.9} aria-hidden />}
               label="Positive"
@@ -142,15 +142,15 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
             />
           </div>
 
-          <div className="fk-grid" data-cols="two" style={{ alignItems: "start" }}>
-            <section className="fk-panel">
+          <div className="lf-grid" data-cols="two" style={{ alignItems: "start" }}>
+            <section className="lf-panel">
               <h3>How people feel</h3>
-              <div className="fk-sentbar" role="img" aria-label={SENTIMENT.map((x) => `${x.label} ${pct(s[x.key] ?? 0, n)}%`).join(", ")}>
+              <div className="lf-sentbar" role="img" aria-label={SENTIMENT.map((x) => `${x.label} ${pct(s[x.key] ?? 0, n)}%`).join(", ")}>
                 {SENTIMENT.map((x) =>
                   s[x.key] ? <span key={x.key} style={{ width: `${pct(s[x.key]!, n)}%`, background: x.color }} /> : null,
                 )}
               </div>
-              <div className="fk-sentlegend">
+              <div className="lf-sentlegend">
                 {SENTIMENT.map((x) => (
                   <span key={x.key}>
                     <i style={{ background: x.color }} aria-hidden />
@@ -159,18 +159,18 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
                 ))}
               </div>
               <h3 style={{ marginTop: 24 }}>Read each day</h3>
-              <p className="fk-panel-lede">Yellow marks a day when 40% or more felt negative.</p>
+              <p className="lf-panel-lede">Yellow marks a day when 40% or more felt negative.</p>
               <BarChart height={170} bars={bars} />
             </section>
 
-            <section className="fk-panel">
+            <section className="lf-panel">
               <h3>What comes up</h3>
-              <p className="fk-panel-lede">Topics the AI noted, how often, and the average lead score of each.</p>
-              <div className="fk-droprows">
+              <p className="lf-panel-lede">Topics the AI noted, how often, and the average lead score of each.</p>
+              <div className="lf-droprows">
                 {data.topics.map((t) => (
-                  <div key={t.name} className="fk-droprow">
-                    <span className="fk-droprow-label">{t.name}</span>
-                    <span className="fk-droprow-meter">
+                  <div key={t.name} className="lf-droprow">
+                    <span className="lf-droprow-label">{t.name}</span>
+                    <span className="lf-droprow-meter">
                       <TickBars
                         value={(t.count / topicPeak) * 100}
                         ticks={30}
@@ -178,7 +178,7 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
                         tone={t.negative > t.positive ? "negative" : "positive"}
                       />
                     </span>
-                    <span className="fk-droprow-pct" title={t.averageScore === null ? undefined : `Average score ${t.averageScore}`}>
+                    <span className="lf-droprow-pct" title={t.averageScore === null ? undefined : `Average score ${t.averageScore}`}>
                       {t.count}
                       {t.averageScore !== null && <em> · {t.averageScore}</em>}
                     </span>
@@ -188,9 +188,9 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
               {data.intents.length > 0 && (
                 <>
                   <h3 style={{ marginTop: 22 }}>What they want</h3>
-                  <div className="fk-insight-chips">
+                  <div className="lf-insight-chips">
                     {data.intents.map((i) => (
-                      <span key={i.name} className="fk-insight-chip">
+                      <span key={i.name} className="lf-insight-chip">
                         {i.name} <strong style={{ fontWeight: 500 }}>{i.count}</strong>
                       </span>
                     ))}
@@ -200,21 +200,21 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
             </section>
           </div>
 
-          <div className="fk-grid" data-cols="two" style={{ alignItems: "start" }}>
-            <section className="fk-panel" data-pad="none">
-              <div className="fk-panel-head">
+          <div className="lf-grid" data-cols="two" style={{ alignItems: "start" }}>
+            <section className="lf-panel" data-pad="none">
+              <div className="lf-panel-head">
                 <h2>Most promising</h2>
               </div>
               <PeopleRows formId={formId} people={data.leads} empty="No scores in this range yet." />
               <div style={{ padding: "4px 24px 22px" }}>
-                <div className="fk-proprow-hint" style={{ marginBottom: 8 }}>
+                <div className="lf-proprow-hint" style={{ marginBottom: 8 }}>
                   Lead scores
                 </div>
                 <BarChart height={120} bars={data.scores.map((b) => ({ label: b.label, value: b.count }))} />
               </div>
             </section>
-            <section className="fk-panel" data-pad="none">
-              <div className="fk-panel-head">
+            <section className="lf-panel" data-pad="none">
+              <div className="lf-panel-head">
                 <h2>Worth a personal reply</h2>
               </div>
               <PeopleRows
@@ -223,7 +223,7 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
                 empty="Nothing urgent, and nothing the AI flagged for a person."
                 flag
               />
-              <div className="fk-insights-replies">
+              <div className="lf-insights-replies">
                 <span>
                   <MailCheck size={14} strokeWidth={1.8} aria-hidden /> {data.replies.written} replies written ·{" "}
                   {data.replies.emailed} emailed
@@ -239,11 +239,11 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
             </section>
           </div>
 
-          <section className="fk-panel fk-report">
+          <section className="lf-panel lf-report">
             <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <div style={{ flex: 1, minWidth: 220 }}>
                 <h3 style={{ margin: "0 0 6px" }}>The AI’s report</h3>
-                <p className="fk-panel-lede" style={{ margin: 0 }}>
+                <p className="lf-panel-lede" style={{ margin: 0 }}>
                   {data.report
                     ? `Read across ${data.report.count} responses, ${relativeTime(data.report.at)}.`
                     : "Reads across your latest responses and says what stands out: themes, opportunities, risks and what to do next."}
@@ -261,13 +261,13 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
               )}
             </div>
             {data.report && (
-              <div className="fk-report-body">
-                <p className="fk-report-headline">{data.report.headline}</p>
+              <div className="lf-report-body">
+                <p className="lf-report-headline">{data.report.headline}</p>
                 {data.report.themes.length > 0 && (
-                  <div className="fk-report-themes">
+                  <div className="lf-report-themes">
                     {data.report.themes.map((t, i) => (
-                      <div key={i} className="fk-report-theme">
-                        <div className="fk-report-theme-head">
+                      <div key={i} className="lf-report-theme">
+                        <div className="lf-report-theme-head">
                           <strong>{t.title}</strong>
                           {typeof t.share === "number" && <span>about {t.share}%</span>}
                         </div>
@@ -276,7 +276,7 @@ export function AiInsights({ formId, from, to }: { formId: Id<"forms">; from: nu
                     ))}
                   </div>
                 )}
-                <div className="fk-report-cols">
+                <div className="lf-report-cols">
                   <ReportList title="Opportunities" items={data.report.opportunities} />
                   <ReportList title="Worth watching" items={data.report.risks} />
                   <ReportList title="What to do next" items={data.report.suggestions} />
@@ -294,7 +294,7 @@ function ReportList({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <div>
-      <div className="fk-resp-group-title">{title}</div>
+      <div className="lf-resp-group-title">{title}</div>
       <ul>
         {items.map((x, i) => (
           <li key={i}>{x}</li>
@@ -318,25 +318,25 @@ type Person = {
 function PeopleRows({ formId, people, empty, flag }: { formId: Id<"forms">; people: Person[]; empty: string; flag?: boolean }) {
   if (!people.length) {
     return (
-      <p className="fk-quiet" style={{ padding: "0 24px 18px", margin: 0 }}>
+      <p className="lf-quiet" style={{ padding: "0 24px 18px", margin: 0 }}>
         {empty}
       </p>
     );
   }
   return (
-    <div className="fk-rows">
+    <div className="lf-rows">
       {people.map((p) => (
-        <Link key={p._id} href={`/app/forms/${formId}?tab=responses&open=${p._id}`} className="fk-row">
-          <span className="fk-row-main">
-            <span className="fk-row-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Link key={p._id} href={`/app/forms/${formId}?tab=responses&open=${p._id}`} className="lf-row">
+          <span className="lf-row-main">
+            <span className="lf-row-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {flag && p.urgency === "high" && (
                 <AlertTriangle size={14} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", color: "var(--red-600)" }} />
               )}
               {p.name}
             </span>
-            <span className="fk-row-meta">{p.summary ?? p.intent ?? relativeTime(p.at)}</span>
+            <span className="lf-row-meta">{p.summary ?? p.intent ?? relativeTime(p.at)}</span>
           </span>
-          {p.score !== null && <span className="fk-lead-score">{p.score}</span>}
+          {p.score !== null && <span className="lf-lead-score">{p.score}</span>}
         </Link>
       ))}
     </div>
@@ -358,14 +358,14 @@ function SearchByMeaning({ formId }: { formId: Id<"forms"> }) {
     <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 16 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14 }}>Search responses by meaning</div>
-        <div className="fk-proprow-hint">
+        <div className="lf-proprow-hint">
           Find “money back” when you search for refunds. Each response is indexed by Google’s AI as it arrives, without
           names, email addresses or phone numbers, and the latest 2,000 are indexed when you turn it on. It does not use
           your AI responses.
         </div>
       </div>
       {!canWrite ? (
-        <span className="fk-proprow-hint" style={{ margin: 0 }}>{setting.on ? "On" : "Off"}</span>
+        <span className="lf-proprow-hint" style={{ margin: 0 }}>{setting.on ? "On" : "Off"}</span>
       ) : setting.available ? (
         <Switch
           checked={setting.on}
@@ -397,13 +397,13 @@ function ReadEvery({ formId, compact = false }: { formId: Id<"forms">; compact?:
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14 }}>Read every response with AI</div>
-        <div className="fk-proprow-hint">
+        <div className="lf-proprow-hint">
           How people feel, what they want, the topics they raise and what is urgent, for every new response. Each one
           counts once against your AI responses. Contact details are never sent.
         </div>
       </div>
       {!canWrite ? (
-        <span className="fk-proprow-hint" style={{ margin: 0 }}>{setting.on ? "On" : "Off"}</span>
+        <span className="lf-proprow-hint" style={{ margin: 0 }}>{setting.on ? "On" : "Off"}</span>
       ) : setting.available ? (
         <Switch
           checked={setting.on}
@@ -423,7 +423,7 @@ function ReadEvery({ formId, compact = false }: { formId: Id<"forms">; compact?:
   );
   if (compact) return body;
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <h3>AI insights</h3>
       {body}
     </section>

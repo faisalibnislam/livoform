@@ -80,7 +80,7 @@ export const setLanguage = mutation({
   returns: v.null(),
   handler: async (ctx, { formId, language }) => {
     const form = await formFor(ctx, formId);
-    if (!isLang(language)) throw new ConvexError("Formkit does not offer forms in that language yet.");
+    if (!isLang(language)) throw new ConvexError("Livoform does not offer forms in that language yet.");
     await ctx.db.patch(formId, {
       language,
       languages: (form.languages ?? []).filter((l) => l !== language),
@@ -109,7 +109,7 @@ export const translateContext = internalQuery({
   handler: async (ctx, { formId, lang }) => {
     const form = await formFor(ctx, formId);
     await requireFeature(ctx, form, "forms.languages");
-    if (!isLang(lang)) throw new ConvexError("Formkit does not offer forms in that language yet.");
+    if (!isLang(lang)) throw new ConvexError("Livoform does not offer forms in that language yet.");
     if (!(await flagOn(ctx, "ai.translate", form.ownerId))) throw new ConvexError("AI translation is paused for now. You can still write the translation yourself.");
     if (!(await spaceHasAi(ctx, spaceOfForm(form)))) throw new ConvexError("Core has no AI, so translations are written by hand.");
     return { title: form.title, from: (isLang(form.language) ? form.language : "en") as Lang, source: await sourceOf(ctx, form) };
@@ -270,7 +270,7 @@ export const setText = mutation({
   handler: async (ctx, { formId, lang, blockId, field, value }) => {
     const form = await formFor(ctx, formId);
     await requireFeature(ctx, form, "forms.languages");
-    if (!isLang(lang)) throw new ConvexError("Formkit does not offer forms in that language yet.");
+    if (!isLang(lang)) throw new ConvexError("Livoform does not offer forms in that language yet.");
     const row =
       (await ctx.db
         .query("formTranslations")

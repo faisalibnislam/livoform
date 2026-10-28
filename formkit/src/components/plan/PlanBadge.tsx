@@ -17,7 +17,7 @@ export function PlanBadge({ plan, size = 18 }: { plan: string | null | undefined
   const Icon = plan === "business" ? Crown : Star;
   return (
     <span
-      className="fk-plancoin"
+      className="lf-plancoin"
       data-plan={plan}
       role="img"
       aria-label={`${PLAN_LABEL[plan]} plan`}
@@ -32,7 +32,7 @@ export function PlanBadge({ plan, size = 18 }: { plan: string | null | undefined
 /** An avatar, ringed and badged for a paid plan. */
 export function PlanAvatar({ plan, children }: { plan: string | null | undefined; children: ReactNode }) {
   return (
-    <span className="fk-planavatar" data-plan={isPaid(plan) ? plan : undefined}>
+    <span className="lf-planavatar" data-plan={isPaid(plan) ? plan : undefined}>
       {children}
       <PlanBadge plan={plan} />
     </span>
@@ -43,7 +43,7 @@ export function PlanAvatar({ plan, children }: { plan: string | null | undefined
 export function PlanChip({ plan }: { plan: string | null | undefined }) {
   if (!isPaid(plan)) return null;
   return (
-    <span className="fk-planchip" data-plan={plan}>
+    <span className="lf-planchip" data-plan={plan}>
       <PlanBadge plan={plan} size={14} />
       {PLAN_LABEL[plan]} plan
     </span>

@@ -244,12 +244,12 @@ export function PublishDialog({
       }
     >
       {confirming ? (
-        <div className="fk-pubcard">
+        <div className="lf-pubcard">
           <FormLinks form={form} live={false} label="Stops working" alsoLabel="Also stops" />
-          <ul className="fk-pubgone">
+          <ul className="lf-pubgone">
             <li>
-              Anyone who opens the link{form.links.formkit ? "s" : ""}{" "}
-              {form.links.formkit
+              Anyone who opens the link{form.links.livoform ? "s" : ""}{" "}
+              {form.links.livoform
                 ? `is sent to the home page of ${form.links.primary.split("/")[0]}, which lists the forms still open there.`
                 : "gets a “page not found” page."}
             </li>
@@ -259,7 +259,7 @@ export function PublishDialog({
         </div>
       ) : (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div className="fk-pubcard">
+        <div className="lf-pubcard">
           <OwnerSummary
             form={form}
             action={
@@ -279,7 +279,7 @@ export function PublishDialog({
           <FormLinks form={form} live={live && form.status !== "archived"} />
         </div>
         {approval && (reviewing || mustAsk || approval.state === "declined") && (
-          <div className="fk-amber" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
+          <div className="lf-amber" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
             <span>
               {reviewing
                 ? `${approval.by} asked to publish this${approval.note ? `: “${approval.note}”` : "."} Approving puts it live.`
@@ -301,7 +301,7 @@ export function PublishDialog({
           </div>
         )}
         {live && pending > 0 && (
-          <div className="fk-amber">
+          <div className="lf-amber">
             <span style={{ flex: 1, minWidth: 200 }}>{changesNote}</span>
             <Button
               variant="secondary"
@@ -314,17 +314,17 @@ export function PublishDialog({
           </div>
         )}
         {checks.map((c) => (
-          <div key={c.label} className="fk-check">
+          <div key={c.label} className="lf-check">
             <StatDot tone={c.ok ? "success" : "warning"} size={22} label={c.ok ? "Ready" : "Needs attention"} />
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 15, fontWeight: 500 }}>{c.label}</span>
-              <span className="fk-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
+              <span className="lf-proprow-hint" style={{ display: "block", fontSize: 13.5 }}>
                 {c.detail}
               </span>
             </span>
           </div>
         ))}
-        <div className="fk-formcheck">
+        <div className="lf-formcheck">
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <span style={{ flex: 1, fontSize: 15, fontWeight: 500 }}>Form check</span>
             <Button
@@ -347,11 +347,11 @@ export function PublishDialog({
             </Button>
           </div>
           {findings.length === 0 && !wording?.length ? (
-            <p className="fk-proprow-hint" style={{ margin: "6px 0 0" }}>
+            <p className="lf-proprow-hint" style={{ margin: "6px 0 0" }}>
               {wording ? "Nothing stands out, wording included." : "Nothing stands out."}
             </p>
           ) : (
-            <ul className="fk-formcheck-list">
+            <ul className="lf-formcheck-list">
               {findings.map((f, i) => (
                 <li key={i} data-level={f.level}>
                   {f.text}
@@ -364,7 +364,7 @@ export function PublishDialog({
                     <span style={{ color: "var(--color-text-secondary)" }}>Try: “{w.suggestion}”</span>
                     <button
                       type="button"
-                      className="fk-linkbtn"
+                      className="lf-linkbtn"
                       onClick={async () => {
                         await tracked(updateBlock({ blockId: w.blockId, patch: { title: w.suggestion } }));
                         setWording((all) => all?.filter((x) => x.blockId !== w.blockId) ?? null);
@@ -378,7 +378,7 @@ export function PublishDialog({
               ))}
             </ul>
           )}
-          <p className="fk-proprow-hint" style={{ margin: "8px 0 0", fontSize: 12.5 }}>
+          <p className="lf-proprow-hint" style={{ margin: "8px 0 0", fontSize: 12.5 }}>
             None of this stops you publishing. Checking the wording uses one AI edit.
           </p>
         </div>

@@ -88,7 +88,7 @@ export function HelpSearch() {
 
   return (
     <div>
-      <div className="fk-help-search">
+      <div className="lf-help-search">
         <Search size={18} strokeWidth={1.8} aria-hidden style={{ opacity: 0.7 }} />
         <input
           ref={box}
@@ -100,7 +100,7 @@ export function HelpSearch() {
           onChange={(e) => setTerm(e.target.value)}
         />
         {!term && (
-          <kbd className="fk-help-kbd" aria-hidden>
+          <kbd className="lf-help-kbd" aria-hidden>
             /
           </kbd>
         )}
@@ -124,12 +124,12 @@ export function HelpSearch() {
                 ? `Nothing matches “${term.trim()}”. Try a shorter word, or browse the categories below. We note searches like this and write the articles people look for.`
                 : `${results.length} article${results.length === 1 ? "" : "s"} match “${term.trim()}”`}
             </p>
-            <button type="button" className="fk-help-clear" onClick={() => setTerm("")}>
+            <button type="button" className="lf-help-clear" onClick={() => setTerm("")}>
               Clear search
             </button>
           </div>
           {results.map(({ article, match }) => (
-            <Link key={article.id} href={`/help/${article.id}`} className="fk-help-result">
+            <Link key={article.id} href={`/help/${article.id}`} className="lf-help-result">
               <span
                 style={{
                   display: "block",
@@ -141,7 +141,7 @@ export function HelpSearch() {
                 {article.category.name.toUpperCase()}
               </span>
               <span
-                className="fk-help-result-title"
+                className="lf-help-result-title"
                 style={{
                   display: "block",
                   marginTop: 5,

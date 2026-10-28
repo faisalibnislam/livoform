@@ -8,7 +8,7 @@ import { Badge, Button, EmptyState, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { fullTime, relativeTime } from "@/components/app/bits";
 
-/** Support tickets. A reply goes out as Formkit, under the person's own name. */
+/** Support tickets. A reply goes out as Livoform, under the person's own name. */
 export function AdminSupport() {
   const toast = useToast();
   const tickets = useQuery(api.admin.tickets, {});
@@ -20,20 +20,20 @@ export function AdminSupport() {
 
   if (tickets && tickets.length === 0) {
     return (
-      <section className="fk-panel">
+      <section className="lf-panel">
         <EmptyState title="No tickets" description="Questions customers send appear here." />
       </section>
     );
   }
 
   return (
-    <div className="fk-resp-layout">
-      <section className="fk-panel" data-pad="none">
-        <div className="fk-rows">
+    <div className="lf-resp-layout">
+      <section className="lf-panel" data-pad="none">
+        <div className="lf-rows">
           {(tickets ?? []).map((t) => (
             <div
               key={t._id}
-              className="fk-row"
+              className="lf-row"
               role="button"
               tabIndex={0}
               onClick={() => {
@@ -45,13 +45,13 @@ export function AdminSupport() {
               }}
               style={open === t._id ? { background: "var(--blue-50)" } : undefined}
             >
-              <span className="fk-row-main">
-                <span className="fk-row-title">{t.subject}</span>
-                <span className="fk-row-meta">
+              <span className="lf-row-main">
+                <span className="lf-row-title">{t.subject}</span>
+                <span className="lf-row-meta">
                   {t.fromName} · {t.fromEmail} · {relativeTime(t.openedAt)}
                 </span>
               </span>
-              <span className="fk-row-side" style={{ display: "inline-flex", gap: 6 }}>
+              <span className="lf-row-side" style={{ display: "inline-flex", gap: 6 }}>
                 {t.priority && <Badge tone="error">Priority</Badge>}
                 <Badge
                   tone={t.state === "open" ? "warning" : t.state === "answered" ? "info" : "neutral"}
@@ -64,7 +64,7 @@ export function AdminSupport() {
         </div>
       </section>
 
-      <aside className="fk-panel" style={{ position: "sticky", top: 24 }}>
+      <aside className="lf-panel" style={{ position: "sticky", top: 24 }}>
         {!current ? (
           <p style={{ margin: 0, fontSize: 14, color: "var(--color-text-tertiary)" }}>
             Pick a ticket and the thread opens here.
@@ -72,7 +72,7 @@ export function AdminSupport() {
         ) : (
           <>
             <h3 style={{ marginBottom: 2 }}>{current.subject}</h3>
-            <p className="fk-panel-lede">
+            <p className="lf-panel-lede">
               {current.fromName} · {current.fromEmail}
             </p>
 

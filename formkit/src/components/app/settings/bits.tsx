@@ -16,11 +16,11 @@ export function Panel({
   children?: ReactNode;
 }) {
   return (
-    <section className="fk-panel fk-setpanel">
-      <div className="fk-setpanel-head">
+    <section className="lf-panel lf-setpanel">
+      <div className="lf-setpanel-head">
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3>{title}</h3>
-          {lede && <p className="fk-panel-lede">{lede}</p>}
+          {lede && <p className="lf-panel-lede">{lede}</p>}
         </div>
         {aside}
       </div>
@@ -32,10 +32,10 @@ export function Panel({
 /** A label and its hint on the left, the control on the right. */
 export function Row({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <div className="fk-proprow">
+    <div className="lf-proprow">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14.5 }}>{label}</div>
-        {hint && <div className="fk-proprow-hint">{hint}</div>}
+        {hint && <div className="lf-proprow-hint">{hint}</div>}
       </div>
       {children}
     </div>

@@ -17,34 +17,34 @@ export function TeamCarousel() {
   const move = (dir: 1 | -1) => {
     const el = row.current;
     if (!el) return;
-    const card = el.querySelector<HTMLElement>(".fk-team");
+    const card = el.querySelector<HTMLElement>(".lf-team");
     const step = card ? card.offsetWidth + 12 : el.clientWidth * 0.8;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: dir * step, behavior: calm ? "auto" : "smooth" });
   };
 
   return (
-    <section className="fk-story-block fk-teams-panel" data-rise aria-labelledby="lf-teams">
-      <div className="fk-teams-head">
-        <h2 id="lf-teams" className="fk-story-h2">
+    <section className="lf-story-block lf-teams-panel" data-rise aria-labelledby="lf-teams">
+      <div className="lf-teams-head">
+        <h2 id="lf-teams" className="lf-story-h2">
           Made for your team
         </h2>
-        <div className="fk-teams-nav">
-          <button type="button" className="fk-teams-arrow" aria-label="Scroll back" onClick={() => move(-1)}>
+        <div className="lf-teams-nav">
+          <button type="button" className="lf-teams-arrow" aria-label="Scroll back" onClick={() => move(-1)}>
             <ArrowLeft size={18} strokeWidth={1.8} aria-hidden />
           </button>
-          <button type="button" className="fk-teams-arrow" aria-label="Scroll on" onClick={() => move(1)}>
+          <button type="button" className="lf-teams-arrow" aria-label="Scroll on" onClick={() => move(1)}>
             <ArrowRight size={18} strokeWidth={1.8} aria-hidden />
           </button>
-          <Link href="/use-cases" className="fk-pill fk-pill-dark fk-teams-all">
+          <Link href="/use-cases" className="lf-pill lf-pill-dark lf-teams-all">
             See all use cases
           </Link>
         </div>
       </div>
-      <div ref={row} className="fk-teams fk-teams-row" role="list">
+      <div ref={row} className="lf-teams lf-teams-row" role="list">
         {USE_CASES.map((u) => (
-          <Link key={u.slug} href={`/use-cases/${u.slug}`} className="fk-team" role="listitem">
-            <span className="fk-tpl-tile">
+          <Link key={u.slug} href={`/use-cases/${u.slug}`} className="lf-team" role="listitem">
+            <span className="lf-tpl-tile">
               <Glyph name={u.icon} size={20} />
             </span>
             <b>{u.name}</b>

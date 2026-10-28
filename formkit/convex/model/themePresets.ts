@@ -1,8 +1,8 @@
 /**
  * The theme presets a form can be painted with, shared by the Design tab and by
- * Formkit AI's theme picker so the two can never disagree.
+ * Livoform AI's theme picker so the two can never disagree.
  *
- * Every dark value is `#21282E`, Formkit's one dark colour.
+ * Every dark value is `#21282E`, Livoform's one dark colour.
  */
 
 export const INK = "#21282E";

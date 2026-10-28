@@ -8,7 +8,7 @@
 
 export type Consent = "granted" | "denied" | "unset";
 
-const KEY = "fk_analytics_consent";
+const KEY = "lf_analytics_consent";
 /** Fired on window to bring the banner back (the footer's "Cookie settings"). */
 export const CONSENT_OPEN_EVENT = "fk:consent-open";
 /** Fired on window whenever the stored answer changes in this tab. */

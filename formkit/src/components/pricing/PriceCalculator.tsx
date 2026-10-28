@@ -73,13 +73,13 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
   const max = PLANS.business.ai;
 
   return (
-    <div className="fk-calc">
-      <div className="fk-calc-controls">
-        <label className="fk-calc-seats">
-          <span className="fk-calc-label">
+    <div className="lf-calc">
+      <div className="lf-calc-controls">
+        <label className="lf-calc-seats">
+          <span className="lf-calc-label">
             <Users size={16} strokeWidth={2} aria-hidden /> People in the company
           </span>
-          <span className="fk-calc-seatnum">
+          <span className="lf-calc-seatnum">
             <b>{seats}</b> {seats === 1 ? "seat" : "seats"}
           </span>
           <input
@@ -91,14 +91,14 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
             style={{ ["--fill" as string]: `${((seats - 1) / 49) * 100}%` }}
             aria-label="Seats"
           />
-          <span className="fk-calc-ticks" aria-hidden>
+          <span className="lf-calc-ticks" aria-hidden>
             <span>1</span>
             <span>25</span>
             <span>50</span>
           </span>
         </label>
-        <div className="fk-calc-row">
-          <span className="fk-calc-label">Plan</span>
+        <div className="lf-calc-row">
+          <span className="lf-calc-label">Plan</span>
           <Chips
             label="Plan"
             value={plan}
@@ -110,8 +110,8 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
             ]}
           />
         </div>
-        <div className="fk-calc-row">
-          <span className="fk-calc-label">Billing</span>
+        <div className="lf-calc-row">
+          <span className="lf-calc-label">Billing</span>
           <Chips
             label="Billing"
             value={interval}
@@ -122,8 +122,8 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
             ]}
           />
         </div>
-        <div className="fk-calc-seat">
-          <span className="fk-calc-label">{perSeat(plan) ? `One ${p.name} seat, each month` : `${p.name} for the whole company, each month`}</span>
+        <div className="lf-calc-seat">
+          <span className="lf-calc-label">{perSeat(plan) ? `One ${p.name} seat, each month` : `${p.name} for the whole company, each month`}</span>
           <ul>
             <li>
               <b>{money(Math.round(unitMonth * 100) / 100)}</b>
@@ -147,22 +147,22 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
             )}
           </ul>
         </div>
-        <p className="fk-calc-note">
+        <p className="lf-calc-note">
           {perSeat(plan)
             ? "Guests invited to a single form are free and never a seat. On Free, members are free too."
             : `${p.name} costs the same for 1 person or 50: members and guests are never charged.`}
         </p>
       </div>
 
-      <div className="fk-calc-out" data-plan={plan}>
-        <span className="fk-calc-kicker">{p.name} for {seats} {seats === 1 ? "person" : "people"}</span>
-        <div className="fk-calc-total">
+      <div className="lf-calc-out" data-plan={plan}>
+        <span className="lf-calc-kicker">{p.name} for {seats} {seats === 1 ? "person" : "people"}</span>
+        <div className="lf-calc-total">
           <b>
             <Num value={monthly} format={(n) => money(Math.round(n * 100) / 100)} />
           </b>
           <span>a month</span>
         </div>
-        <p className="fk-calc-billed">
+        <p className="lf-calc-billed">
           {interval === "year" ? (
             <>
               {money(billed)} billed once a year
@@ -178,20 +178,20 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
           )}
         </p>
 
-        <div className="fk-calc-ai">
-          <span className="fk-calc-ai-head">
+        <div className="lf-calc-ai">
+          <span className="lf-calc-ai-head">
             <AiIcon size={15} strokeWidth={2} aria-hidden /> The company&rsquo;s AI each month, shared by everyone
           </span>
           {plan === "core" && (
-            <p className="fk-calc-noai">No AI on Core: nothing the company collects is sent to an AI model.</p>
+            <p className="lf-calc-noai">No AI on Core: nothing the company collects is sent to an AI model.</p>
           )}
           {plan !== "core" && AI_ROWS.map((r) => {
             const v = units * p.ai[r.key];
             const cap = 50 * max[r.key];
             return (
-              <div key={r.key} className="fk-calc-ai-row">
+              <div key={r.key} className="lf-calc-ai-row">
                 <span>{r.label}</span>
-                <span className="fk-calc-bar">
+                <span className="lf-calc-bar">
                   <i style={{ width: `${Math.max(3, Math.sqrt(v / cap) * 100)}%` }} />
                 </span>
                 <b>
@@ -202,7 +202,7 @@ export function PriceCalculator({ core = false }: { core?: boolean }) {
           })}
         </div>
 
-        <Link href={`/app/settings?tab=plan&upgrade=${plan}&interval=${interval}`} className="fk-pill fk-pill-lg fk-pill-light">
+        <Link href={`/app/settings?tab=plan&upgrade=${plan}&interval=${interval}`} className="lf-pill lf-pill-lg lf-pill-light">
           Get {p.name} <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
         </Link>
       </div>

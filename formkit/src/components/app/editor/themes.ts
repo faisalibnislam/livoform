@@ -2,7 +2,7 @@
  * The theme a published form is painted with.
  *
  * The presets come from the design system, with one change: every dark value is
- * `#21282E`. That is Formkit's one dark colour - the handoff bundle still
+ * `#21282E`. That is Livoform's one dark colour - the handoff bundle still
  * carried `#2c3034` and `#1c2023` from an earlier pass, and they were retired.
  */
 
@@ -36,7 +36,7 @@ export type Theme = {
   css?: string;
 };
 
-/** Where custom CSS may load things from: Formkit's own file storage, and Google Fonts. */
+/** Where custom CSS may load things from: Livoform's own file storage, and Google Fonts. */
 const CSS_URL_OK = [
   /^https:\/\/[a-z0-9-]+\.convex\.cloud\/api\/storage\//i,
   /^https:\/\/fonts\.googleapis\.com\//i,
@@ -48,7 +48,7 @@ const CSS_URL_OK = [
  * Custom CSS is scoped by nesting it inside the form's own root, and anything
  * that could reach outside the form or run code is taken out: a closing brace
  * with nothing open (which would end the nesting early), escapes (which can
- * spell out url( and the rest), imports, and url()s to anywhere but Formkit's
+ * spell out url( and the rest), imports, and url()s to anywhere but Livoform's
  * own files and Google Fonts.
  */
 export function cleanCss(css: string | null | undefined) {

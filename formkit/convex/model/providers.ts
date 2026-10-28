@@ -1,7 +1,7 @@
 /**
  * The apps a form can send its responses into over OAuth: where each one
  * signs people in, what it asks for (as little as it can), and how its token
- * request is made. Each needs its own app registered by Formkit, with the
+ * request is made. Each needs its own app registered by Livoform, with the
  * client id and secret in the Convex deployment's environment; until then it
  * is not offered.
  */
@@ -31,7 +31,7 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     kind: "gsheets",
     authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
-    // Only the files Formkit makes, never the rest of their Drive.
+    // Only the files Livoform makes, never the rest of their Drive.
     scopes: ["https://www.googleapis.com/auth/drive.file", "openid", "email"],
     pkce: true,
     tokenAuth: "body",

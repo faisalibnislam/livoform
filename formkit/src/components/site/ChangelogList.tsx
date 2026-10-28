@@ -34,8 +34,8 @@ export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
   const days = [...new Set(shown.map((e) => e.date))];
 
   return (
-    <div className="fk-cl">
-      <div className="fk-cl-filter" role="radiogroup" aria-label="Show">
+    <div className="lf-cl">
+      <div className="lf-cl-filter" role="radiogroup" aria-label="Show">
         <button type="button" role="radio" aria-checked={!kind} onClick={() => setKind(null)}>
           Everything <span>{entries.length}</span>
         </button>
@@ -54,28 +54,28 @@ export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
         ))}
       </div>
 
-      <ol className="fk-cl-days" key={kind ?? "all"}>
+      <ol className="lf-cl-days" key={kind ?? "all"}>
         {days.map((d) => {
           const date = new Date(`${d}T00:00:00Z`);
           return (
-            <li key={d} className="fk-cl-day">
-              <time className="fk-cl-date" dateTime={d}>
+            <li key={d} className="lf-cl-day">
+              <time className="lf-cl-date" dateTime={d}>
                 <b>{DAY.format(date)}</b>
                 <small>{YEAR.format(date)}</small>
               </time>
-              <div className="fk-cl-entries">
+              <div className="lf-cl-entries">
                 {shown
                   .filter((e) => e.date === d)
                   .map((e) => {
                     const scene = sceneOf(e);
                     const K = KINDS.find((k) => k.id === e.tag);
                     return (
-                      <article key={e.title} className="fk-cl-entry" data-kind={e.tag} data-scene={scene ? "" : undefined}>
-                        <span className="fk-cl-dot" aria-hidden>
+                      <article key={e.title} className="lf-cl-entry" data-kind={e.tag} data-scene={scene ? "" : undefined}>
+                        <span className="lf-cl-dot" aria-hidden>
                           {K && <K.icon size={13} strokeWidth={2.4} />}
                         </span>
-                        <div className="fk-cl-copy">
-                          {e.tag && <span className="fk-cl-tag">{e.tag}</span>}
+                        <div className="lf-cl-copy">
+                          {e.tag && <span className="lf-cl-tag">{e.tag}</span>}
                           <h2>{e.title}</h2>
                           <p>{e.body}</p>
                           {e.points && (
@@ -88,7 +88,7 @@ export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
                             </ul>
                           )}
                           {e.links && (
-                            <div className="fk-cl-links">
+                            <div className="lf-cl-links">
                               {e.links.map((l) => (
                                 <Link key={l.href} href={l.href}>
                                   {l.label} <ArrowRight size={13} strokeWidth={2.2} aria-hidden />
@@ -98,7 +98,7 @@ export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
                           )}
                         </div>
                         {scene && (
-                          <div className="fk-cl-scene" aria-hidden>
+                          <div className="lf-cl-scene" aria-hidden>
                             <StoryScene slug={scene} compact />
                           </div>
                         )}

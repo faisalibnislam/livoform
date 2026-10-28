@@ -1,7 +1,7 @@
-/* Night Sky - the only Formkit background for a public hero.
-   Ported from Formkit Sky.dc.html. Drawn entirely in CSS; no raster image. */
+/* Night Sky - the only Livoform background for a public hero.
+   Ported from Livoform Sky.dc.html. Drawn entirely in CSS; no raster image. */
 
-@keyframes fk-shimmer {
+@keyframes lf-shimmer {
   0%,
   100% {
     opacity: 0.5;
@@ -10,7 +10,7 @@
     opacity: 1;
   }
 }
-@keyframes fk-drift {
+@keyframes lf-drift {
   from {
     transform: translate3d(0, 0, 0);
   }
@@ -18,7 +18,7 @@
     transform: translate3d(240vw, 0, 0);
   }
 }
-@keyframes fk-twinkle {
+@keyframes lf-twinkle {
   0%,
   100% {
     opacity: 0.15;
@@ -29,7 +29,7 @@
     transform: scale(1.35);
   }
 }
-@keyframes fk-glow {
+@keyframes lf-glow {
   0%,
   64%,
   100% {
@@ -42,7 +42,7 @@
     opacity: 0.22;
   }
 }
-@keyframes fk-flash {
+@keyframes lf-flash {
   0%,
   72%,
   100% {
@@ -55,7 +55,7 @@
     opacity: 0.12;
   }
 }
-@keyframes fk-shoot {
+@keyframes lf-shoot {
   0%,
   92% {
     opacity: 0;
@@ -70,7 +70,7 @@
   }
 }
 
-.fk-sky {
+.lf-sky {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -78,7 +78,7 @@
   background: #0a3d6f;
 }
 
-.fk-sky-grad {
+.lf-sky-grad {
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -92,7 +92,7 @@
   );
 }
 
-.fk-sky-wash-top {
+.lf-sky-wash-top {
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -102,7 +102,7 @@
   );
 }
 
-.fk-sky-wash-bottom {
+.lf-sky-wash-bottom {
   position: absolute;
   inset: 0;
   background: radial-gradient(
@@ -112,17 +112,17 @@
   );
 }
 
-.fk-sky-horizon {
+.lf-sky-horizon {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 34%;
   background: linear-gradient(0deg, rgba(180, 222, 244, 0.34), rgba(180, 222, 244, 0));
-  animation: fk-shimmer 15s ease-in-out infinite;
+  animation: lf-shimmer 15s ease-in-out infinite;
 }
 
-.fk-sky-foot {
+.lf-sky-foot {
   position: absolute;
   left: 0;
   right: 0;
@@ -136,7 +136,7 @@
   );
 }
 
-.fk-sky-flash {
+.lf-sky-flash {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -145,65 +145,65 @@
     rgba(150, 205, 255, 0.28),
     rgba(150, 205, 255, 0) 60%
   );
-  animation: fk-flash 19s ease-in-out infinite;
+  animation: lf-flash 19s ease-in-out infinite;
 }
 
-.fk-sky-star {
+.lf-sky-star {
   position: absolute;
   border-radius: 50%;
-  animation-name: fk-twinkle;
+  animation-name: lf-twinkle;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
-.fk-sky-wisp {
+.lf-sky-wisp {
   position: absolute;
   left: -46%;
-  animation-name: fk-drift;
+  animation-name: lf-drift;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
-.fk-sky-wisp > span {
+.lf-sky-wisp > span {
   position: absolute;
   border-radius: 10px;
 }
 
-.fk-sky-orb {
+.lf-sky-orb {
   position: absolute;
   opacity: 0.06;
-  animation-name: fk-glow;
+  animation-name: lf-glow;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
-.fk-sky-shoot {
+.lf-sky-shoot {
   position: absolute;
   height: 1.5px;
   border-radius: 2px;
   opacity: 0;
-  animation-name: fk-shoot;
+  animation-name: lf-shoot;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fk-sky-star,
-  .fk-sky-wisp,
-  .fk-sky-orb,
-  .fk-sky-horizon,
-  .fk-sky-flash {
+  .lf-sky-star,
+  .lf-sky-wisp,
+  .lf-sky-orb,
+  .lf-sky-horizon,
+  .lf-sky-flash {
     animation: none !important;
   }
-  .fk-sky-flash,
-  .fk-sky-shoot {
+  .lf-sky-flash,
+  .lf-sky-shoot {
     opacity: 0;
     animation: none !important;
   }
 }
 
 /* The app header's morning and afternoon skies (AppSky). */
-@keyframes fk-sunrise {
+@keyframes lf-sunrise {
   from {
     transform: translate3d(0, 36px, 0);
   }
@@ -211,7 +211,7 @@
     transform: translate3d(0, -10px, 0);
   }
 }
-@keyframes fk-halo {
+@keyframes lf-halo {
   0%,
   100% {
     transform: scale(0.94);
@@ -222,7 +222,7 @@
     opacity: 1;
   }
 }
-@keyframes fk-haze {
+@keyframes lf-haze {
   from {
     transform: translate3d(-6%, 0, 0);
   }
@@ -230,7 +230,7 @@
     transform: translate3d(6%, 0, 0);
   }
 }
-@keyframes fk-beam {
+@keyframes lf-beam {
   0% {
     transform: translateX(-40%) skewX(-16deg);
     opacity: 0;
@@ -246,17 +246,17 @@
     opacity: 0;
   }
 }
-.fk-sky-shade {
+.lf-sky-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fk-sky[data-period] * {
+  .lf-sky[data-period] * {
     animation: none !important;
   }
 }
-@keyframes fk-rays {
+@keyframes lf-rays {
   from {
     transform: rotate(0deg);
   }
@@ -267,7 +267,7 @@
 
 /* Off screen, the sky holds still: nothing animates where nobody can see it.
    The landing page sets this as the hero scrolls away and back. */
-.fk-sky[data-still],
-.fk-sky[data-still] * {
+.lf-sky[data-still],
+.lf-sky[data-still] * {
   animation-play-state: paused !important;
 }

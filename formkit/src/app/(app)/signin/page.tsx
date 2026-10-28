@@ -4,7 +4,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Formkit.",
+  description: "Sign in to Livoform.",
   // App screens should never be indexed.
   robots: { index: false, follow: false },
 };

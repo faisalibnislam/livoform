@@ -29,7 +29,7 @@ const FORMS: Row[] = [
     description: "Kickoff questionnaire we send every new client before the first call.",
     status: "published",
     brand: "c1",
-    url: "formkit.app/studio-nine/client-onboarding",
+    url: "livoform.com/studio-nine/client-onboarding",
     questions: 11,
     pages: 3,
     responses: 248,
@@ -50,7 +50,7 @@ const FORMS: Row[] = [
     description: "Scope, content and references - everything the proposal needs.",
     status: "published",
     brand: "c1",
-    url: "formkit.app/studio-nine/website-project-questionnaire",
+    url: "livoform.com/studio-nine/website-project-questionnaire",
     questions: 7,
     pages: 2,
     responses: 86,
@@ -71,7 +71,7 @@ const FORMS: Row[] = [
     description: "Five questions, sent two weeks after handover.",
     status: "published",
     brand: "me",
-    url: "formkit.app/maya/customer-feedback",
+    url: "livoform.com/maya/customer-feedback",
     questions: 5,
     pages: 1,
     responses: 612,
@@ -92,7 +92,7 @@ const FORMS: Row[] = [
     description: "Guest list for the November studio night.",
     status: "draft",
     brand: "c1",
-    url: "formkit.app/studio-nine/event-registration",
+    url: "livoform.com/studio-nine/event-registration",
     questions: 6,
     pages: 2,
     responses: 0,
@@ -113,7 +113,7 @@ const FORMS: Row[] = [
     description: "The one on the studio site.",
     status: "published",
     brand: "c2",
-    url: "formkit.app/studio-nine/contact",
+    url: "livoform.com/studio-nine/contact",
     questions: 4,
     pages: 1,
     responses: 171,
@@ -134,7 +134,7 @@ const FORMS: Row[] = [
     description: "Closed after the spring cohort filled up.",
     status: "closed",
     brand: "me",
-    url: "formkit.app/maya/workshop-application",
+    url: "livoform.com/maya/workshop-application",
     questions: 9,
     pages: 2,
     responses: 0,
@@ -293,7 +293,7 @@ const CONTACTS = PEOPLE.map(([name, email, formId, ago, partial, status], i) => 
 }));
 
 /** Seats in the company being shown: Studio Nine has three members besides Maya. */
-const SPACE_SEATS = () => (flag("fk_space") === "me" ? 1 : 4);
+const SPACE_SEATS = () => (flag("lf_space") === "me" ? 1 : 4);
 
 /** The company's AI this month, as `aiStatus` reports it. */
 function aiStatusFixture() {
@@ -359,7 +359,7 @@ function ownerOf(formId: string) {
   return { key: brand, kind: "company", name: co?.name ?? "A company", imageUrl: co?.logoUrl ?? null };
 }
 
-/** Preview switches read from the page's own URL: ?fk_gate=2fa|deactivated, ?fk_sky=morning. */
+/** Preview switches read from the page's own URL: ?lf_gate=2fa|deactivated, ?lf_sky=morning. */
 function flag(name: string) {
   if (typeof window === "undefined") return null;
   return new URLSearchParams(window.location.search).get(name);
@@ -386,21 +386,21 @@ export const VIEWER = {
   timezone: "Europe/London",
   role: "Independent designer",
   get skyPref() {
-    return flag("fk_sky") ?? "sync";
+    return flag("lf_sky") ?? "sync";
   },
-  /** ?fk_theme=dark|system shows the app in dark mode. */
+  /** ?lf_theme=dark|system shows the app in dark mode. */
   get appTheme() {
-    return flag("fk_theme") ?? "light";
+    return flag("lf_theme") ?? "light";
   },
   get twoFactorNeeded() {
-    return flag("fk_gate") === "2fa";
+    return flag("lf_gate") === "2fa";
   },
   onboarded: true,
   get deactivated() {
-    return flag("fk_gate") === "deactivated" || flag("fk_gate") === "suspended";
+    return flag("lf_gate") === "deactivated" || flag("lf_gate") === "suspended";
   },
   get suspended() {
-    return flag("fk_gate") === "suspended";
+    return flag("lf_gate") === "suspended";
   },
   restoreUntil: Date.now() + 23 * 24 * 60 * 60 * 1000,
   inAppPrefs: { responses: true, sharedResponses: false, comments: true, sharing: true, forms: true, security: true },
@@ -415,10 +415,10 @@ export const VIEWER = {
   },
   emailCopy: { on: true, to: "inbox@studionine.co" },
   staffRole: "owner",
-  /** ?fk_plan=free|pro|business, and ?fk_plan_state=cancelled|past_due. */
+  /** ?lf_plan=free|pro|business, and ?lf_plan_state=cancelled|past_due. */
   get plan() {
-    const id = (flag("fk_plan") ?? "pro") as "free" | "pro" | "business";
-    const state = flag("fk_plan_state");
+    const id = (flag("lf_plan") ?? "pro") as "free" | "pro" | "business";
+    const state = flag("lf_plan_state");
     return planSummary(
       id,
       {
@@ -435,9 +435,9 @@ export const VIEWER = {
       id !== "free",
     );
   },
-  /** ?fk_space=me shows the personal company; otherwise Studio Nine. */
+  /** ?lf_space=me shows the personal company; otherwise Studio Nine. */
   get space() {
-    const me = flag("fk_space") === "me";
+    const me = flag("lf_space") === "me";
     return {
       key: me ? "me:u1" : "c1",
       kind: me ? "me" : "company",
@@ -522,7 +522,7 @@ const FORM_DETAIL = {
   theme: null,
   logos: [],
   identity: { kind: "company", name: "Studio Nine", logoUrl: null, handle: "studio-nine" },
-  links: { primary: "forms.studionine.co/client-onboarding", formkit: "formkit.app/studio-nine/client-onboarding" },
+  links: { primary: "forms.studionine.co/client-onboarding", livoform: "livoform.com/studio-nine/client-onboarding" },
   ownerName: "Maya Ortiz",
   mine: true,
   notify: null,
@@ -602,7 +602,7 @@ const RUNNER = {
   })),
   logic: [],
   status: "published",
-  url: "formkit.app/studio-nine/client-onboarding",
+  url: "livoform.com/studio-nine/client-onboarding",
 };
 
 /** Every query the application reads, by its Convex function name. */
@@ -620,7 +620,7 @@ export const QUERIES: Record<string, unknown> = {
   "flags:mine": { "ai.live": true, "ai.brief": true, "forms.partials": true, "app.dark": true, "exports.xlsx": true },
   "companies:list": COMPANIES.map((c) => ({ ...c, formCount: 4, logoId: null, ownerId: "u1" })),
   get "companies:current"() {
-    if (flag("fk_space") === "me") return null;
+    if (flag("lf_space") === "me") return null;
     return { ...COMPANIES[0], formCount: 4, logoId: null, ownerId: "u1", mine: true, canManage: true };
   },
   get "spaces:list"() {
@@ -644,7 +644,7 @@ export const QUERIES: Record<string, unknown> = {
   },
   get "forms:get"() {
     const p = VIEWER.plan;
-    const detail = sticky("fk_voice")
+    const detail = sticky("lf_voice")
       ? {
           ...FORM_DETAIL,
           blocks: [
@@ -688,8 +688,8 @@ export const QUERIES: Record<string, unknown> = {
     unattributed: 0,
   },
   get "responses:rows"() {
-    // ?fk_voice=1: the first response answered a voice question.
-    const voiced = sticky("fk_voice")
+    // ?lf_voice=1: the first response answered a voice question.
+    const voiced = sticky("lf_voice")
       ? RESPONSES.map((r, i) =>
           i === 0
             ? {
@@ -834,7 +834,7 @@ export const QUERIES: Record<string, unknown> = {
   "notifications:log": [
     { _id: "e1", subject: "New response to Client Onboarding", kind: "notification", to: "maya@studionine.co", form: "Client Onboarding", state: "sent", detail: null, at: now - 2 * HOUR },
     { _id: "e2", subject: "We have your answers - Client Onboarding", kind: "confirmation", to: "john@email.com", form: "Client Onboarding", state: "sent", detail: null, at: now - 2 * HOUR },
-    { _id: "e3", subject: "Your week on Formkit: 38 responses", kind: "weekly report", to: "maya@studionine.co", form: null, state: "sent", detail: null, at: now - 3 * DAY },
+    { _id: "e3", subject: "Your week on Livoform: 38 responses", kind: "weekly report", to: "maya@studionine.co", form: null, state: "sent", detail: null, at: now - 3 * DAY },
   ],
   "collaborators:sharedWithMe": [
     { _id: "sw1", formId: "f9", title: "Northstar Partner Intake", owner: "Ben Carter", role: "editor", status: "active" },
@@ -855,7 +855,7 @@ export const QUERIES: Record<string, unknown> = {
     to: now,
     days: 30,
     get full() {
-      return (flag("fk_plan") ?? "pro") !== "free";
+      return (flag("lf_plan") ?? "pro") !== "free";
     },
     views: 12483,
     starts: 8291,
@@ -917,11 +917,11 @@ export const QUERIES: Record<string, unknown> = {
     { _id: "a3", who: "You", image: null, color: "#2e78bb", what: "invited freelance@grainhouse.com as Viewer", icon: "user-plus", at: now - 2 * DAY },
   ],
   get "publicForm:preview"() {
-    return sticky("fk_voice") ? QUERIES["publicForm:bySlug"] : RUNNER;
+    return sticky("lf_voice") ? QUERIES["publicForm:bySlug"] : RUNNER;
   },
-  /** ?fk_css=1 shows the published form with sample custom CSS; ?fk_smart=1 turns on keys and piping. */
+  /** ?lf_css=1 shows the published form with sample custom CSS; ?lf_smart=1 turns on keys and piping. */
   get "publicForm:bySlug"() {
-    if (flag("fk_smart")) {
+    if (flag("lf_smart")) {
       return {
         ...RUNNER,
         smart: { hidden: true, piping: true, calc: true, redirect: true },
@@ -934,15 +934,15 @@ export const QUERIES: Record<string, unknown> = {
         ],
       };
     }
-    if (flag("fk_fields")) {
-      // ?fk_fields=1: a date (only in 2026), a time, a dropdown with a full
-      // place, a number and a file upload, on one page; ?fk_dark=1 paints it
+    if (flag("lf_fields")) {
+      // ?lf_fields=1: a date (only in 2026), a time, a dropdown with a full
+      // place, a number and a file upload, on one page; ?lf_dark=1 paints it
       // with the dark Midnight theme. For the custom-controls e2e tests.
       const field = (b: Record<string, unknown>) => ({ ...RUNNER.blocks[0]!, help: null, required: false, options: null, ...b });
       return {
         ...RUNNER,
         welcome: null,
-        theme: flag("fk_dark")
+        theme: flag("lf_dark")
           ? { preset: "midnight", bg: "#21282E", surface: "#2b333a", text: "#ffffff", primary: "#a3c8e7", radius: 24 }
           : { preset: "sky", bg: "#d8e9f7", surface: "#ffffff", text: "#21282E", primary: "#2e78bb", radius: 28 },
         blocks: [
@@ -954,7 +954,7 @@ export const QUERIES: Record<string, unknown> = {
         ],
       };
     }
-    if (flag("fk_lang")) {
+    if (flag("lf_lang")) {
       // Offered in Spanish as well: ?lang=es, or a Spanish browser, gets it.
       return {
         ...RUNNER,
@@ -968,7 +968,7 @@ export const QUERIES: Record<string, unknown> = {
         ],
       };
     }
-    if (sticky("fk_voice")) {
+    if (sticky("lf_voice")) {
       // A voice recording question first, limited to 15 seconds.
       return {
         ...RUNNER,
@@ -979,7 +979,7 @@ export const QUERIES: Record<string, unknown> = {
         ],
       };
     }
-    if (flag("fk_quiz")) {
+    if (flag("lf_quiz")) {
       return {
         ...RUNNER,
         welcome: null,
@@ -987,7 +987,7 @@ export const QUERIES: Record<string, unknown> = {
         blocks: RUNNER.blocks.map((b) => (b._id === "b5" ? { ...b, type: "single-choice", marks: 2 } : b._id === "b6" ? { ...b, marks: 1 } : b)),
       };
     }
-    if (flag("fk_logic")) {
+    if (flag("lf_logic")) {
       // Places left on the budget, an option hidden until the project mentions a website.
       return {
         ...RUNNER,
@@ -1001,8 +1001,8 @@ export const QUERIES: Record<string, unknown> = {
         ],
       };
     }
-    return flag("fk_css")
-      ? { ...RUNNER, custom: { font: null, css: ".fk-live-q-title { color: #c4614f; text-transform: uppercase; letter-spacing: .04em; } body { background: red; }" } }
+    return flag("lf_css")
+      ? { ...RUNNER, custom: { font: null, css: ".lf-live-q-title { color: #c4614f; text-transform: uppercase; letter-spacing: .04em; } body { background: red; }" } }
       : RUNNER;
   },
   "comments:counts": { b2: 1 },
@@ -1103,7 +1103,7 @@ export const QUERIES: Record<string, unknown> = {
           { questionId: "b5", key: null, question: "Budget range", value: "£20k–£35k" },
         ],
         calculations: {}, payment: { status: "paid", amount: 2500, currency: "usd" }, insight: null, source: "Direct", utm: null,
-        viewUrl: "https://formkit.app/app/responses?open=r1",
+        viewUrl: "https://livoform.com/app/responses?open=r1",
       },
       {
         id: "r2", formId: "f1", submittedAt: "2026-10-15T11:40:00.000Z", complete: true, status: "read", tags: [],
@@ -1113,7 +1113,7 @@ export const QUERIES: Record<string, unknown> = {
           { questionId: "b5", key: null, question: "Budget range", value: "नमस्ते — क्षत्रिय बजट" },
         ],
         calculations: {}, payment: null, insight: null, source: null, utm: null,
-        viewUrl: "https://formkit.app/app/responses?open=r2",
+        viewUrl: "https://livoform.com/app/responses?open=r2",
       },
     ],
   },
@@ -1425,7 +1425,7 @@ export const QUERIES: Record<string, unknown> = {
       _id: "c1",
       kind: "webhook",
       label: "Add to CRM",
-      url: "https://hooks.example.com/formkit/abcdef",
+      url: "https://hooks.example.com/livoform/abcdef",
       feed: null,
       enabled: true,
       events: ["response.created"],
@@ -1458,7 +1458,7 @@ export const QUERIES: Record<string, unknown> = {
     webhook: { on: false, url: "https://example.convex.site/stripe/webhook/acct1" },
   },
   get "team:overview"() {
-    const me = flag("fk_space") === "me";
+    const me = flag("lf_space") === "me";
     const plan = VIEWER.plan.id;
     return {
       company: me ? "Maya Ortiz" : "Studio Nine",
@@ -1489,12 +1489,12 @@ export const QUERIES: Record<string, unknown> = {
       { _id: "a1", at: now - 2 * HOUR, who: "Maya Ortiz", action: "Invited leo@studionine.co as Viewer", subject: null },
       { _id: "a2", at: now - 5 * HOUR, who: "Ravi Menon", action: "Approved and published", subject: "Client Onboarding" },
       { _id: "a3", at: now - 26 * HOUR, who: "Maya Ortiz", action: "Created an API key", subject: "Warehouse sync" },
-      { _id: "a4", at: now - 3 * DAY, who: "Formkit", action: "Erased 12 responses past the retention period", subject: null },
+      { _id: "a4", at: now - 3 * DAY, who: "Livoform", action: "Erased 12 responses past the retention period", subject: null },
     ],
   },
   "controls:retention": { days: 365, choices: [30, 90, 180, 365, 730] },
   "controls:apiKeys": [
-    { _id: "k1", name: "Warehouse sync", prefix: "fk_live_3f9a", scopes: ["forms:read", "responses:read"], createdAt: now - 26 * HOUR, lastUsedAt: now - HOUR },
+    { _id: "k1", name: "Warehouse sync", prefix: "lf_live_3f9a", scopes: ["forms:read", "responses:read"], createdAt: now - 26 * HOUR, lastUsedAt: now - HOUR },
   ],
   "sso:settings": {
     sso: {
@@ -1502,7 +1502,7 @@ export const QUERIES: Record<string, unknown> = {
       verified: true,
       enforce: false,
       providers: ["google"],
-      record: { type: "TXT", name: "_formkit.studionine.co", value: "formkit-verify=8c1f0a3b9d2e4f5a6b7c8d9e" },
+      record: { type: "TXT", name: "_livoform.studionine.co", value: "livoform-verify=8c1f0a3b9d2e4f5a6b7c8d9e" },
     },
     available: ["google"],
   },
@@ -1600,12 +1600,12 @@ export const QUERIES: Record<string, unknown> = {
     ],
     members: [
       { _id: "u1", name: "Maya Ortiz", email: "maya@studionine.co", role: "owner", custom: false, permissions: PERMS },
-      { _id: "u9", name: "Ravi Menon", email: "ravi@formkit.app", role: "support", custom: false, permissions: ["users.view", "support"] },
+      { _id: "u9", name: "Ravi Menon", email: "ravi@livoform.com", role: "support", custom: false, permissions: ["users.view", "support"] },
     ],
   },
   "admin:flags": [
-    { key: "ai.live", label: "Live AI generation", description: "Formkit AI calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.", enabled: true, rollout: 100, changed: false },
-    { key: "ai.brief", label: "Build from a brief", description: "Formkit AI can work from a pasted brief, an uploaded document or an existing form.", enabled: true, rollout: 40, changed: true },
+    { key: "ai.live", label: "Live AI generation", description: "Livoform AI calls the model. Off, it still answers simple questions, but writes and changes nothing, and spends no credits.", enabled: true, rollout: 100, changed: false },
+    { key: "ai.brief", label: "Build from a brief", description: "Livoform AI can work from a pasted brief, an uploaded document or an existing form.", enabled: true, rollout: 40, changed: true },
     { key: "forms.partials", label: "Save partial responses", description: "When somebody leaves a form half-way, what they answered is kept with a link to carry on. Decided by the form owner's account.", enabled: true, rollout: 100, changed: false },
     { key: "app.dark", label: "Dark mode", description: "A dark theme for the app, chosen under Settings → General → Appearance.", enabled: false, rollout: 100, changed: false },
     { key: "exports.xlsx", label: "Excel export", description: "Responses, contacts and analytics download as .xlsx as well as CSV.", enabled: true, rollout: 100, changed: false },
@@ -1616,7 +1616,7 @@ export const QUERIES: Record<string, unknown> = {
 };
 
 /** Read by name, with the shape a still-loading query would have otherwise. */
-/** What Formkit AI answers in the preview, chosen by what was asked. */
+/** What Livoform AI answers in the preview, chosen by what was asked. */
 export function aiReply({ text, formId, draft }: { text: string; formId?: string; draft?: unknown }) {
   const t = text.toLowerCase();
   const items = [

@@ -3,9 +3,9 @@
 import { useRef } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import type { SceneProps } from "../shared";
-import { AppFrame, FormkitAvatar, useArrivals } from "./shared";
+import { AppFrame, LivoformAvatar, useArrivals } from "./shared";
 
-/** A Microsoft Teams channel where Formkit posts each response as a card. */
+/** A Microsoft Teams channel where Livoform posts each response as a card. */
 
 export function TeamsScene({ compact }: SceneProps) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -16,43 +16,43 @@ export function TeamsScene({ compact }: SceneProps) {
       innerRef={ref}
       compact={compact}
       title="Microsoft Teams"
-      label="Formkit posts a new response in a Microsoft Teams channel as a card with the answers and a View response button."
+      label="Livoform posts a new response in a Microsoft Teams channel as a card with the answers and a View response button."
       busy={busy}
       onSend={send}
     >
-      <div className="fk-igs fk-igs-tm">
-        <aside className="fk-igs-tm-rail" aria-hidden>
+      <div className="lf-igs lf-igs-tm">
+        <aside className="lf-igs-tm-rail" aria-hidden>
           <i data-on />
           <i />
           <i />
           <i />
         </aside>
-        <div className="fk-igs-tm-main">
-          <div className="fk-igs-tm-head">
+        <div className="lf-igs-tm-main">
+          <div className="lf-igs-tm-head">
             <BrandLogo brand="teams" size={18} />
             <div>
               <b>New leads</b>
-              <span className="fk-igs-tm-tabs" aria-hidden>
+              <span className="lf-igs-tm-tabs" aria-hidden>
                 <span data-on>Posts</span>
                 <span>Files</span>
               </span>
             </div>
           </div>
-          <div className="fk-igs-tm-feed">
+          <div className="lf-igs-tm-feed">
             {n === 0 ? (
-              <p className="fk-igs-tm-empty">No new posts</p>
+              <p className="lf-igs-tm-empty">No new posts</p>
             ) : (
-              <div className="fk-igs-tm-post" key={n}>
-                <div className="fk-igs-tm-meta">
-                  <FormkitAvatar size={26} radius={13} />
-                  <b>Formkit</b>
+              <div className="lf-igs-tm-post" key={n}>
+                <div className="lf-igs-tm-meta">
+                  <LivoformAvatar size={26} radius={13} />
+                  <b>Livoform</b>
                   <time>10:42</time>
                 </div>
-                <div className="fk-igs-tm-card">
+                <div className="lf-igs-tm-card">
                   <b>New response</b>
-                  <span className="fk-igs-tm-sub">Project enquiry</span>
+                  <span className="lf-igs-tm-sub">Project enquiry</span>
                   {s >= 1 && (
-                    <dl className="fk-igs-tm-facts">
+                    <dl className="lf-igs-tm-facts">
                       <div>
                         <dt>Name</dt>
                         <dd>{who.name}</dd>
@@ -67,9 +67,9 @@ export function TeamsScene({ compact }: SceneProps) {
                       </div>
                     </dl>
                   )}
-                  {s >= 2 && <span className="fk-igs-tm-btn">View response</span>}
+                  {s >= 2 && <span className="lf-igs-tm-btn">View response</span>}
                 </div>
-                <span className="fk-igs-tm-reply" aria-hidden>
+                <span className="lf-igs-tm-reply" aria-hidden>
                   Reply
                 </span>
               </div>

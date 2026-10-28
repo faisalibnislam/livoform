@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Contact";
 const DESCRIPTION =
-  "Write to Formkit: support for your forms and account, privacy and data requests, and everything else. A person reads every message.";
+  "Write to Livoform: support for your forms and account, privacy and data requests, and everything else. A person reads every message.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/contact` },
   openGraph: {
     type: "website",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/contact`,
-    title: `${TITLE} | Formkit`,
+    title: `${TITLE} | Livoform`,
     description: DESCRIPTION,
   },
 };
@@ -29,19 +29,19 @@ const INBOXES = [
   {
     icon: LifeBuoy,
     name: "Support",
-    email: "support@formkit.app",
+    email: "support@livoform.com",
     what: "Help with a form, your account, billing or anything that is not working.",
   },
   {
     icon: ShieldCheck,
     name: "Privacy",
-    email: "privacy@formkit.app",
+    email: "privacy@livoform.com",
     what: "Data requests, a copy of what we hold about you, and privacy questions. Answered within five working days.",
   },
   {
     icon: Mail,
     name: "Everything else",
-    email: "hello@formkit.app",
+    email: "hello@livoform.com",
     what: "Partnerships, press, the DPA, or just saying hello.",
   },
 ];
@@ -55,7 +55,7 @@ export default function ContactPage() {
           "@graph": [
             organization(SITE_URL),
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Contact", url: `${SITE_URL}/contact` },
             ]),
           ],
@@ -64,13 +64,13 @@ export default function ContactPage() {
 
       <PublicPage>
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{
             padding: "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)",
           }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
+          <div className="lf-hero-inner lf-measure">
             <h1
               style={{
                 margin: 0,
@@ -95,7 +95,7 @@ export default function ContactPage() {
                 textWrap: "pretty",
               }}
             >
-              Every message is read by someone who works on Formkit. Most answers are already in the{" "}
+              Every message is read by someone who works on Livoform. Most answers are already in the{" "}
               <Link href="/help" style={{ color: "#ffffff", fontWeight: 600 }}>
                 help center
               </Link>
@@ -105,24 +105,24 @@ export default function ContactPage() {
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{ padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)" }}
         >
-          <div className="fk-measure fk-contact">
-            <section className="fk-contact-inboxes" aria-labelledby="c-email">
-              <h2 id="c-email" className="fk-support-title">
+          <div className="lf-measure lf-contact">
+            <section className="lf-contact-inboxes" aria-labelledby="c-email">
+              <h2 id="c-email" className="lf-support-title">
                 Email us
               </h2>
               {INBOXES.map((box) => (
-                <a key={box.email} href={`mailto:${box.email}`} className="fk-contact-inbox">
-                  <span className="fk-help-cat-tile">
+                <a key={box.email} href={`mailto:${box.email}`} className="lf-contact-inbox">
+                  <span className="lf-help-cat-tile">
                     <box.icon size={18} strokeWidth={1.8} aria-hidden />
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="fk-contact-name">{box.name}</span>
-                    <span className="fk-contact-email">{box.email}</span>
-                    <span className="fk-contact-what">{box.what}</span>
+                    <span className="lf-contact-name">{box.name}</span>
+                    <span className="lf-contact-email">{box.email}</span>
+                    <span className="lf-contact-what">{box.what}</span>
                   </span>
                 </a>
               ))}

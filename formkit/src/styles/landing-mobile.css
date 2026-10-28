@@ -1,20 +1,20 @@
 /* The landing page on a phone (MobileLanding.tsx), shown at 820px and below.
    Every section is one of the page frame's rounded, ringed cards - the frame
-   rules in landing.css cover `.fk-mob > section` - and nothing here pins,
+   rules in landing.css cover `.lf-mob > section` - and nothing here pins,
    scrolls sideways at page level, or relies on the scroll engine. */
 
-.fk-m-sec {
+.lf-m-sec {
   position: relative;
 }
 
 /* ---------- hero ---------- */
 
-.fk-m-hero {
+.lf-m-hero {
   background: #083357;
   color: #ecf3f9;
   isolation: isolate;
 }
-.fk-m-hero-body {
+.lf-m-hero-body {
   position: relative;
   z-index: 1;
   display: flex;
@@ -23,7 +23,7 @@
   text-align: center;
   padding: 118px clamp(20px, 6vw, 48px) 0;
 }
-.fk-m-hero-eyebrow {
+.lf-m-hero-eyebrow {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -34,7 +34,7 @@
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.86);
 }
-.fk-m-hero-eyebrow > span {
+.lf-m-hero-eyebrow > span {
   display: inline-flex;
   align-items: center;
   height: 28px;
@@ -44,7 +44,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
   color: #ffffff;
 }
-.fk-m-hero-head {
+.lf-m-hero-head {
   margin: 0;
   font-size: clamp(38px, 11.2vw, 80px);
   text-wrap: balance;
@@ -53,7 +53,7 @@
   line-height: 1;
   color: #ecf3f9;
 }
-.fk-m-hero-pill {
+.lf-m-hero-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.2em;
@@ -64,7 +64,7 @@
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
   vertical-align: middle;
 }
-.fk-m-hero-pill > span:first-child {
+.lf-m-hero-pill > span:first-child {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -74,18 +74,18 @@
   background: var(--green-400);
   color: var(--neutral-900);
 }
-.fk-m-hero-pill svg {
+.lf-m-hero-pill svg {
   width: 0.36em;
   height: 0.36em;
 }
-.fk-m-hero-sub {
+.lf-m-hero-sub {
   margin: 20px 0 0;
   max-width: 30ch;
   font-size: 16px;
   line-height: 1.5;
   color: #ffffff;
 }
-.fk-m-hero-cta {
+.lf-m-hero-cta {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -93,17 +93,17 @@
   max-width: 400px;
   margin-top: 28px;
 }
-.fk-m-hero-cta > a {
+.lf-m-hero-cta > a {
   justify-content: center;
   height: 52px;
   font-size: 16px;
 }
-.fk-m-hero-cta .fk-pill-light {
+.lf-m-hero-cta .lf-pill-light {
   gap: 10px;
 }
 
 /* The builder rising out of the sky, cut off by the card's edge. */
-.fk-m-hero-peek {
+.lf-m-hero-peek {
   position: relative;
   z-index: 1;
   width: min(100% - 32px, 440px);
@@ -115,7 +115,7 @@
   text-align: left;
   color: var(--neutral-900);
 }
-.fk-m-peek-bar {
+.lf-m-peek-bar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -123,29 +123,29 @@
   font-size: 13px;
   font-weight: 500;
 }
-.fk-m-peek-dots {
+.lf-m-peek-dots {
   display: inline-flex;
   gap: 5px;
 }
-.fk-m-peek-dots > span {
+.lf-m-peek-dots > span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--neutral-300);
 }
-.fk-m-peek-saved {
+.lf-m-peek-saved {
   margin-left: auto;
   font-size: 12px;
   font-weight: 400;
   color: var(--color-text-tertiary);
 }
 
-.fk-m-peek-grid {
+.lf-m-peek-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.fk-m-peek-grid > span {
+.lf-m-peek-grid > span {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -159,7 +159,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.fk-m-peek-grid > span > :first-child {
+.lf-m-peek-grid > span > :first-child {
   flex: 0 0 auto;
   color: var(--blue-700);
 }

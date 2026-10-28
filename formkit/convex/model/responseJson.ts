@@ -6,7 +6,7 @@ import type { QueryCtx } from "../_generated/server";
  * export downloads, so a script written for one reads the other.
  */
 
-const SITE = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
 
 /** Each question's key, by question id, for the answers' `key`. */
 export async function keysOf(ctx: QueryCtx, formId: Id<"forms">) {

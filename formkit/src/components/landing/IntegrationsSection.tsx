@@ -28,14 +28,14 @@ const TOOLS: Tool[] = [
 
 function Row({ copy }: { copy?: boolean }) {
   return (
-    <ul className="fk-ig-row" aria-hidden={copy || undefined}>
+    <ul className="lf-ig-row" aria-hidden={copy || undefined}>
       {TOOLS.map((t) => (
         <li key={t.name}>
-          <Link href={t.href} className="fk-ig-tool" tabIndex={copy ? -1 : undefined}>
-            <span className="fk-ig-mark" data-wide={t.name === "Stripe" || undefined}>
+          <Link href={t.href} className="lf-ig-tool" tabIndex={copy ? -1 : undefined}>
+            <span className="lf-ig-mark" data-wide={t.name === "Stripe" || undefined}>
               {t.mark}
             </span>
-            <span className="fk-ig-name">
+            <span className="lf-ig-name">
               <b>{t.name}</b>
             </span>
           </Link>
@@ -47,13 +47,13 @@ function Row({ copy }: { copy?: boolean }) {
 
 export function IntegrationsSection() {
   return (
-    <section id="integrations" className="fk-ig" aria-labelledby="ig-title">
-      <div className="fk-ig-head">
-        <span className="fk-more-kicker">Integrations</span>
-        <h2 id="ig-title" className="fk-lp-h2">
+    <section id="integrations" className="lf-ig" aria-labelledby="ig-title">
+      <div className="lf-ig-head">
+        <span className="lf-more-kicker">Integrations</span>
+        <h2 id="ig-title" className="lf-lp-h2">
           Every response, in the tools you already use.
         </h2>
-        <p className="fk-lp-lede">
+        <p className="lf-lp-lede">
           Each response reaches your sheet, your CRM or your team&rsquo;s channel the moment it is sent. Connections
           are on Pro; the API and AI assistants are on every plan.
         </p>
@@ -61,15 +61,15 @@ export function IntegrationsSection() {
 
       {/* One row of logos that scrolls sideways and stops while the pointer (or focus) is on it.
           The second copy makes the loop seamless and is hidden from screen readers and the keyboard. */}
-      <div className="fk-ig-marquee">
-        <div className="fk-ig-track">
+      <div className="lf-ig-marquee">
+        <div className="lf-ig-track">
           <Row />
           <Row copy />
         </div>
       </div>
 
-      <div className="fk-ig-cta">
-        <Link href="/integrations" className="fk-pill fk-pill-dark fk-pill-md">
+      <div className="lf-ig-cta">
+        <Link href="/integrations" className="lf-pill lf-pill-dark lf-pill-md">
           See every integration <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
         </Link>
       </div>

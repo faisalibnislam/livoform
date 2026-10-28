@@ -89,13 +89,13 @@ export function Settings() {
   // On a phone the tab strip scrolls; keep the open section's tab in view.
   useEffect(() => {
     document
-      .querySelector(".fk-settings-tabs [aria-selected='true']")
+      .querySelector(".lf-settings-tabs [aria-selected='true']")
       ?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [tab]);
 
   return (
-    <div className="fk-settings">
-      <Scroller className="fk-settings-tabs-row fk-no-scrollbar" shellClassName="fk-settings-tabs">
+    <div className="lf-settings">
+      <Scroller className="lf-settings-tabs-row lf-no-scrollbar" shellClassName="lf-settings-tabs">
         <PillTabs
           ariaLabel="Settings section"
           value={tab}

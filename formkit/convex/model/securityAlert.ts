@@ -8,7 +8,7 @@ import { auditAlways } from "./team";
  * A change to how an account is reached (a password, two-factor, a passkey,
  * the sign-in email, where responses are copied): a notice in the app and an
  * email, always, so a person whose session was taken hears about it even if
- * they never open Formkit. `to` sends the email somewhere other than the
+ * they never open Livoform. `to` sends the email somewhere other than the
  * account's address, such as the old address after the email changed.
  */
 export async function securityChange(

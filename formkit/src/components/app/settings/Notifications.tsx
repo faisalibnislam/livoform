@@ -119,7 +119,7 @@ function InApp({ prefs, emailComments }: { prefs: InAppPrefs; emailComments: boo
   return (
     <Panel
       title="In the app"
-      lede="What reaches the bell. Formkit announcements and anything about your account's standing always do."
+      lede="What reaches the bell. Livoform announcements and anything about your account's standing always do."
     >
       {IN_APP.map((row) => (
         <Row key={row.key} label={row.label} hint={row.hint}>
@@ -150,7 +150,7 @@ function InApp({ prefs, emailComments }: { prefs: InAppPrefs; emailComments: boo
         label="Browser alerts on this device"
         hint={
           supported
-            ? "A system notification when something arrives while Formkit is open in the background"
+            ? "A system notification when something arrives while Livoform is open in the background"
             : "This browser does not offer notifications"
         }
       >
@@ -257,7 +257,7 @@ function Editor({
       <Row label="Weekly report" hint="Completion rate and drop-off, every Monday">
         <Switch checked={values.weekly} label="Weekly report" onChange={(on) => onToggle("weekly", on)} />
       </Row>
-      <div className="fk-setpanel-form" style={{ marginTop: 18 }}>
+      <div className="lf-setpanel-form" style={{ marginTop: 18 }}>
         <Field label="Recipient" help="Several addresses? Separate them with commas.">
           <Input
             icon={<Mail size={17} strokeWidth={1.8} aria-hidden />}
@@ -281,10 +281,10 @@ function Editor({
             onBlur={() => commit("body")}
           />
         </Field>
-        <div className="fk-varchips">
+        <div className="lf-varchips">
           <span>Variables</span>
           {VARS.map((v) => (
-            <span key={v} className="fk-varchip">
+            <span key={v} className="lf-varchip">
               {v}
             </span>
           ))}

@@ -29,7 +29,7 @@ export function ContactSupport({ variant = "secondary" }: { variant?: "primary" 
  */
 export function SupportForm() {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  if (isLoading) return <div className="fk-support-form" aria-busy="true" style={{ minHeight: 320 }} />;
+  if (isLoading) return <div className="lf-support-form" aria-busy="true" style={{ minHeight: 320 }} />;
   if (!isAuthenticated) return <GuestForm />;
   return <SignedInForm />;
 }
@@ -48,9 +48,9 @@ function GuestForm() {
 
   if (sent) {
     return (
-      <div className="fk-support-form" role="status">
-        <h2 className="fk-support-title">We have your message</h2>
-        <p className="fk-support-lede">
+      <div className="lf-support-form" role="status">
+        <h2 className="lf-support-title">We have your message</h2>
+        <p className="lf-support-lede">
           We have emailed you a link to the conversation. The answer comes to the same address, usually within a day.
         </p>
       </div>
@@ -58,9 +58,9 @@ function GuestForm() {
   }
 
   return (
-    <div className="fk-support-form">
-      <h2 className="fk-support-title">Send us a message</h2>
-      <p className="fk-support-lede">
+    <div className="lf-support-form">
+      <h2 className="lf-support-title">Send us a message</h2>
+      <p className="lf-support-lede">
         A person reads every message, and the answer comes by email.{" "}
         <Link href="/signin?next=/contact">Sign in</Link> first if it is about your account, so we know which one.
       </p>
@@ -121,11 +121,11 @@ export function TicketThread({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <div className="fk-ticket">
-      <ol className="fk-ticket-messages">
+    <div className="lf-ticket">
+      <ol className="lf-ticket-messages">
         {messages.map((m, i) => (
           <li key={i}>
-            <div className="fk-ticket-who">
+            <div className="lf-ticket-who">
               <strong>{m.who}</strong> · {new Date(m.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
             </div>
             <p>{m.body}</p>
@@ -133,7 +133,7 @@ export function TicketThread({
         ))}
       </ol>
       <form
-        className="fk-ticket-reply"
+        className="lf-ticket-reply"
         onSubmit={async (e) => {
           e.preventDefault();
           if (!text.trim() || busy) return;
@@ -150,7 +150,7 @@ export function TicketThread({
           }
         }}
       >
-        <label className="fk-visually-hidden" htmlFor={`reply-${messages[0]?.at ?? 0}`}>
+        <label className="lf-visually-hidden" htmlFor={`reply-${messages[0]?.at ?? 0}`}>
           Your reply
         </label>
         <textarea
@@ -186,7 +186,7 @@ function SignedInForm() {
       await open({ subject, body });
       setSubject("");
       setBody("");
-      toast("Sent to Formkit support", { detail: "The answer comes by email and in your notifications." });
+      toast("Sent to Livoform support", { detail: "The answer comes by email and in your notifications." });
     } catch (e) {
       const d = (e as { data?: unknown }).data;
       toast(typeof d === "string" ? d : "That did not send. Try again in a moment.");
@@ -196,14 +196,14 @@ function SignedInForm() {
   }
 
   return (
-    <div className="fk-support-form">
+    <div className="lf-support-form">
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <h2 className="fk-support-title" style={{ flex: 1 }}>
+        <h2 className="lf-support-title" style={{ flex: 1 }}>
           Send us a message
         </h2>
         {data?.priority && <Badge tone="success">Priority support</Badge>}
       </div>
-      <p className="fk-support-lede">
+      <p className="lf-support-lede">
         {data?.priority
           ? "Your plan has priority support. A person replies within one business day."
           : "A person reads every message. The answer comes by email and in your notifications."}
@@ -229,10 +229,10 @@ function SignedInForm() {
       </form>
 
       {(data?.tickets ?? []).length > 0 && (
-        <div className="fk-support-history">
-          <div className="fk-support-history-title">Your recent messages</div>
+        <div className="lf-support-history">
+          <div className="lf-support-history-title">Your recent messages</div>
           {data!.tickets.map((t) => (
-            <details key={t._id} className="fk-connect-log">
+            <details key={t._id} className="lf-connect-log">
               <summary>
                 {t.subject} · {t.state === "open" ? "Waiting for a reply" : t.state === "answered" ? "Answered" : "Closed"}
               </summary>

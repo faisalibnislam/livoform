@@ -7,7 +7,7 @@ vi.mock("@/lib/pinnedPost", () => ({ pinnedPost }));
 const { POST } = await import("./route");
 
 const SECRET = "test-secret";
-beforeEach(() => vi.stubEnv("FORMKIT_PROXY_SECRET", SECRET));
+beforeEach(() => vi.stubEnv("LIVOFORM_PROXY_SECRET", SECRET));
 afterEach(() => {
   vi.unstubAllEnvs();
   pinnedPost.mockClear();
@@ -15,7 +15,7 @@ afterEach(() => {
 
 function call(body: string, at = Date.now(), secret = SECRET) {
   const mac = createHmac("sha256", secret).update(`deliver:${at}:${body}`).digest("hex");
-  return POST(new Request("https://formkit.app/api/deliver", { method: "POST", body, headers: { "x-formkit-delivery": `${at}.${mac}` } }));
+  return POST(new Request("https://livoform.com/api/deliver", { method: "POST", body, headers: { "x-livoform-delivery": `${at}.${mac}` } }));
 }
 
 const job = JSON.stringify({ url: "https://hooks.example.com/x", headers: { "Content-Type": "application/json" }, body: "{}" });
@@ -28,13 +28,13 @@ test("a delivery signed with the shared secret is sent", async () => {
 });
 
 test("an unsigned, wrongly signed or stale delivery is refused", async () => {
-  expect((await POST(new Request("https://formkit.app/api/deliver", { method: "POST", body: job }))).status).toBe(401);
+  expect((await POST(new Request("https://livoform.com/api/deliver", { method: "POST", body: job }))).status).toBe(401);
   expect((await call(job, Date.now(), "other")).status).toBe(401);
   expect((await call(job, Date.now() - 10 * 60_000)).status).toBe(401);
   expect(pinnedPost).not.toHaveBeenCalled();
 });
 
 test("without the secret set, the route isn't there", async () => {
-  vi.stubEnv("FORMKIT_PROXY_SECRET", "");
+  vi.stubEnv("LIVOFORM_PROXY_SECRET", "");
   expect((await call(job)).status).toBe(404);
 });

@@ -14,20 +14,20 @@ import { SCOPES, SCOPE_TEXT, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
 
 /**
- * Formkit as an OAuth 2.1 authorisation server, for AI assistants that
+ * Livoform as an OAuth 2.1 authorisation server, for AI assistants that
  * connect to its MCP server (Claude, ChatGPT and others).
  *
  * - An app is known by its Client ID Metadata Document (its client_id is the
  *   https address of a JSON file describing it), or registers itself
  *   (dynamic client registration). Public clients only: PKCE (S256) always.
- * - The person signs in to Formkit and sees what the app asks to do on the
+ * - The person signs in to Livoform and sees what the app asks to do on the
  *   consent screen (/connect), and can untick any of it.
  * - Tokens are for the MCP server and the API behind it (RFC 8707). Access
  *   tokens last an hour; refresh tokens 30 days and are replaced each use.
  *   Only hashes are kept. Settings → Developers lists and revokes them.
  */
 
-const SITE = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
 /** What tokens are for. The API alone is accepted too, for clients that name it. */
 export const RESOURCES = [`${SITE}/api/mcp`, `${SITE}/api/v2`, SITE];
 
@@ -171,7 +171,7 @@ export const prepare = action({
     state: v.optional(v.string()),
   },
   handler: async (ctx, a): Promise<Prepared> => {
-    if (!(await getAuthUserId(ctx))) return { ok: false, message: "Sign in to Formkit first." };
+    if (!(await getAuthUserId(ctx))) return { ok: false, message: "Sign in to Livoform first." };
     let client: Doc<"oauthClients"> | null = await ctx.runQuery(internal.oauth.clientRow, { clientId: a.clientId });
     if (isDocumentId(a.clientId) && (!client || Date.now() - (client.fetchedAt ?? 0) > DOC_FRESH_MS)) {
       const doc = await readDocument(a.clientId);
@@ -180,9 +180,9 @@ export const prepare = action({
         client = await ctx.runQuery(internal.oauth.clientRow, { clientId: a.clientId });
       }
     }
-    if (!client) return { ok: false, message: "Formkit does not know this app. Ask its makers to check how it connects." };
+    if (!client) return { ok: false, message: "Livoform does not know this app. Ask its makers to check how it connects." };
     if (!redirectAllowed(client.redirectUris, a.redirectUri)) {
-      return { ok: false, message: "This app asked to send you somewhere it has not registered, so Formkit stopped." };
+      return { ok: false, message: "This app asked to send you somewhere it has not registered, so Livoform stopped." };
     }
     const back = (error: string, description: string) => {
       const u = new URL(a.redirectUri);
@@ -192,15 +192,15 @@ export const prepare = action({
       u.searchParams.set("iss", SITE);
       return u.toString();
     };
-    if (a.responseType !== "code") return { ok: false, message: "This app asked in a way Formkit does not support.", redirect: back("unsupported_response_type", "Only code is supported.") };
+    if (a.responseType !== "code") return { ok: false, message: "This app asked in a way Livoform does not support.", redirect: back("unsupported_response_type", "Only code is supported.") };
     if (a.codeChallengeMethod !== "S256" || !/^[A-Za-z0-9_-]{43,128}$/.test(a.codeChallenge)) {
-      return { ok: false, message: "This app did not secure its request (PKCE), so Formkit stopped.", redirect: back("invalid_request", "PKCE with S256 is required.") };
+      return { ok: false, message: "This app did not secure its request (PKCE), so Livoform stopped.", redirect: back("invalid_request", "PKCE with S256 is required.") };
     }
     if (a.resource && !RESOURCES.includes(a.resource.replace(/\/$/, ""))) {
-      return { ok: false, message: "This app asked for access to something that is not Formkit.", redirect: back("invalid_target", "Unknown resource.") };
+      return { ok: false, message: "This app asked for access to something that is not Livoform.", redirect: back("invalid_target", "Unknown resource.") };
     }
     const asked = a.scope ? SCOPES.filter((s) => a.scope!.split(/\s+/).includes(s)) : DEFAULT_SCOPES;
-    if (!asked.length) return { ok: false, message: "This app asked for nothing Formkit can give.", redirect: back("invalid_scope", "No known scope.") };
+    if (!asked.length) return { ok: false, message: "This app asked for nothing Livoform can give.", redirect: back("invalid_scope", "No known scope.") };
     return {
       ok: true,
       client: {
@@ -270,8 +270,8 @@ type Issued = { access: string; refresh: string; scopes: string[] };
 type TokenResult = { ok: true; issued: Issued } | { ok: false; error: string; description: string };
 
 async function issue(ctx: MutationCtx, row: Omit<Doc<"oauthTokens">, "_id" | "_creationTime" | "accessHash" | "refreshHash" | "accessExpiresAt" | "refreshExpiresAt" | "prevRefreshHash">, existing?: Id<"oauthTokens">): Promise<Issued> {
-  const access = `fk_at_${random()}`;
-  const refresh = `fk_rt_${random()}`;
+  const access = `lf_at_${random()}`;
+  const refresh = `lf_rt_${random()}`;
   const fields = {
     accessHash: await sha256Hex(access),
     accessExpiresAt: Date.now() + ACCESS_MS,
@@ -481,7 +481,7 @@ export const registerClient = httpAction(async (ctx, req) => {
     return reply({ error: "invalid_client_metadata", error_description: "Send the app's details as JSON." }, 400);
   }
   if (body.token_endpoint_auth_method && body.token_endpoint_auth_method !== "none") {
-    return reply({ error: "invalid_client_metadata", error_description: "Formkit takes public clients only (token_endpoint_auth_method: none, with PKCE)." }, 400);
+    return reply({ error: "invalid_client_metadata", error_description: "Livoform takes public clients only (token_endpoint_auth_method: none, with PKCE)." }, 400);
   }
   const redirectUris = Array.isArray(body.redirect_uris) ? body.redirect_uris.map(String) : [];
   const out = await ctx.runMutation(internal.oauth.register, {

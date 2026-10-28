@@ -4,7 +4,7 @@ import { useCallback, useRef } from "react";
 import { solve } from "@/components/live/puzzle";
 
 /**
- * Formkit AI for visitors (convex/siteAssistant.ts, reached through
+ * Livoform AI for visitors (convex/siteAssistant.ts, reached through
  * /api/assistant): the request and the chat token, shared by the site
  * assistant and the AI form generator page. The token is earned once per
  * session with the bot check (Turnstile where it is set up, else a small
@@ -56,7 +56,7 @@ export function useSiteAiToken() {
       const solved = await callSiteAi({ op: "solve", id: puzzle.id, nonce: await solve(puzzle.challenge, puzzle.bits) });
       got = typeof solved.token === "string" ? solved.token : null;
     }
-    if (!got) throw new Error(typeof started.message === "string" ? started.message : "Formkit AI isn't answering right now.");
+    if (!got) throw new Error(typeof started.message === "string" ? started.message : "Livoform AI isn't answering right now.");
     try {
       window.sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token: got, at: Date.now() }));
     } catch {

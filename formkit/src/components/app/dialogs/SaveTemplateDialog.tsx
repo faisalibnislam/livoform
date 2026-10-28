@@ -110,18 +110,18 @@ export function SaveTemplateDialog({
         {!editing && (
           <div>
             <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 4 }}>What it keeps</div>
-            <p className="fk-proprow-hint" style={{ margin: "0 0 4px" }}>
+            <p className="lf-proprow-hint" style={{ margin: "0 0 4px" }}>
               Questions and pages always come along.
             </p>
-            <div className="fk-proprow">
+            <div className="lf-proprow">
               <div style={{ flex: 1, fontSize: 14 }}>The theme</div>
               <Switch checked={keepTheme} label="Keep the theme" onChange={setKeepTheme} />
             </div>
-            <div className="fk-proprow">
+            <div className="lf-proprow">
               <div style={{ flex: 1, fontSize: 14 }}>The logic rules</div>
               <Switch checked={keepLogic} label="Keep the logic rules" onChange={setKeepLogic} />
             </div>
-            <div className="fk-proprow">
+            <div className="lf-proprow">
               <div style={{ flex: 1, fontSize: 14 }}>The welcome and thank-you copy</div>
               <Switch checked={keepCopy} label="Keep the welcome and thank-you copy" onChange={setKeepCopy} />
             </div>

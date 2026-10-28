@@ -62,5 +62,5 @@ export function NavProgress() {
     window.dispatchEvent(new Event("fk:navigated"));
   }, [pathname, search]);
 
-  return <div className="fk-navbar" data-state={state} aria-hidden />;
+  return <div className="lf-navbar" data-state={state} aria-hidden />;
 }

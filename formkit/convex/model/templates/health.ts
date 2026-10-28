@@ -3,7 +3,7 @@ import { f, page } from "../templateKit";
 
 /**
  * Health and wellness: clinics, therapists, dentists, physios, vets, salons,
- * trainers and spas. Front-desk forms only. Formkit is not built for health
+ * trainers and spas. Front-desk forms only. Livoform is not built for health
  * records, so none of these asks for a diagnosis, medication, history or
  * symptoms in detail; the practitioner goes through that in person.
  */

@@ -29,7 +29,7 @@ export const linkState = cache(async (slug: string, handle?: string): Promise<Li
 /**
  * A link to a form that has been unpublished, archived or deleted is dead.
  * On a customer's own domain it goes to that domain's home, which lists what
- * is open there; on formkit.app it goes to the owner's domain when they have
+ * is open there; on livoform.com it goes to the owner's domain when they have
  * one, and is a 404 otherwise. Runs on the server, before the form renders.
  */
 export async function guardFormLink(slug: string, handle?: string) {
@@ -45,13 +45,13 @@ export async function guardFormLink(slug: string, handle?: string) {
 /** The browser tab for a live form: its title and owner, and their square logo. */
 export async function formMetadata(slug: string, handle?: string): Promise<Metadata> {
   const state = await linkState(slug, handle);
-  // Customers' forms are theirs, not Formkit's content: kept out of search results.
+  // Customers' forms are theirs, not Livoform's content: kept out of search results.
   const robots = { index: false, follow: false };
   if (!state?.live || !state.title) return { robots };
   const description = state.about ?? (state.name ? `A form from ${state.name}.` : undefined);
   return {
     robots,
-    // The owner's name, not Formkit's: the form is theirs.
+    // The owner's name, not Livoform's: the form is theirs.
     title: { absolute: state.name ? `${state.title} · ${state.name}` : state.title },
     description,
     // A shared link shows the form's own card (its opengraph-image route).

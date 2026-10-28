@@ -5,9 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
  * (`npm run preview`, which swaps the backend for fixtures), so they need no
  * deployment and no secrets. Run with `npm run e2e`; CI runs them on every PR.
  */
-// FK_E2E_PORT runs them on another port, when a preview from another checkout
+// LF_E2E_PORT runs them on another port, when a preview from another checkout
 // already holds 3001.
-const port = Number(process.env.FK_E2E_PORT) || 3001;
+const port = Number(process.env.LF_E2E_PORT) || 3001;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -23,7 +23,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: port === 3001 ? "npm run preview" : `FK_PREVIEW=1 npx next dev --port ${port}`,
+    command: port === 3001 ? "npm run preview" : `LF_PREVIEW=1 npx next dev --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

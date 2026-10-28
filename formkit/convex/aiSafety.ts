@@ -10,10 +10,10 @@ import { button, paragraph, renderShell } from "./emails/kit";
 import { send } from "./notifications";
 
 /**
- * What happens after Formkit AI's content policy (model/aiPolicy.ts) acts.
+ * What happens after Livoform AI's content policy (model/aiPolicy.ts) acts.
  *
  * Strikes: each request refused as illegal or dangerous is recorded against
- * the account that asked. Three within a day turn Formkit AI off for it, and
+ * the account that asked. Three within a day turn Livoform AI off for it, and
  * the account shows under Admin → AI access → Flagged until staff turn it
  * back on, which clears them. Only a person's own requests count: never what
  * a respondent, a website visitor or a page's content made the model refuse,
@@ -23,9 +23,9 @@ import { send } from "./notifications";
  * marked urgent and the owner is emailed straight away.
  */
 
-const SITE = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
 
-/** Records one refused request. True when it turned Formkit AI off for the account. */
+/** Records one refused request. True when it turned Livoform AI off for the account. */
 export const strike = internalMutation({
   args: { userId: v.id("users"), feature: v.string() },
   returns: v.boolean(),
@@ -48,11 +48,11 @@ export const strike = internalMutation({
     if (access) await ctx.db.patch(access._id, off);
     else await ctx.db.insert("aiAccess", { userId, ...off });
     const user = await ctx.db.get(userId);
-    await writeAudit(ctx, null, "Turned off Formkit AI after refused requests", user?.email ?? user?.name, `${recent.length} within 24 hours`);
+    await writeAudit(ctx, null, "Turned off Livoform AI after refused requests", user?.email ?? user?.name, `${recent.length} within 24 hours`);
     await notify(ctx, userId, {
       kind: "ai",
-      title: "Formkit AI is paused on your account",
-      body: "Some recent requests were ones it can't help with. Someone from Formkit will take a look and turn it back on if all is well.",
+      title: "Livoform AI is paused on your account",
+      body: "Some recent requests were ones it can't help with. Someone from Livoform will take a look and turn it back on if all is well.",
       href: "/help",
       icon: "sparkles",
     });
@@ -89,7 +89,7 @@ export const markUrgent = internalMutation({
     await notify(ctx, form.ownerId, {
       kind: "ai",
       title: `A response to ${form.title} may need you now`,
-      body: "What they wrote suggests they may be in danger. Formkit AI pointed them to emergency help and gave no advice.",
+      body: "What they wrote suggests they may be in danger. Livoform AI pointed them to emergency help and gave no advice.",
       href: `/app/forms/${form._id}?tab=responses&open=${responseId}`,
       action: "Open the response",
       icon: "sparkles",
@@ -122,7 +122,7 @@ export async function alertOwner(ctx: Pick<ActionCtx, "runQuery" | "runMutation"
   const link = `${SITE}/app/forms/${c.formId}?tab=responses&open=${responseId}`;
   const subject = `Urgent: a response to ${c.title} may need you now`;
   const lede = "Someone's answers suggest they may be in danger or thinking about hurting themselves.";
-  const text = `${lede}\n\nFormkit AI gave them no advice and pointed them to their local emergency number or a crisis line. The response is marked urgent in your inbox.\n\nOpen it: ${link}\n\nIf you think someone is at immediate risk, contact the emergency services where they are.`;
+  const text = `${lede}\n\nLivoform AI gave them no advice and pointed them to their local emergency number or a crisis line. The response is marked urgent in your inbox.\n\nOpen it: ${link}\n\nIf you think someone is at immediate risk, contact the emergency services where they are.`;
   const sent = await send({
     to: [c.email],
     subject,
@@ -131,11 +131,11 @@ export async function alertOwner(ctx: Pick<ActionCtx, "runQuery" | "runMutation"
       eyebrow: "Urgent response",
       heading: `A response to ${c.title} may need you now`,
       lede,
-      body: `${paragraph("Formkit AI gave them no advice and pointed them to their local emergency number or a crisis line. The response is marked urgent in your inbox.")}${button("Open the response", link)}${paragraph(
+      body: `${paragraph("Livoform AI gave them no advice and pointed them to their local emergency number or a crisis line. The response is marked urgent in your inbox.")}${button("Open the response", link)}${paragraph(
         "If you think someone is at immediate risk, contact the emergency services where they are.",
         { muted: true, top: 22 },
       )}`,
-      reason: "Sent because Formkit AI reads the responses to this form.",
+      reason: "Sent because Livoform AI reads the responses to this form.",
     }),
   });
   await ctx.runMutation(internal.notifications.record, {

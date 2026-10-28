@@ -58,7 +58,7 @@ export async function giveComp(
     endsAt: opts.endsAt ?? undefined,
     note,
     byId: staff._id,
-    byName: staff.name ?? staff.email ?? "Formkit",
+    byName: staff.name ?? staff.email ?? "Livoform",
     at: now,
   });
 
@@ -71,8 +71,8 @@ export async function giveComp(
       kind: "support",
       title: `${name} is on ${plan}, free of charge`,
       body: opts.endsAt
-        ? `A gift from Formkit, until ${day(opts.endsAt)}. Everything in ${plan} is on now, for everyone in ${name}.`
-        : `A gift from Formkit. Everything in ${plan} is on now, for everyone in ${name}.`,
+        ? `A gift from Livoform, until ${day(opts.endsAt)}. Everything in ${plan} is on now, for everyone in ${name}.`
+        : `A gift from Livoform. Everything in ${plan} is on now, for everyone in ${name}.`,
       href: planHref(space),
       action: "See the plan",
       icon: "gift",
@@ -108,7 +108,7 @@ export async function endComp(
     plan: was,
     note,
     byId: staff?._id,
-    byName: staff ? (staff.name ?? staff.email ?? "Formkit") : "Formkit",
+    byName: staff ? (staff.name ?? staff.email ?? "Livoform") : "Livoform",
     at: Date.now(),
   });
 
@@ -147,7 +147,7 @@ export async function giveCredits(
     credits,
     note,
     byId: staff._id,
-    byName: staff.name ?? staff.email ?? "Formkit",
+    byName: staff.name ?? staff.email ?? "Livoform",
     at: Date.now(),
   });
   const { name } = await spaceIdentity(ctx, space);
@@ -156,7 +156,7 @@ export async function giveCredits(
     await notify(ctx, space.ownerId, {
       kind: "support",
       title: `${credits.toLocaleString("en-US")} AI credits for ${name}`,
-      body: "A gift from Formkit. They are used once the month’s AI allowance runs out, and last a year.",
+      body: "A gift from Livoform. They are used once the month’s AI allowance runs out, and last a year.",
       href: planHref(space),
       action: "See AI this month",
       icon: "sparkles",

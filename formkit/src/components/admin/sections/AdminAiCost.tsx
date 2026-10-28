@@ -8,18 +8,18 @@ import { Segmented } from "@/components/ui";
 import { StatCard } from "@/components/app/ds";
 
 /**
- * Admin → AI cost. What Gemini costs Formkit, from the token counts Google
+ * Admin → AI cost. What Gemini costs Livoform, from the token counts Google
  * returns with every answer, priced per model when recorded. Sliced by
  * feature, model, plan and account, and set against what each plan pays.
  */
 
 const FEATURE: Record<string, string> = {
-  "ask.build": "Formkit AI: building forms",
-  "ask.edit": "Formkit AI: editing forms",
-  "ask.chat": "Formkit AI: chat",
-  "admin.ask": "Formkit AI: admin console",
-  "form.help": "Formkit AI: helping respondents",
-  "ask.insight": "Formkit AI: reading responses",
+  "ask.build": "Livoform AI: building forms",
+  "ask.edit": "Livoform AI: editing forms",
+  "ask.chat": "Livoform AI: chat",
+  "admin.ask": "Livoform AI: admin console",
+  "form.help": "Livoform AI: helping respondents",
+  "ask.insight": "Livoform AI: reading responses",
   reply: "AI replies",
   "reply.try": "AI replies: samples",
   "logic.check": "AI logic checks",
@@ -51,7 +51,7 @@ export function AdminAiCost() {
 
   return (
     <>
-      <div className="fk-resp-toolbar">
+      <div className="lf-resp-toolbar">
         <Segmented
           ariaLabel="How far back"
           value={days}
@@ -62,44 +62,44 @@ export function AdminAiCost() {
             { value: "90", label: "90 days" },
           ]}
         />
-        <span className="fk-range-note">
+        <span className="lf-range-note">
           Priced from Google’s token counts, at each model’s rate on the day. Recorded since tracking began.
         </span>
       </div>
 
-      <div className="fk-grid" data-cols="stats-sm">
+      <div className="lf-grid" data-cols="stats-sm">
         <StatCard label={`AI cost, last ${data.span} days`} value={usd(t.usd)} caption={`${t.calls.toLocaleString()} calls`} />
         <StatCard label="A month at this rate" value={usd(perDay * 30)} caption={`${usd(perDay)} a day on average`} />
         <StatCard label="Tokens in" value={tokens(t.input)} caption="What was sent to the model" />
         <StatCard label="Tokens out" value={tokens(t.output)} caption="Answers and thinking, billed higher" />
       </div>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Each day</h3>
         <div
-          className="fk-rev-bars"
+          className="lf-rev-bars"
           role="img"
           aria-label={`AI cost each day. ${data.daily.map((d) => `${d.day}: ${usd(d.usd)}`).join("; ")}`}
         >
           {data.daily.map((d) => (
-            <span key={d.day} className="fk-rev-bar" data-rev-tip={`${d.day} · ${usd(d.usd)}`}>
+            <span key={d.day} className="lf-rev-bar" data-rev-tip={`${d.day} · ${usd(d.usd)}`}>
               <i style={{ height: `${d.usd ? Math.max(3, (d.usd / peak) * 100) : 0}%`, background: SERIES }} />
             </span>
           ))}
         </div>
-        <div className="fk-admin-axis">
+        <div className="lf-admin-axis">
           <span>{data.daily[0]?.day}</span>
           <span>{data.daily[data.daily.length - 1]?.day}</span>
         </div>
       </section>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Against what each plan pays</h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           AI cost over the period for each plan’s accounts, beside what those accounts pay for the same period at the
           monthly price. Per account divides by every account on the plan, whether or not they used AI.
         </p>
-        <table className="fk-rev-table">
+        <table className="lf-rev-table">
           <thead>
             <tr>
               <th scope="col">Plan</th>
@@ -128,16 +128,16 @@ export function AdminAiCost() {
           </tbody>
         </table>
         {data.unattributed > 0 && (
-          <p className="fk-panel-lede" style={{ margin: "12px 0 0" }}>
+          <p className="lf-panel-lede" style={{ margin: "12px 0 0" }}>
             {usd(data.unattributed)} could not be tied to an account.
           </p>
         )}
       </section>
 
-      <div className="fk-grid" data-cols="two" style={{ alignItems: "start" }}>
-        <section className="fk-panel">
+      <div className="lf-grid" data-cols="two" style={{ alignItems: "start" }}>
+        <section className="lf-panel">
           <h3>By feature</h3>
-          <table className="fk-rev-table">
+          <table className="lf-rev-table">
             <thead>
               <tr>
                 <th scope="col">Feature</th>
@@ -164,10 +164,10 @@ export function AdminAiCost() {
           </table>
         </section>
 
-        <section className="fk-panel">
+        <section className="lf-panel">
           <h3>By model</h3>
-          <p className="fk-panel-lede">A pricier model here means the cheaper one was busy and the call moved on.</p>
-          <table className="fk-rev-table">
+          <p className="lf-panel-lede">A pricier model here means the cheaper one was busy and the call moved on.</p>
+          <table className="lf-rev-table">
             <thead>
               <tr>
                 <th scope="col">Model</th>
@@ -197,9 +197,9 @@ export function AdminAiCost() {
         </section>
       </div>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Accounts costing the most</h3>
-        <table className="fk-rev-table">
+        <table className="lf-rev-table">
           <thead>
             <tr>
               <th scope="col">Account</th>

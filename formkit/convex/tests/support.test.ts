@@ -43,7 +43,7 @@ test("a staff answer is emailed in full, with the link back", async () => {
   const t = backend();
   const sent = fakeResend();
   const me = await person(t, "maya@studionine.co");
-  const staff = await person(t, "staff@formkit.app");
+  const staff = await person(t, "staff@livoform.com");
   await makeStaff(t, staff);
   const ticketId = await me.as.mutation(api.support.open, { subject: "Payments", body: "Not showing as paid" });
 

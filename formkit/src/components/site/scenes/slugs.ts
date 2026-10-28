@@ -32,7 +32,7 @@ export const CASE_SCENES: Record<string, string> = {
   "multi-language": "branding",
   "partial-responses": "insights",
   "file-uploads": "builder",
-  "formkit-ai": "ai-form-builder",
+  "livoform-ai": "ai-form-builder",
   "notion-airtable-hubspot": "notion",
   "slack-discord-teams": "slack",
   inbox: "insights",

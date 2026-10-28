@@ -105,7 +105,7 @@ describe("erasing an account", () => {
     const t = backend();
     const { user } = await busyAccount(t);
     await t.run((ctx) => ctx.db.patch(user.userId, { polarSubscriptionId: "sub_1" }));
-    const staff = await person(t, "staff@formkit.app");
+    const staff = await person(t, "staff@livoform.com");
     await makeStaff(t, staff);
     await staff.as.mutation(api.admin.deleteUser, { userId: user.userId, confirm: "leaving@example.com" });
     expect(await leftovers(t, user.userId, "leaving@example.com")).toEqual([]);

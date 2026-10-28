@@ -12,9 +12,9 @@
  */
 import { chromium } from "playwright";
 
-const base = process.env.FK_BASE || "http://localhost:3001";
-const form = process.env.FK_FORM || "f1";
-const executablePath = process.env.FK_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const base = process.env.LF_BASE || "http://localhost:3001";
+const form = process.env.LF_FORM || "f1";
+const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 
 /** The fixture's blocks, in the order `scripts/preview/fixtures.ts` lists them. */
 const START = ["b1", "b2", "b3", "b4", "b5", "b6"];
@@ -45,7 +45,7 @@ let failures = 0;
 async function open() {
   const page = await context.newPage();
   const seen = { reorder: null, add: null, threw: null };
-  await page.exposeFunction("__fkSeen", (kind, args) => {
+  await page.exposeFunction("__lfSeen", (kind, args) => {
     seen[kind] = args;
   });
   page.on("pageerror", (e) => {
@@ -58,8 +58,8 @@ async function open() {
     const info = console.info.bind(console);
     console.info = (...a) => {
       if (String(a[0]).includes("mutation")) {
-        if (a[1] === "blocks:reorder") window.__fkSeen("reorder", a[2]);
-        if (a[1] === "blocks:add") window.__fkSeen("add", a[2]);
+        if (a[1] === "blocks:reorder") window.__lfSeen("reorder", a[2]);
+        if (a[1] === "blocks:add") window.__lfSeen("add", a[2]);
       }
       info(...a);
     };
@@ -77,10 +77,10 @@ async function move(cardIndex, slot) {
   const id = CARDS[cardIndex];
   const want = expectedOrder(id, slot);
   const { page, seen } = await open();
-  const source = page.locator(".fk-qcard").nth(cardIndex);
+  const source = page.locator(".lf-qcard").nth(cardIndex);
   await source.scrollIntoViewIfNeeded();
   await page.waitForTimeout(150);
-  await source.dragTo(page.locator(".fk-insert").nth(slot));
+  await source.dragTo(page.locator(".lf-insert").nth(slot));
   await page.waitForTimeout(700);
   const got = seen.reorder?.ids ?? null;
   const label = want
@@ -104,7 +104,7 @@ await move(0, 1);
 // A field type dragged in from the library lands at the slot it was dropped on.
 {
   const { page, seen } = await open();
-  await page.locator(".fk-fieldtile").first().dragTo(page.locator(".fk-insert").nth(3));
+  await page.locator(".lf-fieldtile").first().dragTo(page.locator(".lf-insert").nth(3));
   await page.waitForTimeout(700);
   report("library tile to slot 3", seen.add?.at === 3, `at=${seen.add?.at}`);
   await page.close();
@@ -114,7 +114,7 @@ await move(0, 1);
 {
   const { page, seen } = await open();
   // By its grip: the middle of a page break is its name, which is a text field.
-  await page.locator(".fk-pagebreak .fk-pagebreak-grip").first().dragTo(page.locator(".fk-insert").nth(0));
+  await page.locator(".lf-pagebreak .lf-pagebreak-grip").first().dragTo(page.locator(".lf-insert").nth(0));
   await page.waitForTimeout(700);
   report("page break to slot 0", seen.reorder?.ids?.[0] === "b3", `first=${seen.reorder?.ids?.[0]}`);
   await page.close();
@@ -123,9 +123,9 @@ await move(0, 1);
 // A press that lands on a control is that control's, not the card's.
 {
   const { page, seen } = await open();
-  const card = page.locator(".fk-qcard").first();
+  const card = page.locator(".lf-qcard").first();
   await card.hover();
-  await card.locator('button[aria-label="Delete this question"]').dragTo(page.locator(".fk-insert").nth(4));
+  await card.locator('button[aria-label="Delete this question"]').dragTo(page.locator(".lf-insert").nth(4));
   await page.waitForTimeout(700);
   report("a drag from the delete button is refused", seen.reorder === null);
   await page.close();
@@ -135,13 +135,13 @@ await move(0, 1);
 // the field picker, and what is picked lands at that point.
 {
   const { page, seen } = await open();
-  const slot = page.locator(".fk-insert").nth(1);
+  const slot = page.locator(".lf-insert").nth(1);
   await slot.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await slot.hover();
   await page.waitForTimeout(350);
-  await slot.locator(".fk-insert-pill").click();
-  await page.locator(".fk-picker").waitFor({ state: "visible", timeout: 3000 });
-  await page.locator(".fk-picker .fk-fieldtile").nth(1).click();
+  await slot.locator(".lf-insert-pill").click();
+  await page.locator(".lf-picker").waitFor({ state: "visible", timeout: 3000 });
+  await page.locator(".lf-picker .lf-fieldtile").nth(1).click();
   await page.waitForTimeout(600);
   report("the insert point's picker adds a field", seen.add?.at === 1, `at=${seen.add?.at}`);
   await page.close();
@@ -153,10 +153,10 @@ for (const [target, half, slot] of [
   [3, "upper", 4],
 ]) {
   const { page, seen } = await open();
-  const dest = page.locator(".fk-qcard").nth(target);
+  const dest = page.locator(".lf-qcard").nth(target);
   const box = await dest.boundingBox();
   const y = half === "lower" ? box.height * 0.8 : box.height * 0.2;
-  await page.locator(".fk-qcard").nth(0).dragTo(dest, { targetPosition: { x: box.width / 2, y } });
+  await page.locator(".lf-qcard").nth(0).dragTo(dest, { targetPosition: { x: box.width / 2, y } });
   await page.waitForTimeout(700);
   const want = expectedOrder("b1", slot);
   const got = seen.reorder?.ids ?? null;
@@ -167,7 +167,7 @@ for (const [target, half, slot] of [
 // Move down swaps with the next block, for anyone who cannot drag at all.
 {
   const { page, seen } = await open();
-  const card = page.locator(".fk-qcard").first();
+  const card = page.locator(".lf-qcard").first();
   await card.hover();
   await card.locator('button[aria-label="Move down"]').click();
   await page.waitForTimeout(600);

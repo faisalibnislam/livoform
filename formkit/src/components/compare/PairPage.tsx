@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/site";
 
 /**
  * "<A> vs <B>": two other products head to head, at /compare/<a>-vs-<b>.
- * Each says when to pick either one, and offers Formkit as the third option
+ * Each says when to pick either one, and offers Livoform as the third option
  * rather than pretending to be neutral.
  */
 export function PairPage({ pair }: { pair: Pair }) {
@@ -32,7 +32,7 @@ export function PairPage({ pair }: { pair: Pair }) {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Compare", url: `${SITE_URL}/compare` },
               { name: `${a.name} vs ${b.name}`, url },
             ]),
@@ -44,13 +44,13 @@ export function PairPage({ pair }: { pair: Pair }) {
 
       <PublicPage current="compare">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{ padding: "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)" }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <Link href="/compare">Compare</Link>
               <span>/</span>
@@ -58,12 +58,12 @@ export function PairPage({ pair }: { pair: Pair }) {
                 {a.name} vs {b.name}
               </span>
             </nav>
-            <h1 className="fk-cmp-h1">
+            <h1 className="lf-cmp-h1">
               {a.name} vs {b.name}
-              <span className="fk-cmp-h1-sub">Which one to pick, and when</span>
+              <span className="lf-cmp-h1-sub">Which one to pick, and when</span>
             </h1>
-            <p className="fk-cmp-hero-p">{pair.meta}</p>
-            <ul className="fk-cmp-facts">
+            <p className="lf-cmp-hero-p">{pair.meta}</p>
+            <ul className="lf-cmp-facts">
               <li>
                 <b>{rows.length}</b> things compared
               </li>
@@ -78,25 +78,25 @@ export function PairPage({ pair }: { pair: Pair }) {
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{ padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)" }}
         >
-          <Reveal className="fk-measure">
-            <section className="fk-cmp-sec" data-rise aria-labelledby="pair-short">
-              <h2 id="pair-short" className="fk-cmp-h2">
+          <Reveal className="lf-measure">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="pair-short">
+              <h2 id="pair-short" className="lf-cmp-h2">
                 The short answer
               </h2>
-              <p className="fk-cmp-lede">{pair.intro}</p>
-              <p className="fk-cmp-lede">
+              <p className="lf-cmp-lede">{pair.intro}</p>
+              <p className="lf-cmp-lede">
                 <b>{pair.verdict}</b>
               </p>
             </section>
 
-            <div className="fk-vs" data-rise>
+            <div className="lf-vs" data-rise>
               {[a, b].map((r) => (
-                <div key={r.slug} className="fk-vs-side">
-                  <span className="fk-vs-mono" aria-hidden>
+                <div key={r.slug} className="lf-vs-side">
+                  <span className="lf-vs-mono" aria-hidden>
                     {r.name
                       .split(" ")
                       .map((w) => w[0])
@@ -105,28 +105,28 @@ export function PairPage({ pair }: { pair: Pair }) {
                   </span>
                   <h2>Pick {r.name} when</h2>
                   <p>{r.when}</p>
-                  <p className="fk-vs-line">{r.line}</p>
+                  <p className="lf-vs-line">{r.line}</p>
                 </div>
               ))}
             </div>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="pair-rows">
-              <h2 id="pair-rows" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="pair-rows">
+              <h2 id="pair-rows" className="lf-cmp-h2">
                 Feature by feature
               </h2>
-              <p className="fk-cmp-lede">
+              <p className="lf-cmp-lede">
                 Based on each product&rsquo;s own pricing page, help centre and developer docs, {COMPARE_ASOF}, and the
-                free plan unless a row says otherwise. Only what we could check for both is shown, with Formkit alongside.
+                free plan unless a row says otherwise. Only what we could check for both is shown, with Livoform alongside.
                 Plans change, so check theirs before you decide.
               </p>
-              <CompareTable matrix={{ names: [a.name, b.name, "Formkit"], rows }} />
+              <CompareTable matrix={{ names: [a.name, b.name, "Livoform"], rows }} />
             </section>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="pair-faq">
-              <h2 id="pair-faq" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="pair-faq">
+              <h2 id="pair-faq" className="lf-cmp-h2">
                 Questions people ask
               </h2>
-              <div className="fk-cmp-faq">
+              <div className="lf-cmp-faq">
                 {pair.faqs.map((f, k) => (
                   <details key={f.q} open={k === 0}>
                     <summary>
@@ -139,25 +139,25 @@ export function PairPage({ pair }: { pair: Pair }) {
               </div>
             </section>
 
-            <div className="fk-cmp-close" data-rise>
+            <div className="lf-cmp-close" data-rise>
               <p>
-                Neither quite fits? Formkit is free with no cap on responses, one question at a time or a whole page, and
+                Neither quite fits? Livoform is free with no cap on responses, one question at a time or a whole page, and
                 your own link.
               </p>
-              <Link href="/signup" className="fk-pill fk-pill-dark fk-pill-md">
+              <Link href="/signup" className="lf-pill lf-pill-dark lf-pill-md">
                 Build a form <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
               </Link>
             </div>
 
-            <section className="fk-cmp-sec" data-rise aria-labelledby="pair-more">
-              <h2 id="pair-more" className="fk-cmp-h2">
+            <section className="lf-cmp-sec" data-rise aria-labelledby="pair-more">
+              <h2 id="pair-more" className="lf-cmp-h2">
                 More comparisons
               </h2>
-              <ul className="fk-alt-links">
+              <ul className="lf-alt-links">
                 {[a, b].map((r) => (
                   <li key={r.slug}>
                     <Link href={`/compare/${r.slug}`}>
-                      Formkit vs {r.name} <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                      Livoform vs {r.name} <ArrowRight size={14} strokeWidth={2} aria-hidden />
                     </Link>
                   </li>
                 ))}

@@ -15,8 +15,8 @@ export function CreditPicker() {
   const [at, setAt] = useState(1);
   const pack = CREDIT_PACKS[at]!;
   return (
-    <div className="fk-credits">
-      <div className="fk-credits-packs" role="radiogroup" aria-label="Credit pack">
+    <div className="lf-credits">
+      <div className="lf-credits-packs" role="radiogroup" aria-label="Credit pack">
         {CREDIT_PACKS.map((k, i) => (
           <button key={k.key} type="button" role="radio" aria-checked={i === at} onClick={() => setAt(i)}>
             <b>${k.price}</b>
@@ -32,7 +32,7 @@ export function CreditPicker() {
           </button>
         ))}
       </div>
-      <div className="fk-credits-buys" key={pack.key}>
+      <div className="lf-credits-buys" key={pack.key}>
         <span>
           ${pack.price} buys any mix of, for example:
         </span>

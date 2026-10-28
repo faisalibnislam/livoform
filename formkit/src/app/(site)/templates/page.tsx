@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/templates` },
   openGraph: {
     type: "website",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/templates`,
-    title: "Free form templates | Formkit",
+    title: "Free form templates | Livoform",
     description:
       "Working forms, not starting points. Change every word, publish under your own link.",
   },
@@ -38,7 +38,7 @@ const HOW = [
   },
   {
     title: "Publish under your own link",
-    body: "Claim a handle and the form goes out at formkit.app/your-name/your-form. Free, like the rest of it.",
+    body: "Claim a handle and the form goes out at livoform.com/your-name/your-form. Free, like the rest of it.",
   },
 ];
 
@@ -54,7 +54,7 @@ export default function TemplatesPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Templates", url: `${SITE_URL}/templates` },
             ]),
             {
@@ -72,16 +72,16 @@ export default function TemplatesPage() {
 
       <PublicPage current="templates">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{
             padding:
               "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)",
           }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <span style={{ color: "#ffffff" }}>Templates</span>
             </nav>
@@ -117,13 +117,13 @@ export default function TemplatesPage() {
         </section>
 
         <main
-          id="fk-main"
-          className="fk-main"
+          id="lf-main"
+          className="lf-main"
           style={{
             padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(44px,6vw,72px)",
           }}
         >
-          <div className="fk-measure">
+          <div className="lf-measure">
             <TemplateBrowser templates={BROWSER} categories={CATEGORIES} />
 
             <h2
@@ -134,7 +134,7 @@ export default function TemplatesPage() {
                 letterSpacing: "-.03em",
               }}
             >
-              How Formkit templates work
+              How Livoform templates work
             </h2>
             <div
               style={{

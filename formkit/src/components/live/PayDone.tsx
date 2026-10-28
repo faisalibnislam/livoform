@@ -106,7 +106,7 @@ export function PayDone({
     return (
       <Shell theme={theme}>
         <div style={{ textAlign: "center", paddingTop: "10vh" }}>
-          <p className="fk-live-lede">Checking your payment…</p>
+          <p className="lf-live-lede">Checking your payment…</p>
         </div>
       </Shell>
     );
@@ -117,7 +117,7 @@ export function PayDone({
       <Shell theme={theme}>
         <div style={{ textAlign: "center", paddingTop: "8vh" }}>
           <h1>That payment link is not here</h1>
-          <p className="fk-live-lede">If you paid, you will have a receipt from Stripe by email.</p>
+          <p className="lf-live-lede">If you paid, you will have a receipt from Stripe by email.</p>
         </div>
       </Shell>
     );
@@ -130,7 +130,7 @@ export function PayDone({
     <Shell theme={theme}>
       <div style={{ textAlign: "center", paddingTop: "8vh" }}>
         <span
-          className="fk-live-lock"
+          className="lf-live-lock"
           style={paid ? { background: theme.primary, color: buttonInk(theme.primary) } : undefined}
         >
           {paid ? <Check size={30} strokeWidth={2} aria-hidden /> : <CreditCard size={30} strokeWidth={1.8} aria-hidden />}
@@ -138,16 +138,16 @@ export function PayDone({
         <h1 style={{ marginTop: 22 }}>
           {paid ? "Payment received" : cancelled ? "Payment not finished" : "Payment not confirmed yet"}
         </h1>
-        <p className="fk-live-lede">
+        <p className="lf-live-lede">
           {paid
             ? `Thank you. ${money(result.amount, result.currency)} for ${result.formTitle}. Stripe will email your receipt.`
             : holdId
               ? `Your answers to ${result.formTitle} are sent once the ${money(result.amount, result.currency)} payment goes through. It hasn't yet.`
               : `Your answers to ${result.formTitle} are saved, but the ${money(result.amount, result.currency)} payment has not gone through.`}
         </p>
-        {problem && <p className="fk-live-err">{problem}</p>}
+        {problem && <p className="lf-live-err">{problem}</p>}
         {canRetry && (
-          <div className="fk-live-foot" style={{ justifyContent: "center" }}>
+          <div className="lf-live-foot" style={{ justifyContent: "center" }}>
             <button type="button" style={button} disabled={busy} onClick={() => void again()}>
               {busy ? "Opening…" : "Pay now"}
             </button>

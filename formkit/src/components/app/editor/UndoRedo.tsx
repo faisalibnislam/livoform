@@ -72,7 +72,7 @@ export function UndoRedo({ formId }: { formId: Id<"forms"> }) {
   const redoTitle = state.redo ? `Redo: ${state.redo.label} (${MOD}⇧Z)` : "Nothing to redo";
 
   return (
-    <span className="fk-undo">
+    <span className="lf-undo">
       <button type="button" aria-label={undoTitle} title={undoTitle} disabled={!canUndo} onClick={() => void run("undo")}>
         <Undo2 size={15} strokeWidth={1.9} aria-hidden />
       </button>

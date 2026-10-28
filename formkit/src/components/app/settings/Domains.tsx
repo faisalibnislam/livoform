@@ -27,23 +27,23 @@ export function DnsRecords({ records }: { records: { type: string; name: string;
     }
   };
   return (
-    <div className="fk-dns">
-      <div className="fk-dns-row fk-dns-head">
+    <div className="lf-dns">
+      <div className="lf-dns-row lf-dns-head">
         <span>Type</span>
         <span>Name</span>
         <span>Value</span>
       </div>
       {records.map((r, i) => (
-        <div key={i} className="fk-dns-row">
-          <span className="fk-dns-type">
+        <div key={i} className="lf-dns-row">
+          <span className="lf-dns-type">
             {r.type}
             {r.priority !== undefined ? ` · ${r.priority}` : ""}
           </span>
-          <button type="button" className="fk-dns-cell" onClick={() => copy(r.name)} title="Copy">
+          <button type="button" className="lf-dns-cell" onClick={() => copy(r.name)} title="Copy">
             <span>{r.name}</span>
             {copied === r.name ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
           </button>
-          <button type="button" className="fk-dns-cell" onClick={() => copy(r.value)} title="Copy">
+          <button type="button" className="lf-dns-cell" onClick={() => copy(r.value)} title="Copy">
             <span>{r.value}</span>
             {copied === r.value ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
           </button>
@@ -87,16 +87,16 @@ export function DomainsPanel({
   return (
     <Panel
       title="Custom domains"
-      lede="Put your forms on a domain of your own: forms.acme.com/intake instead of formkit.app/acme/intake. The formkit.app link keeps working too."
+      lede="Put your forms on a domain of your own: forms.acme.com/intake instead of livoform.com/acme/intake. The livoform.com link keeps working too."
       aside={gate.locked ? <ProChip onClick={() => openUpgrade({ feature: "domains" })} /> : null}
     >
       {(data?.domains ?? []).map((d) => (
-        <div key={d._id} className="fk-domainrow">
-          <div className="fk-domainrow-head">
+        <div key={d._id} className="lf-domainrow">
+          <div className="lf-domainrow-head">
             <Globe size={17} strokeWidth={1.8} aria-hidden />
             <strong style={{ fontWeight: 500 }}>{d.host}</strong>
             <StatusBadge status={d.status} />
-            <span className="fk-proprow-hint" style={{ margin: 0 }}>
+            <span className="lf-proprow-hint" style={{ margin: 0 }}>
               for {d.identity.name}
             </span>
             <span style={{ flex: 1 }} />
@@ -118,7 +118,7 @@ export function DomainsPanel({
                 iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
                 onClick={async () => {
                   await remove({ domainId: d._id });
-                  toast(`${d.host} removed`, { detail: "Your formkit.app link is the link again." });
+                  toast(`${d.host} removed`, { detail: "Your livoform.com link is the link again." });
                 }}
               >
                 Remove
@@ -126,7 +126,7 @@ export function DomainsPanel({
             )}
           </div>
           {d.status === "active" ? (
-            <p className="fk-domain-live">
+            <p className="lf-domain-live">
               Connected. Share links for {d.identity.name}&rsquo;s forms now use{" "}
               <a href={`https://${d.host}`} target="_blank" rel="noreferrer">
                 {d.host}
@@ -151,7 +151,7 @@ export function DomainsPanel({
       ))}
 
       {free.length > 0 && data?.canManage && (
-        <div className="fk-domainadd">
+        <div className="lf-domainadd">
           <Field label="Domain">
             <Input
               value={host}
@@ -190,7 +190,7 @@ export function DomainsPanel({
           </Button>
         </div>
       )}
-      <p className="fk-proprow-hint" style={{ margin: "14px 0 0" }}>
+      <p className="lf-proprow-hint" style={{ margin: "14px 0 0" }}>
         Use a subdomain like forms.acme.com: it needs one CNAME record and leaves your main website alone. You and each
         company can have one domain.
       </p>
@@ -215,11 +215,11 @@ export function EmailDomainPanel() {
   return (
     <Panel
       title="Send from your own domain"
-      lede="Confirmation emails to the people who answer come from your address, like Studio Nine <hello@studionine.co>, instead of Formkit's."
+      lede="Confirmation emails to the people who answer come from your address, like Studio Nine <hello@studionine.co>, instead of Livoform's."
       aside={gate.locked ? <ProChip onClick={() => openUpgrade({ feature: "email.domain" })} /> : null}
     >
       {row ? (
-        <div className="fk-domainrow">
+        <div className="lf-domainrow">
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Mail size={17} strokeWidth={1.8} aria-hidden />
             <strong style={{ fontWeight: 500 }}>
@@ -251,14 +251,14 @@ export function EmailDomainPanel() {
               iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
               onClick={async () => {
                 await remove({});
-                toast("Back to sending from Formkit");
+                toast("Back to sending from Livoform");
               }}
             >
               Remove
             </Button>
           </div>
           {row.status === "verified" ? (
-            <div className="fk-domainadd" style={{ marginTop: 12 }}>
+            <div className="lf-domainadd" style={{ marginTop: 12 }}>
               <Field label="Name people see">
                 <Input
                   defaultValue={row.fromName ?? ""}
@@ -287,7 +287,7 @@ export function EmailDomainPanel() {
             </div>
           ) : (
             <>
-              <p className="fk-proprow-hint" style={{ margin: "8px 0 10px" }}>
+              <p className="lf-proprow-hint" style={{ margin: "8px 0 10px" }}>
                 {row.detail ?? "Add these records where your domain's DNS is managed."}
               </p>
               <DnsRecords records={row.records} />
@@ -295,7 +295,7 @@ export function EmailDomainPanel() {
           )}
         </div>
       ) : (
-        <div className="fk-domainadd">
+        <div className="lf-domainadd">
           <Field label="Address">
             <Input value={local} onChange={(e) => setLocal(e.target.value)} placeholder="hello" />
           </Field>
@@ -323,7 +323,7 @@ export function EmailDomainPanel() {
           </Button>
         </div>
       )}
-      <p className="fk-proprow-hint" style={{ margin: "14px 0 0" }}>
+      <p className="lf-proprow-hint" style={{ margin: "14px 0 0" }}>
         Replies still go to the reply-to address set on each form.
       </p>
     </Panel>

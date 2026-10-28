@@ -8,12 +8,12 @@ import type { CSSProperties } from "react";
  * Server-safe (no hooks), so a route's loading.tsx can render it.
  */
 function Skel({ w = "100%", h = 14, r = 8, style }: { w?: number | string; h?: number | string; r?: number; style?: CSSProperties }) {
-  return <span className="fk-skel" aria-hidden style={{ width: w, height: h, borderRadius: r, ...style }} />;
+  return <span className="lf-skel" aria-hidden style={{ width: w, height: h, borderRadius: r, ...style }} />;
 }
 
 function Card({ children, style }: { children: React.ReactNode; style?: CSSProperties }) {
   return (
-    <div className="fk-skel-card" style={style}>
+    <div className="lf-skel-card" style={style}>
       {children}
     </div>
   );
@@ -23,7 +23,7 @@ function Rows({ n = 6 }: { n?: number }) {
   return (
     <Card style={{ padding: 0 }}>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="fk-skel-row">
+        <div key={i} className="lf-skel-row">
           <Skel w={36} h={36} r={12} />
           <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
             <Skel w={`${42 + ((i * 17) % 30)}%`} h={13} />
@@ -40,10 +40,10 @@ export type SkeletonKind = "dashboard" | "list" | "table" | "cards" | "editor" |
 
 export function PageSkeleton({ kind = "list", label = "Loading" }: { kind?: SkeletonKind; label?: string }) {
   return (
-    <div className="fk-skel-page" role="status" aria-live="polite" aria-label={label}>
+    <div className="lf-skel-page" role="status" aria-live="polite" aria-label={label}>
       {kind === "dashboard" && (
         <>
-          <div className="fk-skel-grid" data-cols="4">
+          <div className="lf-skel-grid" data-cols="4">
             {Array.from({ length: 4 }, (_, i) => (
               <Card key={i}>
                 <Skel w="45%" h={13} />
@@ -53,7 +53,7 @@ export function PageSkeleton({ kind = "list", label = "Loading" }: { kind?: Skel
             ))}
           </div>
           <Skel w={180} h={22} style={{ margin: "30px 0 14px" }} />
-          <div className="fk-skel-grid" data-cols="3">
+          <div className="lf-skel-grid" data-cols="3">
             {Array.from({ length: 3 }, (_, i) => (
               <Card key={i}>
                 <Skel w="100%" h={110} r={14} />
@@ -77,7 +77,7 @@ export function PageSkeleton({ kind = "list", label = "Loading" }: { kind?: Skel
 
       {kind === "table" && (
         <>
-          <div className="fk-skel-grid" data-cols="4">
+          <div className="lf-skel-grid" data-cols="4">
             {Array.from({ length: 4 }, (_, i) => (
               <Card key={i}>
                 <Skel w="50%" h={12} />
@@ -90,7 +90,7 @@ export function PageSkeleton({ kind = "list", label = "Loading" }: { kind?: Skel
       )}
 
       {kind === "cards" && (
-        <div className="fk-skel-grid" data-cols="3">
+        <div className="lf-skel-grid" data-cols="3">
           {Array.from({ length: 6 }, (_, i) => (
             <Card key={i}>
               <Skel w={40} h={40} r={12} />
@@ -103,7 +103,7 @@ export function PageSkeleton({ kind = "list", label = "Loading" }: { kind?: Skel
       )}
 
       {kind === "editor" && (
-        <div className="fk-skel-editor">
+        <div className="lf-skel-editor">
           <Card>
             <Skel w="100%" h={40} r={999} />
             {Array.from({ length: 8 }, (_, i) => (

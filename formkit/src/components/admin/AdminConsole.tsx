@@ -28,7 +28,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui";
 import { AdminOverview } from "./sections/AdminOverview";
 import { clearViewerHint } from "@/lib/viewerHint";
-import { FormkitAiMark } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 import { AdminAsk } from "./AdminAsk";
 
 // The overview opens first; every other section loads when it is opened.
@@ -48,7 +48,7 @@ const AdminBilling = dynamic(() => import("./sections/AdminBilling").then((m) =>
 const AdminAudit = dynamic(() => import("./sections/AdminAudit").then((m) => m.AdminAudit));
 
 /**
- * formkit.app/admin.
+ * livoform.com/admin.
  *
  * Unlinked from the product and gated by who you are: staff get the console, a
  * signed-in customer is offered their dashboard, and a stranger is sent to the
@@ -96,7 +96,7 @@ const SECTIONS: {
     icon: <Users size={17} strokeWidth={1.8} aria-hidden />,
     permission: "users.view",
     title: "Users",
-    lede: "Everyone on Formkit. Open someone to see their plan, change their AI limit, or change their standing.",
+    lede: "Everyone on Livoform. Open someone to see their plan, change their AI limit, or change their standing.",
   },
   {
     key: "companies",
@@ -105,16 +105,16 @@ const SECTIONS: {
     icon: <Building2 size={17} strokeWidth={1.8} aria-hidden />,
     permission: "users.view",
     title: "Companies",
-    lede: "Every company on Formkit, personal ones included. Open one to see who is in it and what it pays, and to give it Pro or Business free of charge.",
+    lede: "Every company on Livoform, personal ones included. Open one to see who is in it and what it pays, and to give it Pro or Business free of charge.",
   },
   {
     key: "ai",
     label: "AI access",
     group: "Customers",
-    icon: <FormkitAiMark size={18} />,
+    icon: <LivoformAiMark size={18} />,
     permission: "ai.access",
     title: "AI access",
-    lede: "Formkit AI is on for every account, with monthly credits set by plan. Turn it off for one account, or pause it for everyone.",
+    lede: "Livoform AI is on for every account, with monthly credits set by plan. Turn it off for one account, or pause it for everyone.",
   },
   {
     key: "revenue",
@@ -159,7 +159,7 @@ const SECTIONS: {
     icon: <LifeBuoy size={17} strokeWidth={1.8} aria-hidden />,
     permission: "support",
     title: "Support",
-    lede: "Questions customers have asked. Replies go out as Formkit.",
+    lede: "Questions customers have asked. Replies go out as Livoform.",
   },
   {
     key: "help",
@@ -186,7 +186,7 @@ const SECTIONS: {
     icon: <MailCheck size={17} strokeWidth={1.8} aria-hidden />,
     permission: "users.view",
     title: "Email log",
-    lede: "Everything Formkit has sent on a customer's behalf, and what happened to it.",
+    lede: "Everything Livoform has sent on a customer's behalf, and what happened to it.",
   },
   {
     key: "team",
@@ -250,7 +250,7 @@ export function AdminConsole() {
     // The console is unlinked: a customer is offered their dashboard, a
     // stranger the marketing site. Neither is told what is here.
     return (
-      <div className="fk-admin-main" style={{ maxWidth: 560, margin: "0 auto", minHeight: "100dvh", justifyContent: "center" }}>
+      <div className="lf-admin-main" style={{ maxWidth: 560, margin: "0 auto", minHeight: "100dvh", justifyContent: "center" }}>
         <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: "-.024em" }}>
           Not found
         </h1>
@@ -259,7 +259,7 @@ export function AdminConsole() {
         </p>
         <div>
           <Link href={me.signedIn ? "/app" : "/"}>
-            <Button>{me.signedIn ? "Back to your dashboard" : "Back to Formkit"}</Button>
+            <Button>{me.signedIn ? "Back to your dashboard" : "Back to Livoform"}</Button>
           </Link>
         </div>
       </div>
@@ -269,7 +269,7 @@ export function AdminConsole() {
   if (!me.staff.twoFactor) {
     // Staff can see every account, so the console waits for two-factor.
     return (
-      <div className="fk-admin-main" style={{ maxWidth: 560, margin: "0 auto", minHeight: "100dvh", justifyContent: "center" }}>
+      <div className="lf-admin-main" style={{ maxWidth: 560, margin: "0 auto", minHeight: "100dvh", justifyContent: "center" }}>
         <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: "-.024em" }}>Turn on two-factor first</h1>
         <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>
           The admin console can see every account, so it needs two-factor on yours. Set it up with an authenticator app
@@ -295,11 +295,11 @@ export function AdminConsole() {
   );
 
   return (
-    <div className="fk-admin">
-      <nav className="fk-admin-rail" aria-label="Admin sections">
-        <div className="fk-admin-mark">
+    <div className="lf-admin">
+      <nav className="lf-admin-rail" aria-label="Admin sections">
+        <div className="lf-admin-mark">
           <Logo />
-          <span className="fk-admin-tag">ADMIN</span>
+          <span className="lf-admin-tag">ADMIN</span>
         </div>
         {allowed.map((s, i) => {
           const heading = headings[i];
@@ -311,17 +311,17 @@ export function AdminConsole() {
                 : undefined;
           return (
             <div key={s.key}>
-              {heading && <div className="fk-admin-section">{heading}</div>}
+              {heading && <div className="lf-admin-section">{heading}</div>}
               <button
                 type="button"
-                className="fk-admin-link"
+                className="lf-admin-link"
                 data-active={s.key === current.key ? "true" : undefined}
                 aria-current={s.key === current.key ? "page" : undefined}
                 onClick={() => setKey(s.key)}
               >
                 {s.icon}
                 <span style={{ flex: 1, minWidth: 0 }}>{s.label}</span>
-                {!!count && <span className="fk-admin-count">{count}</span>}
+                {!!count && <span className="lf-admin-count">{count}</span>}
               </button>
             </div>
           );
@@ -329,13 +329,13 @@ export function AdminConsole() {
         {/* Every staff role signs out from here. There is deliberately no link
             from the console back to the customer app. */}
         <div style={{ marginTop: "auto", paddingTop: 18 }}>
-          <div className="fk-admin-whoami">
+          <div className="lf-admin-whoami">
             <span>{me.staff.name}</span>
             <span>{me.staff.role}</span>
           </div>
           <button
             type="button"
-            className="fk-admin-link"
+            className="lf-admin-link"
             onClick={async () => {
               await noteSession({ what: "out" }).catch(() => {});
               try {
@@ -356,9 +356,9 @@ export function AdminConsole() {
 
       <AdminAsk section={current.key} />
 
-      <main className="fk-admin-main">
-        <header className="fk-admin-head">
-          {current.group && <div className="fk-admin-eyebrow">{current.group}</div>}
+      <main className="lf-admin-main">
+        <header className="lf-admin-head">
+          {current.group && <div className="lf-admin-eyebrow">{current.group}</div>}
           <h1>{current.title}</h1>
           <p>{current.lede}</p>
         </header>

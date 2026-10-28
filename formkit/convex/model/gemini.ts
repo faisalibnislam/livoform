@@ -1,5 +1,5 @@
 /**
- * The model behind Formkit AI: Google's Gemini API.
+ * The model behind Livoform AI: Google's Gemini API.
  *
  * The key lives in the Convex deployment's environment as GEMINI_API_KEY and
  * never reaches the browser. GEMINI_MODEL, if set, is tried first; after it the
@@ -37,7 +37,7 @@ export type AiFeature =
   | "insights"
   | "transcribe"
   | "search"
-  /** Formkit AI on the marketing site, for visitors (siteAssistant.ts). */
+  /** Livoform AI on the marketing site, for visitors (siteAssistant.ts). */
   | "site.chat"
   | "site.draft";
 
@@ -56,7 +56,7 @@ export class ModelError extends Error {
   constructor(
     message: string,
     public reason: "no-key" | "timeout" | "busy" | "refused" | "empty",
-    /** Refused on content: by Formkit's policy or Gemini's safety filters, not a fault. */
+    /** Refused on content: by Livoform's policy or Gemini's safety filters, not a fault. */
     public safety = false,
   ) {
     super(message);
@@ -64,7 +64,7 @@ export class ModelError extends Error {
 }
 
 /**
- * Gemini's own filters, under Formkit's policy (aiPolicy.ts). Medium and
+ * Gemini's own filters, under Livoform's policy (aiPolicy.ts). Medium and
  * above where the AI acts for someone. Where it reads or answers the public
  * (respondents' answers, replies to them, AI logic), only high: a form's
  * answers can be dark, and a person in crisis must still be read so the
@@ -102,7 +102,7 @@ export async function generate({
   meter,
   audience,
 }: {
-  /** The job's own instructions; Formkit's content policy is added after them. */
+  /** The job's own instructions; Livoform's content policy is added after them. */
   system: string;
   turns: Turn[];
   /** An OpenAPI-style schema; the reply is then JSON that matches it. */
@@ -120,7 +120,7 @@ export async function generate({
 }): Promise<{ text: string; model: string }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
-    throw new ModelError("Formkit AI has no model key yet. Set GEMINI_API_KEY on the Convex deployment.", "no-key");
+    throw new ModelError("Livoform AI has no model key yet. Set GEMINI_API_KEY on the Convex deployment.", "no-key");
   }
 
   const flash = [process.env.GEMINI_MODEL, ...MODELS];

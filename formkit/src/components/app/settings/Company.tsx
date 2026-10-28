@@ -55,14 +55,14 @@ export function CompanySection() {
           <HandleCard
             owner="me"
             current={viewer.handle}
-            title="Your own Formkit link"
+            title="Your own Livoform link"
             lede="Claim your name and anything published in your own company is shared under it. Other companies claim their own links."
             placeholder="your-name"
           />
 
           <Panel title="Your own company" lede="Your personal workspace: forms here go out under your own name.">
             <Row
-              label="Show “Powered by Formkit”"
+              label="Show “Powered by Livoform”"
               hint={
                 <>
                   A small credit at the bottom of the form and its confirmation email.{" "}
@@ -72,7 +72,7 @@ export function CompanySection() {
             >
               <Switch
                 checked={!viewer.hideBadge || badgeGate.locked}
-                label="Show Powered by Formkit on my own forms"
+                label="Show Powered by Livoform on my own forms"
                 onChange={badgeGate.guard(async (on: boolean) => {
                   try {
                     await setPrefs({ hideBadge: !on });
@@ -126,20 +126,20 @@ function AllCompanies() {
         </Button>
       }
     >
-      <div className="fk-corows">
+      <div className="lf-corows">
         {data.spaces.map((c) => (
-          <div key={c.key} className="fk-corow" data-open={c.key === data.current ? "true" : undefined}>
+          <div key={c.key} className="lf-corow" data-open={c.key === data.current ? "true" : undefined}>
             <OwnerMark owner={{ key: c.key, kind: c.kind, name: c.name, imageUrl: c.imageUrl }} size={38} />
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="fk-corow-name">{c.name}</span>
-              <span className="fk-corow-link">
+              <span className="lf-corow-name">{c.name}</span>
+              <span className="lf-corow-link">
                 {c.kind === "me" && c.mine ? "Personal" : c.role === "owner" ? "Owner" : c.role[0]!.toUpperCase() + c.role.slice(1)} ·{" "}
                 {PLAN[c.plan]}
                 {c.plan !== "free" ? ` · ${c.seats} ${c.seats === 1 ? "seat" : "seats"}` : ""}
               </span>
             </span>
             {c.key === data.current ? (
-              <span className="fk-corow-count">Open now</span>
+              <span className="lf-corow-count">Open now</span>
             ) : (
               <Button
                 variant="secondary"
@@ -198,7 +198,7 @@ function AllCompanies() {
   );
 }
 
-/** Claiming, changing or releasing a formkit.app/<name> link. */
+/** Claiming, changing or releasing a livoform.com/<name> link. */
 function HandleCard({
   owner,
   current,
@@ -228,8 +228,8 @@ function HandleCard({
 
   return (
     <Panel title={title} lede={lede}>
-      <div className="fk-handle">
-        <span className="fk-handle-prefix">formkit.app/</span>
+      <div className="lf-handle">
+        <span className="lf-handle-prefix">livoform.com/</span>
         <Input
           value={value}
           onChange={(e) => {
@@ -242,12 +242,12 @@ function HandleCard({
           wrapStyle={{ flex: 1, minWidth: 160, maxWidth: 280 }}
         />
       </div>
-      <div className="fk-handle-preview">
+      <div className="lf-handle-preview">
         <Link2 size={14} strokeWidth={1.8} aria-hidden />
-        formkit.app/{(check?.handle ?? value.trim().toLowerCase()) || placeholder}/client-onboarding
+        livoform.com/{(check?.handle ?? value.trim().toLowerCase()) || placeholder}/client-onboarding
       </div>
-      {(error || check?.problem) && <div className="ui-error fk-handle-msg">{error || check?.problem}</div>}
-      <div className="fk-setpanel-actions">
+      {(error || check?.problem) && <div className="ui-error lf-handle-msg">{error || check?.problem}</div>}
+      <div className="lf-setpanel-actions">
         <Button
           iconLeft={<Check size={16} strokeWidth={1.8} aria-hidden />}
           disabled={!changed || !value.trim() || (check ? !check.ok : true)}
@@ -255,7 +255,7 @@ function HandleCard({
             try {
               const h = await claim({ owner, handle: value });
               setDraft(null);
-              toast(`formkit.app/${h ?? value.trim().toLowerCase()} is yours`, {
+              toast(`livoform.com/${h ?? value.trim().toLowerCase()} is yours`, {
                 detail: "Forms published under it use it straight away",
               });
             } catch (e) {
@@ -271,7 +271,7 @@ function HandleCard({
             onClick={async () => {
               await release({ owner });
               setDraft(null);
-              toast("Link released", { detail: "Those forms are back at formkit.app/f/ links" });
+              toast("Link released", { detail: "Those forms are back at livoform.com/f/ links" });
             }}
           >
             Release it
@@ -312,18 +312,18 @@ function CompanyEditor({ company }: { company: Company }) {
         title="Company logos"
         lede="Two versions, so every place gets the one that fits. SVG or PNG with a transparent background works best, up to 5 MB each."
       >
-        <div className="fk-logoslots">
-          <div className="fk-logoslot">
-            <div className="fk-logoslot-head">
-              <span className="fk-logoslot-name">Full logo</span>
-              <span className="fk-logoslot-where">Form headers, emails and your domain’s home page</span>
+        <div className="lf-logoslots">
+          <div className="lf-logoslot">
+            <div className="lf-logoslot-head">
+              <span className="lf-logoslot-name">Full logo</span>
+              <span className="lf-logoslot-where">Form headers, emails and your domain’s home page</span>
             </div>
             <ImageUpload
               label="Full logo"
               help="Your wordmark, or the symbol with the name beside it. At least 200px tall."
               hasImage={!!company.logoUrl}
               preview={
-                <span className="fk-logo-plate" data-shape="wide">
+                <span className="lf-logo-plate" data-shape="wide">
                   {company.logoUrl ? <img src={company.logoUrl} alt="" /> : <ImageIcon size={22} strokeWidth={1.6} aria-hidden />}
                 </span>
               }
@@ -331,10 +331,10 @@ function CompanyEditor({ company }: { company: Company }) {
               onCleared={() => setLogo({ companyId: company._id, storageId: null, kind: "full" })}
             />
           </div>
-          <div className="fk-logoslot">
-            <div className="fk-logoslot-head">
-              <span className="fk-logoslot-name">Square logo</span>
-              <span className="fk-logoslot-where">The browser tab on your forms, and beside the company name in Formkit</span>
+          <div className="lf-logoslot">
+            <div className="lf-logoslot-head">
+              <span className="lf-logoslot-name">Square logo</span>
+              <span className="lf-logoslot-where">The browser tab on your forms, and beside the company name in Livoform</span>
             </div>
             <ImageUpload
               label="Square logo"
@@ -347,7 +347,7 @@ function CompanyEditor({ company }: { company: Company }) {
               }
               hasImage={!!company.markUrl}
               preview={
-                <span className="fk-logo-plate" data-shape="square">
+                <span className="lf-logo-plate" data-shape="square">
                   {company.markUrl ? (
                     <img src={company.markUrl} alt="" />
                   ) : (
@@ -365,13 +365,13 @@ function CompanyEditor({ company }: { company: Company }) {
       <HandleCard
         owner={company._id}
         current={company.handle ?? null}
-        title="This company's Formkit link"
-        lede={`Forms published under ${company.name} are shared from this link. Without one they fall back to formkit.app/f/ and a random-looking slug.`}
+        title="This company's Livoform link"
+        lede={`Forms published under ${company.name} are shared from this link. Without one they fall back to livoform.com/f/ and a random-looking slug.`}
         placeholder="your-company"
       />
 
       <Panel title="Company details">
-        <div className="fk-fieldgrid">
+        <div className="lf-fieldgrid">
           {DETAILS.map((f) => (
             <Field key={f.key} label={f.label}>
               <Input
@@ -396,10 +396,10 @@ function CompanyEditor({ company }: { company: Company }) {
       </Panel>
 
       <Panel title="Brand defaults" lede="Applied to every new form so you are not restyling each one.">
-        <div className="fk-brandcolor">
+        <div className="lf-brandcolor">
           <span style={{ flex: 1 }}>
             <span style={{ display: "block", fontSize: 14.5 }}>Brand color</span>
-            <span className="fk-proprow-hint">{val("brandColor") || "Not set"}</span>
+            <span className="lf-proprow-hint">{val("brandColor") || "Not set"}</span>
           </span>
           <ColorField
             label="Brand color"
@@ -416,7 +416,7 @@ function CompanyEditor({ company }: { company: Company }) {
           />
         </Row>
         <Row
-          label="Show “Powered by Formkit”"
+          label="Show “Powered by Livoform”"
           hint={
             <>
               A small credit at the bottom of this company&rsquo;s forms and confirmation emails.{" "}
@@ -426,7 +426,7 @@ function CompanyEditor({ company }: { company: Company }) {
         >
           <Switch
             checked={company.badge !== false || badgeGate.locked}
-            label="Show Powered by Formkit"
+            label="Show Powered by Livoform"
             onChange={(on) =>
               !on && badgeGate.locked
                 ? openUpgrade({ feature: "brand.badge" })
@@ -434,7 +434,7 @@ function CompanyEditor({ company }: { company: Company }) {
             }
           />
         </Row>
-        <div className="fk-setpanel-actions">
+        <div className="lf-setpanel-actions">
           <Button
             iconLeft={<Check size={16} strokeWidth={1.8} aria-hidden />}
             disabled={!dirty}

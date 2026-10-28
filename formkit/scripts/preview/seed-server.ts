@@ -3,7 +3,7 @@ import { api } from "../../convex/_generated/api";
 import { seedKey, type Clock, type Seeds } from "../../src/lib/seedKey";
 import { fixtureFor } from "./fixtures";
 
-/** Stands in for `src/lib/seedServer.ts` while `FK_PREVIEW=1`: seeds come from the fixtures. */
+/** Stands in for `src/lib/seedServer.ts` while `LF_PREVIEW=1`: seeds come from the fixtures. */
 type AnyQuery = FunctionReference<"query">;
 
 export async function token() {

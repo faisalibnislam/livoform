@@ -34,9 +34,9 @@ export async function generateMetadata(
     alternates: { canonical: `${SITE_URL}/templates/${t.slug}` },
     openGraph: {
       type: "article",
-      siteName: "Formkit",
+      siteName: "Livoform",
       url: `${SITE_URL}/templates/${t.slug}`,
-      title: `${title} | Formkit`,
+      title: `${title} | Livoform`,
       description: t.meta,
     },
     twitter: { card: "summary_large_image", title, description: t.meta },
@@ -63,7 +63,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Templates", url: `${SITE_URL}/templates` },
               { name: t.name, url: `${SITE_URL}/templates/${t.slug}` },
             ]),
@@ -76,7 +76,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                 {
                   "@type": "HowToStep",
                   name: "Use the template",
-                  text: "Open the template in Formkit. It becomes your own draft. Nothing stays linked to the original.",
+                  text: "Open the template in Livoform. It becomes your own draft. Nothing stays linked to the original.",
                 },
                 {
                   "@type": "HowToStep",
@@ -98,17 +98,17 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
       <TemplatePreviewProvider>
       <PublicPage current="templates">
         <section
-          className="fk-hero"
+          className="lf-hero"
           style={{
             padding:
               "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(48px,6vw,72px)",
           }}
         >
           <NightSky />
-          <div className="fk-hero-inner fk-tpl-hero">
-            <div className="fk-tpl-hero-copy">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-tpl-hero">
+            <div className="lf-tpl-hero-copy">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <Link href="/templates">Templates</Link>
               <span>/</span>
@@ -151,7 +151,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
             >
               <Link
                 href={`/signup?template=${t.slug}`}
-                className="fk-pill fk-pill-light fk-pill-lg"
+                className="lf-pill lf-pill-light lf-pill-lg"
               >
                 Use this template
                 <ArrowRight size={17} strokeWidth={1.8} aria-hidden />
@@ -160,7 +160,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                 Free · no credit card
               </span>
             </div>
-            <ul className="fk-tpl-facts">
+            <ul className="lf-tpl-facts">
               <li>
                 <b>{t.questions.length}</b> questions
               </li>
@@ -178,28 +178,28 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
             </ul>
             </div>
             {preview && (
-              <div className="fk-tpl-hero-preview">
+              <div className="lf-tpl-hero-preview">
                 <TemplatePreviewer preview={preview} slug={t.slug} name={t.name} />
-                <p className="fk-tpl-hero-hint">This is the real template. Fill it in, then make it yours.</p>
+                <p className="lf-tpl-hero-hint">This is the real template. Fill it in, then make it yours.</p>
               </div>
             )}
           </div>
         </section>
 
-        <main id="fk-main" className="fk-main fk-tpd">
-          <Reveal className="fk-measure">
-            <div className="fk-tpd-intro" data-rise>
+        <main id="lf-main" className="lf-main lf-tpd">
+          <Reveal className="lf-measure">
+            <div className="lf-tpd-intro" data-rise>
               <div>
-                <p className="fk-tpd-lead">{t.lead}</p>
-                <div className="fk-tpd-who">
-                  <span className="fk-more-kicker">Who it&rsquo;s for</span>
+                <p className="lf-tpd-lead">{t.lead}</p>
+                <div className="lf-tpd-who">
+                  <span className="lf-more-kicker">Who it&rsquo;s for</span>
                   {t.who.map((para) => (
                     <p key={para.slice(0, 40)}>{para}</p>
                   ))}
                 </div>
               </div>
-              <aside className="fk-tpd-glance" aria-label="At a glance">
-                <span className="fk-tpd-glance-icon" style={{ ["--accent" as string]: preview?.accent ?? "var(--blue-200)" }}>
+              <aside className="lf-tpd-glance" aria-label="At a glance">
+                <span className="lf-tpd-glance-icon" style={{ ["--accent" as string]: preview?.accent ?? "var(--blue-200)" }}>
                   <Glyph name={t.icon} size={22} />
                 </span>
                 <dl>
@@ -211,7 +211,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                 </dl>
                 <Link
                   href={`/signup?template=${t.slug}`}
-                  className="fk-pill fk-pill-dark fk-pill-md"
+                  className="lf-pill lf-pill-dark lf-pill-md"
                   style={{ width: "100%", justifyContent: "center" }}
                 >
                   Use this template <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
@@ -220,12 +220,12 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
             </div>
 
             {preview && (
-              <section className="fk-tpd-sec" data-rise aria-labelledby="tpd-flow">
-                <span className="fk-more-kicker">Page by page</span>
-                <h2 id="tpd-flow" className="fk-tpd-h2">
+              <section className="lf-tpd-sec" data-rise aria-labelledby="tpd-flow">
+                <span className="lf-more-kicker">Page by page</span>
+                <h2 id="tpd-flow" className="lf-tpd-h2">
                   Every question in this template
                 </h2>
-                <p className="fk-tpd-lede">
+                <p className="lf-tpd-lede">
                   The pages as a respondent meets them. Pick any question to open it in the live
                   preview above.
                 </p>
@@ -234,17 +234,17 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
             )}
 
             {preview && (
-              <section className="fk-tpd-sec fk-tpd-back" data-rise aria-labelledby="tpd-back">
-                <div className="fk-tpd-back-copy">
-                  <span className="fk-more-kicker">What comes back</span>
-                  <h2 id="tpd-back" className="fk-tpd-h2">
+              <section className="lf-tpd-sec lf-tpd-back" data-rise aria-labelledby="tpd-back">
+                <div className="lf-tpd-back-copy">
+                  <span className="lf-more-kicker">What comes back</span>
+                  <h2 id="tpd-back" className="lf-tpd-h2">
                     Every answer, in one place
                   </h2>
-                  <p className="fk-tpd-lede">
+                  <p className="lf-tpd-lede">
                     Each response lands in your inbox as a card like this one, with an email to you
                     if you want it. People who stop part-way are kept too, with the answers they gave.
                   </p>
-                  <ul className="fk-tpd-checks">
+                  <ul className="lf-tpd-checks">
                     <li>
                       <Check size={15} strokeWidth={2.4} aria-hidden /> Partial answers and drop-off by question, on every plan
                     </li>
@@ -260,21 +260,21 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
               </section>
             )}
 
-            <section className="fk-tpd-sec" data-rise aria-labelledby="tpd-steps">
-              <span className="fk-more-kicker">From template to live form</span>
-              <h2 id="tpd-steps" className="fk-tpd-h2">
+            <section className="lf-tpd-sec" data-rise aria-labelledby="tpd-steps">
+              <span className="lf-more-kicker">From template to live form</span>
+              <h2 id="tpd-steps" className="lf-tpd-h2">
                 Three steps, a couple of minutes
               </h2>
               <TemplateSteps slug={t.slug} />
             </section>
 
             {features.length > 0 && (
-              <section className="fk-tpd-sec" data-rise aria-labelledby="tpd-more">
-                <span className="fk-more-kicker">Make more of it</span>
-                <h2 id="tpd-more" className="fk-tpd-h2">
+              <section className="lf-tpd-sec" data-rise aria-labelledby="tpd-more">
+                <span className="lf-more-kicker">Make more of it</span>
+                <h2 id="tpd-more" className="lf-tpd-h2">
                   What this form can also do
                 </h2>
-                <div className="fk-tpd-feats">
+                <div className="lf-tpd-feats">
                   {features.slice(0, 3).map((f) => (
                     <SceneCard key={f.slug} story={f} base="features" />
                   ))}
@@ -282,11 +282,11 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
               </section>
             )}
 
-            <section className="fk-tpd-sec" data-rise aria-labelledby="tpd-faq">
-              <h2 id="tpd-faq" className="fk-tpd-h2">
+            <section className="lf-tpd-sec" data-rise aria-labelledby="tpd-faq">
+              <h2 id="tpd-faq" className="lf-tpd-h2">
                 Questions about this template
               </h2>
-              <div className="fk-cmp-faq">
+              <div className="lf-cmp-faq">
                 {t.faqs.map((f, k) => (
                   <details key={f.q} open={k === 0}>
                     <summary>
@@ -299,16 +299,16 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
               </div>
             </section>
 
-            <section className="fk-tpd-sec" data-rise aria-labelledby="tpd-others">
-              <div className="fk-tpd-others-head">
-                <h2 id="tpd-others" className="fk-tpd-h2">
+            <section className="lf-tpd-sec" data-rise aria-labelledby="tpd-others">
+              <div className="lf-tpd-others-head">
+                <h2 id="tpd-others" className="lf-tpd-h2">
                   {t.category ? `More ${t.category.toLowerCase()} templates` : "Other templates"}
                 </h2>
-                <Link href="/templates" className="fk-tpd-all">
+                <Link href="/templates" className="lf-tpd-all">
                   All {TEMPLATES.length} templates <ArrowRight size={15} strokeWidth={2} aria-hidden />
                 </Link>
               </div>
-              <div className="fk-tb-grid">
+              <div className="lf-tb-grid">
                 {others.slice(0, 4).map((o) => (
                   <TemplateCard key={o.slug} t={templateCard(o)} />
                 ))}

@@ -8,12 +8,12 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { who } from "./visitor";
 import { IconButton, Textarea } from "@/components/ui";
 import { AskPopover } from "@/components/app/ai/AskPopover";
-import { FormkitAiMark, useAiMood } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark, useAiMood } from "@/components/brand/LivoformAiMark";
 
 type Message = { from: "user" | "fk"; text: string };
 
 /**
- * Pro: Formkit AI on a live form, for the people answering it. It explains
+ * Pro: Livoform AI on a live form, for the people answering it. It explains
  * the form and never answers for them (convex/formHelper.ts). Shown only
  * when the owner has switched it on; the conversation lasts as long as the
  * page does.
@@ -57,26 +57,26 @@ export function FormHelper({ formId }: { formId: Id<"forms"> }) {
     <>
       <button
         type="button"
-        className="fk-ask-launch"
-        aria-label="Formkit AI Ask about this form"
+        className="lf-ask-launch"
+        aria-label="Livoform AI Ask about this form"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span className="fk-ask-launch-mark" aria-hidden>
-          <FormkitAiMark size={36} mood={face.mood} lively />
+        <span className="lf-ask-launch-mark" aria-hidden>
+          <LivoformAiMark size={36} mood={face.mood} lively />
         </span>
-        <span className="fk-ask-launch-label">
-          <strong>Formkit AI</strong>
+        <span className="lf-ask-launch-label">
+          <strong>Livoform AI</strong>
 {" "}
           <span>Ask about this form</span>
         </span>
       </button>
       {open && (
         <AskPopover
-          title="Formkit AI"
+          title="Livoform AI"
           onClose={() => setOpen(false)}
           footer={
-            <div className="fk-ask-composer">
+            <div className="lf-ask-composer">
               <Textarea
                 value={text}
                 onChange={(e) => {
@@ -85,7 +85,7 @@ export function FormHelper({ formId }: { formId: Id<"forms"> }) {
                 }}
                 onKeyDown={onKey}
                 placeholder="What would you like to know?"
-                aria-label="Ask Formkit AI about this form"
+                aria-label="Ask Livoform AI about this form"
                 rows={2}
                 autoFocus
               />
@@ -95,17 +95,17 @@ export function FormHelper({ formId }: { formId: Id<"forms"> }) {
             </div>
           }
         >
-          <div className="fk-ask-drawer">
-            <p className="fk-ask-quiet" style={{ margin: 0 }}>
+          <div className="lf-ask-drawer">
+            <p className="lf-ask-quiet" style={{ margin: 0 }}>
               Ask what a question means or what happens after you send it. Your answers are always your own: I never fill
               anything in.
             </p>
-            <div className="fk-ask-thread" aria-live="polite">
+            <div className="lf-ask-thread" aria-live="polite">
               {thread.map((m, i) => (
-                <div key={i} className="fk-ask-msg" data-from={m.from}>
+                <div key={i} className="lf-ask-msg" data-from={m.from}>
                   {m.from === "fk" && (
-                    <span className="fk-ask-mark" aria-hidden>
-                      <FormkitAiMark size={26} />
+                    <span className="lf-ask-mark" aria-hidden>
+                      <LivoformAiMark size={26} />
                     </span>
                   )}
                   <div>
@@ -114,12 +114,12 @@ export function FormHelper({ formId }: { formId: Id<"forms"> }) {
                 </div>
               ))}
               {busy && (
-                <div className="fk-ask-msg" data-from="fk">
-                  <span className="fk-ask-mark" aria-hidden>
-                    <FormkitAiMark size={26} />
+                <div className="lf-ask-msg" data-from="fk">
+                  <span className="lf-ask-mark" aria-hidden>
+                    <LivoformAiMark size={26} />
                   </span>
                   <div>
-                    <p className="fk-ask-typing" aria-label="Formkit AI is writing">
+                    <p className="lf-ask-typing" aria-label="Livoform AI is writing">
                       <span />
                       <span />
                       <span />

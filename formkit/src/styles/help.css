@@ -1,25 +1,25 @@
 /* Help centre: the hub grid, the article body and its sidebar. */
 
-.fk-help-grid {
+.lf-help-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 18px;
 }
 
-.fk-help-cat {
+.lf-help-cat {
   padding: 24px;
   border-radius: var(--radius-card);
   background: var(--neutral-0);
   box-shadow: var(--shadow-card), var(--shadow-inset-hairline);
 }
 
-.fk-help-cat-head {
+.lf-help-cat-head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.fk-help-cat-tile {
+.lf-help-cat-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -31,24 +31,24 @@
   color: var(--blue-700);
 }
 
-.fk-help-cat-links {
+.lf-help-cat-links {
   display: flex;
   flex-direction: column;
   margin-top: 16px;
 }
 
-.fk-help-cat-links a {
+.lf-help-cat-links a {
   padding: 9px 0;
   font-size: 14.5px;
   color: var(--neutral-800);
   box-shadow: inset 0 1px 0 var(--neutral-200);
 }
-.fk-help-cat-links a:hover {
+.lf-help-cat-links a:hover {
   color: var(--blue-700);
 }
 
 /* The search field in the hero and above results. */
-.fk-help-search {
+.lf-help-search {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -59,7 +59,7 @@
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.26);
 }
-.fk-help-search input {
+.lf-help-search input {
   flex: 1;
   min-width: 0;
   border: none;
@@ -69,32 +69,32 @@
   font-size: 16px;
   color: #ffffff;
 }
-.fk-help-search input::placeholder {
+.lf-help-search input::placeholder {
   color: rgba(255, 255, 255, 0.55);
 }
 
-.fk-help-result {
+.lf-help-result {
   display: block;
   padding: 18px 0;
   box-shadow: inset 0 1px 0 var(--neutral-200);
   color: var(--neutral-900);
 }
-.fk-help-result:hover {
+.lf-help-result:hover {
   color: var(--neutral-900);
 }
-.fk-help-result:hover .fk-help-result-title {
+.lf-help-result:hover .lf-help-result-title {
   color: var(--blue-700);
 }
 
 /* Article layout */
-.fk-help-article {
+.lf-help-article {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   gap: clamp(24px, 4vw, 56px);
   align-items: start;
 }
 
-.fk-help-side {
+.lf-help-side {
   position: sticky;
   top: 110px;
   display: flex;
@@ -102,48 +102,48 @@
   gap: 2px;
 }
 
-.fk-help-side a {
+.lf-help-side a {
   padding: 9px 12px;
   border-radius: 10px;
   font-size: 14px;
   color: var(--neutral-800);
 }
-.fk-help-side a:hover {
+.lf-help-side a:hover {
   background: var(--neutral-100);
   color: var(--neutral-900);
 }
-.fk-help-side a[aria-current="page"] {
+.lf-help-side a[aria-current="page"] {
   background: var(--blue-50);
   color: var(--blue-700);
   font-weight: 500;
 }
 
-.fk-article {
+.lf-article {
   max-width: 68ch;
 }
-.fk-article h2 {
+.lf-article h2 {
   margin: clamp(26px, 3vw, 38px) 0 10px;
   font-size: clamp(19px, 2vw, 24px);
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--neutral-900);
 }
-.fk-article h2:first-child {
+.lf-article h2:first-child {
   margin-top: 0;
 }
-.fk-article p {
+.lf-article p {
   margin: 0 0 13px;
   font-size: 15.5px;
   line-height: 1.7;
   color: var(--color-text-secondary);
   text-wrap: pretty;
 }
-.fk-article ul {
+.lf-article ul {
   margin: 0 0 13px;
   padding: 0;
   list-style: none;
 }
-.fk-article li {
+.lf-article li {
   position: relative;
   margin: 0 0 9px;
   padding-left: 18px;
@@ -152,7 +152,7 @@
   color: var(--color-text-secondary);
   text-wrap: pretty;
 }
-.fk-article li::before {
+.lf-article li::before {
   content: "";
   position: absolute;
   left: 2px;
@@ -163,7 +163,7 @@
   background: var(--neutral-400);
 }
 
-.fk-callout {
+.lf-callout {
   margin: 0 0 16px;
   padding: 16px 18px;
   border-radius: var(--radius-card-inner);
@@ -174,40 +174,40 @@
   text-wrap: pretty;
 }
 
-.fk-help-prevnext {
+.lf-help-prevnext {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 14px;
   margin-top: clamp(30px, 4vw, 48px);
 }
 
-.fk-help-step {
+.lf-help-step {
   padding: 18px 20px;
   border-radius: var(--radius-card);
   background: var(--neutral-50);
   color: var(--neutral-900);
 }
-.fk-help-step:hover {
+.lf-help-step:hover {
   background: var(--blue-50);
   color: var(--neutral-900);
 }
 
 @media (max-width: 900px) {
-  .fk-help-article {
+  .lf-help-article {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-help-side {
+  .lf-help-side {
     position: static;
   }
 }
 
 @media (max-width: 640px) {
-  .fk-help-grid {
+  .lf-help-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.fk-help-clear {
+.lf-help-clear {
   height: 34px;
   padding: 0 14px;
   border: 0;
@@ -218,11 +218,11 @@
   color: var(--neutral-800);
   cursor: pointer;
 }
-.fk-help-clear:hover {
+.lf-help-clear:hover {
   background: var(--neutral-150);
 }
 
-.fk-help-cta {
+.lf-help-cta {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -232,49 +232,49 @@
   border-radius: var(--radius-card);
   background: var(--blue-50);
 }
-.fk-help-cta > div {
+.lf-help-cta > div {
   display: flex;
   flex: 1 1 260px;
   flex-direction: column;
   gap: 4px;
 }
-.fk-help-cta strong {
+.lf-help-cta strong {
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.fk-help-cta span {
+.lf-help-cta span {
   font-size: 14.5px;
   line-height: 1.5;
   color: var(--neutral-700);
 }
-.fk-help-cta .fk-pill {
+.lf-help-cta .lf-pill {
   height: 48px;
   padding: 0 22px;
 }
-.fk-help-hero-search {
+.lf-help-hero-search {
   max-width: 560px;
   margin-top: 24px;
 }
 
 /* ---------- contact ---------- */
-.fk-contact {
+.lf-contact {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: clamp(20px, 3vw, 36px);
   align-items: start;
 }
 @media (max-width: 860px) {
-  .fk-contact {
+  .lf-contact {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.fk-contact-inboxes {
+.lf-contact-inboxes {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.fk-contact-inbox {
+.lf-contact-inbox {
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -286,15 +286,15 @@
   text-decoration: none;
   transition: box-shadow 0.15s ease;
 }
-.fk-contact-inbox:hover {
+.lf-contact-inbox:hover {
   box-shadow: inset 0 0 0 1px var(--color-border-strong), 0 10px 24px -18px rgba(10, 30, 60, 0.4);
 }
-.fk-contact-name {
+.lf-contact-name {
   display: block;
   font-size: 13px;
   color: var(--color-text-tertiary);
 }
-.fk-contact-email {
+.lf-contact-email {
   display: block;
   margin-top: 2px;
   font-size: 17px;
@@ -302,7 +302,7 @@
   color: var(--blue-700);
   overflow-wrap: anywhere;
 }
-.fk-contact-what {
+.lf-contact-what {
   display: block;
   margin-top: 6px;
   font-size: 14px;
@@ -311,34 +311,34 @@
 }
 
 /* "See <article>" links inside an article, and what the page adds after it. */
-.fk-article a {
+.lf-article a {
   color: var(--blue-700);
   font-weight: 500;
 }
-.fk-article a:hover {
+.lf-article a:hover {
   color: var(--blue-600);
 }
-.fk-help-updated {
+.lf-help-updated {
   display: flex;
   gap: 14px;
   margin: 0 0 18px;
   font-size: 13.5px;
   color: var(--color-text-tertiary);
 }
-.fk-help-updated span + span::before {
+.lf-help-updated span + span::before {
   content: "·";
   margin-right: 14px;
 }
-.fk-help-related {
+.lf-help-related {
   margin-top: clamp(28px, 4vw, 40px);
 }
-.fk-help-related h2 {
+.lf-help-related h2 {
   margin: 0 0 12px;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.fk-help-group {
+.lf-help-group {
   grid-column: 1 / -1;
   margin: clamp(18px, 3vw, 30px) 0 0;
   font-size: 12px;
@@ -347,7 +347,7 @@
   text-transform: uppercase;
   color: var(--color-text-tertiary);
 }
-.fk-help-group:first-child {
+.lf-help-group:first-child {
   margin-top: 0;
 }
 
@@ -355,7 +355,7 @@
    Help centre, 2026-09-30: the slash key, Start here, fuller category cards,
    and on articles a live figure, On this page, heading anchors and feedback.
    ------------------------------------------------------------------------- */
-.fk-help-kbd {
+.lf-help-kbd {
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -371,21 +371,21 @@
 }
 
 /* Start here: four guides with a drawing of each step. */
-.fk-help-start {
+.lf-help-start {
   margin-bottom: clamp(40px, 5vw, 64px);
 }
-.fk-help-start-head h2 {
+.lf-help-start-head h2 {
   margin: 0;
   font-size: clamp(22px, 2.6vw, 32px);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-.fk-help-start-head p {
+.lf-help-start-head p {
   margin: 8px 0 0;
   font-size: 15.5px;
   color: var(--color-text-secondary);
 }
-.fk-help-track {
+.lf-help-track {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -394,7 +394,7 @@
   padding: 0;
   list-style: none;
 }
-.fk-help-track::before {
+.lf-help-track::before {
   content: "";
   position: absolute;
   top: 162px;
@@ -403,7 +403,7 @@
   height: 2px;
   background: repeating-linear-gradient(90deg, var(--blue-300) 0 6px, transparent 6px 12px);
 }
-.fk-help-stop {
+.lf-help-stop {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -416,23 +416,23 @@
   color: var(--neutral-900);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
 }
-.fk-help-stop:hover {
+.lf-help-stop:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
   color: var(--neutral-900);
 }
-.fk-help-stop b {
+.lf-help-stop b {
   margin: 4px 6px 0;
   font-size: 17px;
   font-weight: 600;
 }
-.fk-help-stop > span:not([class]) {
+.lf-help-stop > span:not([class]) {
   margin: 0 6px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--color-text-secondary);
 }
-.fk-help-stop-n {
+.lf-help-stop-n {
   position: absolute;
   top: 150px;
   left: 18px;
@@ -447,7 +447,7 @@
   font-weight: 700;
   box-shadow: 0 0 0 4px #ffffff;
 }
-.fk-help-stop-go {
+.lf-help-stop-go {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -457,7 +457,7 @@
   font-weight: 600;
   color: var(--blue-700);
 }
-.fk-help-art {
+.lf-help-art {
   display: grid;
   place-items: center;
   height: 150px;
@@ -466,7 +466,7 @@
   background: var(--blue-50);
   overflow: hidden;
 }
-.fk-art {
+.lf-art {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -474,7 +474,7 @@
   font-size: 11.5px;
   color: var(--neutral-800);
 }
-.fk-art-btn {
+.lf-art-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -485,7 +485,7 @@
   color: #ffffff;
   font-weight: 600;
 }
-.fk-art-ai {
+.lf-art-ai {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -494,24 +494,24 @@
   background: #ffffff;
   box-shadow: 0 6px 14px -10px rgba(20, 40, 70, 0.4);
 }
-.fk-art-ai svg {
+.lf-art-ai svg {
   color: var(--blue-600);
 }
-.fk-art-lines {
+.lf-art-lines {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-.fk-art-lines i {
+.lf-art-lines i {
   height: 14px;
   border-radius: 6px;
   background: #ffffff;
   box-shadow: inset 0 0 0 1px var(--blue-200);
 }
-.fk-art-lines i + i {
+.lf-art-lines i + i {
   width: 70%;
 }
-.fk-art-node {
+.lf-art-node {
   align-self: center;
   padding: 7px 11px;
   border-radius: 10px;
@@ -519,12 +519,12 @@
   box-shadow: inset 0 0 0 1.5px var(--blue-500);
   font-weight: 600;
 }
-.fk-art-branch {
+.lf-art-branch {
   display: flex;
   gap: 6px;
   justify-content: center;
 }
-.fk-art-branch span {
+.lf-art-branch span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -534,15 +534,15 @@
   background: #ffffff;
   box-shadow: inset 0 0 0 1px var(--neutral-200);
 }
-.fk-art-branch span:first-child {
+.lf-art-branch span:first-child {
   background: var(--neutral-900);
   box-shadow: none;
   color: #ffffff;
 }
-.fk-art-share {
+.lf-art-share {
   align-items: center;
 }
-.fk-art-link {
+.lf-art-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -552,10 +552,10 @@
   box-shadow: 0 6px 14px -10px rgba(20, 40, 70, 0.4);
   font-weight: 600;
 }
-.fk-art-link svg {
+.lf-art-link svg {
   color: var(--blue-600);
 }
-.fk-art-qr {
+.lf-art-qr {
   display: inline-grid;
   place-items: center;
   width: 58px;
@@ -564,7 +564,7 @@
   background: #ffffff;
   color: var(--neutral-900);
 }
-.fk-art-row {
+.lf-art-row {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -573,10 +573,10 @@
   background: #ffffff;
   font-weight: 600;
 }
-.fk-art-row:first-child {
+.lf-art-row:first-child {
   box-shadow: inset 0 0 0 1.5px var(--blue-400);
 }
-.fk-art-row i {
+.lf-art-row i {
   display: inline-grid;
   place-items: center;
   width: 20px;
@@ -587,7 +587,7 @@
   font-style: normal;
   font-size: 9px;
 }
-.fk-art-row em {
+.lf-art-row em {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -601,10 +601,10 @@
 }
 
 /* Category cards: a count, and links that point. */
-.fk-help-cat-head {
+.lf-help-cat-head {
   position: relative;
 }
-.fk-help-cat-count {
+.lf-help-cat-count {
   margin-left: auto;
   padding: 2px 9px;
   border-radius: 999px;
@@ -613,25 +613,25 @@
   font-weight: 600;
   color: var(--neutral-600);
 }
-.fk-help-cat-links a {
+.lf-help-cat-links a {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.fk-help-cat-links a svg {
+.lf-help-cat-links a svg {
   flex: none;
   opacity: 0;
   transform: translateX(-4px);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
-.fk-help-cat-links a:hover svg {
+.lf-help-cat-links a:hover svg {
   opacity: 1;
   transform: none;
 }
 
 /* Articles: On this page, the live figure, anchors, feedback. */
-.fk-help-toc {
+.lf-help-toc {
   max-width: 68ch;
   margin: 0 0 24px;
   padding: 14px 18px;
@@ -639,14 +639,14 @@
   background: var(--neutral-50);
   box-shadow: inset 0 0 0 1px var(--neutral-150);
 }
-.fk-help-toc > span {
+.lf-help-toc > span {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--neutral-500);
 }
-.fk-help-toc ol {
+.lf-help-toc ol {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -654,7 +654,7 @@
   padding: 0;
   list-style: none;
 }
-.fk-help-toc a {
+.lf-help-toc a {
   display: inline-block;
   padding: 5px 11px;
   /* A rounded rectangle, not a pill: it can wrap to two lines. */
@@ -664,18 +664,18 @@
   font-size: 13.5px;
   color: var(--neutral-800);
 }
-.fk-help-toc a:hover {
+.lf-help-toc a:hover {
   background: var(--blue-50);
   color: var(--neutral-900);
 }
-.fk-help-figure {
+.lf-help-figure {
   max-width: 760px;
   margin: 0 0 30px;
   padding: clamp(16px, 2.5vw, 28px);
   border-radius: 26px;
   background: var(--blue-50);
 }
-.fk-help-figure figcaption {
+.lf-help-figure figcaption {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -685,15 +685,15 @@
   color: var(--neutral-600);
   text-align: center;
 }
-.fk-help-figure figcaption svg {
+.lf-help-figure figcaption svg {
   flex: none;
   color: var(--blue-600);
 }
-.fk-article h2 {
+.lf-article h2 {
   position: relative;
   scroll-margin-top: 110px;
 }
-.fk-article-anchor {
+.lf-article-anchor {
   position: absolute;
   left: -22px;
   color: var(--neutral-300);
@@ -701,10 +701,10 @@
   opacity: 0;
   transition: opacity 0.15s ease;
 }
-.fk-article h2:hover .fk-article-anchor {
+.lf-article h2:hover .lf-article-anchor {
   opacity: 1;
 }
-.fk-help-fb {
+.lf-help-fb {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -716,15 +716,15 @@
   border-radius: 18px;
   background: var(--blue-50);
 }
-.fk-help-fb-q {
+.lf-help-fb-q {
   font-size: 16px;
   font-weight: 600;
 }
-.fk-help-fb-btns {
+.lf-help-fb-btns {
   display: flex;
   gap: 8px;
 }
-.fk-help-fb button {
+.lf-help-fb button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -741,32 +741,32 @@
   cursor: pointer;
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.fk-help-fb button:hover {
+.lf-help-fb button:hover {
   background: var(--neutral-900);
   color: #ffffff;
 }
-.fk-help-fb button:active {
+.lf-help-fb button:active {
   transform: scale(0.96);
 }
-.fk-help-fb p {
+.lf-help-fb p {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
 @media (max-width: 1000px) {
-  .fk-help-track {
+  .lf-help-track {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .fk-help-track::before {
+  .lf-help-track::before {
     display: none;
   }
 }
 @media (max-width: 560px) {
-  .fk-help-track {
+  .lf-help-track {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fk-article-anchor {
+  .lf-article-anchor {
     display: none;
   }
 }

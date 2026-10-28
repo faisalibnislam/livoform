@@ -14,7 +14,7 @@ import { PROVIDERS, PROVIDER_IDS, credentials, type ProviderId } from "./model/p
 
 /**
  * Responses into other apps, over OAuth (Pro): a live Google Sheet that
- * Formkit makes and keeps, a Notion database, an Airtable table, and HubSpot
+ * Livoform makes and keeps, a Notion database, an Airtable table, and HubSpot
  * contacts.
  *
  * Someone connects an account once (begin → the app's sign-in → callback),
@@ -24,7 +24,7 @@ import { PROVIDERS, PROVIDER_IDS, credentials, type ProviderId } from "./model/p
  * they run out, and go with the account.
  */
 
-const SITE = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
 const redirectUri = (p: ProviderId) => `${SITE}/integrations/callback/${p}`;
 const NOTION_VERSION = "2022-06-28";
 
@@ -41,7 +41,7 @@ async function s256(verifier: string) {
 /* ------------------------------------------------------------------ */
 /* Connecting an account                                                */
 
-/** Which apps Formkit has been set up for, and the person's connected accounts. */
+/** Which apps Livoform has been set up for, and the person's connected accounts. */
 export const available = query({
   args: {},
   handler: async (ctx) => {
@@ -63,11 +63,11 @@ export const begin = mutation({
   returns: v.string(),
   handler: async (ctx, { provider, returnTo }) => {
     const me = await requireUser(ctx);
-    if (!PROVIDER_IDS.includes(provider as ProviderId)) throw new ConvexError("Formkit does not connect to that app.");
+    if (!PROVIDER_IDS.includes(provider as ProviderId)) throw new ConvexError("Livoform does not connect to that app.");
     const p = provider as ProviderId;
     const creds = credentials(p);
-    if (!creds) throw new ConvexError(`${PROVIDERS[p].label} is not set up on Formkit yet.`);
-    if (!returnTo.startsWith("/app/")) throw new ConvexError("Come back to somewhere in Formkit.");
+    if (!creds) throw new ConvexError(`${PROVIDERS[p].label} is not set up on Livoform yet.`);
+    if (!returnTo.startsWith("/app/")) throw new ConvexError("Come back to somewhere in Livoform.");
     const state = random(24);
     const verifier = PROVIDERS[p].pkce ? random(48) : undefined;
     await ctx.db.insert("integrationStates", { state, userId: me._id, provider: p, verifier, returnTo, expiresAt: Date.now() + 15 * 60_000 });
@@ -169,7 +169,7 @@ export const saveAccount = internalMutation({
   },
 });
 
-/** formkit.app/integrations/callback/{provider}: the app sends the person back here with a code. */
+/** livoform.com/integrations/callback/{provider}: the app sends the person back here with a code. */
 export const callback = httpAction(async (ctx, req) => {
   const url = new URL(req.url);
   const provider = url.searchParams.get("provider") as ProviderId;
@@ -178,7 +178,7 @@ export const callback = httpAction(async (ctx, req) => {
   const state = await ctx.runMutation(internal.integrations.takeState, { state: url.searchParams.get("state") ?? "" });
   if (!state || state.provider !== provider || !PROVIDER_IDS.includes(provider)) return back("/app", "expired");
   // Only the person who started connecting may finish, in their own signed-in
-  // browser (formkit.app's callback passes their session on). Otherwise a
+  // browser (livoform.com's callback passes their session on). Otherwise a
   // sign-in link started by one account and opened by somebody else would
   // save that somebody's app account into the first one.
   if ((await getAuthUserId(ctx)) !== state.userId) return back("/app", "expired");
@@ -376,14 +376,14 @@ export const setup = action({
     try {
       if (c.account.provider === "google") {
         const sheet = await call(token, "https://sheets.googleapis.com/v4/spreadsheets", {
-          body: { properties: { title: `${c.title} (Formkit)` }, sheets: [{ properties: { title: "Responses" } }] },
+          body: { properties: { title: `${c.title} (Livoform)` }, sheets: [{ properties: { title: "Responses" } }] },
         });
         const id = sheet.spreadsheetId as string;
         await call(token, `https://sheets.googleapis.com/v4/spreadsheets/${id}/values/Responses!A1?valueInputOption=RAW`, {
           method: "PUT",
           body: { values: [head] },
         });
-        target = { id, name: `${c.title} (Formkit)`, url: sheet.spreadsheetUrl as string, columns: c.questions };
+        target = { id, name: `${c.title} (Livoform)`, url: sheet.spreadsheetUrl as string, columns: c.questions };
       } else if (c.account.provider === "notion") {
         if (!place) throw new ConvexError("Pick the Notion page to make the database in.");
         const names = fieldNames(c.questions, ["Name", "Submitted", "Email"]);
@@ -406,7 +406,7 @@ export const setup = action({
         const names = fieldNames(c.questions, ["Name", "Submitted", "Email"]);
         const table = await call(token, `https://api.airtable.com/v0/meta/bases/${place}/tables`, {
           body: {
-            name: `${c.title} (Formkit)`.slice(0, 100),
+            name: `${c.title} (Livoform)`.slice(0, 100),
             fields: [
               { name: "Name", type: "singleLineText" },
               { name: "Submitted", type: "dateTime", options: { timeZone: "utc", dateFormat: { name: "iso" }, timeFormat: { name: "24hour" } } },
@@ -415,7 +415,7 @@ export const setup = action({
             ],
           },
         });
-        target = { id: place, sub: table.id as string, name: `${c.title} (Formkit)`, url: `https://airtable.com/${place}/${table.id as string}`, columns: names };
+        target = { id: place, sub: table.id as string, name: `${c.title} (Livoform)`, url: `https://airtable.com/${place}/${table.id as string}`, columns: names };
       } else {
         target = { id: "contacts", name: "Contacts", url: "https://app.hubspot.com/contacts" };
       }
@@ -486,7 +486,7 @@ export async function pushToApp(ctx: ActionCtx, c: Doc<"connections">, p: Payloa
   if (!c.accountId || !c.target) return { ok: false, status: 0, detail: "Not set up" };
   const a = await ctx.runQuery(internal.integrations.account, { accountId: c.accountId });
   if (!a) return { ok: false, status: 0, detail: "The account was disconnected. Connect it again." };
-  if (a.paused) return { ok: false, status: 0, detail: "Paused by Formkit for a moment" };
+  if (a.paused) return { ok: false, status: 0, detail: "Paused by Livoform for a moment" };
   try {
     const token = await tokenFor(ctx, a);
     const t = c.target;

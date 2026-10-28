@@ -1,7 +1,7 @@
 /**
  * Whether a password is in a known data breach, from Have I Been Pwned's
  * range API. Only the first five characters of the password's SHA-1 leave
- * Formkit (k-anonymity), and the reply is padded so its size says nothing.
+ * Livoform (k-anonymity), and the reply is padded so its size says nothing.
  * When the service can't be reached the password is allowed: a slow or
  * missing answer never stops anyone signing up.
  */

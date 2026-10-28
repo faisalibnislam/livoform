@@ -3,7 +3,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 /**
- * Formkit's data model.
+ * Livoform's data model.
  *
  * Identity is person-first: a user is a human being, companies are optional and
  * plural, and a form publishes under either. See PRODUCT_DECISIONS.md →
@@ -107,7 +107,7 @@ export default defineSchema({
 
   /**
    * `authTables.users` is extended rather than replaced - Convex Auth writes
-   * name/email/image, and everything below is Formkit's own.
+   * name/email/image, and everything below is Livoform's own.
    */
   users: defineTable({
     // Written by Convex Auth.
@@ -117,10 +117,10 @@ export default defineSchema({
     image: v.optional(v.string()),
     isAnonymous: v.optional(v.boolean()),
 
-    // Formkit's own profile.
+    // Livoform's own profile.
     role: v.optional(v.string()), // what the person does, free text
     avatarId: v.optional(v.id("_storage")),
-    handle: v.optional(v.string()), // the person's own formkit.app/<handle>
+    handle: v.optional(v.string()), // the person's own livoform.com/<handle>
     timezone: v.optional(v.string()),
     onboardedAt: v.optional(v.number()),
     deactivatedAt: v.optional(v.number()), // suspended by staff, or deleted by the person
@@ -150,7 +150,7 @@ export default defineSchema({
     compNote: v.optional(v.string()),
     compBy: v.optional(v.id("users")),
     compAt: v.optional(v.number()),
-    /** Pro: no "Made with Formkit" on forms published under the person's own name. */
+    /** Pro: no "Made with Livoform" on forms published under the person's own name. */
     hideBadge: v.optional(v.boolean()),
     /** When the current paid plan began - for tenure and cohort figures. */
     planSince: v.optional(v.number()),
@@ -194,7 +194,7 @@ export default defineSchema({
     /** The company the app is showing: "me:<userId>" for their own, or a company id. */
     space: v.optional(v.string()),
 
-    // Formkit AI. Access is an admin-granted allow-list, off by default.
+    // Livoform AI. Access is an admin-granted allow-list, off by default.
     aiUsed: v.optional(v.number()),
     aiLive: v.optional(v.boolean()),
     aiLiveSet: v.optional(v.boolean()),
@@ -336,7 +336,7 @@ export default defineSchema({
   /**
    * One claim path for every identity's public link, so the same name cannot be
    * taken twice across an account. `formUrl()` reads this, never a concatenated
-   * `formkit.app/f/`.
+   * `livoform.com/f/`.
    */
   handles: defineTable({
     value: v.string(),
@@ -427,7 +427,7 @@ export default defineSchema({
       }),
     ),
     /**
-     * Pro: Formkit AI on the live form, answering people's questions about
+     * Pro: Livoform AI on the live form, answering people's questions about
      * it from the form's own words. Off unless the owner turns it on. See
      * convex/formHelper.ts.
      */
@@ -827,7 +827,7 @@ export default defineSchema({
     .index("by_owner_at", ["ownerId", "at"]),
 
   /**
-   * What Formkit knows about each signed-in session: the device it is on,
+   * What Livoform knows about each signed-in session: the device it is on,
    * when it was last seen, and whether its two-factor code has been given.
    */
   sessionInfo: defineTable({
@@ -1068,7 +1068,7 @@ export default defineSchema({
     .index("by_form", ["formId"])
     .index("by_form_user", ["formId", "userId"]),
 
-  /** The customer-side record of what Formkit sent on their behalf. */
+  /** The customer-side record of what Livoform sent on their behalf. */
   emailLog: defineTable({
     userId: v.id("users"),
     formId: v.optional(v.id("forms")),
@@ -1119,11 +1119,11 @@ export default defineSchema({
     at: v.number(),
   }).index("by_storage", ["storageId"]),
 
-  /** A visitor's chat with Formkit AI on the marketing site (siteAssistant.ts); kept two days. */
+  /** A visitor's chat with Livoform AI on the marketing site (siteAssistant.ts); kept two days. */
   siteChats: defineTable({
     token: v.string(),
     at: v.number(),
-    /** The caller's address as formkit.app's proxy signed it, and the browser's random id. */
+    /** The caller's address as livoform.com's proxy signed it, and the browser's random id. */
     ip: v.string(),
     deviceId: v.string(),
     /** False until the bot check is passed. */
@@ -1178,7 +1178,7 @@ export default defineSchema({
     // Admin → AI access → Flagged.
     .index("by_review", ["review"]),
 
-  /** A request Formkit AI refused as illegal or dangerous, by the account that asked (aiSafety.ts). */
+  /** A request Livoform AI refused as illegal or dangerous, by the account that asked (aiSafety.ts). */
   aiStrikes: defineTable({
     userId: v.id("users"),
     at: v.number(),
@@ -1300,7 +1300,7 @@ export default defineSchema({
   /**
    * Pro: a domain of the customer's own (forms.acme.com) for one identity -
    * the person or one of their companies. Added to the Vercel project, then
-   * checked until its DNS points at Formkit.
+   * checked until its DNS points at Livoform.
    */
   /**
    * AI used by a company in a month, against its allowance ("2026-10").
@@ -1328,7 +1328,7 @@ export default defineSchema({
   }).index("by_space", ["space"]),
 
   /**
-   * What Polar told Formkit, and what came of it: the last 200 webhooks and
+   * What Polar told Livoform, and what came of it: the last 200 webhooks and
    * syncs, for Admin → Billing. `ok` false is one that changed nothing.
    */
   polarEvents: defineTable({
@@ -1424,7 +1424,7 @@ export default defineSchema({
     .index("by_at", ["at"])
     .index("by_user", ["userId", "at"]),
 
-  /** Money actually collected by Polar for Formkit plans, one row per paid order. */
+  /** Money actually collected by Polar for Livoform plans, one row per paid order. */
   polarOrders: defineTable({
     orderId: v.string(),
     userId: v.optional(v.id("users")),
@@ -1500,7 +1500,7 @@ export default defineSchema({
     .index("by_hash", ["hash"]),
 
   /**
-   * Apps that connect to Formkit with OAuth (Claude, ChatGPT and other MCP
+   * Apps that connect to Livoform with OAuth (Claude, ChatGPT and other MCP
    * clients). A client is known by its metadata document's address, or was
    * registered by the app itself.
    */
@@ -1733,7 +1733,7 @@ export default defineSchema({
 
   /**
    * Pro: the form owner's own Stripe account, by a restricted key they
-   * pasted. Formkit opens checkouts on it; the money is theirs.
+   * pasted. Livoform opens checkouts on it; the money is theirs.
    */
   paymentAccounts: defineTable({
     ownerId: v.id("users"),

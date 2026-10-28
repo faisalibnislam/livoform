@@ -66,7 +66,7 @@ function readableError(err: unknown, fallback: string) {
     return "That code has expired. Send a new one; codes last fifteen minutes.";
   }
   if (/could not send the code/i.test(raw)) {
-    return "Formkit could not send the code. Try again in a moment.";
+    return "Livoform could not send the code. Try again in a moment.";
   }
   return fallback;
 }
@@ -114,7 +114,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
   }, [params]);
 
   // A template or a described form asked for on the way in (a template page,
-  // the landing page's box, Formkit AI on the website) is kept in this browser
+  // the landing page's box, Livoform AI on the website) is kept in this browser
   // through sign-up and onboarding, and started in the app (PendingStart).
   useEffect(() => {
     const template = params.get("template");
@@ -157,7 +157,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
         return;
       }
       router.push(landing());
-    }, "Formkit could not sign you in. Try again in a moment.");
+    }, "Livoform could not sign you in. Try again in a moment.");
 
   // A passkey needs no email: the device offers the ones it holds for this site.
   const passkeys = useSyncExternalStore(
@@ -193,7 +193,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
     }
     const ok = await run(async () => {
       await signIn("password", { email: address, password, name, flow: "signUp", turnstile: await human() });
-    }, "Formkit could not create the account. Try again in a moment.");
+    }, "Livoform could not create the account. Try again in a moment.");
     if (ok) setView("verify");
   };
 
@@ -206,7 +206,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
   const onSendReset = async () => {
     const ok = await run(async () => {
       await signIn("password", { email: address, flow: "reset", turnstile: await human() });
-    }, "Formkit could not send the reset code. Try again in a moment.");
+    }, "Livoform could not send the reset code. Try again in a moment.");
     if (ok) setView("reset");
   };
 
@@ -222,23 +222,23 @@ export function AuthCard({ initialView }: { initialView: View }) {
         newPassword: password,
         flow: "reset-verification",
       });
-    }, "Formkit could not reset the password. Try again in a moment.");
+    }, "Livoform could not reset the password. Try again in a moment.");
     if (ok) router.push(landing());
   };
 
   return (
     <div
-      className="fk-page"
+      className="lf-page"
       style={{ position: "relative", background: "#0a3d6f", minHeight: "100vh" }}
     >
-      <a className="fk-skip" href="#fk-auth-main">
+      <a className="lf-skip" href="#lf-auth-main">
         Skip to content
       </a>
       <NightSky />
       <SiteNav />
 
       <main
-        id="fk-auth-main"
+        id="lf-auth-main"
         style={{
           position: "relative",
           zIndex: 1,
@@ -249,7 +249,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
           justifyContent: "center",
           gap: 20,
           padding: "calc(104px + 32px) 20px 48px",
-          // Not one of the page frame's rounded cards (.fk-page > main).
+          // Not one of the page frame's rounded cards (.lf-page > main).
           margin: 0,
           borderRadius: 0,
           boxShadow: "none",
@@ -325,7 +325,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
                 )}
                 {oauth && oauth.length > 0 && (
                   <>
-                    <div className="fk-auth-or">
+                    <div className="lf-auth-or">
                       <span>or, if your company uses it</span>
                     </div>
                     {oauth.map((p) => (
@@ -461,7 +461,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
                     onClick={() =>
                       run(
                         async () => signIn("password", { email: address, password, name, flow: "signUp", turnstile: await human() }),
-                        "Formkit could not send another code just now.",
+                        "Livoform could not send another code just now.",
                       )
                     }
                   >
@@ -593,7 +593,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
             color: "#ffffff",
           }}
         >
-          By continuing you agree to the Formkit{" "}
+          By continuing you agree to the Livoform{" "}
           <Link
             href="/terms"
             target="_blank"

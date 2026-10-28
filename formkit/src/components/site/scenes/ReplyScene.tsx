@@ -75,21 +75,21 @@ export function ReplyScene({ compact }: SceneProps) {
       title="New response · Enquiry"
       label="A response arrives, and AI writes the person a reply from the owner's instructions."
     >
-      <div className="fk-rp">
-        <div className="fk-rp-in">
-          <span className="fk-rp-av" aria-hidden>
+      <div className="lf-rp">
+        <div className="lf-rp-in">
+          <span className="lf-rp-av" aria-hidden>
             <Face name={RESPONSE.name} />
           </span>
           <div>
             <b>
               {RESPONSE.name} <span>· {RESPONSE.company}</span>
             </b>
-            <span className="fk-rp-need">What do you need? {RESPONSE.need}</span>
+            <span className="lf-rp-need">What do you need? {RESPONSE.need}</span>
             <p>“{RESPONSE.said}”</p>
           </div>
         </div>
 
-        <div className="fk-rp-tags" data-on={!reading || undefined}>
+        <div className="lf-rp-tags" data-on={!reading || undefined}>
           <span data-tone="green">Positive</span>
           <span>New website</span>
           <span data-tone="blue">Lead score 82</span>
@@ -97,7 +97,7 @@ export function ReplyScene({ compact }: SceneProps) {
         </div>
 
         {!compact && (
-          <div className="fk-rp-brief">
+          <div className="lf-rp-brief">
             <span>Your instructions</span>
             <Chips
               label="Instructions"
@@ -108,16 +108,16 @@ export function ReplyScene({ compact }: SceneProps) {
           </div>
         )}
 
-        <div className="fk-rp-out" data-reading={reading || undefined}>
-          <span className="fk-rp-who">
+        <div className="lf-rp-out" data-reading={reading || undefined}>
+          <span className="lf-rp-who">
             <AiIcon lively size={14} strokeWidth={2} aria-hidden />
             {reading ? "Reading the response…" : "Reply"}
-            <span className="fk-rp-via">
+            <span className="lf-rp-via">
               <Mail size={13} strokeWidth={2} aria-hidden /> Email and thank-you screen
             </span>
           </span>
           {reading ? (
-            <span className="fk-rp-lines" aria-hidden>
+            <span className="lf-rp-lines" aria-hidden>
               <i />
               <i />
               <i />
@@ -125,7 +125,7 @@ export function ReplyScene({ compact }: SceneProps) {
           ) : (
             <p>
               {shown}
-              {shown.length < text.length && <i className="fk-ai-caret" aria-hidden />}
+              {shown.length < text.length && <i className="lf-ai-caret" aria-hidden />}
             </p>
           )}
         </div>

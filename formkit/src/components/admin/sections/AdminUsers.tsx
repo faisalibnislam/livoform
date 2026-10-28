@@ -15,8 +15,8 @@ import { CursorPager, useCursorPages } from "./CursorPager";
 
 /**
  * Users. A filtered, paged list - a table on a wide screen, cards on a narrow
- * one - and a side panel for whoever is open: their numbers, Formkit AI,
- * a message into their bell, the emails Formkit sent them, their standing, and
+ * one - and a side panel for whoever is open: their numbers, Livoform AI,
+ * a message into their bell, the emails Livoform sent them, their standing, and
  * deletion, which asks for their email typed out because it destroys every
  * form and response they own.
  *
@@ -53,8 +53,8 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
 
   return (
     <>
-      <div className="fk-panel" data-pad="tight">
-        <div className="fk-toolbar" style={{ flexWrap: "wrap" }}>
+      <div className="lf-panel" data-pad="tight">
+        <div className="lf-toolbar" style={{ flexWrap: "wrap" }}>
           <PillTabs
             ariaLabel="Standing"
             value={status}
@@ -70,7 +70,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
           />
           <Select
             size="sm"
-            ariaLabel="Formkit AI"
+            ariaLabel="Livoform AI"
             value={ai}
             onChange={(v) => {
               setParam({ ai: v });
@@ -97,7 +97,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
               { value: "comped", label: "Given free" },
             ]}
           />
-          <span className="fk-toolbar-spacer" />
+          <span className="lf-toolbar-spacer" />
           <Input
             value={term}
             onChange={(e) => {
@@ -123,15 +123,15 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
         </div>
       </div>
 
-      <div className="fk-resp-layout">
-        <section className="fk-panel" data-pad="none">
+      <div className="lf-resp-layout">
+        <section className="lf-panel" data-pad="none">
           {data && data.rows.length === 0 && !data.next && !pages.canBack ? (
             <div style={{ padding: 24 }}>
               <EmptyState title="Nobody matches" description={filtered ? "Clear the filters, or try a shorter search." : "No accounts yet."} />
             </div>
           ) : (
             <>
-              <table className="fk-admin-table">
+              <table className="lf-admin-table">
                 <thead>
                   <tr>
                     <th scope="col">User</th>
@@ -156,7 +156,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
                     >
                       <td>
                         {u.name || u.email}
-                        <span className="fk-admin-sub">{u.email}</span>
+                        <span className="lf-admin-sub">{u.email}</span>
                       </td>
                       <td>
                         <PlanBadge plan={u.plan} />
@@ -173,18 +173,18 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
                 </tbody>
               </table>
 
-              <div className="fk-rows fk-admin-cards">
+              <div className="lf-rows lf-admin-cards">
                 {(data?.rows ?? []).map((u) => (
                   <button
                     key={u._id}
                     type="button"
-                    className="fk-row"
+                    className="lf-row"
                     onClick={() => setParam({ open: u._id })}
                     style={open === u._id ? { background: "var(--blue-50)" } : undefined}
                   >
-                    <span className="fk-row-main">
-                      <span className="fk-row-title">{u.name || u.email}</span>
-                      <span className="fk-row-meta">
+                    <span className="lf-row-main">
+                      <span className="lf-row-title">{u.name || u.email}</span>
+                      <span className="lf-row-meta">
                         {u.forms}{u.formsMore ? "+" : ""} forms · {u.responses} responses · {u.ai.allowed ? `AI ${u.ai.used}/${u.ai.limit}` : "AI off"}
                       </span>
                     </span>
@@ -203,7 +203,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
           )}
         </section>
 
-        <aside className="fk-panel" style={{ position: "sticky", top: 24 }}>
+        <aside className="lf-panel" style={{ position: "sticky", top: 24 }}>
           {open ? (
             <UserPanel key={open} userId={open} permissions={permissions} onClosed={() => setParam({ open: null })} />
           ) : (
@@ -248,19 +248,19 @@ function UserPanel({
   const [limit, setLimit] = useState<string | null>(null);
 
   if (current === undefined) return null;
-  if (current === null) return <p className="fk-admin-quiet">That account no longer exists.</p>;
+  if (current === null) return <p className="lf-admin-quiet">That account no longer exists.</p>;
 
   const can = (p: string) => permissions.includes(p);
 
   return (
     <>
       <h3 style={{ marginBottom: 2 }}>{current.name || current.email}</h3>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         {current.email} · joined {fullTime(current.joinedAt)}
-        {current.handle ? ` · formkit.app/${current.handle}` : ""}
+        {current.handle ? ` · livoform.com/${current.handle}` : ""}
       </p>
 
-      <div className="fk-admin-stats">
+      <div className="lf-admin-stats">
         <div>
           <strong>{current.forms.toLocaleString()}{current.formsMore ? "+" : ""}</strong>
           <span>Forms</span>
@@ -296,11 +296,11 @@ function UserPanel({
         )}
 
         {can("billing") && (
-          <div className="fk-admin-block">
-            <div className="fk-admin-row">
+          <div className="lf-admin-block">
+            <div className="lf-admin-row">
               <span style={{ flex: 1 }}>
                 Plan: {PLANS[current.plan.id as PlanId].name}
-                <span className="fk-admin-sub" style={{ whiteSpace: "normal" }}>
+                <span className="lf-admin-sub" style={{ whiteSpace: "normal" }}>
                   {current.plan.comp
                     ? "Given free of charge from this console."
                     : current.plan.billed
@@ -341,15 +341,15 @@ function UserPanel({
         )}
 
         {can("ai.access") && (
-          <div className="fk-admin-block">
-            <div className="fk-admin-row">
-              <span style={{ flex: 1 }}>Formkit AI</span>
+          <div className="lf-admin-block">
+            <div className="lf-admin-row">
+              <span style={{ flex: 1 }}>Livoform AI</span>
               <Switch
                 checked={current.ai.allowed}
-                label="Formkit AI for this account"
+                label="Livoform AI for this account"
                 onChange={async (on) => {
                   await setAiAccess({ userId: current._id, enabled: on });
-                  toast(on ? "Formkit AI turned on" : "Formkit AI turned off", {
+                  toast(on ? "Livoform AI turned on" : "Livoform AI turned off", {
                     detail: on ? "It appears in their app straight away." : "Every AI surface disappears from their app.",
                   });
                 }}
@@ -412,7 +412,7 @@ function UserPanel({
         )}
 
         {can("support") && (
-          <div className="fk-admin-block">
+          <div className="lf-admin-block">
             <h4>Message them</h4>
             <Input
               inputSize="sm"
@@ -422,7 +422,7 @@ function UserPanel({
             />
             <Textarea
               rows={3}
-              placeholder="It arrives in their bell, from Formkit."
+              placeholder="It arrives in their bell, from Livoform."
               value={note.body}
               onChange={(e) => setNote((n) => ({ ...n, body: e.target.value }))}
             />
@@ -442,16 +442,16 @@ function UserPanel({
           </div>
         )}
 
-        <div className="fk-admin-block">
+        <div className="lf-admin-block">
           <h4>Their emails</h4>
           {mail && mail.length === 0 ? (
-            <p className="fk-admin-quiet" style={{ margin: 0 }}>Nothing sent to them in the last 30 days.</p>
+            <p className="lf-admin-quiet" style={{ margin: 0 }}>Nothing sent to them in the last 30 days.</p>
           ) : (
             (mail ?? []).map((m) => (
-              <div key={m._id} className="fk-admin-row" style={{ fontSize: 13.5 }}>
+              <div key={m._id} className="lf-admin-row" style={{ fontSize: 13.5 }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   {m.subject}
-                  <span className="fk-admin-sub">
+                  <span className="lf-admin-sub">
                     {m.kind} · {relativeTime(m.at)}
                   </span>
                 </span>
@@ -467,12 +467,12 @@ function UserPanel({
         </div>
 
         {can("users.suspend") && !current.staffRole && (
-          <div className="fk-admin-block">
-            <div className="fk-admin-row">
+          <div className="lf-admin-block">
+            <div className="lf-admin-row">
               <span style={{ flex: 1 }}>
                 {current.deactivatedAt ? "Suspended" : "Active"}
-                <span className="fk-admin-sub">
-                  {current.deactivatedAt ? "They cannot sign in. Their forms stay as they are." : "They can sign in and use Formkit."}
+                <span className="lf-admin-sub">
+                  {current.deactivatedAt ? "They cannot sign in. Their forms stay as they are." : "They can sign in and use Livoform."}
                 </span>
               </span>
               <Button
@@ -493,7 +493,7 @@ function UserPanel({
         )}
 
         {can("users.delete") && !current.staffRole && (
-          <div className="fk-note" data-tone="danger" style={{ display: "block" }}>
+          <div className="lf-note" data-tone="danger" style={{ display: "block" }}>
             <p style={{ margin: "0 0 10px" }}>
               Deleting destroys {current.forms}{current.formsMore ? "+" : ""} forms and {current.responses} responses. There is no bin and no undo.
               Type <strong>{current.email}</strong> to confirm.
@@ -531,7 +531,7 @@ function PlanBadge({ plan }: { plan: { id: "free" | "core" | "pro" | "business";
   const name = { free: "Free", core: "Core", pro: "Pro", business: "Business" }[plan.id];
   const how = plan.id === "free" ? null : plan.comp ? "given" : plan.interval === "year" ? "yearly" : "monthly";
   return (
-    <span className="fk-planbadge" data-plan={plan.id} title={plan.status ? `Polar: ${plan.status}` : undefined}>
+    <span className="lf-planbadge" data-plan={plan.id} title={plan.status ? `Polar: ${plan.status}` : undefined}>
       {name}
       {how && <span>{how}</span>}
     </span>

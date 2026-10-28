@@ -36,25 +36,25 @@ export function QuizMarks({
   if (!quiz) return null;
 
   return (
-    <div className="fk-resp-quiz">
-      <div className="fk-resp-group-title">Quiz</div>
-      <div className="fk-resp-quiz-head">
+    <div className="lf-resp-quiz">
+      <div className="lf-resp-group-title">Quiz</div>
+      <div className="lf-resp-quiz-head">
         <strong>
           {quiz.score} / {quiz.max}
         </strong>
         <span>{quiz.percent}%</span>
         {quiz.passed !== null && (
-          <span className="fk-insight-chip" data-tone={quiz.passed ? "positive" : "negative"}>
+          <span className="lf-insight-chip" data-tone={quiz.passed ? "positive" : "negative"}>
             {quiz.passed ? "Pass" : "Fail"}
           </span>
         )}
-        {quiz.pending > 0 && <span className="fk-insight-chip">{quiz.pending} to mark</span>}
-        {quiz.timedOut && <span className="fk-insight-chip">Time ran out</span>}
-        {quiz.late && <span className="fk-insight-chip" data-tone="negative">Sent late</span>}
+        {quiz.pending > 0 && <span className="lf-insight-chip">{quiz.pending} to mark</span>}
+        {quiz.timedOut && <span className="lf-insight-chip">Time ran out</span>}
+        {quiz.late && <span className="lf-insight-chip" data-tone="negative">Sent late</span>}
       </div>
       {quiz.marks.map((m) => (
-        <div key={m.blockId} className="fk-resp-quiz-row" data-manual={m.manual ? "true" : undefined}>
-          <span className="fk-resp-quiz-q">{titles.get(m.blockId) ?? "A question no longer on the form"}</span>
+        <div key={m.blockId} className="lf-resp-quiz-row" data-manual={m.manual ? "true" : undefined}>
+          <span className="lf-resp-quiz-q">{titles.get(m.blockId) ?? "A question no longer on the form"}</span>
           <DraftPill
             aria-label={`Marks for ${titles.get(m.blockId) ?? "this question"}`}
             inputMode="decimal"
@@ -70,7 +70,7 @@ export function QuizMarks({
               }
             }}
           />
-          <span className="fk-resp-quiz-max">/ {m.max}</span>
+          <span className="lf-resp-quiz-max">/ {m.max}</span>
         </div>
       ))}
     </div>

@@ -16,7 +16,7 @@
 
 import { readdirSync } from "node:fs";
 
-const SITE = "https://formkit.app";
+const SITE = "https://livoform.com";
 const keyFile = readdirSync(new URL("../public/", import.meta.url)).find((f) => /^[0-9a-f]{32}\.txt$/.test(f));
 if (!keyFile) throw new Error("No IndexNow key file in public/.");
 const KEY = keyFile.slice(0, -4);

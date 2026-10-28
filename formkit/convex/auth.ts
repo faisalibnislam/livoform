@@ -58,7 +58,7 @@ passwordOptions.authorize = async (params, ctx) => {
     const token = params.turnstile;
     delete params.turnstile;
     if (!(await humanChecked(token))) {
-      throw new ConvexError({ code: "human", message: "Formkit couldn’t check that you’re a person. Reload the page and try again." });
+      throw new ConvexError({ code: "human", message: "Livoform couldn’t check that you’re a person. Reload the page and try again." });
     }
   }
   // A new password must not be one already leaked from somewhere else.
@@ -88,7 +88,7 @@ passwordOptions.authorize = async (params, ctx) => {
   }
   return passwordAuthorize(params, ctx);
 };
-const FormkitPassword = BasePassword;
+const LivoformPassword = BasePassword;
 
 // Google only ever vouches for an address it has verified (see
 // model/oauthProfile.ts): otherwise it could sign someone into another
@@ -149,7 +149,7 @@ const Passkey = ConvexCredentials<DataModel>({
  * else's role is only ever changed from inside the console.
  */
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [FormkitPassword, Passkey, ...oauth],
+  providers: [LivoformPassword, Passkey, ...oauth],
   callbacks: {
     async afterUserCreatedOrUpdated(ctx, { userId }) {
       // Runs on sign-up and again when the emailed code is entered, which is

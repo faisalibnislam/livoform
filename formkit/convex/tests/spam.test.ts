@@ -11,7 +11,7 @@ async function solvedPass(t: Backend, formId: Id<"forms">) {
   return p.id;
 }
 
-beforeEach(() => vi.stubEnv("FORMKIT_PUZZLE_BITS", "8"));
+beforeEach(() => vi.stubEnv("LIVOFORM_PUZZLE_BITS", "8"));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();

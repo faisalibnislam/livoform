@@ -14,10 +14,10 @@ const http = httpRouter();
 
 auth.addHttpRoutes(http);
 
-// Polar tells Formkit when a subscription starts, changes or ends.
+// Polar tells Livoform when a subscription starts, changes or ends.
 http.route({ path: "/polar/webhook", method: "POST", handler: polarWebhook });
 
-// Formkit AI on the marketing site, through formkit.app/api/assistant.
+// Livoform AI on the marketing site, through livoform.com/api/assistant.
 http.route({ path: "/assistant", method: "POST", handler: siteAssistant });
 
 // Google Sheets pulls a form's responses from its private link.
@@ -29,13 +29,13 @@ http.route({ pathPrefix: "/api/v1/", method: "OPTIONS", handler: restApi });
 for (const method of ["GET", "POST", "PATCH", "DELETE", "OPTIONS"] as const) {
   http.route({ pathPrefix: "/api/v2/", method, handler: apiV2 });
 }
-// An app's sign-in sends people back here (integrations.ts), through formkit.app.
+// An app's sign-in sends people back here (integrations.ts), through livoform.com.
 http.route({ path: "/integrations/callback", method: "GET", handler: integrationCallback });
 
 // Stripe confirming a form's payment, one address per connected account (payments.ts).
 http.route({ pathPrefix: "/stripe/webhook/", method: "POST", handler: stripeWebhook });
 
-// Forms AI agents can fill in (agents.ts), behind formkit.app/api/agent/forms/.
+// Forms AI agents can fill in (agents.ts), behind livoform.com/api/agent/forms/.
 for (const method of ["GET", "POST", "OPTIONS"] as const) {
   http.route({ pathPrefix: "/agent/forms/", method, handler: agentForms });
 }

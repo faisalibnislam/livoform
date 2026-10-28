@@ -46,11 +46,11 @@ export function ResponseComments({ responseId, formId }: { responseId: Id<"respo
 
   return (
     <div style={{ marginTop: 20 }}>
-      <div className="fk-resp-group-title">Comments</div>
+      <div className="lf-resp-group-title">Comments</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {data.comments.map((c) => (
           <div key={c._id} style={{ display: "flex", gap: 10 }}>
-            <span className="fk-thread-avatar" data-size="sm" style={{ background: c.color }}>
+            <span className="lf-thread-avatar" data-size="sm" style={{ background: c.color }}>
               {c.author.slice(0, 1).toUpperCase()}
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>

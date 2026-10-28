@@ -30,7 +30,7 @@ export function QuestionJump({ index, children }: { index: number; children: Rea
   return (
     <button
       type="button"
-      className="fk-tpl-qrow fk-tpl-qjump"
+      className="lf-tpl-qrow lf-tpl-qjump"
       aria-pressed={on}
       onClick={() => {
         ctx.go(index);
@@ -38,7 +38,7 @@ export function QuestionJump({ index, children }: { index: number; children: Rea
       }}
     >
       {children}
-      <span className="fk-tpl-qpeek">
+      <span className="lf-tpl-qpeek">
         <Eye size={14} strokeWidth={2} aria-hidden /> {on ? "In the preview" : "Preview"}
       </span>
     </button>
@@ -73,11 +73,11 @@ export function TemplatePreviewer({ preview, slug, name }: { preview: TemplatePr
   const set = (v: string | string[]) => setAnswers({ ...answers, [step]: v });
 
   return (
-    <div className="fk-tp" ref={ctx?.anchor}>
-      <div className="fk-tp-phone">
-        <span className="fk-tp-notch" aria-hidden />
+    <div className="lf-tp" ref={ctx?.anchor}>
+      <div className="lf-tp-phone">
+        <span className="lf-tp-notch" aria-hidden />
         <div
-          className="fk-tp-screen"
+          className="lf-tp-screen"
           data-dark={dark || undefined}
           style={{
             ["--tp-bg" as string]: theme.bg,
@@ -88,9 +88,9 @@ export function TemplatePreviewer({ preview, slug, name }: { preview: TemplatePr
             ["--tp-radius" as string]: `${Math.min(22, theme.radius)}px`,
           }}
         >
-          <span className="fk-tp-url">formkit.app/you/{slug}</span>
+          <span className="lf-tp-url">livoform.com/you/{slug}</span>
           {step >= 0 && step < n && (
-            <div className="fk-tp-top">
+            <div className="lf-tp-top">
               <span>{q?.page}</span>
               <span>
                 {step + 1} / {n}
@@ -98,18 +98,18 @@ export function TemplatePreviewer({ preview, slug, name }: { preview: TemplatePr
             </div>
           )}
           {step >= 0 && step < n && (
-            <span className="fk-tp-progress" aria-hidden>
+            <span className="lf-tp-progress" aria-hidden>
               <i style={{ width: `${((step + 1) / n) * 100}%` }} />
             </span>
           )}
 
-          <div className="fk-tp-card" key={`${step}-${themeId}`}>
+          <div className="lf-tp-card" key={`${step}-${themeId}`}>
             {step < 0 ? (
-              <div className="fk-tp-welcome">
-                <span className="fk-tp-kicker">{name}</span>
+              <div className="lf-tp-welcome">
+                <span className="lf-tp-kicker">{name}</span>
                 <h3>{preview.welcome.title}</h3>
                 <p>{preview.welcome.message}</p>
-                <button type="button" className="fk-tp-primary" onClick={() => go(0)}>
+                <button type="button" className="lf-tp-primary" onClick={() => go(0)}>
                   {preview.welcome.button} <ArrowRight size={15} strokeWidth={2} aria-hidden />
                 </button>
                 <small>
@@ -117,24 +117,24 @@ export function TemplatePreviewer({ preview, slug, name }: { preview: TemplatePr
                 </small>
               </div>
             ) : step >= n ? (
-              <div className="fk-tp-welcome">
-                <span className="fk-tp-done">
+              <div className="lf-tp-welcome">
+                <span className="lf-tp-done">
                   <Check size={22} strokeWidth={2.6} aria-hidden />
                 </span>
                 <h3>{preview.thanks.title}</h3>
                 <p>{preview.thanks.message}</p>
-                <button type="button" className="fk-tp-ghost" onClick={() => go(-1)}>
+                <button type="button" className="lf-tp-ghost" onClick={() => go(-1)}>
                   <RotateCcw size={14} strokeWidth={2} aria-hidden /> Start again
                 </button>
               </div>
             ) : (
               q && (
                 <>
-                  <label className="fk-tp-q" htmlFor="fk-tp-input">
+                  <label className="lf-tp-q" htmlFor="lf-tp-input">
                     {q.title}
                     {q.required && <em>Required</em>}
                   </label>
-                  {q.help && <p className="fk-tp-help">{q.help}</p>}
+                  {q.help && <p className="lf-tp-help">{q.help}</p>}
                   <Field q={q} value={answers[step]} onChange={set} />
                 </>
               )
@@ -142,11 +142,11 @@ export function TemplatePreviewer({ preview, slug, name }: { preview: TemplatePr
           </div>
 
           {step >= 0 && step < n && (
-            <div className="fk-tp-nav">
-              <button type="button" className="fk-tp-back" onClick={() => go(step - 1)} aria-label="Back">
+            <div className="lf-tp-nav">
+              <button type="button" className="lf-tp-back" onClick={() => go(step - 1)} aria-label="Back">
                 <ArrowLeft size={16} strokeWidth={2} />
               </button>
-              <button type="button" className="fk-tp-primary" onClick={() => go(step + 1)}>
+              <button type="button" className="lf-tp-primary" onClick={() => go(step + 1)}>
                 {step === n - 1 ? "Submit" : "Continue"} <ArrowRight size={15} strokeWidth={2} aria-hidden />
               </button>
             </div>
@@ -154,7 +154,7 @@ export function TemplatePreviewer({ preview, slug, name }: { preview: TemplatePr
         </div>
       </div>
 
-      <div className="fk-tp-themes" role="radiogroup" aria-label="Try a theme">
+      <div className="lf-tp-themes" role="radiogroup" aria-label="Try a theme">
         <span>Try a theme</span>
         {THEMES.map((id) => {
           const t = THEME_PRESETS.find((x) => x.id === id)!;
@@ -192,8 +192,8 @@ function Field({
     case "long-text":
       return (
         <textarea
-          id="fk-tp-input"
-          className="fk-tp-input"
+          id="lf-tp-input"
+          className="lf-tp-input"
           rows={4}
           placeholder={q.placeholder ?? PLACEHOLDER["long-text"]}
           value={text}
@@ -203,21 +203,21 @@ function Field({
     case "date":
       return (
         <DateField
-          className="fk-tp-input fk-tp-field"
+          className="lf-tp-input lf-tp-field"
           commit="input"
           value={text}
-          inputProps={{ id: "fk-tp-input" }}
+          inputProps={{ id: "lf-tp-input" }}
           onChange={(v) => onChange(v)}
         />
       );
     case "dropdown":
       return (
         <Select
-          className="fk-tp-input fk-tp-select"
+          className="lf-tp-input lf-tp-select"
           placeholder="Choose one"
           value={text || null}
           options={(q.options ?? []).map((o) => ({ value: o, label: o }))}
-          triggerProps={{ id: "fk-tp-input" }}
+          triggerProps={{ id: "lf-tp-input" }}
           ariaLabel={q.title}
           onChange={(v) => onChange(v)}
         />
@@ -226,7 +226,7 @@ function Field({
     case "yes-no": {
       const opts = q.type === "yes-no" ? ["Yes", "No"] : (q.options ?? []);
       return (
-        <div className="fk-tp-opts" role="radiogroup" aria-label={q.title}>
+        <div className="lf-tp-opts" role="radiogroup" aria-label={q.title}>
           {opts.map((o) => (
             <button key={o} type="button" role="radio" aria-checked={text === o} onClick={() => onChange(o)}>
               <i aria-hidden>{text === o && <Check size={12} strokeWidth={3} />}</i>
@@ -238,7 +238,7 @@ function Field({
     }
     case "multi-choice":
       return (
-        <div className="fk-tp-opts" data-multi role="group" aria-label={q.title}>
+        <div className="lf-tp-opts" data-multi role="group" aria-label={q.title}>
           {(q.options ?? []).map((o) => {
             const on = list.includes(o);
             return (
@@ -260,7 +260,7 @@ function Field({
       const max = q.max ?? 5;
       const nums = Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
       return (
-        <div className="fk-tp-scale" data-many={nums.length > 6 || undefined} role="radiogroup" aria-label={q.title}>
+        <div className="lf-tp-scale" data-many={nums.length > 6 || undefined} role="radiogroup" aria-label={q.title}>
           {nums.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={text === v} onClick={() => onChange(v)}>
               {v}
@@ -271,7 +271,7 @@ function Field({
     }
     case "rating":
       return (
-        <div className="fk-tp-stars" role="radiogroup" aria-label={q.title}>
+        <div className="lf-tp-stars" role="radiogroup" aria-label={q.title}>
           {[1, 2, 3, 4, 5].map((v) => (
             <button
               key={v}
@@ -289,7 +289,7 @@ function Field({
       );
     case "voice":
       return (
-        <span className="fk-tp-file">
+        <span className="lf-tp-file">
           <Mic size={18} strokeWidth={2} aria-hidden />
           <b>Press to record your answer</b>
           <small>Recording works on the published form</small>
@@ -297,7 +297,7 @@ function Field({
       );
     case "file":
       return (
-        <span className="fk-tp-file">
+        <span className="lf-tp-file">
           <Upload size={18} strokeWidth={2} aria-hidden />
           <b>Drop a file here, or browse</b>
           <small>Uploads work on the published form</small>
@@ -306,8 +306,8 @@ function Field({
     default:
       return (
         <input
-          id="fk-tp-input"
-          className="fk-tp-input"
+          id="lf-tp-input"
+          className="lf-tp-input"
           type={q.type === "email" ? "email" : q.type === "number" ? "number" : q.type === "url" ? "url" : q.type === "phone" ? "tel" : "text"}
           placeholder={q.placeholder ?? PLACEHOLDER[q.type] ?? "Type your answer"}
           value={text}

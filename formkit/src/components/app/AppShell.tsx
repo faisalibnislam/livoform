@@ -76,7 +76,7 @@ const CommandPalette = dynamic(PANELS.CommandPalette);
  * edge however tall the active one grows - the active tab carries a summary row
  * its neighbours do not, and a reserved constant would clip it.
  *
- * Formkit AI appears only when the account has been allowed it. An account
+ * Livoform AI appears only when the account has been allowed it. An account
  * without access sees no AI surface at all: no tab, no locked state, no mention
  * of it. Do not add one back.
  */
@@ -241,14 +241,14 @@ function AppFrame({ children }: { children: ReactNode }) {
   const newResponses = useSeededQuery(api.responses.unreadCount, {});
   useInboxAlerts(inbox);
 
-  // Formkit AI being turned on or off while the app is open is news.
+  // Livoform AI being turned on or off while the app is open is news.
   const toastAccess = useToast();
   const aiWas = useRef<boolean | null>(null);
   const aiNow = viewer?.ai.allowed;
   useEffect(() => {
     if (aiNow === undefined) return;
     if (aiWas.current !== null && aiWas.current !== aiNow) {
-      toastAccess(aiNow ? "Formkit AI is on for your account" : "Formkit AI is off for now", {
+      toastAccess(aiNow ? "Livoform AI is on for your account" : "Livoform AI is off for now", {
         detail: aiNow ? "Find it in the corner, or under Ask in the tabs." : "Everything it built for you is still in your forms.",
       });
     }
@@ -301,7 +301,7 @@ function AppFrame({ children }: { children: ReactNode }) {
     // browser's own timezone.
     try {
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (zone) document.cookie = `fk_tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; samesite=lax`;
+      if (zone) document.cookie = `lf_tz=${encodeURIComponent(zone)}; path=/; max-age=31536000; samesite=lax`;
     } catch {
       /* the account's timezone is the fallback */
     }
@@ -352,7 +352,7 @@ function AppFrame({ children }: { children: ReactNode }) {
   const settingsTab = settingsTabOf(search.get("tab"));
   const sharing = useQuery(api.collaborators.people, inSettings ? {} : "skip");
 
-  // Formkit AI is not a place: it floats over every screen (ai/AskDock.tsx).
+  // Livoform AI is not a place: it floats over every screen (ai/AskDock.tsx).
   const nav = NAV;
 
   const current: NavKey = editorId
@@ -501,13 +501,13 @@ function AppFrame({ children }: { children: ReactNode }) {
     : heroes[current];
 
   const frame = (
-    <div className="fk-app">
-      <a className="fk-skip" href="#fk-app-main">
+    <div className="lf-app">
+      <a className="lf-skip" href="#lf-app-main">
         Skip to content
       </a>
 
       <header
-        className="fk-app-head"
+        className="lf-app-head"
         ref={headerRef}
         data-dock={showDock || editorId ? "true" : undefined}
         style={{ paddingBottom: showDock || editorId ? undefined : BAND_PAD }}
@@ -524,12 +524,12 @@ function AppFrame({ children }: { children: ReactNode }) {
           }
         />
 
-        <div className="fk-app-bar">
-          <div className="fk-app-bar-left">
-            <span className="fk-app-menu fk-only-narrow">
+        <div className="lf-app-bar">
+          <div className="lf-app-bar-left">
+            <span className="lf-app-menu lf-only-narrow">
               <button
                 type="button"
-                className="fk-ring-btn"
+                className="lf-ring-btn"
                 data-on-sky="true"
                 aria-label="Sections"
                 aria-expanded={menuOpen}
@@ -539,14 +539,14 @@ function AppFrame({ children }: { children: ReactNode }) {
               </button>
               {menuOpen && (
                 <>
-                  <span className="fk-menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden />
-                  <span className="fk-menu" data-align="left" role="menu">
+                  <span className="lf-menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden />
+                  <span className="lf-menu" data-align="left" role="menu">
                     {nav.map((n) => (
                       <Link
                         key={n.value}
                         role="menuitem"
                         href={n.href}
-                        className="fk-menu-item"
+                        className="lf-menu-item"
                         style={n.value === current ? { background: "var(--blue-50)" } : undefined}
                         onClick={() => setMenuOpen(false)}
                       >
@@ -559,24 +559,24 @@ function AppFrame({ children }: { children: ReactNode }) {
               )}
             </span>
 
-            <Link href="/app" className="fk-app-home" aria-label="Formkit, go to dashboard">
+            <Link href="/app" className="lf-app-home" aria-label="Livoform, go to dashboard">
               {/* A narrow phone has room for the mark or the actions, not both. */}
-              <span className="fk-app-logo-full">
+              <span className="lf-app-logo-full">
                 <Logo tone="inverse" />
               </span>
-              <span className="fk-app-logo-mark">
+              <span className="lf-app-logo-mark">
                 <Logo tone="inverse" wordmark={false} size={24} />
               </span>
             </Link>
             {viewer && <CompanySwitcher />}
           </div>
 
-          <div className="fk-app-bar-right">
+          <div className="lf-app-bar-right">
             {/* A company on Free, seen by someone who can change its plan. */}
             {viewer?.plan?.id === "free" && (viewer.space.role === "owner" || viewer.space.role === "admin") && (
               <Link
                 href="/app/settings?tab=plan"
-                className="fk-upgrade-cta"
+                className="lf-upgrade-cta"
                 aria-label={`Upgrade ${viewer.space.name}`}
                 title={`See plans for ${viewer.space.name}`}
               >
@@ -584,13 +584,13 @@ function AppFrame({ children }: { children: ReactNode }) {
                 <span>Upgrade</span>
               </Link>
             )}
-            <button type="button" className="fk-cta fk-only-wide" onClick={() => setCreateOpen(true)}>
+            <button type="button" className="lf-cta lf-only-wide" onClick={() => setCreateOpen(true)}>
               <Plus size={16} strokeWidth={1.9} aria-hidden />
               Create form
             </button>
             <button
               type="button"
-              className="fk-ring-btn fk-only-narrow"
+              className="lf-ring-btn lf-only-narrow"
               data-on-sky="true"
               aria-label="Create form"
               onClick={() => setCreateOpen(true)}
@@ -600,7 +600,7 @@ function AppFrame({ children }: { children: ReactNode }) {
 
             <button
               type="button"
-              className="fk-ring-btn"
+              className="lf-ring-btn"
               data-on-sky="true"
               aria-label="Search"
               onClick={() => setPaletteOpen(true)}
@@ -608,20 +608,20 @@ function AppFrame({ children }: { children: ReactNode }) {
               <Search size={18} strokeWidth={1.8} aria-hidden />
             </button>
 
-            <span className="fk-bell">
+            <span className="lf-bell">
               <button
                 type="button"
-                className="fk-ring-btn"
+                className="lf-ring-btn"
                 data-on-sky="true"
                 aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
                 onClick={() => setBellOpen(true)}
               >
                 <Bell size={18} strokeWidth={1.8} aria-hidden />
               </button>
-              {unread > 0 && <span className="fk-bell-count">{unread > 99 ? "99+" : unread}</span>}
+              {unread > 0 && <span className="lf-bell-count">{unread > 99 ? "99+" : unread}</span>}
             </span>
 
-            <span className="fk-account">
+            <span className="lf-account">
               <AvatarPill
                 name={viewer?.name ?? ""}
                 image={viewer?.image ?? null}
@@ -631,9 +631,9 @@ function AppFrame({ children }: { children: ReactNode }) {
               />
               {accountOpen && (
                 <>
-                  <span className="fk-menu-scrim" onClick={() => setAccountOpen(false)} aria-hidden />
-                  <span className="fk-menu" data-align="right" role="menu">
-                    <span className="fk-menu-head">
+                  <span className="lf-menu-scrim" onClick={() => setAccountOpen(false)} aria-hidden />
+                  <span className="lf-menu" data-align="right" role="menu">
+                    <span className="lf-menu-head">
                       {/* In a company, the plan below is the company's: say whose it is. */}
                       <span style={{ display: "block" }}>
                         {viewer?.space.kind === "company" ? viewer.space.name : viewer?.email}
@@ -643,7 +643,7 @@ function AppFrame({ children }: { children: ReactNode }) {
                     <Link
                       role="menuitem"
                       href="/app/settings"
-                      className="fk-menu-item"
+                      className="lf-menu-item"
                       onClick={() => setAccountOpen(false)}
                     >
                       <CircleUser size={16} strokeWidth={1.8} aria-hidden />
@@ -652,18 +652,18 @@ function AppFrame({ children }: { children: ReactNode }) {
                     <Link
                       role="menuitem"
                       href="/app/settings?tab=companies"
-                      className="fk-menu-item"
+                      className="lf-menu-item"
                       onClick={() => setAccountOpen(false)}
                     >
                       <Settings2 size={16} strokeWidth={1.8} aria-hidden />
                       Company settings
                     </Link>
-                    <span className="fk-menu-rule" />
-                    <Link role="menuitem" href="/help" className="fk-menu-item" onClick={() => setAccountOpen(false)}>
+                    <span className="lf-menu-rule" />
+                    <Link role="menuitem" href="/help" className="lf-menu-item" onClick={() => setAccountOpen(false)}>
                       <LifeBuoy size={16} strokeWidth={1.8} aria-hidden />
                       Help center
                     </Link>
-                    <Link role="menuitem" href="/contact" className="fk-menu-item" onClick={() => setAccountOpen(false)}>
+                    <Link role="menuitem" href="/contact" className="lf-menu-item" onClick={() => setAccountOpen(false)}>
                       <Mail size={16} strokeWidth={1.8} aria-hidden />
                       Contact support
                     </Link>
@@ -671,18 +671,18 @@ function AppFrame({ children }: { children: ReactNode }) {
                       <Link
                         role="menuitem"
                         href="/admin"
-                        className="fk-menu-item"
+                        className="lf-menu-item"
                         onClick={() => setAccountOpen(false)}
                       >
                         <Shield size={16} strokeWidth={1.8} aria-hidden />
                         Admin console
                       </Link>
                     )}
-                    <span className="fk-menu-rule" />
+                    <span className="lf-menu-rule" />
                     <button
                       type="button"
                       role="menuitem"
-                      className="fk-menu-item"
+                      className="lf-menu-item"
                       data-tone="danger"
                       onClick={() => {
                         setAccountOpen(false);
@@ -704,14 +704,14 @@ function AppFrame({ children }: { children: ReactNode }) {
           <EditorHeader formId={editorId} tab={search.get("tab") ?? "build"} />
         ) : (
           <>
-            <div className="fk-app-hero">
-              <div className="fk-app-hero-text">
+            <div className="lf-app-hero">
+              <div className="lf-app-hero-text">
                 {inSettings ? (
-                  <Link href="/app" className="fk-app-back">
+                  <Link href="/app" className="lf-app-back">
                     ← Dashboard
                   </Link>
                 ) : (
-                  hero?.eyebrow && <div className="fk-app-eyebrow">{hero.eyebrow}</div>
+                  hero?.eyebrow && <div className="lf-app-eyebrow">{hero.eyebrow}</div>
                 )}
                 <h1>{hero?.title}</h1>
                 {/* Held open while loading, so the page does not shift when it lands. */}
@@ -720,7 +720,7 @@ function AppFrame({ children }: { children: ReactNode }) {
             </div>
 
             {showDock && inSettings && (
-              <Scroller className="fk-dock" shellClassName="fk-dock-shell">
+              <Scroller className="lf-dock" shellClassName="lf-dock-shell">
                 {settingsDock.map((d) => (
                   <ClientTab
                     key={d.key}
@@ -736,7 +736,7 @@ function AppFrame({ children }: { children: ReactNode }) {
               </Scroller>
             )}
             {showDock && !inSettings && (
-              <Scroller className="fk-dock" shellClassName="fk-dock-shell">
+              <Scroller className="lf-dock" shellClassName="lf-dock-shell">
                 {dock.map((d) => (
                   <ClientTab
                     key={d.key}
@@ -758,9 +758,9 @@ function AppFrame({ children }: { children: ReactNode }) {
       </header>
 
       {floating && !editorId && (
-        <div className="fk-float">
-          <div className="fk-float-inner">
-            <div className="fk-float-rail">
+        <div className="lf-float">
+          <div className="lf-float-inner">
+            <div className="lf-float-rail">
               {inSettings ? (
                 <PillTabs
                   ariaLabel="Settings sections"
@@ -788,7 +788,7 @@ function AppFrame({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="fk-app-main" id="fk-app-main">
+      <main className="lf-app-main" id="lf-app-main">
         {children}
       </main>
 
@@ -809,16 +809,16 @@ function AppFrame({ children }: { children: ReactNode }) {
   // own greeting, tabs or actions, so the two can never be confused.
   if (supportUser) {
     return (
-      <div className="fk-app fk-support">
+      <div className="lf-app lf-support">
         <SupportBanner who={search.get("who") || "this account"} />
-        <main className="fk-app-main" id="fk-app-main">
+        <main className="lf-app-main" id="lf-app-main">
           <SupportView userId={supportUser} />
         </main>
       </div>
     );
   }
 
-  // Formkit AI exists only for an account on the allow-list: without it the
+  // Livoform AI exists only for an account on the allow-list: without it the
   // provider holds nothing and there is no launcher or drawer to find. It is
   // always rendered, so the account loading never changes the tree's shape.
   return (

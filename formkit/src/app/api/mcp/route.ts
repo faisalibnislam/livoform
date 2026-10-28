@@ -2,7 +2,7 @@ import { respond, Unauthorised, type ApiCall, type RpcMessage, type RpcReply } f
 import { SITE_URL } from "@/lib/site";
 
 /**
- * formkit.app/api/mcp - the MCP server AI assistants connect to. Streamable
+ * livoform.com/api/mcp - the MCP server AI assistants connect to. Streamable
  * HTTP, stateless: each POST is answered with JSON, there is no session and
  * no event stream. A request without a valid token is told where to sign in
  * (the protected resource metadata), which is how assistants find OAuth.
@@ -10,9 +10,9 @@ import { SITE_URL } from "@/lib/site";
 
 const CONVEX = (process.env.CONVEX_SITE_URL ?? process.env.NEXT_PUBLIC_CONVEX_URL ?? "").replace(/\.convex\.cloud\/?$/, ".convex.site").replace(/\/$/, "");
 
-const TOKEN = /^(fk_live_|fk_at_)[0-9a-f]{48}$/;
+const TOKEN = /^(lf_live_|lf_at_)[0-9a-f]{48}$/;
 
-function unauthorised(message = "Connect Formkit to use its tools.") {
+function unauthorised(message = "Connect Livoform to use its tools.") {
   return Response.json(
     { jsonrpc: "2.0", id: null, error: { code: -32001, message } },
     {
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     if (!replies.length) return new Response(null, { status: 202 });
     return Response.json(Array.isArray(message) ? replies : replies[0], { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
-    if (e instanceof Unauthorised) return unauthorised("Formkit's sign-in has expired or was removed. Connect again.");
+    if (e instanceof Unauthorised) return unauthorised("Livoform's sign-in has expired or was removed. Connect again.");
     throw e;
   }
 }

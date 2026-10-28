@@ -13,7 +13,7 @@ import { planOfId, type PlanId } from "./plans";
 
 const DAY = 24 * 60 * 60_000;
 
-/** One address, from every form on Formkit together. */
+/** One address, from every form on Livoform together. */
 export const PER_RECIPIENT: Rule = { max: 5, windowMs: DAY };
 
 /** One account's forms together, by plan. */

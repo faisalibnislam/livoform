@@ -31,7 +31,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={root} className={["fk-reveal", className].filter(Boolean).join(" ")}>
+    <div ref={root} className={["lf-reveal", className].filter(Boolean).join(" ")}>
       {children}
     </div>
   );

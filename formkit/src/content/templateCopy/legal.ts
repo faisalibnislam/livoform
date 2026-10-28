@@ -88,7 +88,7 @@ export const LEGAL_COPY: FormTemplate[] = [
     ],
     faqs: [
       PASSWORD_FAQ,
-      { q: "How does the meeting fee work?", a: "On Pro, connect your own Stripe account and the form takes the fixed fee as it is sent. The money goes to you, with no cut taken by Formkit. Change the amount, or remove it, in the form's settings." },
+      { q: "How does the meeting fee work?", a: "On Pro, connect your own Stripe account and the form takes the fixed fee as it is sent. The money goes to you, with no cut taken by Livoform. Change the amount, or remove it, in the form's settings." },
       { q: "Can couples fill it in together?", a: "Each person fills in their own. A question asks whether a partner would like a will too, so you can book them in together." },
     ],
     features: ["logic", "payments", "ai-replies"],

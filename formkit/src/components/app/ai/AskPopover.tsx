@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, X } from "lucide-react";
 
 /**
- * Formkit AI's chat, popping out of its launcher in the corner: a panel with
+ * Livoform AI's chat, popping out of its launcher in the corner: a panel with
  * a shadow over the page, which stays as it is underneath - no scrim, no
  * blur. Its height stops short of the top, clear of the floating section
  * rail. Escape closes it. Used in the app, the admin console and on live
@@ -66,18 +66,18 @@ export function AskPopover({
   }, [onClose]);
 
   return (
-    <section className="fk-ask-pop" role="dialog" aria-label={title}>
-      <button type="button" className="fk-ask-pop-close" aria-label={`Close ${title}`} title="Close" onClick={onClose}>
+    <section className="lf-ask-pop" role="dialog" aria-label={title}>
+      <button type="button" className="lf-ask-pop-close" aria-label={`Close ${title}`} title="Close" onClick={onClose}>
         <X size={17} strokeWidth={1.8} aria-hidden />
       </button>
-      <div className="fk-ask-pop-scroll">
-        <div className="fk-ask-pop-body" ref={body}>
+      <div className="lf-ask-pop-scroll">
+        <div className="lf-ask-pop-body" ref={body}>
           {children}
         </div>
         {away && (
           <button
             type="button"
-            className="fk-ask-pop-down"
+            className="lf-ask-pop-down"
             aria-label="Go to the latest message"
             onClick={() => body.current?.scrollTo({ top: body.current.scrollHeight, behavior: "smooth" })}
           >
@@ -85,7 +85,7 @@ export function AskPopover({
           </button>
         )}
       </div>
-      {footer && <div className="fk-ask-pop-foot">{footer}</div>}
+      {footer && <div className="lf-ask-pop-foot">{footer}</div>}
     </section>
   );
 }

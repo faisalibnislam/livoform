@@ -3,27 +3,27 @@
    Handoff README → "Page frame". */
 
 :root {
-  --fk-gutter: clamp(10px, 1.5vw, 20px);
-  --fk-gap: clamp(10px, 1.5vw, 20px);
-  --fk-round: clamp(20px, 2.4vw, 34px);
-  --fk-ring: 0 0 0 1px rgba(134, 178, 220, 0.25);
+  --lf-gutter: clamp(10px, 1.5vw, 20px);
+  --lf-gap: clamp(10px, 1.5vw, 20px);
+  --lf-round: clamp(20px, 2.4vw, 34px);
+  --lf-ring: 0 0 0 1px rgba(134, 178, 220, 0.25);
 }
 
-.fk-page {
+.lf-page {
   display: flex;
   min-height: 100vh;
   flex-direction: column;
   background: var(--paper);
-  padding: var(--fk-gap) 0;
+  padding: var(--lf-gap) 0;
   font-family: var(--font-sans);
   color: var(--neutral-900);
 }
 
-.fk-page > section,
-.fk-page > main {
-  margin: 0 var(--fk-gutter) var(--fk-gap);
-  border-radius: var(--fk-round);
-  box-shadow: var(--fk-ring);
+.lf-page > section,
+.lf-page > main {
+  margin: 0 var(--lf-gutter) var(--lf-gap);
+  border-radius: var(--lf-round);
+  box-shadow: var(--lf-ring);
   /* clip, not hidden: it rounds the corners without stopping sticky bars inside. */
   overflow: clip;
 }
@@ -33,40 +33,40 @@
    sticky shell inside it. Never give that shell height:auto - its children are
    absolutely positioned, so it collapses to 0 and overflow:hidden erases it. */
 
-.fk-shell {
+.lf-shell {
   position: sticky;
-  top: var(--fk-gap);
-  height: calc(100vh - var(--fk-gap) * 2);
-  margin: 0 var(--fk-gutter);
-  border-radius: var(--fk-round);
-  box-shadow: var(--fk-ring);
+  top: var(--lf-gap);
+  height: calc(100vh - var(--lf-gap) * 2);
+  margin: 0 var(--lf-gutter);
+  border-radius: var(--lf-round);
+  box-shadow: var(--lf-ring);
   overflow: hidden;
 }
 
-.fk-main {
+.lf-main {
   flex: 1;
   background: var(--neutral-0);
 }
 
 /* A hero band: the Night Sky behind content that sits on its own layer. */
-.fk-hero {
+.lf-hero {
   position: relative;
   background: #0a3d6f;
   color: #ffffff;
 }
 
-.fk-hero-inner {
+.lf-hero-inner {
   position: relative;
   z-index: 1;
 }
 
-.fk-measure {
+.lf-measure {
   max-width: 1120px;
   margin: 0 auto;
 }
 
 /* Controls. Every control in this system is a pill; icon buttons are circles. */
-.fk-pill {
+.lf-pill {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -78,65 +78,65 @@
   cursor: pointer;
   transition: var(--transition-control);
 }
-.fk-pill:active {
+.lf-pill:active {
   transform: scale(0.97);
 }
 
-.fk-pill-dark {
+.lf-pill-dark {
   background: var(--neutral-900);
   color: var(--neutral-0);
 }
-.fk-pill-dark:hover {
+.lf-pill-dark:hover {
   background: var(--neutral-800);
   color: var(--neutral-0);
 }
 
-.fk-pill-light {
+.lf-pill-light {
   background: #ffffff;
   color: var(--neutral-900);
 }
-.fk-pill-light:hover {
+.lf-pill-light:hover {
   box-shadow: var(--shadow-md);
   color: var(--neutral-900);
 }
 
-.fk-pill-lg {
+.lf-pill-lg {
   height: 52px;
   padding: 0 26px;
   font-size: 16px;
 }
-.fk-pill-md {
+.lf-pill-md {
   height: 46px;
   padding: 0 22px;
   font-size: 14.5px;
 }
 
 @media (max-width: 560px) {
-  .fk-page > main {
+  .lf-page > main {
     padding-left: 18px !important;
     padding-right: 18px !important;
   }
 }
 
 /* Sticky table of contents on the legal and help pages. */
-.fk-toc-link {
+.lf-toc-link {
   padding: 8px 10px;
   border-radius: 10px;
   font-size: 14px;
   color: var(--neutral-800);
 }
-.fk-toc-link:hover {
+.lf-toc-link:hover {
   background: var(--neutral-100);
   color: var(--neutral-900);
 }
 @media (max-width: 640px) {
-  .fk-toc {
+  .lf-toc {
     position: static !important;
   }
 }
 
 /* Controls that sit on the Night Sky. */
-.fk-ghost-pill {
+.lf-ghost-pill {
   display: inline-flex;
   align-items: center;
   height: 50px;
@@ -150,12 +150,12 @@
   font-size: 15.5px;
   transition: var(--transition-control);
 }
-.fk-ghost-pill:hover {
+.lf-ghost-pill:hover {
   background: rgba(8, 30, 58, 0.5);
   color: #ffffff;
 }
 
-.fk-chip-on-sky {
+.lf-chip-on-sky {
   display: inline-flex;
   align-items: center;
   height: 38px;
@@ -166,7 +166,7 @@
   font-size: 14px;
   transition: var(--transition-control);
 }
-.fk-chip-on-sky:hover {
+.lf-chip-on-sky:hover {
   background: rgba(255, 255, 255, 0.24);
   color: #ffffff;
 }
@@ -177,7 +177,7 @@
    inflates the document's scroll width in Chromium, and the whole page ends up
    draggable sideways on a phone. `contain: paint` holds the overflow inside the
    box, which is what the scroll container was for. */
-.fk-scroll-x {
+.lf-scroll-x {
   overflow-x: auto;
   max-width: 100%;
   contain: paint;

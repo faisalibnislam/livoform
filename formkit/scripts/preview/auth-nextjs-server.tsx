@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { NextResponse } from "next/server";
 
-/** Stands in for `@convex-dev/auth/nextjs/server` while `FK_PREVIEW=1`. */
+/** Stands in for `@convex-dev/auth/nextjs/server` while `LF_PREVIEW=1`. */
 export function ConvexAuthNextjsServerProvider({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }

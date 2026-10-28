@@ -21,7 +21,7 @@ import { button, facts, paragraph, renderShell, safeColor, type Brand } from "./
  * emailed a link to their results page.
  */
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 
 const settings = v.object({
   enabled: v.boolean(),

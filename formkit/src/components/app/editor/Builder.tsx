@@ -101,7 +101,7 @@ function pageRuns(blocks: Block[]): Run[] {
 }
 
 function scrollToBlock(id: string) {
-  const el = document.getElementById(id === "welcome" ? "fk-welcome" : `blk-${id}`);
+  const el = document.getElementById(id === "welcome" ? "lf-welcome" : `blk-${id}`);
   if (!el) return;
   const top = el.getBoundingClientRect().top + window.scrollY - 96;
   window.scrollTo({
@@ -223,7 +223,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
 
   function onTileDragStart(e: DragEvent<HTMLElement>, type: string) {
     payload.current = { kind: "new", type };
-    e.dataTransfer.setData("text/plain", `fk-field:${type}`);
+    e.dataTransfer.setData("text/plain", `lf-field:${type}`);
     e.dataTransfer.effectAllowed = "copy";
     setDragging("new");
   }
@@ -494,7 +494,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
   const renderSlot = (index: number) => (
     <div
       key={`slot-${index}`}
-      className="fk-insert"
+      className="lf-insert"
       data-armed={dragging ? "true" : undefined}
       data-on={overSlot === index ? "true" : undefined}
       onDragOver={(e) => {
@@ -511,12 +511,12 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
         void dropAtSlot(index);
       }}
     >
-      <span className="fk-insert-rule" />
-      <button type="button" className="fk-insert-pill" onClick={() => setPickerAt(index)}>
+      <span className="lf-insert-rule" />
+      <button type="button" className="lf-insert-pill" onClick={() => setPickerAt(index)}>
         <Plus size={15} strokeWidth={2.2} aria-hidden />
         Add field
       </button>
-      <span className="fk-insert-rule" />
+      <span className="lf-insert-rule" />
     </div>
   );
 
@@ -549,7 +549,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
     // "new" is a library drag, which may land anywhere; a card never on itself.
     const showing = overCard?.id === b._id && dragging !== null && dragging !== b._id;
     if (!showing) return null;
-    return <span className="fk-dropline" data-at={overCard!.before ? "before" : "after"} />;
+    return <span className="lf-dropline" data-at={overCard!.before ? "before" : "after"} />;
   };
 
   const patchWelcome = (p: Partial<{ title: string; message: string; button: string }>) =>
@@ -570,9 +570,9 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
   const activeRun = active?.kind === "pagebreak" ? runs.find((r) => r.id === active._id) : null;
 
   return (
-    <div className="fk-build">
+    <div className="lf-build">
       {/* ---------- library ---------- */}
-      <aside className="fk-panel" data-pad="tight">
+      <aside className="lf-panel" data-pad="tight">
         <Input
           inputSize="sm"
           value={libTerm}
@@ -581,34 +581,34 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
           aria-label="Search field types"
           icon={<Search size={16} strokeWidth={1.8} aria-hidden />}
         />
-        <p className="fk-library-lede">Drag a field in, or click to add</p>
+        <p className="lf-library-lede">Drag a field in, or click to add</p>
 
-        <div className="fk-library">
+        <div className="lf-library">
           {library.length === 0 && (
-            <p className="fk-library-lede">Nothing matches “{libTerm}”.</p>
+            <p className="lf-library-lede">Nothing matches “{libTerm}”.</p>
           )}
           {FIELD_GROUPS.map((group) => {
             const items = library.filter((t) => t.group === group);
             if (!items.length) return null;
             return (
               <div key={group}>
-                <div className="fk-library-group">{group}</div>
+                <div className="lf-library-group">{group}</div>
                 {items.map((t) => (
                   <button
                     key={t.type}
                     type="button"
-                    className="fk-fieldtile"
+                    className="lf-fieldtile"
                     draggable
                     onDragStart={(e) => onTileDragStart(e, t.type)}
                     onDragEnd={onDragFinished}
                     onClick={() => add(t.type)}
                   >
-                    <span className="fk-fieldtile-mark">
+                    <span className="lf-fieldtile-mark">
                       <FieldIcon name={t.icon} />
                     </span>
-                    <span className="fk-fieldtile-label">{t.label}</span>
+                    <span className="lf-fieldtile-label">{t.label}</span>
                     {PAID_TYPES[t.type] && plan && !plan.features[PAID_TYPES[t.type]!] && <ProChip />}
-                    <span className="fk-fieldtile-grip" aria-hidden>
+                    <span className="lf-fieldtile-grip" aria-hidden>
                       <GripVertical size={15} strokeWidth={1.8} />
                     </span>
                   </button>
@@ -620,11 +620,11 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
       </aside>
 
       {/* ---------- canvas ---------- */}
-      <div className="fk-canvas">
-        <section id="fk-welcome" className="fk-panel fk-screen">
-          <div className="fk-screen-label">Welcome screen · what people see first</div>
+      <div className="lf-canvas">
+        <section id="lf-welcome" className="lf-panel lf-screen">
+          <div className="lf-screen-label">Welcome screen · what people see first</div>
           <DraftInput
-            className="fk-inline-edit"
+            className="lf-inline-edit"
             data-size="h2"
             title="Click to edit"
             aria-label="Welcome title"
@@ -633,7 +633,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
             onCommit={(title) => patchWelcome({ title })}
           />
           <DraftTextarea
-            className="fk-inline-edit"
+            className="lf-inline-edit"
             data-size="lede"
             rows={2}
             title="Click to edit"
@@ -643,15 +643,15 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
             onCommit={(message) => patchWelcome({ message })}
           />
           {welcomeStandalone && (
-            <div className="fk-welcome-cta">
+            <div className="lf-welcome-cta">
               <DraftInput
-                className="fk-welcome-button"
+                className="lf-welcome-button"
                 aria-label="Start button label"
                 title="Click to edit the button label"
                 value={form.welcome?.button ?? "Start"}
                 onCommit={(button) => patchWelcome({ button: button || "Start" })}
               />
-              <span className="fk-proprow-hint" style={{ flex: 1, minWidth: 180 }}>
+              <span className="lf-proprow-hint" style={{ flex: 1, minWidth: 180 }}>
                 Only you see this note. It never appears on the form. This page stands alone:
                 people read it, press the button, and the questions start on page 02.
               </span>
@@ -683,7 +683,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
             {b.kind === "pagebreak" ? (
               <div
                 id={`blk-${b._id}`}
-                className="fk-pagebreak"
+                className="lf-pagebreak"
                 data-block-id={b._id}
                 data-selected={b._id === selected ? "true" : undefined}
                 data-dragging={b._id === dragging ? "true" : undefined}
@@ -695,9 +695,9 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                 {...cardDrop(b, i)}
               >
                 {indicator(b)}
-                <span className="fk-pagebreak-no">{pageNumber(b._id)}</span>
+                <span className="lf-pagebreak-no">{pageNumber(b._id)}</span>
                 <DraftInput
-                  className="fk-pagebreak-name"
+                  className="lf-pagebreak-name"
                   aria-label="Page name"
                   placeholder="Untitled page"
                   value={b.pageName ?? ""}
@@ -705,7 +705,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     tracked(updateBlock({ blockId: b._id, patch: { pageName } }))
                   }
                 />
-                <span className="fk-pagebreak-label">Page break</span>
+                <span className="lf-pagebreak-label">Page break</span>
                 <IconButton label="Move page up" disabled={i === 0} onClick={() => nudge(b._id, -1)}>
                   <ChevronUp size={16} strokeWidth={1.8} aria-hidden />
                 </IconButton>
@@ -736,7 +736,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                   <Trash2 size={15} strokeWidth={1.8} aria-hidden />
                 </IconButton>
                 <span
-                  className="fk-pagebreak-grip"
+                  className="lf-pagebreak-grip"
                   aria-hidden
                   title="Drag to reorder"
                   onMouseEnter={() => {
@@ -749,7 +749,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
             ) : (
               <article
                 id={`blk-${b._id}`}
-                className="fk-qcard"
+                className="lf-qcard"
                 data-block-id={b._id}
                 data-selected={b._id === selected ? "true" : undefined}
                 data-dragging={b._id === dragging ? "true" : undefined}
@@ -766,11 +766,11 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                 {...cardDrop(b, i)}
               >
                 {indicator(b)}
-                <span className="fk-qcard-rail">
+                <span className="lf-qcard-rail">
                   {/* The grip arms on hover too, so a press that starts there is
                       a drag even when it lands on something the guard refuses. */}
                   <span
-                    className="fk-qcard-grip"
+                    className="lf-qcard-grip"
                     aria-hidden
                     title="Drag to reorder"
                     onMouseEnter={() => {
@@ -779,17 +779,17 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                   >
                     <GripVertical size={17} strokeWidth={1.8} />
                   </span>
-                  <span className="fk-qcard-index">
+                  <span className="lf-qcard-index">
                     {String(numbers.get(b._id) ?? 0).padStart(2, "0")}
                   </span>
                 </span>
 
-                <div className="fk-qcard-body">
-                  <div className="fk-qcard-type">
+                <div className="lf-qcard-body">
+                  <div className="lf-qcard-type">
                     <FieldIcon name={fieldType(b.type).icon} size={14} />
                     <span>{fieldType(b.type).label}</span>
                     {ruleCount(b._id) > 0 && (
-                      <span className="fk-qcard-logic">
+                      <span className="lf-qcard-logic">
                         <GitBranch size={12} strokeWidth={1.9} aria-hidden />
                         Logic
                       </span>
@@ -797,7 +797,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     {(commentCounts?.[b._id] ?? 0) > 0 && (
                       <button
                         type="button"
-                        className="fk-qcard-comments"
+                        className="lf-qcard-comments"
                         title={`${commentCounts![b._id]} open ${commentCounts![b._id] === 1 ? "comment" : "comments"}`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -812,7 +812,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     {(presence?.[b._id] ?? []).map((p) => (
                       <span
                         key={p.name}
-                        className="fk-qcard-presence"
+                        className="lf-qcard-presence"
                         style={{ background: p.color }}
                         title={`${p.name} is editing this question`}
                       >
@@ -827,16 +827,16 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                       </span>
                     ))}
                   </div>
-                  <h4 className="fk-qcard-title">
+                  <h4 className="lf-qcard-title">
                     {b.title || (b.kind === "content" ? fieldType(b.type).label : "Untitled question")}
                     {b.required && (
-                      <span className="fk-qcard-required" title="Required">
+                      <span className="lf-qcard-required" title="Required">
                         *
                       </span>
                     )}
                   </h4>
-                  {b.help && <p className="fk-qcard-help">{b.help}</p>}
-                  <div className="fk-qcard-preview">
+                  {b.help && <p className="lf-qcard-help">{b.help}</p>}
+                  <div className="lf-qcard-preview">
                     <QuestionPreview
                       type={b.type ?? null}
                       options={b.options}
@@ -851,7 +851,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                   </div>
                 </div>
 
-                <div className="fk-qcard-actions">
+                <div className="lf-qcard-actions">
                   <IconButton
                     label="Settings for this question"
                     onClick={(e) => {
@@ -882,9 +882,9 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                   </IconButton>
                 </div>
 
-                <div className="fk-qcard-tools" onClick={(e) => e.stopPropagation()}>
+                <div className="lf-qcard-tools" onClick={(e) => e.stopPropagation()}>
                   <span
-                    className="fk-qcard-tools-grip"
+                    className="lf-qcard-tools-grip"
                     aria-hidden
                     title="Drag to reorder"
                     onMouseEnter={() => {
@@ -922,7 +922,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
 
         {dragging === "new" && (
           <div
-            className="fk-enddrop"
+            className="lf-enddrop"
             data-on={overSlot === -1 ? "true" : undefined}
             onDragOver={(e) => {
               e.preventDefault();
@@ -940,7 +940,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
           </div>
         )}
 
-        <div className="fk-canvas-foot">
+        <div className="lf-canvas-foot">
           <Button
             iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />}
             onClick={() => setPickerAt(insertIndex())}
@@ -956,10 +956,10 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
           </Button>
         </div>
 
-        <section className="fk-screen fk-screen-thanks">
-          <div className="fk-screen-label">Thank-you screen</div>
+        <section className="lf-screen lf-screen-thanks">
+          <div className="lf-screen-label">Thank-you screen</div>
           <DraftInput
-            className="fk-inline-edit"
+            className="lf-inline-edit"
             data-size="h3"
             title="Click to edit"
             aria-label="Thank-you title"
@@ -968,7 +968,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
             onCommit={(title) => patchThanks({ title })}
           />
           <DraftTextarea
-            className="fk-inline-edit"
+            className="lf-inline-edit"
             data-size="body"
             rows={2}
             title="Click to edit"
@@ -981,8 +981,8 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
       </div>
 
       {/* ---------- inspector ---------- */}
-      <aside className="fk-inspector">
-        <section className="fk-panel" data-pad="tight">
+      <aside className="lf-inspector">
+        <section className="lf-panel" data-pad="tight">
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
             <span style={{ flex: 1, fontSize: 14, fontWeight: 500 }}>Pages</span>
             <span style={{ fontSize: 12.5, color: "var(--color-text-tertiary)" }}>
@@ -990,22 +990,22 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
             </span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div className="fk-pagechip-row">
-              <span className="fk-pagechip-lead" title="Always the first page">
+            <div className="lf-pagechip-row">
+              <span className="lf-pagechip-lead" title="Always the first page">
                 <Lock size={13} strokeWidth={1.8} aria-hidden />
               </span>
               <button
                 type="button"
-                className="fk-pagechip"
+                className="lf-pagechip"
                 data-active={selected === null ? "true" : undefined}
                 onClick={() => {
                   setSelected(null);
                   scrollToBlock("welcome");
                 }}
               >
-                <span className="fk-pagechip-no">01</span>
-                <span className="fk-pagechip-title">Welcome screen</span>
-                <span className="fk-pagechip-count">Intro · locked first</span>
+                <span className="lf-pagechip-no">01</span>
+                <span className="lf-pagechip-title">Welcome screen</span>
+                <span className="lf-pagechip-count">Intro · locked first</span>
               </button>
             </div>
             {runs.map((r, i) => {
@@ -1013,7 +1013,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
               return (
                 <div
                   key={r.anchor}
-                  className="fk-pagechip-row"
+                  className="lf-pagechip-row"
                   data-dragging={pageDrag === i ? "true" : undefined}
                   data-over={
                     pageOver === i && pageDrag !== null && pageDrag !== i ? "true" : undefined
@@ -1022,7 +1022,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                   onDragStart={(e) => {
                     if (!draggable) return;
                     e.dataTransfer.effectAllowed = "move";
-                    e.dataTransfer.setData("text/plain", `fk-page:${i}`);
+                    e.dataTransfer.setData("text/plain", `lf-page:${i}`);
                     setPageDrag(i);
                   }}
                   onDragOver={(e) => {
@@ -1040,7 +1040,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     setPageOver(null);
                   }}
                 >
-                  <span className="fk-pagechip-lead" data-grip={draggable ? "true" : undefined}>
+                  <span className="lf-pagechip-lead" data-grip={draggable ? "true" : undefined}>
                     {draggable ? (
                       <GripVertical size={14} strokeWidth={1.8} aria-hidden />
                     ) : (
@@ -1049,16 +1049,16 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                   </span>
                   <button
                     type="button"
-                    className="fk-pagechip"
+                    className="lf-pagechip"
                     data-active={r.ids.includes(selected as Id<"blocks">) ? "true" : undefined}
                     onClick={() => {
                       setSelected(r.anchor);
                       scrollToBlock(r.anchor);
                     }}
                   >
-                    <span className="fk-pagechip-no">{String(i + 2).padStart(2, "0")}</span>
-                    <span className="fk-pagechip-title">{r.title}</span>
-                    <span className="fk-pagechip-count">
+                    <span className="lf-pagechip-no">{String(i + 2).padStart(2, "0")}</span>
+                    <span className="lf-pagechip-title">{r.title}</span>
+                    <span className="lf-pagechip-count">
                       {r.count === 1 ? "1 question" : `${r.count} questions`}
                     </span>
                   </button>
@@ -1121,7 +1121,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
           width={460}
           footer={<Button onClick={() => setShortcuts(false)}>Done</Button>}
         >
-          <dl className="fk-shortcuts">
+          <dl className="lf-shortcuts">
             {SHORTCUTS.map(([keys, what]) => (
               <Fragment key={what}>
                 <dt>

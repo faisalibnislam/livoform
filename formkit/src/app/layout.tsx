@@ -9,7 +9,7 @@ import { HINT_SCRIPT } from "@/lib/viewerHintScript";
 
 /**
  * Outfit is the single typeface: UI, display and the large-light numerals.
- * There is no monospace anywhere in Formkit.
+ * There is no monospace anywhere in Livoform.
  */
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -21,17 +21,17 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Formkit: forms people actually finish",
-    template: "%s | Formkit",
+    default: "Livoform: forms people actually finish",
+    template: "%s | Livoform",
   },
   description:
     "Build a form, brand it, publish it at your own link, and read the answers in one place. Free to start, with unlimited forms and responses.",
   openGraph: {
     images: [SHARE_IMAGE],
     type: "website",
-    siteName: "Formkit",
+    siteName: "Livoform",
   },
-  twitter: { card: "summary_large_image", site: "@formkitapp", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", site: "@livoformapp", images: [SHARE_IMAGE] },
 };
 
 /**

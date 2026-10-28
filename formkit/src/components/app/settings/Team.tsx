@@ -46,7 +46,7 @@ export function TeamSection() {
         lede="Members work on every form in this company. People you invite to a single form are guests instead, and are free."
       >
         {data && (
-          <p className="fk-seatnote" data-paid={paid ? "true" : undefined}>
+          <p className="lf-seatnote" data-paid={paid ? "true" : undefined}>
             {paid
               ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"} on ${PLAN_WORD[data.plan]}, at $${seatPrice} a seat a month. Each member is a seat: the bill follows as people join and leave, prorated.`
               : `Free has no limit on members. On Pro or Business, each member is a seat.`}
@@ -54,7 +54,7 @@ export function TeamSection() {
         )}
         {data?.canManage && (
           <>
-            <div className="fk-domainadd">
+            <div className="lf-domainadd">
               <Field label="Email addresses" help="Separate several with commas.">
                 <Input
                   value={emails}
@@ -96,39 +96,39 @@ export function TeamSection() {
                 {busy ? "Inviting…" : "Invite"}
               </Button>
             </div>
-            <p className="fk-proprow-hint" style={{ margin: "10px 0 0" }}>
+            <p className="lf-proprow-hint" style={{ margin: "10px 0 0" }}>
               {ROLES.map((r) => `${r.label}: ${r.hint.toLowerCase()}.`).join(" ")}
             </p>
           </>
         )}
 
         {data && (
-          <div className="fk-rows" style={{ marginTop: 16 }}>
-            <div className="fk-row" data-static="true">
-              <span className="fk-row-main">
-                <span className="fk-row-title">
+          <div className="lf-rows" style={{ marginTop: 16 }}>
+            <div className="lf-row" data-static="true">
+              <span className="lf-row-main">
+                <span className="lf-row-title">
                   {data.owner.name ?? data.owner.email}
                   {data.owner.me ? " (you)" : ""}
                 </span>
-                <span className="fk-row-meta">{data.owner.name && data.owner.email ? `${data.owner.email} · ` : ""}Owner</span>
+                <span className="lf-row-meta">{data.owner.name && data.owner.email ? `${data.owner.email} · ` : ""}Owner</span>
               </span>
-              <span className="fk-row-side">
+              <span className="lf-row-side">
                 <Badge tone="neutral">Owner</Badge>
               </span>
             </div>
             {data.members.map((m) => (
-              <div key={m._id} className="fk-row" data-static="true">
-                <span className="fk-row-main">
-                  <span className="fk-row-title">
+              <div key={m._id} className="lf-row" data-static="true">
+                <span className="lf-row-main">
+                  <span className="lf-row-title">
                     {m.name ?? m.email}
                     {m.me ? " (you)" : ""}
                   </span>
-                  <span className="fk-row-meta">
+                  <span className="lf-row-meta">
                     {m.name ? `${m.email} · ` : ""}
                     {m.status === "pending" ? `invited ${relativeTime(m.invitedAt)}` : `joined`}
                   </span>
                 </span>
-                <span className="fk-row-side" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span className="lf-row-side" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {m.status === "pending" && <Badge tone="warning">Invited</Badge>}
                   {data.canManage ? (
                     <div style={{ width: 130 }}>
@@ -187,17 +187,17 @@ export function TeamSection() {
           />
         </Row>
         {(waiting ?? []).length > 0 && (
-          <div className="fk-rows" style={{ marginTop: 12 }}>
+          <div className="lf-rows" style={{ marginTop: 12 }}>
             {waiting!.map((w) => (
-              <Link key={w.formId} href={`/app/forms/${w.formId}`} className="fk-row">
-                <span className="fk-row-main">
-                  <span className="fk-row-title">{w.title}</span>
-                  <span className="fk-row-meta">
+              <Link key={w.formId} href={`/app/forms/${w.formId}`} className="lf-row">
+                <span className="lf-row-main">
+                  <span className="lf-row-title">{w.title}</span>
+                  <span className="lf-row-meta">
                     {w.by} asked {relativeTime(w.at)}
                     {w.note ? `: “${w.note}”` : ""}
                   </span>
                 </span>
-                <span className="fk-row-side">
+                <span className="lf-row-side">
                   <Badge tone="warning">
                     <BadgeCheck size={13} strokeWidth={1.8} aria-hidden style={{ marginRight: 4 }} />
                     Waiting for you

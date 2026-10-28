@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import { MARK, WORD } from "./logo-paths";
 
-const RATIO_FULL = 4076 / 763;
+const RATIO_FULL = 4600 / 763;
 const RATIO_MARK = 903 / 763;
-const RATIO_WORD = 3013 / 763;
+const RATIO_WORD = 3537 / 763;
 
 export type LogoTone = "ink" | "inverse" | "current";
 
@@ -34,7 +34,7 @@ export function Logo({
 
   const full = showMark && wordmark;
   const paths = full ? [...MARK, ...WORD] : showMark ? MARK : WORD;
-  const viewBox = full ? "0 0 4076 763" : showMark ? "0 0 903 763" : "1063 0 3013 763";
+  const viewBox = full ? "0 0 4600 763" : showMark ? "0 0 903 763" : "1063 0 3537 763";
   const ratio = full ? RATIO_FULL : showMark ? RATIO_MARK : RATIO_WORD;
 
   return (
@@ -44,7 +44,7 @@ export function Logo({
       width={Math.round(size * ratio)}
       fill="none"
       role="img"
-      aria-label="Formkit"
+      aria-label="Livoform"
       className={className}
       style={{ display: "block", flex: "0 0 auto", color, ...style }}
     >

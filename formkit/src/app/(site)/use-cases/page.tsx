@@ -8,14 +8,14 @@ import { templateBySlug } from "@/content/templates";
 import { benchTemplate } from "@/content/templateCards";
 
 const description =
-  "How agencies, schools, sales, HR, nonprofits, marketing, estate agents, restaurants and studios use Formkit, with the templates and logic for each.";
+  "How agencies, schools, sales, HR, nonprofits, marketing, estate agents, restaurants and studios use Livoform, with the templates and logic for each.";
 
 export const metadata: Metadata = {
   title: "Form builder use cases by team",
   description,
   alternates: { canonical: `${SITE_URL}/use-cases` },
-  openGraph: { type: "website", siteName: "Formkit", url: `${SITE_URL}/use-cases`, title: "Form builder use cases by team | Formkit", description },
-  twitter: { card: "summary_large_image", title: "Formkit use cases", description },
+  openGraph: { type: "website", siteName: "Livoform", url: `${SITE_URL}/use-cases`, title: "Form builder use cases by team | Livoform", description },
+  twitter: { card: "summary_large_image", title: "Livoform use cases", description },
 };
 
 const TEAMS: Team[] = USE_CASES.map((u) => ({
@@ -43,12 +43,12 @@ export default function UseCasesPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Use cases", url: `${SITE_URL}/use-cases` },
             ]),
             {
               "@type": "ItemList",
-              name: "Formkit use cases",
+              name: "Livoform use cases",
               numberOfItems: USE_CASES.length,
               itemListElement: USE_CASES.map((u, i) => ({
                 "@type": "ListItem",
@@ -65,7 +65,7 @@ export default function UseCasesPage() {
         base="use-cases"
         crumb="Use cases"
         title="Forms for the way your team works."
-        lead="Pick your team to see the forms people like you run on Formkit, the templates to start from and the features that save the most time."
+        lead="Pick your team to see the forms people like you run on Livoform, the templates to start from and the features that save the most time."
         showcase={<TeamPicker teams={TEAMS} />}
         gridTitle="Every team, in brief"
       />

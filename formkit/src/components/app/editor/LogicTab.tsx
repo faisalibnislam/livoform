@@ -91,11 +91,11 @@ export function LogicTab({ formId }: { formId: Id<"forms"> }) {
   );
 
   return (
-    <div className="fk-logic">
-      <section className="fk-panel fk-logic-head">
+    <div className="lf-logic">
+      <section className="lf-panel lf-logic-head">
         <div style={{ flex: 1, minWidth: 240 }}>
           <h3 style={{ margin: "0 0 6px" }}>Conditional logic</h3>
-          <p className="fk-panel-lede" style={{ margin: 0 }}>
+          <p className="lf-panel-lede" style={{ margin: 0 }}>
             Show, hide or require a question, jump ahead or back, hide options or pick the ending, based on the answers so
             far. Rules run top to bottom.
           </p>
@@ -104,7 +104,7 @@ export function LogicTab({ formId }: { formId: Id<"forms"> }) {
       </section>
 
       {questions.length < 2 && (
-        <div className="fk-note">
+        <div className="lf-note">
           <span>
             Logic needs at least two questions: one to answer, one to affect. Add another under
             Build.
@@ -188,18 +188,18 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
   const optionsOf = (q: Block | undefined) => (q?.type === "yes-no" ? ["Yes", "No"] : (q?.options ?? []));
 
   return (
-    <section className="fk-panel fk-rule" data-off={rule.enabled ? undefined : "true"}>
-      <div className="fk-rule-head">
-        <span className="fk-rule-no">{String(index + 1).padStart(2, "0")}</span>
+    <section className="lf-panel lf-rule" data-off={rule.enabled ? undefined : "true"}>
+      <div className="lf-rule-head">
+        <span className="lf-rule-no">{String(index + 1).padStart(2, "0")}</span>
         <DraftInput
-          className="fk-rule-name"
+          className="lf-rule-name"
           aria-label="Rule name"
           title="Click to rename"
           placeholder="Name this rule"
           value={rule.name}
           onCommit={(name) => patch({ name })}
         />
-        <span className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+        <span className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
           {rule.enabled ? "On" : "Off"}
         </span>
         <Switch
@@ -243,7 +243,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
                 }
               />
             ))}
-            <div className="fk-rule-adds">
+            <div className="lf-rule-adds">
               <Button
                 variant="ghost"
                 size="sm"
@@ -264,7 +264,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
                       { value: "or", label: "OR" },
                     ]}
                   />
-                  <span className="fk-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
+                  <span className="lf-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
                     {g.join === "or" ? "Any one is enough" : "Every one has to hold"}
                   </span>
                 </span>
@@ -275,7 +275,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
         return (
           <div key={gi}>
             {gi > 0 && (
-              <div className="fk-rule-between">
+              <div className="lf-rule-between">
                 <Segmented
                   ariaLabel="How the groups combine"
                   size="sm"
@@ -286,14 +286,14 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
                     { value: "and", label: "AND" },
                   ]}
                 />
-                <span className="fk-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
+                <span className="lf-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
                   {rule.join === "or" ? "Either group is enough" : "Both groups have to hold"}
                 </span>
               </div>
             )}
             {grouped ? (
-              <div className="fk-rule-group">
-                <div className="fk-rule-group-head">
+              <div className="lf-rule-group">
+                <div className="lf-rule-group-head">
                   <span>Group {gi + 1}</span>
                   <IconButton label="Remove this group" onClick={() => void setGroups(groups.filter((_, j) => j !== gi))}>
                     <X size={15} strokeWidth={1.8} aria-hidden />
@@ -308,7 +308,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
         );
       })}
 
-      <div className="fk-rule-adds" style={{ marginLeft: 0, marginBottom: 16 }}>
+      <div className="lf-rule-adds" style={{ marginLeft: 0, marginBottom: 16 }}>
         <Button
           variant="secondary"
           size="sm"
@@ -317,13 +317,13 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
         >
           Add a group
         </Button>
-        <span className="fk-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
+        <span className="lf-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
           For “(this and that) or something else”.
         </span>
       </div>
 
-      <div className="fk-rule-row">
-        <span className="fk-rule-chip" data-tone="sky">
+      <div className="lf-rule-row">
+        <span className="lf-rule-chip" data-tone="sky">
           Then
         </span>
         <div style={{ flex: "0 0 auto", width: 170 }}>
@@ -363,7 +363,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
               />
             </div>
           ) : (
-            <span className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+            <span className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
               Add an ending under Endings below first.
             </span>
           )
@@ -398,42 +398,42 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
         )}
       </div>
       {rule.action === "hide-options" && target && (
-        <div className="fk-rule-row" style={{ paddingLeft: 54 }}>
+        <div className="lf-rule-row" style={{ paddingLeft: 54 }}>
           <OptionPicks
             options={optionsOf(target)}
             picked={rule.options ?? []}
             onChange={(options) => void patch({ options })}
           />
           {(rule.options?.length ?? 0) >= optionsOf(target).length && optionsOf(target).length > 0 && (
-            <p className="fk-rule-note" data-bad="true" style={{ padding: 0, margin: 0, flexBasis: "100%" }}>
+            <p className="lf-rule-note" data-bad="true" style={{ padding: 0, margin: 0, flexBasis: "100%" }}>
               This hides every option, so the question can’t be answered. Leave at least one.
             </p>
           )}
         </div>
       )}
 
-      <div className="fk-rulecard-sentence" style={{ marginTop: 18, background: "var(--neutral-50)" }}>
+      <div className="lf-rulecard-sentence" style={{ marginTop: 18, background: "var(--neutral-50)" }}>
         {groups.map((g, gi) => (
           <span key={gi} style={{ display: "contents" }}>
-            {gi > 0 && <span className="fk-rw">{rule.join === "or" ? "or" : "and"}</span>}
-            {groups.length > 1 && <span className="fk-rw">(</span>}
+            {gi > 0 && <span className="lf-rw">{rule.join === "or" ? "or" : "and"}</span>}
+            {groups.length > 1 && <span className="lf-rw">(</span>}
             {g.conditions.map((c, k) => (
               <span key={k} style={{ display: "contents" }}>
-                <span className="fk-rw">{k === 0 ? (gi === 0 ? "If" : "") : g.join === "or" ? "or" : "and"}</span>
+                <span className="lf-rw">{k === 0 ? (gi === 0 ? "If" : "") : g.join === "or" ? "or" : "and"}</span>
                 <ConditionWords c={c} form={form} />
               </span>
             ))}
-            {groups.length > 1 && <span className="fk-rw">)</span>}
+            {groups.length > 1 && <span className="lf-rw">)</span>}
           </span>
         ))}
-        <span className="fk-rw">then</span>
-        <span className="fk-rchip" data-tone="sky">
+        <span className="lf-rw">then</span>
+        <span className="lf-rchip" data-tone="sky">
           {ACTIONS.find((a) => a.value === rule.action)?.label}
         </span>
         {rule.action === "ending" ? (
-          <span className="fk-rchip">{ending?.name || "…"}</span>
+          <span className="lf-rchip">{ending?.name || "…"}</span>
         ) : (
-          <span className="fk-rchip">
+          <span className="lf-rchip">
             {target?.title ||
               (rule.action === "jump" && rule.endingId
                 ? `the end · ${jumpOptions.find((o) => o.value === jumpValue)?.label ?? "an ending"}`
@@ -442,7 +442,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
           </span>
         )}
         {rule.action === "hide-options" && (
-          <span className="fk-rchip" data-tone="ink">
+          <span className="lf-rchip" data-tone="ink">
             {rule.options?.length ? rule.options.join(", ") : "…"}
           </span>
         )}
@@ -507,16 +507,16 @@ function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
 
   const byId = new Map(form.blocks.map((b) => [b._id as string, b]));
   return (
-    <section className="fk-panel fk-describe">
+    <section className="lf-panel lf-describe">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
         <h3 style={{ flex: 1, margin: 0 }}>Describe a rule</h3>
       </div>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         Say what should happen in your own words, and check the rules it writes before adding them.
       </p>
       <form
-        className="fk-describe-row"
+        className="lf-describe-row"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim().length >= 6 && !busy) void go();
@@ -536,42 +536,42 @@ function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
         </Button>
       </form>
       {found && (
-        <div className="fk-describe-out">
+        <div className="lf-describe-out">
           {found.rules.map((p, i) => (
-            <div key={i} className="fk-describe-card">
+            <div key={i} className="lf-describe-card">
               <div style={{ flex: 1, minWidth: 0 }}>
                 <strong>{p.name}</strong>
                 {p.explain && <p>{p.explain}</p>}
-                <div className="fk-rulecard-sentence" style={{ marginTop: 8 }}>
+                <div className="lf-rulecard-sentence" style={{ marginTop: 8 }}>
                   {p.groups.map((g, gi) => (
                     <span key={gi} style={{ display: "contents" }}>
-                      {gi > 0 && <span className="fk-rw">{p.join}</span>}
+                      {gi > 0 && <span className="lf-rw">{p.join}</span>}
                       {g.conditions.map((c, k) => (
                         <span key={k} style={{ display: "contents" }}>
-                          <span className="fk-rw">{k === 0 ? (gi === 0 ? "If" : "") : g.join}</span>
+                          <span className="lf-rw">{k === 0 ? (gi === 0 ? "If" : "") : g.join}</span>
                           <ConditionWords c={c as Condition} form={form} />
                         </span>
                       ))}
                     </span>
                   ))}
-                  <span className="fk-rw">then</span>
-                  <span className="fk-rchip" data-tone="sky">
+                  <span className="lf-rw">then</span>
+                  <span className="lf-rchip" data-tone="sky">
                     {ACTIONS.find((a) => a.value === p.action)?.label}
                   </span>
-                  <span className="fk-rchip">
+                  <span className="lf-rchip">
                     {p.action === "ending"
                       ? (form.endings ?? []).find((e) => e.id === p.endingId)?.name
                       : byId.get(p.targetId ?? "")?.title}
                   </span>
                   {p.options?.length ? (
-                    <span className="fk-rchip" data-tone="ink">
+                    <span className="lf-rchip" data-tone="ink">
                       {p.options.join(", ")}
                     </span>
                   ) : null}
                 </div>
               </div>
               {added.has(i) ? (
-                <span className="fk-describe-added">
+                <span className="lf-describe-added">
                   <Check size={15} strokeWidth={2} aria-hidden style={{ display: "inline-block" }} /> Added
                 </span>
               ) : (
@@ -581,7 +581,7 @@ function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
               )}
             </div>
           ))}
-          {found.note && <p className="fk-proprow-hint" style={{ margin: 0 }}>{found.note}</p>}
+          {found.note && <p className="lf-proprow-hint" style={{ margin: 0 }}>{found.note}</p>}
         </div>
       )}
     </section>
@@ -594,13 +594,13 @@ function ConditionWords({ c, form }: { c: Condition; form: Form }) {
   if (c.source === "ai") {
     return (
       <>
-        <span className="fk-rchip" data-tone="ai">
+        <span className="lf-rchip" data-tone="ai">
           <AiIcon size={12} strokeWidth={2} aria-hidden style={{ display: "inline-block", marginRight: 4 }} />
           {c.value || "…"}
         </span>
-        <span className="fk-rw">about</span>
-        <span className="fk-rchip">{q?.title || "…"}</span>
-        <span className="fk-rw">{c.operator === "no" ? "is no" : "is yes"}</span>
+        <span className="lf-rw">about</span>
+        <span className="lf-rchip">{q?.title || "…"}</span>
+        <span className="lf-rw">{c.operator === "no" ? "is no" : "is yes"}</span>
       </>
     );
   }
@@ -609,10 +609,10 @@ function ConditionWords({ c, form }: { c: Condition; form: Form }) {
   const value = MULTI.has(c.operator) ? (c.value ?? "").split("|").filter(Boolean).join(", ") : c.value;
   return (
     <>
-      <span className="fk-rchip">{subject}</span>
-      <span className="fk-rw">{opLabel(c.operator)}</span>
+      <span className="lf-rchip">{subject}</span>
+      <span className="lf-rw">{opLabel(c.operator)}</span>
       {valued && (
-        <span className="fk-rchip" data-tone="ink">
+        <span className="lf-rchip" data-tone="ink">
           {value || "…"}
           {c.operator === "between" ? ` and ${c.value2 || "…"}` : ""}
         </span>
@@ -632,14 +632,14 @@ function OptionPicks({
   onChange: (next: string[]) => void;
 }) {
   return (
-    <span className="fk-optpicks" role="group">
+    <span className="lf-optpicks" role="group">
       {options.map((o) => {
         const on = picked.includes(o);
         return (
           <button
             key={o}
             type="button"
-            className="fk-optpick"
+            className="lf-optpick"
             aria-pressed={on}
             onClick={() => onChange(on ? picked.filter((p) => p !== o) : [...picked, o])}
           >
@@ -710,12 +710,12 @@ function ConditionRow({
       <X size={15} strokeWidth={1.8} aria-hidden />
     </IconButton>
   );
-  const chip = <span className="fk-rule-chip" data-empty={lead ? undefined : "true"}>{lead || "·"}</span>;
+  const chip = <span className="lf-rule-chip" data-empty={lead ? undefined : "true"}>{lead || "·"}</span>;
 
   if (source === "ai") {
     return (
       <div>
-        <div className="fk-rule-row">
+        <div className="lf-rule-row">
           {chip}
           {sourcePick}
           <div style={{ flex: "1 1 200px", minWidth: 170 }}>
@@ -742,7 +742,7 @@ function ConditionRow({
           </div>
           {remove}
         </div>
-        <div className="fk-rule-row" style={{ paddingLeft: 54 }}>
+        <div className="lf-rule-row" style={{ paddingLeft: 54 }}>
           <DraftPill
             aria-label="What to ask the AI"
             placeholder="e.g. Does this mention a budget over $10,000?"
@@ -764,7 +764,7 @@ function ConditionRow({
             />
           </div>
         </div>
-        <p className="fk-rule-note">
+        <p className="lf-rule-note">
           The AI reads the answer when its page is finished and answers yes or no. If it can’t, or your monthly AI checks
           run out, the form goes with what you chose to assume.
         </p>
@@ -775,7 +775,7 @@ function ConditionRow({
   if (source === "calc") {
     const bad = (x?: string) => (x ?? "").trim() !== "" && !/^-?\d+(\.\d+)?$/.test((x ?? "").trim());
     return (
-      <div className="fk-rule-row">
+      <div className="lf-rule-row">
         {chip}
         {sourcePick}
         <div style={{ flex: "1 1 160px", minWidth: 140 }}>
@@ -802,7 +802,7 @@ function ConditionRow({
         />
         {c.operator === "between" && (
           <>
-            <span className="fk-rw">and</span>
+            <span className="lf-rw">and</span>
             <DraftPill
               aria-label="Upper number"
               aria-invalid={bad(c.value2)}
@@ -860,7 +860,7 @@ function ConditionRow({
 
   return (
     <div>
-      <div className="fk-rule-row">
+      <div className="lf-rule-row">
         {chip}
         {sourcePick}
         <div style={{ flex: "1 1 200px", minWidth: 170 }}>
@@ -908,19 +908,19 @@ function ConditionRow({
         {needsValue && (vc.kind === "text" || op === "between") && !MULTI.has(op) && text("value", "Which answer")}
         {needsValue && op === "between" && (
           <>
-            <span className="fk-rw">and</span>
+            <span className="lf-rw">and</span>
             {text("value2", "Upper end")}
           </>
         )}
         {!needsValue && (
-          <span className="fk-proprow-hint" style={{ margin: 0, padding: "0 4px", fontSize: 13.5 }}>
+          <span className="lf-proprow-hint" style={{ margin: 0, padding: "0 4px", fontSize: 13.5 }}>
             {VALUELESS.has(op) ? "no value needed" : vc.kind === "none" ? vc.note : "any value"}
           </span>
         )}
         {remove}
       </div>
       {needsValue && MULTI.has(op) && vc.kind === "select" && (
-        <div className="fk-rule-row" style={{ paddingLeft: 54 }}>
+        <div className="lf-rule-row" style={{ paddingLeft: 54 }}>
           <OptionPicks
             options={vc.options}
             picked={(c.value ?? "").split("|").filter(Boolean)}
@@ -929,7 +929,7 @@ function ConditionRow({
         </div>
       )}
       {(bad || badPattern || (needsValue && vc.kind === "text" && vc.note)) && (
-        <p className="fk-rule-note" data-bad={bad || badPattern ? "true" : undefined}>
+        <p className="lf-rule-note" data-bad={bad || badPattern ? "true" : undefined}>
           {badPattern
             ? "That pattern isn’t valid, so it will never match."
             : bad
@@ -962,12 +962,12 @@ function Endings({ formId, form, rules }: { formId: Id<"forms">; form: Form; rul
   const edit = (i: number, p: Partial<Ending>) => save(endings.map((e, k) => (k === i ? { ...e, ...p } : e)));
 
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Endings</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.advanced" })} />}
       </div>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         A different last screen for different people, say one for those who qualify and one for those who don’t.
         Finish on one with a rule’s “End with”. Everyone else sees the usual thank-you screen.
       </p>
@@ -975,17 +975,17 @@ function Endings({ formId, form, rules }: { formId: Id<"forms">; form: Form; rul
         {endings.map((e, i) => {
           const used = rules.filter((r) => r.action === "ending" && r.endingId === e.id).length;
           return (
-            <div key={e.id} className="fk-ending">
-              <div className="fk-ending-head">
+            <div key={e.id} className="lf-ending">
+              <div className="lf-ending-head">
                 <Flag size={15} strokeWidth={1.8} aria-hidden style={{ display: "inline-block", flex: "0 0 auto" }} />
                 <DraftInput
-                  className="fk-rule-name"
+                  className="lf-rule-name"
                   aria-label="Ending name"
                   placeholder="Name this ending"
                   value={e.name}
                   onCommit={(name) => edit(i, { name })}
                 />
-                <span className="fk-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
+                <span className="lf-proprow-hint" style={{ margin: 0, fontSize: 13 }}>
                   {used ? `Used by ${used} rule${used === 1 ? "" : "s"}` : "No rule ends here yet"}
                 </span>
                 <IconButton label="Remove ending" onClick={() => save(endings.filter((_, k) => k !== i))}>
@@ -1087,22 +1087,22 @@ function Calculations({
   const known = (i: number) => new Set([...keyed.map((b) => b.key!), ...calc.slice(0, i).map((c) => c.name)]);
 
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Calculations</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.calc" })} />}
       </div>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         Add up points, price a quote or score a quiz. Use question keys and earlier results, with + − × ÷, brackets,
         and min, max or round. Quote a result on the thank-you screen as {"{{total}}"}.
       </p>
       {keyed.length === 0 && (
-        <p className="fk-proprow-hint" style={{ margin: "0 0 12px" }}>
+        <p className="lf-proprow-hint" style={{ margin: "0 0 12px" }}>
           Give questions a key first. Select one in Build and fill in Key.
         </p>
       )}
       {keyed.length > 0 && (
-        <p className="fk-proprow-hint" style={{ margin: "0 0 12px" }}>
+        <p className="lf-proprow-hint" style={{ margin: "0 0 12px" }}>
           Keys on this form: {keyed.map((b) => b.key).join(", ")}
         </p>
       )}
@@ -1110,14 +1110,14 @@ function Calculations({
         {calc.map((c, i) => {
           const missing = unknownKeys(c.formula, known(i));
           return (
-            <div key={`${c.name}-${i}`} className="fk-calcrow">
+            <div key={`${c.name}-${i}`} className="lf-calcrow">
               <DraftPill
                 value={c.name}
                 placeholder="total"
                 wrapStyle={{ width: 150 }}
                 onCommit={(name) => save(calc.map((x, k) => (k === i ? { ...x, name } : x)))}
               />
-              <span className="fk-rw">=</span>
+              <span className="lf-rw">=</span>
               <DraftPill
                 value={c.formula}
                 placeholder="quality + value * 2"
@@ -1128,7 +1128,7 @@ function Calculations({
                 <Trash2 size={16} strokeWidth={1.8} aria-hidden />
               </IconButton>
               {missing.length > 0 && (
-                <span className="fk-proprow-hint" style={{ flexBasis: "100%", color: "var(--red-600)" }}>
+                <span className="lf-proprow-hint" style={{ flexBasis: "100%", color: "var(--red-600)" }}>
                   Not a key on this form: {missing.join(", ")}
                 </span>
               )}

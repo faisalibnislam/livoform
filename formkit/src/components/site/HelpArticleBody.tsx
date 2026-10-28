@@ -81,12 +81,12 @@ function inline(text: string): ReactNode {
 
 export function HelpArticleBody({ body }: { body: string }) {
   return (
-    <div className="fk-article">
+    <div className="lf-article">
       {parse(body).map((block, i) => (
         <Fragment key={i}>
           {block.kind === "heading" && (
             <h2 id={slugify(block.text)}>
-              <a href={`#${slugify(block.text)}`} className="fk-article-anchor" aria-hidden tabIndex={-1}>
+              <a href={`#${slugify(block.text)}`} className="lf-article-anchor" aria-hidden tabIndex={-1}>
                 #
               </a>
               {block.text}
@@ -94,7 +94,7 @@ export function HelpArticleBody({ body }: { body: string }) {
           )}
           {block.kind === "para" && <p>{inline(block.text)}</p>}
           {block.kind === "callout" && (
-            <aside className="fk-callout">{inline(block.text)}</aside>
+            <aside className="lf-callout">{inline(block.text)}</aside>
           )}
           {block.kind === "list" && (
             <ul>

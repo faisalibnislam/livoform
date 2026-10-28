@@ -14,7 +14,7 @@ export function HelpCta() {
   const account = useNavAccount();
   const signedIn = Boolean(account) && account !== "unknown";
   return (
-    <div className="fk-help-cta">
+    <div className="lf-help-cta">
       <div>
         <strong>{signedIn ? "Back to your forms" : "Try it on a form of your own"}</strong>
         <span>
@@ -24,7 +24,7 @@ export function HelpCta() {
         </span>
       </div>
       {signedIn && <ContactSupport />}
-      <Link href={signedIn ? "/app" : "/signup"} className="fk-pill fk-pill-dark">
+      <Link href={signedIn ? "/app" : "/signup"} className="lf-pill lf-pill-dark">
         {signedIn ? "Go to dashboard" : "Start building free"}
         <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
       </Link>

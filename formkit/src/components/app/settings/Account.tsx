@@ -50,16 +50,16 @@ export function AccountSection() {
       <PasskeysPanel />
       <Activity />
       <Panel title="Policy and terms">
-        <p className="fk-setpanel-text">
+        <p className="lf-setpanel-text">
           Deleting your account deactivates it straight away and closes every form you are collecting on.
           We keep your forms, responses and templates for 30 days.
         </p>
-        <p className="fk-setpanel-text">
+        <p className="lf-setpanel-text">
           Change your mind inside that window and you only need to sign in: a screen offers you Reactivate my
           account, and one click brings everything back the way you left it. Once the 30 days pass the data
           is erased and cannot be recovered.
         </p>
-        <div className="fk-setpanel-actions">
+        <div className="lf-setpanel-actions">
           <Link href="/terms" target="_blank" rel="noopener">
             <Button variant="secondary" iconLeft={<FileText size={16} strokeWidth={1.8} aria-hidden />}>
               Terms of service
@@ -91,7 +91,7 @@ function Profile({ viewer }: { viewer: Viewer }) {
 
   return (
     <Panel title="Profile">
-      <div className="fk-profile">
+      <div className="lf-profile">
         <ImageUpload
           label="Your photo"
           help="PNG, JPEG, WebP or SVG, up to 5 MB. It appears wherever your name does."
@@ -106,7 +106,7 @@ function Profile({ viewer }: { viewer: Viewer }) {
             toast("Photo removed", { detail: "Your initials are showing again" });
           }}
         />
-        <div className="fk-profile-fields">
+        <div className="lf-profile-fields">
           <Field label="Full name">
             <Input
               defaultValue={viewer.name}
@@ -162,7 +162,7 @@ function EmailField({ email }: { email: string }) {
         help={`We sent a six-digit code to ${pending.email}. It lasts 15 minutes.`}
         error={error || undefined}
       >
-        <div className="fk-inline">
+        <div className="lf-inline">
           <Input
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -200,7 +200,7 @@ function EmailField({ email }: { email: string }) {
   if (editing) {
     return (
       <Field label="New email" help="You sign in with it. We send a code there to be sure it is yours." error={error || undefined}>
-        <div className="fk-inline">
+        <div className="lf-inline">
           <Input
             autoFocus
             type="email"
@@ -238,7 +238,7 @@ function EmailField({ email }: { email: string }) {
   }
 
   return (
-    <Field label="Email" action={<button type="button" className="fk-textbtn" onClick={() => setEditing(true)}>Change</button>}>
+    <Field label="Email" action={<button type="button" className="lf-textbtn" onClick={() => setEditing(true)}>Change</button>}>
       <Input readOnly value={email} icon={<Mail size={17} strokeWidth={1.8} aria-hidden />} />
     </Field>
   );
@@ -273,7 +273,7 @@ function Password({ email }: { email: string }) {
           : "You stay signed in on this device",
       });
     } catch (e) {
-      setError(errorText(e, "Formkit could not change the password. Try again in a moment."));
+      setError(errorText(e, "Livoform could not change the password. Try again in a moment."));
     } finally {
       setBusy(false);
     }
@@ -282,7 +282,7 @@ function Password({ email }: { email: string }) {
   return (
     <Panel title="Password">
       <form
-        className="fk-setpanel-form"
+        className="lf-setpanel-form"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -311,8 +311,8 @@ function Password({ email }: { email: string }) {
           />
         </Field>
         {next && (
-          <div className="fk-pwmeter" aria-live="polite">
-            <span className="fk-pwmeter-bars" data-score={score} aria-hidden>
+          <div className="lf-pwmeter" aria-live="polite">
+            <span className="lf-pwmeter-bars" data-score={score} aria-hidden>
               <span />
               <span />
               <span />
@@ -349,14 +349,14 @@ function Activity() {
   return (
     <Panel title="Recent security activity" lede="Changes to how your account is reached, and to who or what can get at its data.">
       {rows === undefined ? null : rows.length === 0 ? (
-        <p className="fk-setpanel-text">Nothing yet.</p>
+        <p className="lf-setpanel-text">Nothing yet.</p>
       ) : (
-        <div className="fk-sessions">
+        <div className="lf-sessions">
           {rows.map((r) => (
-            <div key={r._id} className="fk-session">
+            <div key={r._id} className="lf-session">
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span className="fk-session-name">{r.action}</span>
-                <span className="fk-session-meta">
+                <span className="lf-session-name">{r.action}</span>
+                <span className="lf-session-meta">
                   {relativeTime(r.at)} · {r.who}
                   {r.subject ? ` · ${r.subject}` : ""}
                 </span>
@@ -412,10 +412,10 @@ function Security({ viewer }: { viewer: Viewer }) {
         />
       </Row>
 
-      <div className="fk-sessions">
+      <div className="lf-sessions">
         {(status?.sessions ?? []).map((s) => (
-          <div key={s._id} className="fk-session">
-            <span className="fk-session-mark" aria-hidden>
+          <div key={s._id} className="lf-session">
+            <span className="lf-session-mark" aria-hidden>
               {/iPhone|Android|iPad/.test(s.device) ? (
                 <Smartphone size={18} strokeWidth={1.7} />
               ) : (
@@ -423,8 +423,8 @@ function Security({ viewer }: { viewer: Viewer }) {
               )}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="fk-session-name">{s.device}</span>
-              <span className="fk-session-meta">
+              <span className="lf-session-name">{s.device}</span>
+              <span className="lf-session-meta">
                 {s.current ? "This device · active now" : `Last active ${relativeTime(s.lastSeen)}`}
               </span>
             </span>
@@ -446,7 +446,7 @@ function Security({ viewer }: { viewer: Viewer }) {
         ))}
       </div>
 
-      <div className="fk-setpanel-actions">
+      <div className="lf-setpanel-actions">
         <Button
           variant="secondary"
           iconLeft={<LogOut size={16} strokeWidth={1.8} aria-hidden />}
@@ -496,16 +496,16 @@ function Security({ viewer }: { viewer: Viewer }) {
 function RecoveryCodes({ codes }: { codes: string[] }) {
   const toast = useToast();
   return (
-    <div className="fk-recovery">
-      <p className="fk-setpanel-text" style={{ margin: 0 }}>
+    <div className="lf-recovery">
+      <p className="lf-setpanel-text" style={{ margin: 0 }}>
         Keep these somewhere safe. Each one signs you in once if you lose your phone. They are shown only now.
       </p>
-      <div className="fk-recovery-codes">
+      <div className="lf-recovery-codes">
         {codes.map((c) => (
           <span key={c}>{c}</span>
         ))}
       </div>
-      <div className="fk-setpanel-actions" style={{ marginTop: 0 }}>
+      <div className="lf-setpanel-actions" style={{ marginTop: 0 }}>
         <Button
           variant="secondary"
           size="sm"
@@ -523,11 +523,11 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
           iconLeft={<Download size={15} strokeWidth={1.8} aria-hidden />}
           onClick={() => {
             const url = URL.createObjectURL(
-              new Blob([`Formkit recovery codes\n\n${codes.join("\n")}\n`], { type: "text/plain" }),
+              new Blob([`Livoform recovery codes\n\n${codes.join("\n")}\n`], { type: "text/plain" }),
             );
             const a = document.createElement("a");
             a.href = url;
-            a.download = "formkit-recovery-codes.txt";
+            a.download = "livoform-recovery-codes.txt";
             a.click();
             URL.revokeObjectURL(url);
           }}
@@ -556,7 +556,7 @@ function EnableTwoFactor({ email, onClose }: { email: string; onClose: () => voi
         const qr = await QRCode.toString(s.uri, { type: "svg", margin: 1, color: { dark: "#21282E", light: "#ffffff" } });
         if (alive) setSetup({ ...s, qr });
       })
-      .catch((e) => alive && setError(errorText(e, "Formkit could not start the setup.")));
+      .catch((e) => alive && setError(errorText(e, "Livoform could not start the setup.")));
     return () => {
       alive = false;
     };
@@ -599,16 +599,16 @@ function EnableTwoFactor({ email, onClose }: { email: string; onClose: () => voi
         </>
       }
     >
-      <div className="fk-tfa">
-        <span className="fk-tfa-qr" aria-label="QR code for your authenticator app" role="img">
+      <div className="lf-tfa">
+        <span className="lf-tfa-qr" aria-label="QR code for your authenticator app" role="img">
           {setup ? <span dangerouslySetInnerHTML={{ __html: setup.qr }} /> : null}
         </span>
         <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
-            <div className="fk-proprow-hint" style={{ marginBottom: 6 }}>
+            <div className="lf-proprow-hint" style={{ marginBottom: 6 }}>
               Cannot scan? Type this key instead:
             </div>
-            <span className="fk-tfa-key">{setup?.secret.match(/.{1,4}/g)?.join(" ") ?? "…"}</span>
+            <span className="lf-tfa-key">{setup?.secret.match(/.{1,4}/g)?.join(" ") ?? "…"}</span>
           </div>
           <Field label="Six-digit code" error={error || undefined}>
             <Input
@@ -707,7 +707,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Delete your account?" description="Every form, response and template goes with it." onClose={onClose} width={460}>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <div className="fk-alert" data-tone="warning">
+        <div className="lf-alert" data-tone="warning">
           <strong>We keep your data for 30 days</strong>
           <span>
             Sign in any time in the next 30 days and click Reactivate my account to bring it all back. After
@@ -734,7 +734,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
                 await signOut().catch(() => undefined);
                 router.push("/signin");
               } catch (e) {
-                setError(errorText(e, "Formkit could not delete the account."));
+                setError(errorText(e, "Livoform could not delete the account."));
                 setBusy(false);
               }
             }}

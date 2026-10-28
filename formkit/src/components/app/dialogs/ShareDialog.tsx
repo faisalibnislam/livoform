@@ -33,7 +33,7 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
   const [handle, setHandle] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
-  const [origin, setOrigin] = useState("https://formkit.app");
+  const [origin, setOrigin] = useState("https://livoform.com");
 
   const url = form ? `https://${form.url}` : "";
 
@@ -64,7 +64,7 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
   }, [qrUrl]);
 
   const script = "scr" + "ipt";
-  // The script comes from the form's own address (formkit.app or the
+  // The script comes from the form's own address (livoform.com or the
   // owner's domain), which is what embed.js trusts.
   const from = url ? new URL(url).origin : origin;
   const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -81,7 +81,7 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
       toast(message);
       window.setTimeout(() => setCopied(null), 1800);
     } catch {
-      toast("Formkit could not reach the clipboard", {
+      toast("Livoform could not reach the clipboard", {
         detail: "Select the text and copy it by hand.",
         tone: "error",
       });
@@ -136,15 +136,15 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
 
       {tab === "link" && (
         <div>
-          <div className="fk-sharelink">
+          <div className="lf-sharelink">
             <Link2 size={17} strokeWidth={1.9} aria-hidden style={{ color: "var(--color-text-tertiary)" }} />
-            <span className="fk-sharelink-url" title={url}>
+            <span className="lf-sharelink-url" title={url}>
               <span style={{ color: "var(--color-text-tertiary)" }}>{host}/</span>
               <span>{path.join("/")}</span>
             </span>
             <button
               type="button"
-              className="fk-sharelink-copy"
+              className="lf-sharelink-copy"
               onClick={() => copy("link", url, "Link copied")}
             >
               {copied === "link" ? (
@@ -155,18 +155,18 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
               {copied === "link" ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="fk-proprow-hint" style={{ margin: "16px 0 0", fontSize: 14, lineHeight: 1.55 }}>
+          <p className="lf-proprow-hint" style={{ margin: "16px 0 0", fontSize: 14, lineHeight: 1.55 }}>
             Anyone with this link can answer. Add a password in Settings if you would rather keep it
             private.
           </p>
-          <p className="fk-proprow-hint" style={{ margin: "10px 0 0", lineHeight: 1.55 }}>
+          <p className="lf-proprow-hint" style={{ margin: "10px 0 0", lineHeight: 1.55 }}>
             {claimed
-              ? `This form is published under ${identityName}, so its links sit at formkit.app/${form?.identity?.handle}. Change that under Design → Branding.`
-              : `No link is claimed for ${identityName} yet. Claim one and this becomes formkit.app/your-name/${form?.slug}.`}
+              ? `This form is published under ${identityName}, so its links sit at livoform.com/${form?.identity?.handle}. Change that under Design → Branding.`
+              : `No link is claimed for ${identityName} yet. Claim one and this becomes livoform.com/your-name/${form?.slug}.`}
           </p>
 
           {!claimed && form && (
-            <div className="fk-claim">
+            <div className="lf-claim">
               <Input
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
@@ -181,7 +181,7 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
                 onClick={async () => {
                   try {
                     await claim({ handle, owner: form.brand });
-                    toast(`formkit.app/${handle.trim().toLowerCase()} is yours`);
+                    toast(`livoform.com/${handle.trim().toLowerCase()} is yours`);
                     setHandle("");
                   } catch (e) {
                     toast("That name could not be claimed", {
@@ -201,12 +201,12 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
       {tab === "qr" && (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
           <div
-            className="fk-qr"
+            className="lf-qr"
             role="img"
             aria-label={`QR code for ${url}`}
             dangerouslySetInnerHTML={qr ? { __html: qr } : undefined}
           />
-          <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 14, textAlign: "center", maxWidth: "44ch" }}>
+          <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 14, textAlign: "center", maxWidth: "44ch" }}>
             Point a camera at it and the form opens. Good for a poster, a table card or a
             conference badge.
           </p>
@@ -232,14 +232,14 @@ export function ShareDialog({ formId, onClose }: { formId: Id<"forms">; onClose:
               { value: "fullscreen", label: "Full screen" },
             ]}
           />
-          <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+          <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
             {kind === "inline"
-              ? "The form sits in the page where you paste this and grows to fit each page of questions. Listen for the formkit:submit event on window to know when it is sent."
+              ? "The form sits in the page where you paste this and grows to fit each page of questions. Listen for the livoform:submit event on window to know when it is sent."
               : kind === "popup"
                 ? "A button that opens the form over your page. Change the label to whatever you like."
                 : "The form fills the window as soon as the page loads, with a close button."}
           </p>
-          <pre className="fk-embedcode">{embed}</pre>
+          <pre className="lf-embedcode">{embed}</pre>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button
               iconLeft={

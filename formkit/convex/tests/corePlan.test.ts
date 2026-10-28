@@ -76,7 +76,7 @@ describe("no AI on Core", () => {
     });
   });
 
-  test("the app hides Formkit AI, and Formkit AI is refused", async () => {
+  test("the app hides Livoform AI, and Livoform AI is refused", async () => {
     const t = backend();
     const who = await onCore(t);
     const me = await who.as.query(api.users.viewer, {});
@@ -100,7 +100,7 @@ describe("no AI on Core", () => {
     await expect(who.as.action(api.billing.buyCredits, { pack: "credits_100" })).rejects.toThrow(/Core has no AI/);
   });
 
-  test("Pro still has Formkit AI", async () => {
+  test("Pro still has Livoform AI", async () => {
     const t = backend();
     const who = await person(t, "pro@example.com");
     await t.run((ctx) => ctx.db.patch(who.userId, { plan: "pro", planStatus: "active" }));

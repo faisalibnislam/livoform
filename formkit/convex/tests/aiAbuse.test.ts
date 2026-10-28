@@ -41,7 +41,7 @@ test("the form helper has a daily ceiling per form, however many devices ask", a
   expect(await t.mutation(internal.formHelper.admit, { formId, deviceId: crypto.randomUUID() })).toBe("busy");
 });
 
-test("each person gets a steady pace of Formkit AI requests", async () => {
+test("each person gets a steady pace of Livoform AI requests", async () => {
   const t = backend();
   const me = await person(t, "me@example.com");
   for (let i = 0; i < RULES.aiRunsPerUser.max; i++) expect(await me.as.mutation(internal.ai.admitRun, {})).toBe(true);

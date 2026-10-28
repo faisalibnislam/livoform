@@ -38,17 +38,16 @@ export function faqPage(faqs: { q: string; a: string }[]) {
 }
 
 /**
- * Formkit the form builder, made by Airly Studio. Search engines also know a
- * "FormKit" Vue library and a "Formkit" iOS app; the alternate name, the maker
- * and the stable @id keep this one apart. Add profile links to `sameAs` as they
- * go live (LinkedIn, X, Product Hunt, G2, Capterra).
+ * Livoform the form builder, made by Airly Studio. The alternate name, the
+ * maker and the stable @id tell search engines which Livoform this is. Add
+ * profile links to `sameAs` as they go live (LinkedIn, X, Product Hunt, G2, Capterra).
  */
 export function organization(siteUrl: string) {
   return {
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
-    name: "Formkit",
-    alternateName: "Formkit form builder",
+    name: "Livoform",
+    alternateName: "Livoform form builder",
     url: siteUrl,
     logo: `${siteUrl}/icon.png`,
     description:
@@ -64,15 +63,15 @@ export function website(siteUrl: string) {
   return {
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
-    name: "Formkit",
-    alternateName: "Formkit form builder",
+    name: "Livoform",
+    alternateName: "Livoform form builder",
     url: `${siteUrl}/`,
     inLanguage: "en-US",
     publisher: { "@id": `${siteUrl}/#organization` },
   };
 }
 
-/** Formkit as an app, with its plans: Free, Pro for the whole company, and Business per seat. */
+/** Livoform as an app, with its plans: Free, Pro for the whole company, and Business per seat. */
 export function softwareApp(siteUrl: string) {
   const perCompany = (name: string, monthly: number) => ({
     "@type": "Offer",
@@ -102,7 +101,7 @@ export function softwareApp(siteUrl: string) {
   });
   return {
     "@type": "SoftwareApplication",
-    name: "Formkit",
+    name: "Livoform",
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Online form builder",
     publisher: { "@id": `${siteUrl}/#organization` },
@@ -142,7 +141,7 @@ export function article(a: { headline: string; description: string; url: string;
     url: a.url,
     dateModified: a.updated,
     ...(a.section ? { articleSection: a.section } : {}),
-    author: { "@type": "Organization", name: "Formkit", url: SITE_URL },
-    publisher: { "@type": "Organization", name: "Formkit", url: SITE_URL, logo: `${SITE_URL}/icon.png` },
+    author: { "@type": "Organization", name: "Livoform", url: SITE_URL },
+    publisher: { "@type": "Organization", name: "Livoform", url: SITE_URL, logo: `${SITE_URL}/icon.png` },
   };
 }

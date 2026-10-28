@@ -15,7 +15,7 @@
  */
 export function floaties(root: HTMLElement) {
   const els = Array.from(root.querySelectorAll<HTMLElement>("[data-float]"));
-  const stage = root.querySelector<HTMLElement>(".fk-hero-stage");
+  const stage = root.querySelector<HTMLElement>(".lf-hero-stage");
   if (!els.length || !stage) return () => {};
 
   const depths = els.map((el) => parseFloat(el.getAttribute("data-float") ?? "") || 20);

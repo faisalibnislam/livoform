@@ -9,6 +9,7 @@
  * retina screen. Re-run this if the logo or the sky ever changes.
  */
 import { readFileSync, mkdirSync } from "fs";
+import { fileURLToPath } from "url";
 import sharp from "sharp";
 
 const out = new URL("../public/email/", import.meta.url);
@@ -27,13 +28,13 @@ async function logo(file, { paths, viewBox, color, height }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}">${paths
     .map((d) => `<path d="${d}" fill="${color}"/>`)
     .join("")}</svg>`;
-  await sharp(Buffer.from(svg)).png().toFile(new URL(file, out).pathname);
+  await sharp(Buffer.from(svg)).png().toFile(fileURLToPath(new URL(file, out)));
   console.log(file, `${width}×${height}`);
 }
 
 // The full logo is shown 26px tall, the mark 22px.
-await logo("logo-white.png", { paths: [...MARK, ...WORD], viewBox: "0 0 4076 763", color: "#ffffff", height: 104 });
-await logo("logo-ink.png", { paths: [...MARK, ...WORD], viewBox: "0 0 4076 763", color: INK, height: 104 });
+await logo("logo-white.png", { paths: [...MARK, ...WORD], viewBox: "0 0 4600 763", color: "#ffffff", height: 104 });
+await logo("logo-ink.png", { paths: [...MARK, ...WORD], viewBox: "0 0 4600 763", color: INK, height: 104 });
 await logo("mark-ink.png", { paths: MARK, viewBox: "0 0 903 763", color: INK, height: 88 });
 
 /* The landing page's night sky (styles/sky.css), still: the same gradient,
@@ -72,5 +73,5 @@ const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   <rect y="${H * 0.48}" width="${W}" height="${H * 0.52}" fill="url(#foot)"/>
   ${stars}
 </svg>`;
-await sharp(Buffer.from(sky)).jpeg({ quality: 84, mozjpeg: true }).toFile(new URL("sky.jpg", out).pathname);
+await sharp(Buffer.from(sky)).jpeg({ quality: 84, mozjpeg: true }).toFile(fileURLToPath(new URL("sky.jpg", out)));
 console.log("sky", `${W}×${H}`);

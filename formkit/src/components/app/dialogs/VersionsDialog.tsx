@@ -26,14 +26,14 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
 
   return (
     <Drawer title="Version history" onClose={onClose}>
-      <p className="fk-proprow-hint" style={{ margin: "0 0 16px", fontSize: 14 }}>
+      <p className="lf-proprow-hint" style={{ margin: "0 0 16px", fontSize: 14 }}>
         {published
           ? "The top one is what people are answering right now."
           : "Nothing is live yet. Publishing saves a version you can come back to."}
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {published && pending > 0 && (
-          <div className="fk-amber" style={{ fontSize: 13.5 }}>
+          <div className="lf-amber" style={{ fontSize: 13.5 }}>
             {pending === 1
               ? `One question has changed since version ${form?.liveVersion ?? 1}.`
               : `${pending} questions have changed since version ${form?.liveVersion ?? 1}.`}{" "}
@@ -41,7 +41,7 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
           </div>
         )}
         {form?.ownerPlan?.limits.historyDays != null && (
-          <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+          <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
             Showing the last {form.ownerPlan.limits.historyDays} days of versions. Older ones are kept
             {form.ownerPlan.id === "free" ? ". A year of history comes with Pro" : ". All of it comes with Business"}.{" "}
             <ProChip
@@ -56,16 +56,16 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
           </p>
         )}
         {(versions ?? []).map((v, i) => (
-          <div key={v._id} className="fk-version">
+          <div key={v._id} className="lf-version">
             <span style={{ flex: 1, minWidth: 170 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 15, fontWeight: 500 }}>Version {v.number}</span>
-                {v.live && published && <span className="fk-livechip">Live</span>}
+                {v.live && published && <span className="lf-livechip">Live</span>}
               </span>
-              <span className="fk-proprow-hint" style={{ display: "block", marginTop: 4 }}>
+              <span className="lf-proprow-hint" style={{ display: "block", marginTop: 4 }}>
                 {[v.label, v.publishedBy, fullTime(v.publishedAt)].filter(Boolean).join(" · ")}
               </span>
-              <span className="fk-proprow-hint" style={{ display: "block", marginTop: 2 }}>
+              <span className="lf-proprow-hint" style={{ display: "block", marginTop: 2 }}>
                 {v.questions === 1 ? "1 question" : `${v.questions} questions`}
               </span>
             </span>

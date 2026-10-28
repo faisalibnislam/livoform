@@ -64,7 +64,7 @@ export const settings = query({
             verified: me.sso.verified,
             enforce: me.sso.enforce,
             providers: me.sso.providers,
-            record: { type: "TXT", name: `_formkit.${me.sso.domain}`, value: `formkit-verify=${me.sso.token}` },
+            record: { type: "TXT", name: `_livoform.${me.sso.domain}`, value: `livoform-verify=${me.sso.token}` },
           }
         : null,
       available: configuredProviders(),
@@ -86,7 +86,7 @@ export const setDomain = mutation({
       .withIndex("by_sso_domain", (q) => q.eq("sso.domain", d))
       .collect();
     if (taken.some((u) => u._id !== me._id && u.sso?.verified)) {
-      throw new ConvexError("Another Formkit account already runs sign-in for that domain.");
+      throw new ConvexError("Another Livoform account already runs sign-in for that domain.");
     }
     const bytes = new Uint8Array(12);
     crypto.getRandomValues(bytes);
@@ -128,7 +128,7 @@ export const setEnforced = mutation({
     if (enforce) {
       await requireFeature(ctx, me._id, "sso");
       if (!me.sso.verified) throw new ConvexError("Verify the domain first.");
-      if (!configuredProviders().length) throw new ConvexError("Google sign-in is not switched on for Formkit yet.");
+      if (!configuredProviders().length) throw new ConvexError("Google sign-in is not switched on for Livoform yet.");
       // The owner must not lock themselves out: their own address needs a way in.
       if (me.email?.endsWith(`@${me.sso.domain}`) && !(await hasOAuth(ctx, me))) {
         throw new ConvexError("Sign in once with Google yourself before requiring it for everyone.");
@@ -156,12 +156,12 @@ export const verify = action({
   handler: async (ctx): Promise<boolean> => {
     const row: { domain: string; token: string } | null = await ctx.runQuery(internal.sso.mine, {});
     if (!row) throw new ConvexError("Add your domain first.");
-    const res = await fetch(`https://dns.google/resolve?name=_formkit.${encodeURIComponent(row.domain)}&type=TXT`, {
+    const res = await fetch(`https://dns.google/resolve?name=_livoform.${encodeURIComponent(row.domain)}&type=TXT`, {
       headers: { Accept: "application/dns-json" },
       signal: AbortSignal.timeout(10_000),
     }).catch(() => null);
     const data = (res?.ok ? await res.json().catch(() => null) : null) as { Answer?: { data?: string }[] } | null;
-    const found = (data?.Answer ?? []).some((a) => (a.data ?? "").replace(/"/g, "").trim() === `formkit-verify=${row.token}`);
+    const found = (data?.Answer ?? []).some((a) => (a.data ?? "").replace(/"/g, "").trim() === `livoform-verify=${row.token}`);
     if (found) await ctx.runMutation(internal.sso.markVerified, { domain: row.domain, token: row.token });
     return found;
   },

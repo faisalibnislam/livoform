@@ -20,7 +20,7 @@ import { upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 
 /**
  * Settings → Exports: take everything out, have a copy of each response
- * emailed as it arrives, see what Formkit has sent, and fetch any recent
+ * emailed as it arrives, see what Livoform has sent, and fetch any recent
  * export again.
  */
 
@@ -75,7 +75,7 @@ function ExportPanel() {
       title="Export responses"
       lede="Download everything people have sent you. Exports include every answer, the submission time and the source."
     >
-      <div className="fk-fieldgrid">
+      <div className="lf-fieldgrid">
         <Field label="Which form">
           <Select
             searchable
@@ -95,7 +95,7 @@ function ExportPanel() {
       <Row label="Include incomplete responses" hint="Partial submissions people never finished">
         <Switch checked={partials} label="Include incomplete responses" onChange={setPartials} />
       </Row>
-      <div className="fk-setpanel-actions">
+      <div className="lf-setpanel-actions">
         {excel && (
           <Button
             iconLeft={<FileSpreadsheet size={16} strokeWidth={1.8} aria-hidden />}
@@ -114,7 +114,7 @@ function ExportPanel() {
         >
           Download CSV
         </Button>
-        <span className="fk-range-note">
+        <span className="lf-range-note">
           {ready === undefined
             ? "Counting…"
             : ready.n === 1 && !ready.more
@@ -122,7 +122,7 @@ function ExportPanel() {
               : `${ready.n.toLocaleString("en-US")}${ready.more ? "+" : ""} responses ready`}
         </span>
       </div>
-      <div className="fk-emailexport">
+      <div className="lf-emailexport">
         <Input
           value={to}
           onChange={(e) => setTo(e.target.value)}
@@ -162,23 +162,23 @@ function ExportPanel() {
 function EmailLog() {
   const log = useQuery(api.notifications.log, {});
   return (
-    <Panel title="What Formkit has sent" lede="Every notification and confirmation that went out on your behalf, newest first.">
+    <Panel title="What Livoform has sent" lede="Every notification and confirmation that went out on your behalf, newest first.">
       {log && log.length === 0 ? (
-        <p className="fk-setpanel-empty">Nothing yet. This fills up as people answer your forms.</p>
+        <p className="lf-setpanel-empty">Nothing yet. This fills up as people answer your forms.</p>
       ) : (
-        <div className="fk-maillog">
+        <div className="lf-maillog">
           {(log ?? []).map((m) => (
-            <div key={m._id} className="fk-maillog-row">
+            <div key={m._id} className="lf-maillog-row">
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span className="fk-maillog-subject">{m.subject}</span>
-                <span className="fk-maillog-meta">
+                <span className="lf-maillog-subject">{m.subject}</span>
+                <span className="lf-maillog-meta">
                   {m.kind[0]!.toUpperCase() + m.kind.slice(1)}
                   {m.form ? ` · ${m.form}` : ""} · to {m.to}
                   {m.state === "failed" && m.detail ? ` · ${m.detail}` : ""}
                 </span>
               </span>
               {m.state === "failed" && <Badge tone="error">Failed</Badge>}
-              <span className="fk-maillog-at">{relativeTime(m.at)}</span>
+              <span className="lf-maillog-at">{relativeTime(m.at)}</span>
             </div>
           ))}
         </div>
@@ -244,21 +244,21 @@ function Recent() {
   if (!recent || recent.length === 0) {
     return (
       <Panel title="Recent exports">
-        <p className="fk-setpanel-empty">Files you download or email from Responses, Analytics or here appear in this list.</p>
+        <p className="lf-setpanel-empty">Files you download or email from Responses, Analytics or here appear in this list.</p>
       </Panel>
     );
   }
   return (
     <Panel title="Recent exports">
-      <div className="fk-maillog">
+      <div className="lf-maillog">
         {recent.map((x) => (
-          <div key={x._id} className="fk-maillog-row">
-            <span className="fk-export-mark" aria-hidden>
+          <div key={x._id} className="lf-maillog-row">
+            <span className="lf-export-mark" aria-hidden>
               {x.format === "xlsx" ? <FileSpreadsheet size={17} strokeWidth={1.8} /> : x.format === "json" ? <FileJson size={17} strokeWidth={1.8} /> : <FileText size={17} strokeWidth={1.8} />}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="fk-maillog-subject">{x.filename}</span>
-              <span className="fk-maillog-meta">
+              <span className="lf-maillog-subject">{x.filename}</span>
+              <span className="lf-maillog-meta">
                 {FORMAT_LABEL[x.format]} · {x.what} · {x.formTitle ?? "a deleted form"} ·{" "}
                 {x.rows.toLocaleString("en-US")} {x.what === "analytics" ? "days" : "rows"}
                 {x.emailedTo ? ` · emailed to ${x.emailedTo}` : ""} · {relativeTime(x.at)}

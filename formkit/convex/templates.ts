@@ -10,7 +10,7 @@ import { templateSetsUp } from "./model/templateKit";
 import { logActivity } from "./model/access";
 
 /**
- * The template library: the hundred Formkit ships with, plus anything the
+ * The template library: the hundred Livoform ships with, plus anything the
  * person has saved from one of their own forms.
  */
 

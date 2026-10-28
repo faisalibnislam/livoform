@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { pushOnHere } from "@/lib/push";
 
 /**
- * What happens the moment something new reaches the bell while Formkit is
+ * What happens the moment something new reaches the bell while Livoform is
  * open: a toast with a way straight to it, a system notification when this
  * browser has been allowed them and the tab is in the background, and the
  * unread count in the tab's title.
@@ -115,7 +115,7 @@ export function useInboxAlerts(inbox: Inbox | undefined) {
     }
   }, [inbox, toast, router, markRead]);
 
-  // "(3) Formkit" in the tab, kept even as pages change their own titles.
+  // "(3) Livoform" in the tab, kept even as pages change their own titles.
   const unread = inbox?.unread ?? 0;
   useEffect(() => {
     const apply = () => {

@@ -1,7 +1,7 @@
 /**
- * formkit.app/api/v2/… - the API every plan has. The work is done by the
+ * livoform.com/api/v2/… - the API every plan has. The work is done by the
  * Convex deployment's HTTP routes (convex/apiV2.ts); this passes requests
- * through so the API has Formkit's own address.
+ * through so the API has Livoform's own address.
  */
 const SITE = (process.env.CONVEX_SITE_URL ?? process.env.NEXT_PUBLIC_CONVEX_URL ?? "").replace(
   /\.convex\.cloud\/?$/,

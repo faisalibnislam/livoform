@@ -6,7 +6,7 @@ test("the home page is accessible", async ({ page }) => {
   await expect(page.getByRole("main")).toBeVisible();
   // The hero's words sit on the animated sky, which axe cannot see (it reads
   // the page's own pale background), so they are checked by eye instead.
-  await expectAccessible(page, { exclude: ".fk-hero-eyebrow, .fk-hero-sub" });
+  await expectAccessible(page, { exclude: ".lf-hero-eyebrow, .lf-hero-sub" });
 });
 
 test("the inbox filters by the company's own statuses, and they can be changed", async ({ page }) => {

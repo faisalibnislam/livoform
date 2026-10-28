@@ -26,7 +26,7 @@ export const TECH_COPY: FormTemplate[] = [
       "Rename the three products, change the prices in the formula, and send the link to your stockists.",
     ],
     faqs: [
-      { q: "Does Formkit take a cut of payments?", a: "No. Payments go to your own Stripe account, with no cut taken by Formkit. Until you connect Stripe, orders arrive without a payment and you can invoice as before." },
+      { q: "Does Livoform take a cut of payments?", a: "No. Payments go to your own Stripe account, with no cut taken by Livoform. Until you connect Stripe, orders arrive without a payment and you can invoice as before." },
       { q: "Can I change the discount tiers?", a: "Yes. The tiers are one line in the calculation, and the price per case is another. Change the numbers and the total follows." },
       { q: "Can trade customers pay by invoice instead?", a: "Yes. Turn the payment step off and the form still works out the total for your invoice." },
     ],

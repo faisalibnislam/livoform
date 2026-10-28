@@ -1,10 +1,10 @@
 import { pinnedPost } from "@/lib/pinnedPost";
 
 /**
- * formkit.app/api/deliver: where Convex hands a webhook delivery to be sent
+ * livoform.com/api/deliver: where Convex hands a webhook delivery to be sent
  * from here, with the connection pinned to the addresses that were checked
  * (src/lib/pinnedPost.ts). Only Convex can use it: each request is signed
- * with FORMKIT_PROXY_SECRET over its time and body, and is good for five
+ * with LIVOFORM_PROXY_SECRET over its time and body, and is good for five
  * minutes (convex/connections.ts relayDelivery).
  */
 export const dynamic = "force-dynamic";
@@ -22,11 +22,11 @@ function same(a: string, b: string) {
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.FORMKIT_PROXY_SECRET;
+  const secret = process.env.LIVOFORM_PROXY_SECRET;
   if (!secret) return Response.json({ error: "off" }, { status: 404 });
   const raw = await request.text();
   if (raw.length > 4_000_000) return Response.json({ error: "too-big" }, { status: 413 });
-  const [at, mac] = (request.headers.get("x-formkit-delivery") ?? "").split(".");
+  const [at, mac] = (request.headers.get("x-livoform-delivery") ?? "").split(".");
   const when = Number(at);
   if (!at || !mac || !Number.isFinite(when) || Math.abs(Date.now() - when) > 5 * 60_000 || !same(mac, await hmacHex(secret, `deliver:${at}:${raw}`))) {
     return Response.json({ error: "unsigned" }, { status: 401 });

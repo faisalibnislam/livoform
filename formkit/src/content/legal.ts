@@ -26,7 +26,7 @@ export const PRIVACY: LegalSection[] = [
     id: "what-this-covers",
     title: "What this covers",
     paras: [
-      "Formkit is a form builder. You write questions, share a link, and the answers come back to you. This policy explains what we do with two different sets of data: the information about you as a Formkit user, and the answers your respondents send through your forms.",
+      "Livoform is a form builder. You write questions, share a link, and the answers come back to you. This policy explains what we do with two different sets of data: the information about you as a Livoform user, and the answers your respondents send through your forms.",
       "The two are treated differently, and the difference matters. Your account is ours to look after. The answers in your forms are yours. We hold them on your behalf and do not use them for anything of our own.",
     ],
   },
@@ -61,14 +61,14 @@ export const PRIVACY: LegalSection[] = [
     id: "who-else-sees-it",
     title: "Who else touches it",
     paras: [
-      "A small number of companies handle data for us because they run the machines: Convex and Vercel host Formkit, Resend delivers its email, Polar handles billing for paid plans, Google's Gemini models power the AI features, Cloudflare runs the spam check on forms that have it on (see Cookies), and Sentry receives reports of errors anywhere on Formkit, published forms included (what went wrong, without answers or account details). They are bound to use it only to provide that service. If you allow it on our public pages, Google Analytics also receives visit data from those pages (see Cookies).",
-      "AI features send Google only what they need. When you ask Formkit AI something, it sends your prompt, the form you are working on, and what is on the page you have open, so it can answer about it. That page can show respondents' names, email addresses, phone numbers and answers, and when it does, they are sent too. When you ask it to read a form's responses, it sends counts and written answers without names, email addresses or phone numbers. If you turn on Formkit AI on a live form, the questions people ask it are sent with the form's own text, and nothing they have answered. Staff using Formkit AI in Formkit's own admin console send the page they have open, and each question is recorded. If you turn on AI replies, AI logic or AI insights for a form, each response to it is sent as it arrives, so the reply, decision or summary can be written. If you ask for a voice question's recordings to be written out, each recording is sent once, to be transcribed. If you turn on search by meaning for a form, each response's answers, without names, email addresses or phone numbers, are sent once to be indexed. Google may not use any of it to train its models.",
-      "Apps you connect, such as an AI assistant you allow to use your Formkit, can read and change what you let them on the consent screen, and nothing else. What they do with it is between you and them. You can disconnect any of them in Settings → Developers.",
-      "Services you connect to a form, such as Slack, Google Sheets, Notion, Airtable, HubSpot or your own Stripe account, receive the responses you send them, and what they do with them is between you and them. The keys and sign-in tokens Formkit keeps for them are stored encrypted.",
+      "A small number of companies handle data for us because they run the machines: Convex and Vercel host Livoform, Resend delivers its email, Polar handles billing for paid plans, Google's Gemini models power the AI features, Cloudflare runs the spam check on forms that have it on (see Cookies), and Sentry receives reports of errors anywhere on Livoform, published forms included (what went wrong, without answers or account details). They are bound to use it only to provide that service. If you allow it on our public pages, Google Analytics also receives visit data from those pages (see Cookies).",
+      "AI features send Google only what they need. When you ask Livoform AI something, it sends your prompt, the form you are working on, and what is on the page you have open, so it can answer about it. That page can show respondents' names, email addresses, phone numbers and answers, and when it does, they are sent too. When you ask it to read a form's responses, it sends counts and written answers without names, email addresses or phone numbers. If you turn on Livoform AI on a live form, the questions people ask it are sent with the form's own text, and nothing they have answered. Staff using Livoform AI in Livoform's own admin console send the page they have open, and each question is recorded. If you turn on AI replies, AI logic or AI insights for a form, each response to it is sent as it arrives, so the reply, decision or summary can be written. If you ask for a voice question's recordings to be written out, each recording is sent once, to be transcribed. If you turn on search by meaning for a form, each response's answers, without names, email addresses or phone numbers, are sent once to be indexed. Google may not use any of it to train its models.",
+      "Apps you connect, such as an AI assistant you allow to use your Livoform, can read and change what you let them on the consent screen, and nothing else. What they do with it is between you and them. You can disconnect any of them in Settings → Developers.",
+      "Services you connect to a form, such as Slack, Google Sheets, Notion, Airtable, HubSpot or your own Stripe account, receive the responses you send them, and what they do with them is between you and them. The keys and sign-in tokens Livoform keeps for them are stored encrypted.",
       "If you turn on push notifications, each one reaches your device through your browser's push service (run by Apple, Google, Microsoft or Mozilla). It is encrypted on the way, so that service cannot read it.",
-      "Before Formkit sends anything to a webhook, an app's sign-in document or a push service, it looks up the address's name with Cloudflare's DNS service, to make sure it points to the public internet. Cloudflare sees the name being looked up, nothing else.",
-      "When something goes wrong, the error is reported to Sentry, from the website and from Formkit's back end. Reports carry the error and where it happened, with links stripped of tokens and email addresses masked; never answers or account details.",
-      "Formkit staff can reach your account for support: to answer a ticket, look into a report, or investigate abuse. When they do, it is logged, and a support view is read-only: staff can see what you see and change nothing.",
+      "Before Livoform sends anything to a webhook, an app's sign-in document or a push service, it looks up the address's name with Cloudflare's DNS service, to make sure it points to the public internet. Cloudflare sees the name being looked up, nothing else.",
+      "When something goes wrong, the error is reported to Sentry, from the website and from Livoform's back end. Reports carry the error and where it happened, with links stripped of tokens and email addresses masked; never answers or account details.",
+      "Livoform staff can reach your account for support: to answer a ticket, look into a report, or investigate abuse. When they do, it is logged, and a support view is read-only: staff can see what you see and change nothing.",
     ],
   },
   {
@@ -98,7 +98,7 @@ export const PRIVACY: LegalSection[] = [
     title: "Emails to the people who answer",
     paras: [
       "A form can send the person who answered a confirmation, an AI-written reply or their quiz results. These go only to the address typed into the form's own email question, never to an address taken from anywhere else. An address left for “save and finish later” is used only for that link and one reminder.",
-      "To stop forms being used to send mail to strangers, there are daily limits: no address receives more than 5 of these emails a day from all of Formkit, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and noted in the form's email log; the response itself is always kept.",
+      "To stop forms being used to send mail to strangers, there are daily limits: no address receives more than 5 of these emails a day from all of Livoform, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and noted in the form's email log; the response itself is always kept.",
     ],
   },
   {
@@ -108,8 +108,8 @@ export const PRIVACY: LegalSection[] = [
       "Everything travels over HTTPS, and browsers are told to use nothing else.",
       "Passwords are never stored in readable form. Form passwords are stored with a deliberately slow hash, and wrong guesses are limited.",
       "Two-factor sign-in with an authenticator app, or a passkey, is available on every account. Wrong codes lock the code step for a while that grows with each lock, and you are told when it happens.",
-      "Keys and tokens Formkit holds for you (your Stripe key, connected services, your authenticator secret) are encrypted with a key kept apart from the database.",
-      "Every Formkit staff account must use two-factor, and staff access to an account is logged.",
+      "Keys and tokens Livoform holds for you (your Stripe key, connected services, your authenticator secret) are encrypted with a key kept apart from the database.",
+      "Every Livoform staff account must use two-factor, and staff access to an account is logged.",
       "Public forms, sign-in and the API are rate-limited, and a firewall limits how fast any one address can send requests.",
     ],
   },
@@ -117,10 +117,10 @@ export const PRIVACY: LegalSection[] = [
     id: "cookies",
     title: "Cookies",
     paras: [
-      "Inside the app, Formkit sets a few cookies of its own: two keep you signed in, one remembers your time zone so dates show in your local time, and signing in with Google sets a short-lived one for that step.",
+      "Inside the app, Livoform sets a few cookies of its own: two keep you signed in, one remembers your time zone so dates show in your local time, and signing in with Google sets a short-lived one for that step.",
       "Your published forms set no cookies. To stop duplicate and automated submissions, a form keeps a random device code in the respondent's browser storage. It identifies a browser, not a person, and it is never shared or used for advertising. On Pro, a form also records where each response came from (the link, a QR code or the referring site) and what kind of device sent it, for the form's own analytics.",
-      "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising. When Turnstile cannot run (it is blocked, or the browser is old), the respondent's browser solves a small puzzle from Formkit instead, which takes about a second and sends nothing about them anywhere.",
-      "On our public pages (the homepage, templates, help and the rest of formkit.app outside the app), we use Google Analytics to count visits and see which pages people find useful, but only if you say yes. Until you do, it is not loaded at all: no script, no cookie, nothing sent to Google. If you accept, it sets a few cookies whose names begin with _ga, which last up to two years. Google's advertising features are switched off.",
+      "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising. When Turnstile cannot run (it is blocked, or the browser is old), the respondent's browser solves a small puzzle from Livoform instead, which takes about a second and sends nothing about them anywhere.",
+      "On our public pages (the homepage, templates, help and the rest of livoform.com outside the app), we use Google Analytics to count visits and see which pages people find useful, but only if you say yes. Until you do, it is not loaded at all: no script, no cookie, nothing sent to Google. If you accept, it sets a few cookies whose names begin with _ga, which last up to two years. Google's advertising features are switched off.",
       "Your answer is remembered in your browser, not in a cookie. To change it, use Cookie settings at the foot of any public page; withdrawing removes the Google Analytics cookies.",
     ],
   },
@@ -135,7 +135,7 @@ export const PRIVACY: LegalSection[] = [
     id: "children",
     title: "Children",
     paras: [
-      "Formkit is not for people under 16. If you run a form aimed at children, that is your responsibility and you need the right consent to do it.",
+      "Livoform is not for people under 16. If you run a form aimed at children, that is your responsibility and you need the right consent to do it.",
     ],
   },
   {
@@ -143,21 +143,21 @@ export const PRIVACY: LegalSection[] = [
     title: "Changes, and how to reach us",
     paras: [
       "If we change anything that affects you, we will tell you in the app and by email before it takes effect. Not quietly, and not after the fact.",
-      "Questions, requests and complaints go to privacy@formkit.app. We answer within five working days.",
+      "Questions, requests and complaints go to privacy@livoform.com. We answer within five working days.",
     ],
   },
 ];
 
 export const PRIVACY_FOOT =
-  "If you want a copy of everything we hold about you, ask at privacy@formkit.app and we will send it as a single file.";
+  "If you want a copy of everything we hold about you, ask at privacy@livoform.com and we will send it as a single file.";
 
 export const TERMS: LegalSection[] = [
   {
     id: "the-agreement",
     title: "The short version",
     paras: [
-      "Use Formkit to build and share forms. Do not use it to hurt people. The Free plan costs nothing; Pro and Business are paid by subscription through Polar, and you can cancel any time. We will do our best to keep it running, and we do not promise perfection.",
-      "The rest of this page is the same thing said carefully. Using Formkit means you accept it.",
+      "Use Livoform to build and share forms. Do not use it to hurt people. The Free plan costs nothing; Pro and Business are paid by subscription through Polar, and you can cancel any time. We will do our best to keep it running, and we do not promise perfection.",
+      "The rest of this page is the same thing said carefully. Using Livoform means you accept it.",
     ],
   },
   {
@@ -173,7 +173,7 @@ export const TERMS: LegalSection[] = [
     title: "What you may not do",
     paras: ["A short list, and we enforce it:"],
     bullets: [
-      "Ask for card numbers, bank details or passwords in a question. A form that takes payment does it through its payment step, where Stripe handles the card, not Formkit.",
+      "Ask for card numbers, bank details or passwords in a question. A form that takes payment does it through its payment step, where Stripe handles the card, not Livoform.",
       "Send unsolicited email, or use a form as the landing page for a spam campaign.",
       "Impersonate somebody else, or run a form designed to trick people into handing over credentials.",
       "Upload malware, or use a form to distribute it. Web pages and scripts cannot be uploaded to a form at all.",
@@ -195,21 +195,21 @@ export const TERMS: LegalSection[] = [
     title: "The people who answer",
     paras: [
       "You decide what to ask, so you carry the duties that go with it: telling respondents who you are, why you are asking, and what happens to their answers; and having a lawful reason to hold what they send.",
-      "Formkit gives you the tools: a description, a closing message, a confirmation email, an export and a delete button. Using them well is your part.",
+      "Livoform gives you the tools: a description, a closing message, a confirmation email, an export and a delete button. Using them well is your part.",
     ],
   },
   {
     id: "availability",
     title: "What we promise about uptime",
     paras: [
-      "We aim to keep Formkit up and to warn you before planned maintenance. We do not offer a service-level agreement on any plan. Forms stay live during most maintenance; when the dashboard is read-only we say so in advance.",
+      "We aim to keep Livoform up and to warn you before planned maintenance. We do not offer a service-level agreement on any plan. Forms stay live during most maintenance; when the dashboard is read-only we say so in advance.",
     ],
   },
   {
     id: "moderation",
     title: "Reported and locked forms",
     paras: [
-      "Anyone can report a form. A Formkit admin reads the report and either dismisses it or locks the form, which stops it collecting while we look into it. We tell you when that happens and why.",
+      "Anyone can report a form. A Livoform admin reads the report and either dismisses it or locks the form, which stops it collecting while we look into it. We tell you when that happens and why.",
       "We can suspend an account that is breaking the rules in this page, and delete one that is doing it deliberately or repeatedly. Suspension stops your forms collecting; it does not delete what you have already collected.",
     ],
   },
@@ -217,7 +217,7 @@ export const TERMS: LegalSection[] = [
     id: "plans",
     title: "Plans and payment",
     paras: [
-      "Formkit has three plans. Free costs nothing and has no time limit. Pro and Business are subscriptions, monthly or yearly, at the prices on the pricing page.",
+      "Livoform has three plans. Free costs nothing and has no time limit. Pro and Business are subscriptions, monthly or yearly, at the prices on the pricing page.",
       "Paid plans are sold by Polar (polar.sh), who act as the merchant of record: they take the payment, charge any sales tax or VAT, and send the receipt, and their checkout terms apply to the purchase. A subscription renews automatically at the end of each period until you cancel it.",
       "You can cancel, or move between plans, any time from Settings → Plan. A cancelled plan stays on until the end of the period you have paid for and is not charged again. We do not refund part-used periods, except where the law requires us to.",
       "If a payment fails, Polar tries again; the plan stays on until the end of the period while it does. Moving to a lower plan never deletes anything: features that are not in the new plan stop, and everything you built or collected stays yours and exportable.",
@@ -228,7 +228,7 @@ export const TERMS: LegalSection[] = [
     id: "liability",
     title: "Where our responsibility ends",
     paras: [
-      "Formkit is provided as it is. We do not warrant that it will be uninterrupted or free of faults, and we are not liable for lost profits, lost data or business you did not win because a form was down. Where the law lets us cap liability, it is capped at what you paid us in the twelve months before the claim, which on the Free plan is nothing. Nothing in this page limits liability we cannot lawfully limit, including for death, personal injury or fraud.",
+      "Livoform is provided as it is. We do not warrant that it will be uninterrupted or free of faults, and we are not liable for lost profits, lost data or business you did not win because a form was down. Where the law lets us cap liability, it is capped at what you paid us in the twelve months before the claim, which on the Free plan is nothing. Nothing in this page limits liability we cannot lawfully limit, including for death, personal injury or fraud.",
     ],
   },
   {
@@ -242,8 +242,8 @@ export const TERMS: LegalSection[] = [
     id: "changes",
     title: "Changes to these terms",
     paras: [
-      "We will post any change here and tell you in the app before it takes effect. Carrying on using Formkit after that means you accept the new version.",
-      "Questions go to hello@formkit.app.",
+      "We will post any change here and tell you in the app before it takes effect. Carrying on using Livoform after that means you accept the new version.",
+      "Questions go to hello@livoform.com.",
     ],
   },
 ];
@@ -261,8 +261,8 @@ export const DPA: LegalSection[] = [
     id: "parties",
     title: "Who this is between",
     paras: [
-      "This agreement is between you, the Formkit customer who builds forms and collects responses (the controller), and Formkit (the processor). It forms part of the terms of service and applies whenever Formkit processes personal data in the responses your forms collect.",
-      "It is included with the Business plan. Customers on any plan may rely on it; if your organisation needs a countersigned copy, ask from Settings → Controls or at formkit.app/contact.",
+      "This agreement is between you, the Livoform customer who builds forms and collects responses (the controller), and Livoform (the processor). It forms part of the terms of service and applies whenever Livoform processes personal data in the responses your forms collect.",
+      "It is included with the Business plan. Customers on any plan may rely on it; if your organisation needs a countersigned copy, ask from Settings → Controls or at livoform.com/contact.",
     ],
   },
   {
@@ -271,7 +271,7 @@ export const DPA: LegalSection[] = [
     bullets: [
       "Subject matter: the answers, files and contact details people give in your forms, and the account details of you and your team.",
       "Purpose: to host your forms, collect and store responses, send the emails you switch on, and give you the exports and connections you set up.",
-      "Duration: for as long as you use Formkit, then as set out under deletion below.",
+      "Duration: for as long as you use Livoform, then as set out under deletion below.",
       "People concerned: the people who answer your forms, and your team members.",
     ],
   },
@@ -279,14 +279,14 @@ export const DPA: LegalSection[] = [
     id: "instructions",
     title: "We act only on your instructions",
     paras: [
-      "We process the data only to provide Formkit as you configure it. Your forms, settings, connections and exports are your instructions. We do not sell it, use it to advertise, or use your responses to train AI models. If we ever believe an instruction breaks data-protection law, we will tell you.",
+      "We process the data only to provide Livoform as you configure it. Your forms, settings, connections and exports are your instructions. We do not sell it, use it to advertise, or use your responses to train AI models. If we ever believe an instruction breaks data-protection law, we will tell you.",
     ],
   },
   {
     id: "confidentiality",
     title: "Confidentiality and staff access",
     paras: [
-      "Everyone at Formkit who can reach customer data is bound to confidentiality. Staff reach an account only to answer a ticket, look into a report or investigate abuse; that access is read-only in the product and is logged.",
+      "Everyone at Livoform who can reach customer data is bound to confidentiality. Staff reach an account only to answer a ticket, look into a report or investigate abuse; that access is read-only in the product and is logged.",
     ],
   },
   {
@@ -294,10 +294,10 @@ export const DPA: LegalSection[] = [
     title: "Security measures",
     bullets: [
       "Data is encrypted in transit (TLS, with HSTS) and at rest by our hosting providers.",
-      "Secrets Formkit holds for you (Stripe keys, tokens for connected services, two-factor secrets) are additionally encrypted with AES-256-GCM, under a key kept apart from the database.",
+      "Secrets Livoform holds for you (Stripe keys, tokens for connected services, two-factor secrets) are additionally encrypted with AES-256-GCM, under a key kept apart from the database.",
       "Account passwords are never stored in readable form; form passwords use a slow, salted hash (PBKDF2) and limited guesses; API keys are kept only as hashes.",
-      "Two-factor sign-in (authenticator app or passkey) is available to every account, with lockouts that grow after repeated wrong codes. Every Formkit staff account must use it.",
-      "Access to production systems is limited to the people who run Formkit, and staff access to a customer account is read-only in the product and logged.",
+      "Two-factor sign-in (authenticator app or passkey) is available to every account, with lockouts that grow after repeated wrong codes. Every Livoform staff account must use it.",
+      "Access to production systems is limited to the people who run Livoform, and staff access to a customer account is read-only in the product and logged.",
       "Public forms, sign-in and the API are rate-limited, a web application firewall limits request rates per address, and form submissions pass a spam check.",
       "Outgoing requests to addresses you give (webhooks and similar) go only to the public internet, checked by a DNS lookup before each one, and what the other server replies is not stored.",
       "Emails to respondents go only to the form's own email question, under daily limits per address and per account.",
@@ -308,15 +308,15 @@ export const DPA: LegalSection[] = [
   {
     id: "subprocessors",
     title: "Subprocessors",
-    paras: ["We use these companies to run Formkit. Each is bound to protect the data at least as well as this agreement requires:"],
+    paras: ["We use these companies to run Livoform. Each is bound to protect the data at least as well as this agreement requires:"],
     bullets: [
       "Convex: database, file storage and back-end hosting.",
       "Vercel: hosting for the website and the forms.",
-      "Resend: delivery of the emails Formkit sends.",
-      "Cloudflare: the Turnstile spam check on forms with spam protection on, which sees the respondent's browser and connection, never their answers; and DNS lookups of the addresses Formkit sends webhooks and similar requests to, which see only the name looked up.",
-      "Sentry: reports of errors anywhere on Formkit (the website, published forms and the back end), with links stripped of tokens, email addresses masked, and without answers or account details.",
-      "Polar: billing for Formkit plans (your account details only, never your responses).",
-      "Google (Gemini): the AI features. It receives your prompts, the form and the page you have open when you use Formkit AI, including any respondents' names, emails, phone numbers and answers that page shows; responses without names, emails or phone numbers when you ask it to read them; the questions people ask on a live form with Formkit AI turned on, with the form's own text; each response to a form with AI replies, AI logic or AI insights turned on; voice recordings on questions set to be written out; and, for forms with search by meaning on, each response's answers without contact details. It may not use the data to train its models.",
+      "Resend: delivery of the emails Livoform sends.",
+      "Cloudflare: the Turnstile spam check on forms with spam protection on, which sees the respondent's browser and connection, never their answers; and DNS lookups of the addresses Livoform sends webhooks and similar requests to, which see only the name looked up.",
+      "Sentry: reports of errors anywhere on Livoform (the website, published forms and the back end), with links stripped of tokens, email addresses masked, and without answers or account details.",
+      "Polar: billing for Livoform plans (your account details only, never your responses).",
+      "Google (Gemini): the AI features. It receives your prompts, the form and the page you have open when you use Livoform AI, including any respondents' names, emails, phone numbers and answers that page shows; responses without names, emails or phone numbers when you ask it to read them; the questions people ask on a live form with Livoform AI turned on, with the form's own text; each response to a form with AI replies, AI logic or AI insights turned on; voice recordings on questions set to be written out; and, for forms with search by meaning on, each response's answers without contact details. It may not use the data to train its models.",
     ],
   },
   {
@@ -367,9 +367,9 @@ export const DPA: LegalSection[] = [
 ];
 
 export const DPA_FOOT =
-  "Where this agreement and the terms of service disagree about personal data, this agreement wins. Questions go to hello@formkit.app.";
+  "Where this agreement and the terms of service disagree about personal data, this agreement wins. Questions go to hello@livoform.com.";
 
-/** /security: how Formkit protects accounts, forms and responses, for anyone deciding whether to trust it. */
+/** /security: how Livoform protects accounts, forms and responses, for anyone deciding whether to trust it. */
 export const SECURITY_UPDATED = "26 October 2026";
 
 export const SECURITY: LegalSection[] = [
@@ -377,7 +377,7 @@ export const SECURITY: LegalSection[] = [
     id: "overview",
     title: "The short version",
     paras: [
-      "Your forms and the answers in them are yours, and keeping them safe is part of the product, not an add-on. This page says what Formkit does to protect them, in plain words. What it says is how Formkit works today; when that changes, this page changes with it.",
+      "Your forms and the answers in them are yours, and keeping them safe is part of the product, not an add-on. This page says what Livoform does to protect them, in plain words. What it says is how Livoform works today; when that changes, this page changes with it.",
     ],
   },
   {
@@ -408,33 +408,33 @@ export const SECURITY: LegalSection[] = [
     id: "email",
     title: "Email to the people who answer",
     paras: [
-      "A form's confirmations, AI replies and quiz results go only to the address typed into the form's own email question, so a form can't be used to send mail to strangers. No address receives more than 5 such emails a day from all of Formkit, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Every email sent, and every one skipped, is in the form's email log.",
+      "A form's confirmations, AI replies and quiz results go only to the address typed into the form's own email question, so a form can't be used to send mail to strangers. No address receives more than 5 such emails a day from all of Livoform, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Every email sent, and every one skipped, is in the form's email log.",
     ],
   },
   {
     id: "data",
     title: "Your data",
     bullets: [
-      "Everything is encrypted in transit and at rest. Keys and tokens Formkit holds for you (your Stripe key, sign-ins to Google Sheets, Notion, Airtable and HubSpot) are encrypted again with a key kept apart from the database.",
+      "Everything is encrypted in transit and at rest. Keys and tokens Livoform holds for you (your Stripe key, sign-ins to Google Sheets, Notion, Airtable and HubSpot) are encrypted again with a key kept apart from the database.",
       "API keys are stored only as hashes and can do only what you ticked when you made them. Apps you connect see only what you allowed on the consent screen.",
-      "Webhooks are signed so you can check they came from Formkit, and they go only to public addresses, checked before every delivery.",
-      "Data is stored in the United States, with Convex and Vercel. The full list of companies that help run Formkit is in the data processing agreement.",
-      "Formkit doesn't sell data, show advertising, or train AI on your responses. Formkit AI sends Google's Gemini models only what a request needs, as the privacy policy describes.",
+      "Webhooks are signed so you can check they came from Livoform, and they go only to public addresses, checked before every delivery.",
+      "Data is stored in the United States, with Convex and Vercel. The full list of companies that help run Livoform is in the data processing agreement.",
+      "Livoform doesn't sell data, show advertising, or train AI on your responses. Livoform AI sends Google's Gemini models only what a request needs, as the privacy policy describes.",
       "Delete a response, a form or your account whenever you like. On Business, set responses to delete themselves after a period you choose.",
     ],
   },
   {
     id: "staff",
-    title: "Formkit staff",
+    title: "Livoform staff",
     bullets: [
-      "Only the people who run Formkit can reach production systems, and every staff account must use two-factor.",
+      "Only the people who run Livoform can reach production systems, and every staff account must use two-factor.",
       "Staff look at an account only to answer a ticket, look into a report or investigate abuse. That view is read-only and every visit is logged.",
       "Business accounts get an audit log of who did what in their own company.",
     ],
   },
   {
     id: "engineering",
-    title: "How Formkit is built",
+    title: "How Livoform is built",
     bullets: [
       "Every change is checked before it ships: typechecks, more than 200 automated tests, browser tests, a scan for keys or tokens committed by mistake, and a check of every package the app ships against known vulnerabilities.",
       "Dependencies are watched, and updates for known vulnerabilities are proposed automatically.",
@@ -445,10 +445,10 @@ export const SECURITY: LegalSection[] = [
     id: "report",
     title: "Found a problem?",
     paras: [
-      "If you think you've found a security problem in Formkit, write to hello@formkit.app with “Security” in the subject, what you found and how to see it. Please give us a chance to fix it before telling anyone else. We answer within five working days, and we'll tell you when it's fixed.",
+      "If you think you've found a security problem in Livoform, write to hello@livoform.com with “Security” in the subject, what you found and how to see it. Please give us a chance to fix it before telling anyone else. We answer within five working days, and we'll tell you when it's fixed.",
     ],
   },
 ];
 
 export const SECURITY_FOOT =
-  "For the legal detail, read the privacy policy and the data processing agreement. Questions go to hello@formkit.app.";
+  "For the legal detail, read the privacy policy and the data processing agreement. Questions go to hello@livoform.com.";

@@ -9,7 +9,7 @@ import { send } from "./notifications";
 import { renderSupportAnswer, renderSupportReceived } from "./emails/support";
 
 /**
- * Asking Formkit for help: from inside the app, or from /contact without an
+ * Asking Livoform for help: from inside the app, or from /contact without an
  * account. Business accounts' tickets are marked priority, go to the top of
  * the support queue, and are promised a reply within one business day.
  *
@@ -18,7 +18,7 @@ import { renderSupportAnswer, renderSupportReceived } from "./emails/support";
  * and replies - signed in or not. Signed in, they can also reply on /contact.
  */
 
-const SITE = (process.env.SITE_URL ?? "https://formkit.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const HOUR = 3600_000;
 
@@ -95,7 +95,7 @@ export const openAsGuest = mutation({
       throw new ConvexError("We have your messages from this address. We will answer them before long.");
     }
     if (!(await allow(ctx, "ticket:guests", { max: 120, windowMs: HOUR }))) {
-      throw new ConvexError("A lot of messages are arriving just now. Try again in a little while, or email support@formkit.app.");
+      throw new ConvexError("A lot of messages are arriving just now. Try again in a little while, or email support@livoform.com.");
     }
     const who = name.trim().slice(0, 80) || address;
     const ticketId = await ctx.db.insert("tickets", {
@@ -115,7 +115,7 @@ export const openAsGuest = mutation({
 async function addReply(ctx: MutationCtx, t: Doc<"tickets">, who: string, body: string) {
   const b = body.trim().slice(0, 5000);
   if (!b) return;
-  if (t.messages.length >= 100) throw new ConvexError("This conversation is very long. Start a new message on formkit.app/contact.");
+  if (t.messages.length >= 100) throw new ConvexError("This conversation is very long. Start a new message on livoform.com/contact.");
   await ctx.db.patch(t._id, { messages: [...t.messages, { who, body: b, at: Date.now() }], state: "open" });
 }
 
@@ -192,9 +192,9 @@ export const emailAnswer = internalAction({
     await send({
       to: [m.to],
       subject: `Re: ${m.subject}`,
-      replyTo: "support@formkit.app",
+      replyTo: "support@livoform.com",
       html: renderSupportAnswer({ subject: m.subject, who: m.last.who, body: m.last.body, link }),
-      text: `${m.last.who} from Formkit support:\n\n${m.last.body}\n\nReply or read the conversation: ${link}\nAnyone with this link can read and reply, so keep it to yourself.`,
+      text: `${m.last.who} from Livoform support:\n\n${m.last.body}\n\nReply or read the conversation: ${link}\nAnyone with this link can read and reply, so keep it to yourself.`,
     });
     return null;
   },

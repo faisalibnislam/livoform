@@ -80,18 +80,18 @@ export function ActionMenu({ label, actions }: { label: string; actions: MenuAct
         <Portal>
           <div
             ref={menu}
-            className="fk-menu"
+            className="lf-menu"
             role="menu"
             aria-label={label}
             style={{ position: "fixed", top: at.top ?? "auto", bottom: at.bottom ?? "auto", right: at.right, zIndex: 400 }}
           >
             {actions.map((a) => (
               <span key={a.label} style={{ display: "contents" }}>
-                {a.divide && <span className="fk-menu-rule" />}
+                {a.divide && <span className="lf-menu-rule" />}
                 <button
                   type="button"
                   role="menuitem"
-                  className="fk-menu-item"
+                  className="lf-menu-item"
                   data-tone={a.tone}
                   onClick={() => {
                     close();

@@ -9,7 +9,7 @@ import { API_RATE } from "./apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "./mailCaps";
 
 /**
- * What Formkit AI on the marketing site knows: the site's own pages (help,
+ * What Livoform AI on the marketing site knows: the site's own pages (help,
  * features, use cases, integrations, comparisons, templates, security) cut
  * into chunks, and the plans read from the code. A question pulls in only the
  * few chunks that match it best, so every call stays small. Nothing here is
@@ -19,7 +19,7 @@ import { PER_ACCOUNT, PER_RECIPIENT } from "./mailCaps";
 export type Chunk = { title: string; href: string; text: string; words: Set<string>; titleWords: Set<string> };
 
 const STOP = new Set(
-  "a an and are as at be but by can do does for from has have how i if in is it its me my of on or our so that the their them then there they this to was we what when where which who why will with you your formkit form forms".split(
+  "a an and are as at be but by can do does for from has have how i if in is it its me my of on or our so that the their them then there they this to was we what when where which who why will with you your livoform form forms".split(
     " ",
   ),
 );
@@ -61,12 +61,12 @@ export function plansSummary(core = false): string {
       .join("; ");
     const ai =
       id === "core"
-        ? "No AI at all: no Formkit AI, no AI on responses, no credits, and nothing the company collects is sent to an AI model."
+        ? "No AI at all: no Livoform AI, no AI on responses, no credits, and nothing the company collects is sent to an AI model."
         : `AI each month: ${p.ai.builds} AI-built forms, ${p.ai.edits} AI edits, ${p.ai.responses} responses AI works on, ${p.ai.reports} insight reports${perSeat(id) ? " (per seat, shared by the company)" : " (for the company)"}.`;
     return `${p.name}: ${price}. ${p.tagline} ${ai} Uploads up to ${p.uploadMb} MB a file. API: ${API_RATE[id === "free" ? "free" : "paid"].max} requests a minute. Emails to respondents: ${PER_ACCOUNT[id].max.toLocaleString("en-US")} a day.${features ? ` Adds: ${features}.` : ""}`;
   });
   const packs = CREDIT_PACKS.map((c) => `${c.credits} credits for $${c.price}`).join(", ");
-  return `${lines.join("\n")}\nEach plan includes everything in the plans before it${core ? ", except that Core has none of Free's AI" : ""}. Extra AI credits: ${packs}. No address gets more than ${PER_RECIPIENT.max} emails a day from Formkit forms. Free has unlimited forms and responses.`;
+  return `${lines.join("\n")}\nEach plan includes everything in the plans before it${core ? ", except that Core has none of Free's AI" : ""}. Extra AI credits: ${packs}. No address gets more than ${PER_RECIPIENT.max} emails a day from Livoform forms. Free has unlimited forms and responses.`;
 }
 
 let cache: Chunk[] | null = null;
@@ -81,16 +81,16 @@ export function chunks(): Chunk[] {
   for (const u of USE_CASES) out.push(chunk(`For ${u.name}`, `/use-cases/${u.slug}`, `${u.title}\n${storyText(u)}`));
   for (const i of INTEGRATION_PAGES) out.push(chunk(`Integration: ${i.name}`, `/integrations/${i.slug}`, `${i.title}\n${i.plan}\n${storyText(i)}`));
   for (const r of RIVALS) {
-    const rows = (r.rows ?? []).map((x) => `${x.label}: ${r.name} ${x.them.kind} (${x.them.note}); Formkit ${x.us.kind} (${x.us.note})`);
+    const rows = (r.rows ?? []).map((x) => `${x.label}: ${r.name} ${x.them.kind} (${x.them.note}); Livoform ${x.us.kind} (${x.us.note})`);
     out.push(
       chunk(
-        `Formkit compared with ${r.name}`,
+        `Livoform compared with ${r.name}`,
         `/compare/${r.slug}`,
-        [r.line, `Pick ${r.name} when ${r.when}`, `Pick Formkit when ${r.ourWhen}`, r.importExample ? `Formkit imports ${r.name} forms from a link like ${r.importExample}.` : "", ...rows, ...r.faqs.map((f) => `Q: ${f.q} A: ${f.a}`)].filter(Boolean).join("\n"),
+        [r.line, `Pick ${r.name} when ${r.when}`, `Pick Livoform when ${r.ourWhen}`, r.importExample ? `Livoform imports ${r.name} forms from a link like ${r.importExample}.` : "", ...rows, ...r.faqs.map((f) => `Q: ${f.q} A: ${f.a}`)].filter(Boolean).join("\n"),
       ),
     );
   }
-  out.push(chunk("Security at Formkit", "/security", SECURITY.map((s) => `${s.title}: ${[...(s.paras ?? []), ...(s.bullets ?? [])].join(" ")}`).join("\n")));
+  out.push(chunk("Security at Livoform", "/security", SECURITY.map((s) => `${s.title}: ${[...(s.paras ?? []), ...(s.bullets ?? [])].join(" ")}`).join("\n")));
   cache = out;
   return out;
 }

@@ -86,5 +86,5 @@ export function Turnstile({
     };
   }, [tokenRef, resetRef]);
 
-  return <div ref={box} className="fk-live-turnstile" />;
+  return <div ref={box} className="lf-live-turnstile" />;
 }

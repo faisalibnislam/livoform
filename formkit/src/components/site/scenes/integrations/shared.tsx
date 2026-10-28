@@ -70,7 +70,7 @@ export function AppFrame({
       label={label}
       right={
         !compact && (
-          <button type="button" className="fk-sc-btn" onClick={onSend} disabled={busy}>
+          <button type="button" className="lf-sc-btn" onClick={onSend} disabled={busy}>
             <Send size={13} strokeWidth={2} aria-hidden /> Send a test
           </button>
         )
@@ -81,10 +81,10 @@ export function AppFrame({
   );
 }
 
-/** Formkit's mark on a dark tile: the app's avatar in chat tools. */
-export function FormkitAvatar({ size = 32, radius = 8 }: { size?: number; radius?: number }) {
+/** Livoform's mark on a dark tile: the app's avatar in chat tools. */
+export function LivoformAvatar({ size = 32, radius = 8 }: { size?: number; radius?: number }) {
   return (
-    <span className="fk-igs-fk" style={{ width: size, height: size, borderRadius: radius }} aria-hidden>
+    <span className="lf-igs-fk" style={{ width: size, height: size, borderRadius: radius }} aria-hidden>
       <Logo wordmark={false} tone="inverse" size={Math.round(size * 0.42)} />
     </span>
   );
@@ -93,7 +93,7 @@ export function FormkitAvatar({ size = 32, radius = 8 }: { size?: number; radius
 /** A small round photo of a demo person. */
 export function Avatar({ name, size = 20 }: { name: string; size?: number }) {
   return (
-    <span className="fk-igs-av" style={{ width: size, height: size }}>
+    <span className="lf-igs-av" style={{ width: size, height: size }}>
       <FaceImg name={name} />
     </span>
   );

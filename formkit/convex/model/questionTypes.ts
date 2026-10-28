@@ -1,5 +1,5 @@
 /**
- * The question types a form can be built with from a spec: by Formkit AI,
+ * The question types a form can be built with from a spec: by Livoform AI,
  * the API, the MCP server and imports. No server code here, so the website
  * can read it too.
  */

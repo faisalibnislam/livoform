@@ -8,14 +8,14 @@ import { ChangelogList } from "@/components/site/ChangelogList";
 import { SITE_URL } from "@/lib/site";
 
 const description =
-  "What is new in Formkit: quizzes, AI replies and insights, logic, companies and per-seat plans, custom domains and more, newest first.";
+  "What is new in Livoform: quizzes, AI replies and insights, logic, companies and per-seat plans, custom domains and more, newest first.";
 
 export const metadata: Metadata = {
   title: "Changelog: what's new",
   description,
   alternates: { canonical: `${SITE_URL}/changelog` },
-  openGraph: { type: "website", siteName: "Formkit", url: `${SITE_URL}/changelog`, title: "Changelog: what's new in Formkit", description },
-  twitter: { card: "summary_large_image", title: "Formkit changelog", description },
+  openGraph: { type: "website", siteName: "Livoform", url: `${SITE_URL}/changelog`, title: "Changelog: what's new in Livoform", description },
+  twitter: { card: "summary_large_image", title: "Livoform changelog", description },
 };
 
 const DAY = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -30,27 +30,27 @@ export default function ChangelogPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Changelog", url: `${SITE_URL}/changelog` },
             ]),
           ],
         }}
       />
       <PublicPage>
-        <section className="fk-hero fk-story-hero">
+        <section className="lf-hero lf-story-hero">
           <NightSky />
-          <div className="fk-hero-inner fk-measure">
-            <nav aria-label="Breadcrumb" className="fk-crumbs">
-              <Link href="/">Formkit</Link>
+          <div className="lf-hero-inner lf-measure">
+            <nav aria-label="Breadcrumb" className="lf-crumbs">
+              <Link href="/">Livoform</Link>
               <span>/</span>
               <span style={{ color: "#ffffff" }}>Changelog</span>
             </nav>
-            <h1 className="fk-story-title">What is new in Formkit.</h1>
-            <p className="fk-story-lead">
-              Everything that changed for the people using Formkit, newest first. Plans named here are the plans
+            <h1 className="lf-story-title">What is new in Livoform.</h1>
+            <p className="lf-story-lead">
+              Everything that changed for the people using Livoform, newest first. Plans named here are the plans
               today.
             </p>
-            <ul className="fk-cmp-facts">
+            <ul className="lf-cmp-facts">
               <li>
                 <b>{CHANGELOG.length}</b> updates
               </li>
@@ -61,8 +61,8 @@ export default function ChangelogPage() {
             </ul>
           </div>
         </section>
-        <main id="fk-main" className="fk-main fk-story-main">
-          <div className="fk-measure">
+        <main id="lf-main" className="lf-main lf-story-main">
+          <div className="lf-measure">
             <ChangelogList entries={CHANGELOG} />
           </div>
         </main>

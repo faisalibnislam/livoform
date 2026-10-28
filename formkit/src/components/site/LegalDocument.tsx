@@ -24,7 +24,7 @@ export function LegalDocument({
   return (
     <PublicPage>
       <section
-        className="fk-hero"
+        className="lf-hero"
         style={{
           padding:
             "calc(104px + clamp(20px,4vw,44px)) clamp(20px,5vw,56px) clamp(52px,6vw,72px)",
@@ -32,7 +32,7 @@ export function LegalDocument({
       >
         <NightSky />
         <div
-          className="fk-hero-inner"
+          className="lf-hero-inner"
           style={{ maxWidth: 940, margin: "0 auto" }}
         >
           <span
@@ -76,8 +76,8 @@ export function LegalDocument({
       </section>
 
       <main
-        id="fk-main"
-        className="fk-main"
+        id="lf-main"
+        className="lf-main"
         style={{
           padding: "clamp(34px,5vw,64px) clamp(20px,5vw,56px) clamp(40px,6vw,72px)",
         }}
@@ -92,7 +92,7 @@ export function LegalDocument({
           }}
         >
           <nav
-            className="fk-toc"
+            className="lf-toc"
             aria-label="On this page"
             style={{
               position: "sticky",
@@ -114,7 +114,7 @@ export function LegalDocument({
               ON THIS PAGE
             </span>
             {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="fk-toc-link">
+              <a key={s.id} href={`#${s.id}`} className="lf-toc-link">
                 {s.title}
               </a>
             ))}
@@ -188,7 +188,7 @@ export function LegalDocument({
                   </div>
                 ))}
                 {(sec.code ?? []).map((c) => (
-                  <pre key={c.slice(0, 40)} className="fk-codeblock" style={{ margin: "12px 0 0", maxWidth: "76ch" }}>
+                  <pre key={c.slice(0, 40)} className="lf-codeblock" style={{ margin: "12px 0 0", maxWidth: "76ch" }}>
                     {c}
                   </pre>
                 ))}

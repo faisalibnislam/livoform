@@ -3,7 +3,7 @@ import { api, internal } from "../_generated/api";
 import { backend, form, makeStaff, person, solvedPass, type Backend } from "./fixtures.helpers";
 
 /**
- * Anyone who opens a form can report it to Formkit's staff. Each report needs
+ * Anyone who opens a form can report it to Livoform's staff. Each report needs
  * a spam pass, reports are limited per device, and reports about a form that
  * is already waiting add to that one.
  */
@@ -42,9 +42,9 @@ test("a report needs a spam pass, and each device can only send a few", async ()
 test("staff with the moderation permission hear about a new report, once per form", async () => {
   const t = backend();
   const { formId } = await setup(t);
-  const owner = await person(t, "boss@formkit.app");
+  const owner = await person(t, "boss@livoform.com");
   await makeStaff(t, owner, "owner");
-  const support = await person(t, "help@formkit.app");
+  const support = await person(t, "help@livoform.com");
   await makeStaff(t, support, "support");
   await t.mutation(api.publicForm.report, { formId, reason: "phishing", pass: await solvedPass(t, formId), deviceId: crypto.randomUUID() });
   await t.mutation(api.publicForm.report, { formId, reason: "scam", pass: await solvedPass(t, formId), deviceId: crypto.randomUUID() });
@@ -52,5 +52,5 @@ test("staff with the moderation permission hear about a new report, once per for
   expect(scheduled).toHaveLength(1);
   const job = await t.query(internal.moderationMail.whoToTell, { reportId: (scheduled[0]!.args[0] as { reportId: never }).reportId });
   // Support's role doesn't include moderation by default; the owner's does.
-  expect(job?.to).toEqual(["boss@formkit.app"]);
+  expect(job?.to).toEqual(["boss@livoform.com"]);
 });

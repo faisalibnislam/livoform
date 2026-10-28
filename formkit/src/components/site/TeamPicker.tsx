@@ -7,7 +7,7 @@ import { Glyph } from "@/components/brand/Glyph";
 import { TemplateWorkbench, type BenchTemplate } from "@/components/site/TemplateWorkbench";
 
 /**
- * /use-cases opens on this: pick a team and see what it runs on Formkit,
+ * /use-cases opens on this: pick a team and see what it runs on Livoform,
  * with its templates live on a phone to fill in.
  */
 
@@ -27,8 +27,8 @@ export function TeamPicker({ teams }: { teams: Team[] }) {
   const [at, setAt] = useState(0);
   const t = teams[at]!;
   return (
-    <div className="fk-team-pick">
-      <div className="fk-team-tabs" role="tablist" aria-label="Pick your team">
+    <div className="lf-team-pick">
+      <div className="lf-team-tabs" role="tablist" aria-label="Pick your team">
         {teams.map((x, i) => (
           <button
             key={x.slug}
@@ -39,16 +39,16 @@ export function TeamPicker({ teams }: { teams: Team[] }) {
             aria-controls="team-panel"
             onClick={() => setAt(i)}
           >
-            <span className="fk-team-tab-ic">
+            <span className="lf-team-tab-ic">
               <Glyph name={x.icon} size={16} />
             </span>
             {x.name}
           </button>
         ))}
       </div>
-      <div className="fk-team-panel" id="team-panel" role="tabpanel" aria-labelledby={`team-tab-${t.slug}`} key={t.slug}>
-        <div className="fk-team-copy">
-          <span className="fk-team-kicker">{t.kicker}</span>
+      <div className="lf-team-panel" id="team-panel" role="tabpanel" aria-labelledby={`team-tab-${t.slug}`} key={t.slug}>
+        <div className="lf-team-copy">
+          <span className="lf-team-kicker">{t.kicker}</span>
           <h2>{t.title}</h2>
           <p>{t.lead}</p>
           <ul>
@@ -58,7 +58,7 @@ export function TeamPicker({ teams }: { teams: Team[] }) {
               </li>
             ))}
           </ul>
-          <Link href={`/use-cases/${t.slug}`} className="fk-pill fk-pill-dark fk-pill-lg">
+          <Link href={`/use-cases/${t.slug}`} className="lf-pill lf-pill-dark lf-pill-lg">
             See the full story <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
           </Link>
         </div>

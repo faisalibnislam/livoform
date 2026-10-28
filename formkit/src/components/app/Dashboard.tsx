@@ -92,7 +92,7 @@ export function Dashboard() {
       toast("Form created", { detail: `From ${name}` });
       router.push(`/app/forms/${formId}`);
     } catch (e) {
-      toast("Formkit could not create the form", {
+      toast("Livoform could not create the form", {
         detail: e instanceof Error ? e.message : undefined,
         tone: "error",
       });
@@ -114,8 +114,8 @@ export function Dashboard() {
     <>
       {empty && (
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <section className="fk-panel fk-firstrun">
-            <span className="fk-firstrun-mark">
+          <section className="lf-panel lf-firstrun">
+            <span className="lf-firstrun-mark">
               <FilePlus2 size={30} strokeWidth={1.7} aria-hidden />
             </span>
             <h2>No forms yet.</h2>
@@ -131,10 +131,10 @@ export function Dashboard() {
               </Link>
             </div>
           </section>
-          <div className="fk-grid" data-cols="three">
+          <div className="lf-grid" data-cols="three">
             {START_STEPS.map((st) => (
-              <section key={st.title} className="fk-panel fk-startstep">
-                <span className="fk-startstep-mark">
+              <section key={st.title} className="lf-panel lf-startstep">
+                <span className="lf-startstep-mark">
                   <st.icon size={18} strokeWidth={1.8} aria-hidden />
                 </span>
                 <h3>{st.title}</h3>
@@ -145,7 +145,7 @@ export function Dashboard() {
         </div>
       )}
 
-      <div className="fk-grid" data-cols="stats">
+      <div className="lf-grid" data-cols="stats">
         <MetricCard
           icon={<FileText size={19} strokeWidth={1.9} aria-hidden />}
           title="Total forms"
@@ -226,14 +226,14 @@ export function Dashboard() {
             </Link>
           }
         />
-        <div className="fk-grid" data-cols="cards">
+        <div className="lf-grid" data-cols="cards">
           {empty && (
-            <div className="fk-panel fk-emptycard">
-              <span className="fk-startstep-mark">
+            <div className="lf-panel lf-emptycard">
+              <span className="lf-startstep-mark">
                 <FileText size={18} strokeWidth={1.8} aria-hidden />
               </span>
               <span style={{ fontSize: 15.5, fontWeight: 500 }}>Nothing here yet</span>
-              <span className="fk-proprow-hint" style={{ fontSize: 14, margin: 0 }}>
+              <span className="lf-proprow-hint" style={{ fontSize: 14, margin: 0 }}>
                 Your forms will appear here. Create one, or start from a template.
               </span>
               <div>
@@ -259,11 +259,11 @@ export function Dashboard() {
         </div>
       </section>
 
-      <div className="fk-grid" data-cols="split">
-      <section className="fk-panel" data-pad="none">
-        <div className="fk-panel-head">
+      <div className="lf-grid" data-cols="split">
+      <section className="lf-panel" data-pad="none">
+        <div className="lf-panel-head">
           <h2>Recent responses</h2>
-          <span className="fk-section-spacer" />
+          <span className="lf-section-spacer" />
           <Link href="/app/responses">
             <Button variant="ghost" size="sm" iconRight={<ArrowRight size={15} strokeWidth={1.8} aria-hidden />}>
               Inbox
@@ -278,26 +278,26 @@ export function Dashboard() {
             />
           </div>
         ) : (
-          <div className="fk-rows">
+          <div className="lf-rows">
             {recentAnswers.map((r) => (
               <Link
                 key={r._id}
                 href={`/app/forms/${r.formId}?tab=responses&open=${r._id}`}
-                className="fk-row"
+                className="lf-row"
               >
                 <Inbox size={17} strokeWidth={1.8} aria-hidden />
-                <span className="fk-row-main">
-                  <span className="fk-row-title">
+                <span className="lf-row-main">
+                  <span className="lf-row-title">
                     {r.respondentName ?? r.respondentEmail ?? "Someone"}
                   </span>
-                  <span className="fk-row-meta">
+                  <span className="lf-row-meta">
                     {relativeTime(r.submittedAt)} ·{" "}
                     {r.partial
                       ? `${r.answeredCount} of ${r.totalCount} answered`
                       : `${r.answeredCount} answers`}
                   </span>
                 </span>
-                <span className="fk-row-side">
+                <span className="lf-row-side">
                   {r.partial && <Badge tone="warning">Partial</Badge>}
                   {r.status === "new" && <Badge tone="info">New</Badge>}
                 </span>
@@ -307,10 +307,10 @@ export function Dashboard() {
         )}
       </section>
 
-      <section className="fk-panel" data-pad="none">
-        <div className="fk-panel-head">
+      <section className="lf-panel" data-pad="none">
+        <div className="lf-panel-head">
           <h2>Quick templates</h2>
-          <span className="fk-section-spacer" />
+          <span className="lf-section-spacer" />
           <Link href="/app/templates">
             <Button variant="ghost" size="sm" iconRight={<ArrowRight size={15} strokeWidth={1.8} aria-hidden />}>
               Library
@@ -322,13 +322,13 @@ export function Dashboard() {
             .filter((t) => !t.mine)
             .slice(0, 5)
             .map((t) => (
-              <button key={t.slug} type="button" className="fk-quicktpl" onClick={() => startFrom(t.slug, t.name)}>
-                <span className="fk-quicktpl-mark" style={{ background: t.accent }}>
+              <button key={t.slug} type="button" className="lf-quicktpl" onClick={() => startFrom(t.slug, t.name)}>
+                <span className="lf-quicktpl-mark" style={{ background: t.accent }}>
                   <TemplateIcon name={t.icon} size={17} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontSize: 15, fontWeight: 500 }}>{t.name}</span>
-                  <span className="fk-proprow-hint" style={{ display: "block", fontSize: 13.5, margin: "2px 0 0" }}>
+                  <span className="lf-proprow-hint" style={{ display: "block", fontSize: 13.5, margin: "2px 0 0" }}>
                     {t.questions} questions · {t.topic}
                   </span>
                 </span>

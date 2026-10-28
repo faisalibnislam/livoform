@@ -3,7 +3,7 @@ import { b64url, fromB64url } from "./webPush";
 /**
  * Passkeys (WebAuthn), checked with nothing but Web Crypto.
  *
- * Only what Formkit asks for is understood: attestation "none" (we don't need
+ * Only what Livoform asks for is understood: attestation "none" (we don't need
  * to know the make of the device) and ES256 or RS256 keys, which is what
  * Apple, Google, Microsoft and the password managers create. Each passkey
  * must verify the person (Face ID, a fingerprint, a PIN) every time, so a
@@ -121,7 +121,7 @@ export function coseToJwk(cose: Map<Cbor, Cbor>): { alg: number; jwk: JsonWebKey
   if (kty === 3 && alg === RS256) {
     return { alg: RS256, jwk: { kty: "RSA", n: bytes(-1), e: bytes(-2), alg: "RS256" } };
   }
-  throw new Error("This passkey uses a kind of key Formkit doesn't accept.");
+  throw new Error("This passkey uses a kind of key Livoform doesn't accept.");
 }
 
 /* ---------- what both ceremonies check ---------- */
@@ -137,7 +137,7 @@ export function readClientData(b64: string): ClientData {
 }
 
 /** Where passkeys belong: the site's own domain, from SITE_URL. */
-export function relyingParty(site = process.env.SITE_URL ?? "https://formkit.app") {
+export function relyingParty(site = process.env.SITE_URL ?? "https://livoform.com") {
   const url = new URL(site);
   return { id: url.hostname, origin: url.origin };
 }

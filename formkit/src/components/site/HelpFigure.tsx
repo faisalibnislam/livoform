@@ -15,7 +15,7 @@ const FOR_ARTICLE: Record<string, { scene: string; caption: string }> = {
   "logic-groups": { scene: "logic", caption: "One rule per line, and the path it sends people down." },
   "logic-map": { scene: "logic", caption: "The logic map: every path through the form at once." },
   "logic-ai": { scene: "logic", caption: "Switch to AI decides and pick an answer for the AI to read." },
-  "ai-what": { scene: "ai-form-builder", caption: "Pick a prompt and watch Formkit AI draft the form." },
+  "ai-what": { scene: "ai-form-builder", caption: "Pick a prompt and watch Livoform AI draft the form." },
   "ai-credits": { scene: "ai-form-builder", caption: "Each form the AI builds counts as one build." },
   quizzes: { scene: "quizzes", caption: "Answer before the clock runs out; each answer is marked as you go." },
   "quiz-results": { scene: "quizzes", caption: "Finish the quiz to see the mark and the pass mark." },
@@ -28,7 +28,7 @@ const FOR_ARTICLE: Record<string, { scene: string; caption: string }> = {
   slack: { scene: "integrations", caption: "A new response goes to Slack, and anywhere else that is on." },
   "google-sheets": { scene: "integrations", caption: "A new response lands in your sheet on its next refresh." },
   "custom-domain": { scene: "branding", caption: "Turn on your own domain: the link changes and the badge goes." },
-  "pick-theme": { scene: "branding", caption: "Try Formkit's ten themes on the same form." },
+  "pick-theme": { scene: "branding", caption: "Try Livoform's ten themes on the same form." },
   "colours-type": { scene: "branding", caption: "Themes, type and your own domain, on one form." },
   logos: { scene: "branding", caption: "Your logo and colours on every page of the form." },
 };
@@ -39,8 +39,8 @@ export function HelpFigure({ id }: { id: string }) {
   if (!f || !entry) return null;
   const { Scene } = entry;
   return (
-    <figure className="fk-help-figure">
-      <div className="fk-help-figure-stage">
+    <figure className="lf-help-figure">
+      <div className="lf-help-figure-stage">
         <Scene />
       </div>
       <figcaption>

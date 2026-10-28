@@ -1,14 +1,14 @@
-# Formkit
+# Livoform
 
 Forms people actually finish. Next.js 16 on the front, Convex for data and auth,
 Resend for email, Vercel for hosting.
 
-Formkit has three plans: Free, Pro and Business, billed per seat through Polar
+Livoform has three plans: Free, Pro and Business, billed per seat through Polar
 (see `convex/model/plans.ts`, the single source of truth for what each
 includes). AI is Google Gemini (`convex/model/gemini.ts`), on for every account
 with a monthly allowance from its plan. Read `PRODUCT_DECISIONS.md` in the
 handoff for the standing design decisions, but note the decisions it records
-as superseded at its top: the handoff was written when Formkit was going to be
+as superseded at its top: the handoff was written when Livoform was going to be
 free, with AI off by default and the Claude API.
 
 ## Running it
@@ -33,7 +33,7 @@ Two different places hold secrets, and it matters which.
 | Key | Value |
 | --- | --- |
 | `NEXT_PUBLIC_CONVEX_URL` | The Convex deployment the browser connects to |
-| `NEXT_PUBLIC_SITE_URL` | `https://formkit.app` - canonicals, Open Graph, sitemap |
+| `NEXT_PUBLIC_SITE_URL` | `https://livoform.com` - canonicals, Open Graph, sitemap |
 
 **The Convex deployment** - these are server-side and never reach the browser,
 so they are set with `npx convex env set`, not in `.env.local`:
@@ -51,9 +51,9 @@ The rest:
 
 ```bash
 npx convex env set --prod AUTH_RESEND_KEY re_...                 # Resend; full access, so customers' sending domains can be added
-npx convex env set --prod AUTH_EMAIL_FROM "Formkit <hello@formkit.app>"
-npx convex env set --prod SITE_URL        https://formkit.app    # links inside notification emails
-npx convex env set --prod STAFF_EMAILS    you@formkit.app        # who gets the admin console
+npx convex env set --prod AUTH_EMAIL_FROM "Livoform <hello@livoform.com>"
+npx convex env set --prod SITE_URL        https://livoform.com    # links inside notification emails
+npx convex env set --prod STAFF_EMAILS    you@livoform.com        # who gets the admin console
 npx convex env set --prod GEMINI_API_KEY  ...                    # Gemini API key; every AI feature needs it
 npx convex env set --prod GEMINI_MODEL    gemini-3.8-flash       # optional: tried first, before the built-in list
 npx convex env set --prod GEMINI_LITE_MODEL ...                  # optional: first choice for small, frequent AI jobs
@@ -61,7 +61,7 @@ npx convex env set --prod POLAR_ACCESS_TOKEN polar_oat_...       # billing (conv
 npx convex env set --prod POLAR_WEBHOOK_SECRET ...               # verifies Polar's webhook at /polar/webhook
 npx convex env set --prod POLAR_SERVER    sandbox                # only while testing; omit for production
 npx convex env set --prod VERCEL_API_TOKEN ...                   # custom domains: adds customers' domains to the project
-npx convex env set --prod VERCEL_PROJECT_ID prj_...              # the Vercel project that serves formkit.app
+npx convex env set --prod VERCEL_PROJECT_ID prj_...              # the Vercel project that serves livoform.com
 npx convex env set --prod VERCEL_TEAM_ID  team_...               # when that project belongs to a team
 npx convex env set --prod SECRETS_KEY "$(openssl rand -base64 32)" # seals Stripe keys at rest; then: npx convex run --prod payments:sealStoredKeys
 npx convex env set --prod TURNSTILE_SECRET_KEY 0x...             # Cloudflare Turnstile, the spam check on forms
@@ -78,7 +78,7 @@ Convex's own Sentry integration, set up in the Convex dashboard.
 **Apps a form sends responses into** (Pro: a live Google Sheet, Notion,
 Airtable, HubSpot) each appear once their OAuth app is set on the Convex
 deployment, and stay hidden until then. Register each app with the redirect
-URL `https://formkit.app/integrations/callback/<google|notion|airtable|hubspot>`,
+URL `https://livoform.com/integrations/callback/<google|notion|airtable|hubspot>`,
 then set `GOOGLE_INTEGRATION_CLIENT_ID` / `GOOGLE_INTEGRATION_CLIENT_SECRET`
 (scope `drive.file` only), `NOTION_CLIENT_ID` / `NOTION_CLIENT_SECRET` (a public
 integration), `AIRTABLE_CLIENT_ID` / `AIRTABLE_CLIENT_SECRET` (scopes
@@ -89,7 +89,7 @@ sealed with `SECRETS_KEY`, so set that first.
 
 **Google sign-in** (Business single sign-on) is switched on by setting its
 OAuth app on the Convex deployment: `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`.
-Formkit only accepts an address Google has verified. After enabling it on a
+Livoform only accepts an address Google has verified. After enabling it on a
 deployment that already has users, run `npx convex run security:oauthLinkAudit`
 once and check that the list is empty.
 
@@ -102,7 +102,7 @@ role is changed from inside the console, where the change is audited.
 
 Without `AUTH_RESEND_KEY` nothing is sent and every attempt is written to the
 customer's email log as failed, with the reason. Without `GEMINI_API_KEY`
-Ask Formkit answers that it is not connected, and the admin console's AI page
+Ask Livoform answers that it is not connected, and the admin console's AI page
 shows "No key". Neither fails silently. A busy or retired model hands the
 request to the next one in `convex/model/gemini.ts`, and a failed request never
 spends a credit.
@@ -184,7 +184,7 @@ stylesheet is still buried if an ancestor made a stacking context around it.
 `hero-check` moves the pointer and watches the transforms change, because the
 floating parts look perfectly correct while standing completely still. Each of
 those three shipped broken once.
-`next.config.ts` installs the aliases only when `FK_PREVIEW=1`, so a normal
+`next.config.ts` installs the aliases only when `LF_PREVIEW=1`, so a normal
 build resolves the real modules. The renders the screens are measured against
 are in `../project/shots/`.
 
@@ -221,7 +221,7 @@ are in `../project/shots/`.
   the cursor - `floaties()` in `scrollEngine.ts`, on its own rAF loop because
   the scroll loop parks itself once everything has settled. The stage needs its
   `perspective`, and everything stops under `prefers-reduced-motion`.
-- **Nothing between a menu and `.fk-app-head` may carry a `z-index`.** Any that
+- **Nothing between a menu and `.lf-app-head` may carry a `z-index`.** Any that
   does becomes a stacking context and traps the menu inside it, under the record
   dock, however high the menu's own z-index goes.
 - **The landing page does not use React state.** One rAF loop writes to refs

@@ -52,19 +52,19 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
   }
 
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ margin: 0, flex: 1 }}>Languages</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "forms.languages" })} />}
       </div>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         The form’s buttons and messages follow its language. On Pro it can be offered in more: people get their browser’s
         language when the form has it, can switch, and a link ending ?lang=es opens it in Spanish.
       </p>
-      <div className="fk-proprow">
+      <div className="lf-proprow">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14 }}>Written in</div>
-          <div className="fk-proprow-hint">The language of your questions</div>
+          <div className="lf-proprow-hint">The language of your questions</div>
         </div>
         <div style={{ width: 200 }}>
           <Select
@@ -80,11 +80,11 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
       {data.languages.map((l) => {
         const t = data.translations.find((x) => x.lang === l);
         return (
-          <div key={l} className="fk-domainrow">
+          <div key={l} className="lf-domainrow">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <Languages size={16} strokeWidth={1.8} aria-hidden />
               <strong style={{ fontWeight: 500 }}>{LANG_NAMES[l]}</strong>
-              <span className="fk-proprow-hint" style={{ margin: 0 }}>
+              <span className="lf-proprow-hint" style={{ margin: 0 }}>
                 {t ? "Translated" : "Not translated yet, so people see your own words"}
               </span>
               <span style={{ flex: 1 }} />
@@ -110,10 +110,10 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
       })}
 
       {others.length > 0 && (
-        <div className="fk-proprow">
+        <div className="lf-proprow">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14 }}>Offer it in another language</div>
-            <div className="fk-proprow-hint">Translating uses one AI edit. You can change every word after.</div>
+            <div className="lf-proprow-hint">Translating uses one AI edit. You can change every word after.</div>
           </div>
           <div style={{ width: 200 }}>
             <Select
@@ -153,13 +153,13 @@ function Editor({ formId, lang, data }: { formId: Id<"forms">; lang: Lang; data:
     ["thanksMessage", "Thank-you message", data.source.screens.thanksMessage],
   ];
   return (
-    <div className="fk-translate" dir="auto">
+    <div className="lf-translate" dir="auto">
       {screens
         .filter(([, , src]) => src)
         .map(([field, label, src]) => (
-          <div key={field} className="fk-translate-row">
-            <div className="fk-translate-src">
-              <span className="fk-translate-label">{label}</span>
+          <div key={field} className="lf-translate-row">
+            <div className="lf-translate-src">
+              <span className="lf-translate-label">{label}</span>
               {src}
             </div>
             <DraftArea rows={1} value={(t.screens as Record<string, string | undefined>)[field] ?? ""} placeholder={src} onCommit={(v) => save(undefined, field, v)} />
@@ -170,8 +170,8 @@ function Editor({ formId, lang, data }: { formId: Id<"forms">; lang: Lang; data:
         .map((b) => {
           const x = byId.get(b.blockId);
           return (
-            <div key={b.blockId} className="fk-translate-row">
-              <div className="fk-translate-src">{b.title ?? b.pageName}</div>
+            <div key={b.blockId} className="lf-translate-row">
+              <div className="lf-translate-src">{b.title ?? b.pageName}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <DraftPill value={x?.title ?? ""} placeholder={b.title ?? ""} onCommit={(v) => save(b.blockId, "title", v)} />
                 {b.options && (
@@ -182,7 +182,7 @@ function Editor({ formId, lang, data }: { formId: Id<"forms">; lang: Lang; data:
                     onCommit={(v) => save(b.blockId, "options", v.split("\n"))}
                   />
                 )}
-                {b.options && <span className="fk-proprow-hint">One per line, in the same order: {b.options.length}.</span>}
+                {b.options && <span className="lf-proprow-hint">One per line, in the same order: {b.options.length}.</span>}
               </div>
             </div>
           );

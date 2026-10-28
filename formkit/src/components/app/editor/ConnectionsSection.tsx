@@ -18,7 +18,7 @@ type AppKind = "gsheets" | "notion" | "airtable" | "hubspot";
 const APP_KINDS: AppKind[] = ["gsheets", "notion", "airtable", "hubspot"];
 const APP_BRAND: Record<AppKind, Brand> = { gsheets: "sheets", notion: "notion", airtable: "airtable", hubspot: "hubspot" };
 const APP_HINT: Record<AppKind, string> = {
-  gsheets: "A spreadsheet Formkit makes in your Google Drive, with a row for each response, kept up to date.",
+  gsheets: "A spreadsheet Livoform makes in your Google Drive, with a row for each response, kept up to date.",
   notion: "A database in a Notion page you pick, with a page for each response.",
   airtable: "A table in an Airtable base you pick, with a record for each response.",
   hubspot: "Each person who leaves an email becomes a HubSpot contact, or updates theirs.",
@@ -80,7 +80,7 @@ function useCopy() {
 function CopyLine({ text }: { text: string }) {
   const { copied, copy } = useCopy();
   return (
-    <button type="button" className="fk-dns-cell fk-copyline" onClick={() => copy(text)} title="Copy">
+    <button type="button" className="lf-dns-cell lf-copyline" onClick={() => copy(text)} title="Copy">
       <span>{text}</span>
       {copied === text ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
     </button>
@@ -108,7 +108,7 @@ const ADDING: Record<
       "Paste it below and connect, then choose Send a test so the other end sees a sample response.",
     ],
     guide: "webhooks",
-    placeholder: "https://example.com/formkit-hook",
+    placeholder: "https://example.com/livoform-hook",
     name: "Add to CRM",
   },
   slack: {
@@ -129,7 +129,7 @@ const ADDING: Record<
     description: "Each new response posts a message in the channel you pick.",
     steps: [
       "In Discord, open the channel's settings (the gear) → Integrations → Webhooks.",
-      "Choose New Webhook, name it Formkit, then Copy Webhook URL.",
+      "Choose New Webhook, name it Livoform, then Copy Webhook URL.",
       "Paste it below (it starts https://discord.com/api/webhooks).",
     ],
     guide: "discord",
@@ -150,7 +150,7 @@ const ADDING: Record<
   },
 };
 
-const SCRIPT = (feed: string) => `function refreshFormkit() {
+const SCRIPT = (feed: string) => `function refreshLivoform() {
   var res = UrlFetchApp.fetch("${feed}.json");
   var data = JSON.parse(res.getContentText());
   var sheet = SpreadsheetApp.getActiveSheet();
@@ -188,7 +188,7 @@ export function ConnectionsSection({
   const [busy, setBusy] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
   const [script, setScript] = useState<string | null>(null);
-  // Apps over OAuth: which Formkit is set up for, and the person's accounts.
+  // Apps over OAuth: which Livoform is set up for, and the person's accounts.
   const apps = useQuery(api.integrations.available, {});
   const begin = useMutation(api.integrations.begin);
   const setupApp = useAction(api.integrations.setup);
@@ -288,40 +288,40 @@ export function ConnectionsSection({
   const thing = app?.kind === "gsheets" ? "spreadsheet" : app?.kind === "notion" ? "database" : app?.kind === "airtable" ? "table" : "account";
 
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <h3 style={{ margin: "0 0 6px" }}>Connections</h3>
-      <p className="fk-panel-lede">Send each new response somewhere else the moment it arrives.</p>
+      <p className="lf-panel-lede">Send each new response somewhere else the moment it arrives.</p>
 
-      <div className="fk-connect-kinds">
+      <div className="lf-connect-kinds">
         {KINDS.filter((k) => k.kind !== "sheets" || !hasSheet).map((k) => (
-          <button key={k.kind} type="button" className="fk-connect-kind" onClick={() => start(k.kind)}>
-            <span className="fk-connect-icon">{k.icon}</span>
+          <button key={k.kind} type="button" className="lf-connect-kind" onClick={() => start(k.kind)}>
+            <span className="lf-connect-icon">{k.icon}</span>
             <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
               <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
                 {k.label}
                 {gates[k.kind].locked && <ProChip />}
               </span>
-              <span className="fk-proprow-hint">{k.hint}</span>
+              <span className="lf-proprow-hint">{k.hint}</span>
             </span>
           </button>
         ))}
       </div>
 
       {(apps?.providers.length ?? 0) > 0 && (
-        <div className="fk-connect-kinds" style={{ marginTop: 10 }}>
+        <div className="lf-connect-kinds" style={{ marginTop: 10 }}>
           {APP_KINDS.filter((k) => apps!.providers.some((p) => p.kind === k)).map((k) => {
             const p = apps!.providers.find((x) => x.kind === k)!;
             const locked = (k === "gsheets" ? sheets : appsGate).locked;
             const account = apps!.accounts.find((a) => a.provider === p.id);
             return (
-              <button key={k} type="button" className="fk-connect-kind" onClick={() => void startApp(k)}>
-                <span className="fk-connect-icon"><BrandLogo brand={APP_BRAND[k]} /></span>
+              <button key={k} type="button" className="lf-connect-kind" onClick={() => void startApp(k)}>
+                <span className="lf-connect-icon"><BrandLogo brand={APP_BRAND[k]} /></span>
                 <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
                     {p.label}
                     {locked && <ProChip />}
                   </span>
-                  <span className="fk-proprow-hint">
+                  <span className="lf-proprow-hint">
                     {APP_HINT[k]} {account ? `Connected as ${account.label}.` : "You sign in to it once."}
                   </span>
                 </span>
@@ -336,9 +336,9 @@ export function ConnectionsSection({
           KINDS.find((k) => k.kind === c.kind) ??
           ({ kind: c.kind, label: apps?.providers.find((p) => p.kind === c.kind)?.label ?? "App", icon: c.kind in APP_BRAND ? <BrandLogo brand={APP_BRAND[c.kind as AppKind]} /> : <Link2 size={17} strokeWidth={1.8} aria-hidden />, hint: "", feature: "connect.sheets" } as (typeof KINDS)[number]);
         return (
-          <div key={c._id} className="fk-domainrow">
+          <div key={c._id} className="lf-domainrow">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span className="fk-connect-icon">{meta.icon}</span>
+              <span className="lf-connect-icon">{meta.icon}</span>
               <strong style={{ fontWeight: 500 }}>{c.label ?? meta.label}</strong>
               {c.last ? (
                 c.last.ok ? (
@@ -390,12 +390,12 @@ export function ConnectionsSection({
               </Button>
             </div>
 
-            {c.url && <p className="fk-proprow-hint fk-connect-url">{c.url}</p>}
+            {c.url && <p className="lf-proprow-hint lf-connect-url">{c.url}</p>}
             {c.place && (
-              <p className="fk-proprow-hint" style={{ margin: "6px 0 0" }}>
+              <p className="lf-proprow-hint" style={{ margin: "6px 0 0" }}>
                 Into{" "}
                 {c.place.url ? (
-                  <a href={c.place.url} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                  <a href={c.place.url} target="_blank" rel="noreferrer" className="lf-linkbtn">
                     {c.place.name}
                   </a>
                 ) : (
@@ -407,7 +407,7 @@ export function ConnectionsSection({
 
             {c.kind !== "sheets" && !c.place && (
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-                <span className="fk-proprow-hint" style={{ margin: 0 }}>
+                <span className="lf-proprow-hint" style={{ margin: 0 }}>
                   Sends:
                 </span>
                 {Object.keys(EVENT_LABEL)
@@ -418,7 +418,7 @@ export function ConnectionsSection({
                       <button
                         key={e}
                         type="button"
-                        className="fk-filter"
+                        className="lf-filter"
                         aria-pressed={on}
                         onClick={async () => {
                           try {
@@ -446,20 +446,20 @@ export function ConnectionsSection({
             )}
 
             {c.feed && (
-              <div className="fk-connect-sheet">
-                <p className="fk-proprow-hint" style={{ margin: "10px 0 8px" }}>
+              <div className="lf-connect-sheet">
+                <p className="lf-proprow-hint" style={{ margin: "10px 0 8px" }}>
                   In any cell of a Google Sheet, type this. The sheet refreshes it about once an hour:
                 </p>
                 <CopyLine text={`=IMPORTDATA("${c.feed}")`} />
-                <p className="fk-proprow-hint" style={{ margin: "12px 0 0" }}>
+                <p className="lf-proprow-hint" style={{ margin: "12px 0 0" }}>
                   Want it every few minutes?{" "}
-                  <button type="button" className="fk-linkbtn" onClick={() => setScript(c.feed)}>
+                  <button type="button" className="lf-linkbtn" onClick={() => setScript(c.feed)}>
                     Use the Apps Script instead
                   </button>
                   . Anyone with the link can read the responses, so keep it private.{" "}
                   <button
                     type="button"
-                    className="fk-linkbtn"
+                    className="lf-linkbtn"
                     onClick={async () => {
                       await rotate({ connectionId: c._id });
                       toast("New link made", { detail: "The old one no longer works. Update your sheet." });
@@ -473,17 +473,17 @@ export function ConnectionsSection({
             )}
 
             {c.recent.length > 0 && (
-              <details className="fk-connect-log">
+              <details className="lf-connect-log">
                 <summary>Recent deliveries</summary>
                 {c.recent.map((d, i) => (
-                  <div key={i} className="fk-connect-logrow">
-                    <span className="fk-chip" style={{ background: d.ok ? "var(--green-100)" : "var(--red-100)" }}>
+                  <div key={i} className="lf-connect-logrow">
+                    <span className="lf-chip" style={{ background: d.ok ? "var(--green-100)" : "var(--red-100)" }}>
                       {d.status || "-"}
                     </span>
                     <span>{fullTime(d.at)}</span>
-                    {d.event && <span className="fk-proprow-hint">{EVENT_LABEL[d.event] ?? d.event}</span>}
-                    {d.attempt > 1 && <span className="fk-proprow-hint">try {d.attempt}</span>}
-                    {d.detail && <span className="fk-proprow-hint fk-connect-detail">{d.detail}</span>}
+                    {d.event && <span className="lf-proprow-hint">{EVENT_LABEL[d.event] ?? d.event}</span>}
+                    {d.attempt > 1 && <span className="lf-proprow-hint">try {d.attempt}</span>}
+                    {d.detail && <span className="lf-proprow-hint lf-connect-detail">{d.detail}</span>}
                     {d.canReplay && (
                       <Button
                         variant="ghost"
@@ -509,9 +509,9 @@ export function ConnectionsSection({
         );
       })}
 
-      <p className="fk-proprow-hint" style={{ margin: "14px 0 0" }}>
+      <p className="lf-proprow-hint" style={{ margin: "14px 0 0" }}>
         A delivery that fails is tried again after a minute, then after ten. Webhooks are signed. Here is{" "}
-        <a href="/api-docs#webhooks" target="_blank" className="fk-linkbtn">
+        <a href="/api-docs#webhooks" target="_blank" className="lf-linkbtn">
           how to check the signature
         </a>
         .
@@ -536,19 +536,19 @@ export function ConnectionsSection({
           }
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <ol className="fk-connect-steps">
+            <ol className="lf-connect-steps">
               {ADDING[adding as Exclude<Kind, "sheets">].steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
-            <p className="fk-connect-links">
+            <p className="lf-connect-links">
               {ADDING[adding as Exclude<Kind, "sheets">].open && (
-                <a href={ADDING[adding as Exclude<Kind, "sheets">].open!.href} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                <a href={ADDING[adding as Exclude<Kind, "sheets">].open!.href} target="_blank" rel="noreferrer" className="lf-linkbtn">
                   {ADDING[adding as Exclude<Kind, "sheets">].open!.label}
                   <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
                 </a>
               )}
-              <a href={`/help/${ADDING[adding as Exclude<Kind, "sheets">].guide}`} target="_blank" rel="noreferrer" className="fk-linkbtn">
+              <a href={`/help/${ADDING[adding as Exclude<Kind, "sheets">].guide}`} target="_blank" rel="noreferrer" className="lf-linkbtn">
                 Full step-by-step guide
                 <ExternalLink size={13} strokeWidth={1.8} aria-hidden />
               </a>
@@ -621,11 +621,11 @@ export function ConnectionsSection({
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {already && (
-              <div className="fk-domainrow">
+              <div className="lf-domainrow">
                 <p style={{ margin: 0, fontSize: 14 }}>
                   This form already sends responses to{" "}
                   {already.url ? (
-                    <a href={already.url} target="_blank" rel="noreferrer" className="fk-linkbtn">
+                    <a href={already.url} target="_blank" rel="noreferrer" className="lf-linkbtn">
                       {already.name}
                     </a>
                   ) : (
@@ -634,17 +634,17 @@ export function ConnectionsSection({
                   .
                 </p>
                 {app.kind !== "hubspot" && (
-                  <p className="fk-proprow-hint" style={{ margin: "4px 0 0" }}>
+                  <p className="lf-proprow-hint" style={{ margin: "4px 0 0" }}>
                     New responses keep going there. A new one starts another {thing}, which gets new responses too.
                   </p>
                 )}
               </div>
             )}
-            <p className="fk-proprow-hint" style={{ margin: 0 }}>
+            <p className="lf-proprow-hint" style={{ margin: 0 }}>
               Signed in as {apps?.accounts.find((a) => a.id === app.accountId)?.label}.{" "}
               <button
                 type="button"
-                className="fk-linkbtn"
+                className="lf-linkbtn"
                 onClick={() => {
                   const kind = app.kind;
                   setApp(null);
@@ -657,10 +657,10 @@ export function ConnectionsSection({
             {(app.kind === "notion" || app.kind === "airtable") && (
               <Field
                 label={app.kind === "notion" ? "The page to make the database in" : "The base to make the table in"}
-                help={app.kind === "notion" ? "Only pages you shared with Formkit when you connected are listed." : undefined}
+                help={app.kind === "notion" ? "Only pages you shared with Livoform when you connected are listed." : undefined}
               >
                 {app.places === null ? (
-                  <p className="fk-proprow-hint" style={{ margin: 0 }}>Looking…</p>
+                  <p className="lf-proprow-hint" style={{ margin: 0 }}>Looking…</p>
                 ) : app.places.length ? (
                   <Select
                     ariaLabel="Where"
@@ -669,7 +669,7 @@ export function ConnectionsSection({
                     onChange={(place) => setApp({ ...app, place })}
                   />
                 ) : (
-                  <p className="fk-proprow-hint" style={{ margin: 0 }}>Nothing is shared with Formkit yet. Use another account, and pick a page or base to share.</p>
+                  <p className="lf-proprow-hint" style={{ margin: 0 }}>Nothing is shared with Livoform yet. Use another account, and pick a page or base to share.</p>
                 )}
               </Field>
             )}
@@ -692,12 +692,12 @@ export function ConnectionsSection({
       {script && (
         <Modal
           title="Refresh with Apps Script"
-          description="In your sheet, open Extensions → Apps Script, paste this, and save. Then under Triggers, run refreshFormkit every 5 or 10 minutes."
+          description="In your sheet, open Extensions → Apps Script, paste this, and save. Then under Triggers, run refreshLivoform every 5 or 10 minutes."
           onClose={() => setScript(null)}
           width={620}
           footer={<Button onClick={() => setScript(null)}>Done</Button>}
         >
-          <pre className="fk-codeblock">{SCRIPT(script)}</pre>
+          <pre className="lf-codeblock">{SCRIPT(script)}</pre>
           <div style={{ marginTop: 10 }}>
             <CopyScript text={SCRIPT(script)} />
           </div>
@@ -805,7 +805,7 @@ export function PaymentsSection({
   }
 
   return (
-    <section className="fk-panel">
+    <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ margin: "0 0 6px", flex: 1 }}>Take a payment</h3>
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "payments" })} />}
@@ -813,20 +813,20 @@ export function PaymentsSection({
           <StripeWordmark height={26} />
         </span>
       </div>
-      <p className="fk-panel-lede">
+      <p className="lf-panel-lede">
         People pay through your own Stripe account as they send the form, and their answers arrive once the payment has
-        gone through. The money goes straight to you, and Formkit takes nothing.
+        gone through. The money goes straight to you, and Livoform takes nothing.
       </p>
 
       {!data.account ? (
         data.mine ? (
-          <div className="fk-domainrow">
-            <p className="fk-proprow-hint" style={{ margin: "0 0 12px" }}>
+          <div className="lf-domainrow">
+            <p className="lf-proprow-hint" style={{ margin: "0 0 12px" }}>
               In Stripe, go to Developers → API keys → Create restricted key. Give it <strong>Write</strong> access to{" "}
               <strong>Checkout Sessions</strong>, and to <strong>Webhook Endpoints</strong> so payments are confirmed the moment
               they go through. Nothing else, then paste it here.
             </p>
-            <div className="fk-domainadd">
+            <div className="lf-domainadd">
               <Field label="Restricted key">
                 <Input
                   value={key}
@@ -859,15 +859,15 @@ export function PaymentsSection({
             </div>
           </div>
         ) : (
-          <p className="fk-proprow-hint">The form&rsquo;s owner needs to connect their Stripe account first.</p>
+          <p className="lf-proprow-hint">The form&rsquo;s owner needs to connect their Stripe account first.</p>
         )
       ) : (
         <>
-          <div className="fk-domainrow">
+          <div className="lf-domainrow">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <CreditCard size={17} strokeWidth={1.8} aria-hidden />
               <strong style={{ fontWeight: 500 }}>{data.account.name ?? "Stripe"}</strong>
-              <span className="fk-proprow-hint">key ending {data.account.last4}</span>
+              <span className="lf-proprow-hint">key ending {data.account.last4}</span>
               <Badge tone={data.account.live ? "success" : "warning"}>{data.account.live ? "Live" : "Test mode"}</Badge>
               <span style={{ flex: 1 }} />
               {data.mine && (
@@ -886,13 +886,13 @@ export function PaymentsSection({
             </div>
             {data.webhook && !data.webhook.on && data.mine && (
               <div style={{ marginTop: 12 }}>
-                <p className="fk-proprow-hint" style={{ margin: "0 0 8px" }}>
+                <p className="lf-proprow-hint" style={{ margin: "0 0 8px" }}>
                   Payments are confirmed when people come back from Stripe, and checked every 20 minutes. To confirm them the
                   moment they go through, add a webhook in Stripe (Developers → Webhooks) for{" "}
                   <strong>checkout.session.completed</strong> and the other checkout.session events, sent to:
                 </p>
                 <CopyLine text={data.webhook.url} />
-                <div className="fk-domainadd" style={{ marginTop: 8 }}>
+                <div className="lf-domainadd" style={{ marginTop: 8 }}>
                   <Field label="Its signing secret">
                     <Input value={secret} type="password" autoComplete="off" placeholder="whsec_…" onChange={(e) => setSecretText(e.target.value)} />
                   </Field>
@@ -914,7 +914,7 @@ export function PaymentsSection({
                 </div>
               </div>
             )}
-            {data.webhook?.on && <p className="fk-proprow-hint" style={{ margin: "10px 0 0" }}>Payments are confirmed the moment they go through.</p>}
+            {data.webhook?.on && <p className="lf-proprow-hint" style={{ margin: "10px 0 0" }}>Payments are confirmed the moment they go through.</p>}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 16 }}>
@@ -1028,7 +1028,7 @@ export function PaymentsSection({
           </div>
         </>
       )}
-      <p className="fk-proprow-hint" style={{ margin: "16px 0 0" }}>
+      <p className="lf-proprow-hint" style={{ margin: "16px 0 0" }}>
         Responses show what was paid, with any tax and discount, and exports gain a Payment column. Refunds are made in Stripe.
       </p>
     </section>

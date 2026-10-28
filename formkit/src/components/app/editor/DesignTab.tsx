@@ -78,10 +78,10 @@ const LOGO_MAX = 2 * 1024 * 1024;
 
 function PropRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="fk-proprow">
+    <div className="lf-proprow">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14 }}>{label}</div>
-        {hint && <div className="fk-proprow-hint">{hint}</div>}
+        {hint && <div className="lf-proprow-hint">{hint}</div>}
       </div>
       {children}
     </div>
@@ -203,10 +203,10 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
   const questionPreview = fields.slice(0, 2);
 
   return (
-    <div className="fk-design">
-      <aside className="fk-panel fk-design-panel" data-pad="tight">
+    <div className="lf-design">
+      <aside className="lf-panel lf-design-panel" data-pad="tight">
         <h3 style={{ margin: "0 0 6px" }}>Appearance</h3>
-        <p className="fk-panel-lede">
+        <p className="lf-panel-lede">
           Start from a preset, then make it yours. Everything here shows up in the preview
           straight away.
         </p>
@@ -227,12 +227,12 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
         </div>
 
         {section === "theme" && (
-          <div className="fk-presets">
+          <div className="lf-presets">
             {THEME_PRESETS.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                className="fk-preset"
+                className="lf-preset"
                 aria-pressed={theme.preset === p.id}
                 onClick={() =>
                   set({
@@ -245,7 +245,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                   })
                 }
               >
-                <span className="fk-preset-canvas" style={{ background: p.bg }}>
+                <span className="lf-preset-canvas" style={{ background: p.bg }}>
                   <span
                     style={{
                       display: "block",
@@ -277,7 +277,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                     }}
                   />
                 </span>
-                <span className="fk-preset-name">{p.name}</span>
+                <span className="lf-preset-name">{p.name}</span>
               </button>
             ))}
           </div>
@@ -420,9 +420,9 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
 
         {section === "css" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <p className="fk-proprow-hint" style={{ margin: 0 }}>
+            <p className="lf-proprow-hint" style={{ margin: 0 }}>
               CSS for the published form only. It cannot reach the rest of the page. Start from the form&rsquo;s own classes:
-              .fk-live-q, .fk-live-q-title, .fk-live-q-help, .fk-live-choice, .fk-live-progress, .fk-live-foot. Images and
+              .lf-live-q, .lf-live-q-title, .lf-live-q-help, .lf-live-choice, .lf-live-progress, .lf-live-foot. Images and
               fonts load from files you upload here or from Google Fonts.
             </p>
             {cssGate.locked && (
@@ -433,7 +433,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
             <Textarea
               rows={12}
               value={cssDraft ?? theme.css ?? ""}
-              placeholder={".fk-live-q-title {\n  letter-spacing: -0.02em;\n}"}
+              placeholder={".lf-live-q-title {\n  letter-spacing: -0.02em;\n}"}
               disabled={cssGate.locked}
               onChange={(e) => setCssDraft(e.target.value)}
               onBlur={() => {
@@ -443,7 +443,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
               }}
               style={{ fontSize: 13.5, lineHeight: 1.55 }}
             />
-            <p className="fk-proprow-hint" style={{ margin: 0 }}>
+            <p className="lf-proprow-hint" style={{ margin: 0 }}>
               Shows on the live form and in Preview. Up to 20,000 characters; imports and scripts are removed.
             </p>
           </div>
@@ -463,7 +463,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                 { value: "split", label: "Split" },
               ]}
             />
-            <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+            <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
               Centered reads in a 620px column. Split moves the question to the left and leaves
               room for a logo or image.
             </p>
@@ -478,7 +478,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                 { value: "conversational", label: "Conversational" },
               ]}
             />
-            <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+            <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
               {theme.flow === "conversational"
                 ? "One question at a time, with Enter to go on and the submit button always in reach. Suits phones and short forms."
                 : "A page of questions at a time, split wherever you add a page break. Suits anything somebody wants to review before sending."}
@@ -492,9 +492,9 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
               <div style={{ padding: "2px 0 14px" }}>
                 <div style={{ fontSize: 14, marginBottom: 8 }}>Published under</div>
                 <PublishedUnderPicker formId={formId} form={form} />
-                <div className="fk-proprow-hint" style={{ marginTop: 10, wordBreak: "break-all" }}>
+                <div className="lf-proprow-hint" style={{ marginTop: 10, wordBreak: "break-all" }}>
                   {form.links.primary}
-                  {!identity?.handle && !form.links.formkit ? " (no link claimed yet)" : ""}
+                  {!identity?.handle && !form.links.livoform ? " (no link claimed yet)" : ""}
                 </div>
               </div>
             )}
@@ -503,8 +503,8 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
               <Switch checked={theme.showLogo} label="Show logos" onChange={(on) => set({ showLogo: on })} />
             </PropRow>
 
-            <div className="fk-leadlogo">
-              <span className="fk-leadlogo-mark">
+            <div className="lf-leadlogo">
+              <span className="lf-leadlogo-mark">
                 {identity?.logoUrl ? (
                   <img src={identity.logoUrl} alt="Logo" />
                 ) : (
@@ -515,7 +515,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                 <span style={{ display: "block", fontSize: 14, fontWeight: 500 }}>
                   {identity?.name ?? "You"}
                 </span>
-                <span className="fk-proprow-hint" style={{ display: "block" }}>
+                <span className="lf-proprow-hint" style={{ display: "block" }}>
                   {identity?.logoUrl
                     ? "From Settings → Company"
                     : identity?.kind === "company"
@@ -538,16 +538,16 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
 
             <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "16px 0 8px" }}>
               <span style={{ fontSize: 14, fontWeight: 500 }}>Additional logos</span>
-              <span className="fk-proprow-hint">
+              <span className="lf-proprow-hint">
                 {logos.length} of {MAX_EXTRA_LOGOS}
               </span>
             </div>
-            <p className="fk-proprow-hint" style={{ margin: "0 0 8px" }}>
+            <p className="lf-proprow-hint" style={{ margin: "0 0 8px" }}>
               {identity?.logoUrl
                 ? "The logo of whoever this form is published under always leads the row. Add up to three more and they sit beside it, separated by a ×."
                 : "Add a logo to a company in Settings → Company and it leads the row for its forms. Up to three more sit beside it, separated by a ×."}
             </p>
-            <p className="fk-proprow-hint" style={{ margin: "0 0 12px", wordBreak: "break-word" }}>
+            <p className="lf-proprow-hint" style={{ margin: "0 0 12px", wordBreak: "break-word" }}>
               {chain}
             </p>
 
@@ -556,13 +556,13 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                 {logos.map((l, i) => (
                   <div
                     key={`${l.storageId ?? l.name}-${i}`}
-                    className="fk-logorow"
+                    className="lf-logorow"
                     draggable
                     data-dragging={logoDrag === i ? "true" : undefined}
                     data-over={logoOver === i && logoDrag !== null && logoDrag !== i ? "true" : undefined}
                     onDragStart={(e) => {
                       e.dataTransfer.effectAllowed = "move";
-                      e.dataTransfer.setData("text/plain", `fk-logo:${i}`);
+                      e.dataTransfer.setData("text/plain", `lf-logo:${i}`);
                       setLogoDrag(i);
                     }}
                     onDragOver={(e) => {
@@ -579,24 +579,24 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                       setLogoOver(null);
                     }}
                   >
-                    <span className="fk-logorow-grip" title="Drag to reorder">
+                    <span className="lf-logorow-grip" title="Drag to reorder">
                       <GripVertical size={15} strokeWidth={1.8} aria-hidden />
                     </span>
                     {logoUrls[i]?.url ? (
-                      <img className="fk-logorow-thumb" src={logoUrls[i]!.url!} alt="" />
+                      <img className="lf-logorow-thumb" src={logoUrls[i]!.url!} alt="" />
                     ) : (
-                      <span className="fk-logorow-initial">{(l.name || "?").charAt(0)}</span>
+                      <span className="lf-logorow-initial">{(l.name || "?").charAt(0)}</span>
                     )}
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <input
-                        className="fk-logorow-name"
+                        className="lf-logorow-name"
                         value={l.name}
                         aria-label="Logo name"
                         onChange={(e) =>
                           set({ logos: logos.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })
                         }
                       />
-                      <span className="fk-proprow-hint" style={{ display: "block", marginTop: 0 }}>
+                      <span className="lf-proprow-hint" style={{ display: "block", marginTop: 0 }}>
                         Additional logo {i + 1}
                       </span>
                     </span>
@@ -615,14 +615,14 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
             )}
 
             {logos.length < MAX_EXTRA_LOGOS ? (
-              <label className="fk-logodrop" data-busy={uploading ? "true" : undefined}>
-                <span className="fk-logodrop-mark">
+              <label className="lf-logodrop" data-busy={uploading ? "true" : undefined}>
+                <span className="lf-logodrop-mark">
                   <Plus size={18} strokeWidth={1.8} aria-hidden />
                 </span>
                 <span style={{ display: "block", fontSize: 14.5, fontWeight: 500, marginTop: 10 }}>
                   {uploading ? "Uploading…" : "Add a logo"}
                 </span>
-                <span className="fk-proprow-hint" style={{ display: "block", marginTop: 4 }}>
+                <span className="lf-proprow-hint" style={{ display: "block", marginTop: 4 }}>
                   SVG or PNG · 2MB · {MAX_EXTRA_LOGOS - logos.length} of 3 slots left
                 </span>
                 <input
@@ -638,7 +638,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                 />
               </label>
             ) : (
-              <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+              <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
                 Three additional logos is the limit. Remove one to add another.
               </p>
             )}
@@ -672,8 +672,8 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
       </aside>
 
       {/* ---------- preview ---------- */}
-      <div className="fk-design-preview">
-        <div className="fk-design-bar">
+      <div className="lf-design-preview">
+        <div className="lf-design-bar">
           <Badge>
             <Eye size={13} strokeWidth={1.8} aria-hidden /> Live preview
           </Badge>
@@ -698,11 +698,11 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
         </div>
 
         <div
-          className="fk-theme-shell"
+          className="lf-theme-shell"
           style={{ width: deviceWidth, background: theme.bg, color: theme.text }}
         >
           <div
-            className="fk-theme-inner"
+            className="lf-theme-inner"
             data-split={split ? "true" : undefined}
             style={{
               maxWidth: COLUMN[theme.layout],
@@ -762,7 +762,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                       {q.options.slice(0, 3).map((o) => (
                         <span
                           key={o}
-                          className="fk-theme-choice"
+                          className="lf-theme-choice"
                           style={{ background: theme.surface, borderRadius: Math.min(theme.radius, 24) }}
                         >
                           <span
@@ -780,7 +780,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
                     </div>
                   ) : (
                     <div
-                      className="fk-theme-field"
+                      className="lf-theme-field"
                       data-tall={q.type === "long-text" || q.type === "address" ? "true" : undefined}
                       style={{ background: theme.surface, borderRadius: Math.min(theme.radius, 24) }}
                     >
@@ -793,7 +793,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
 
             <div style={{ display: "flex", justifyContent: split ? "flex-start" : "center", marginTop: 38 }}>
               <span
-                className="fk-theme-button"
+                className="lf-theme-button"
                 style={{ background: theme.primary, color: ink, borderRadius: theme.radius }}
               >
                 Submit

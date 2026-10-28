@@ -6,7 +6,7 @@ import { API_RATE } from "../model/apiAuth";
 test("the v1 API is limited per account per minute, like v2", async () => {
   const t = backend();
   const me = await person(t, "me@example.com");
-  const token = `fk_live_${"ab".repeat(24)}`;
+  const token = `lf_live_${"ab".repeat(24)}`;
   await t.run(async (ctx) =>
     ctx.db.insert("apiKeys", { ownerId: me.userId, name: "Test", prefix: token.slice(0, 12), hash: await sha256Hex(token), createdAt: Date.now() }),
   );
@@ -24,8 +24,8 @@ test("a v1 key reads only what its permissions allow", async () => {
     t.run(async (ctx) =>
       ctx.db.insert("apiKeys", { ownerId: me.userId, name: "Test", prefix: token.slice(0, 12), hash: await sha256Hex(token), scopes, createdAt: Date.now() }),
     );
-  const publishOnly = `fk_live_${"cd".repeat(24)}`;
-  const legacy = `fk_live_${"ef".repeat(24)}`;
+  const publishOnly = `lf_live_${"cd".repeat(24)}`;
+  const legacy = `lf_live_${"ef".repeat(24)}`;
   await key(publishOnly, ["forms:publish"]);
   await key(legacy);
   const get = (token: string, path: string) => t.fetch(path, { headers: { Authorization: `Bearer ${token}` } });

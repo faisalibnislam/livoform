@@ -21,7 +21,7 @@ export function AppScrollbar() {
     const el = thumb.current;
     if (!el || !window.matchMedia("(pointer: fine)").matches) return;
     const root = document.documentElement;
-    root.classList.add("fk-own-bar");
+    root.classList.add("lf-own-bar");
 
     let idle: number | undefined;
     let drag: { startY: number; startScroll: number; range: number; span: number } | null = null;
@@ -84,7 +84,7 @@ export function AppScrollbar() {
     paint(false);
 
     return () => {
-      root.classList.remove("fk-own-bar");
+      root.classList.remove("lf-own-bar");
       grow.disconnect();
       window.clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
@@ -94,5 +94,5 @@ export function AppScrollbar() {
     };
   }, []);
 
-  return <div ref={thumb} className="fk-bar-thumb" aria-hidden style={{ display: "none" }} />;
+  return <div ref={thumb} className="lf-bar-thumb" aria-hidden style={{ display: "none" }} />;
 }

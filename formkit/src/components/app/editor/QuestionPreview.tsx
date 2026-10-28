@@ -41,29 +41,29 @@ export function QuestionPreview({
   if (shape === "image") {
     return imageUrl ? (
       // eslint-disable-next-line @next/next/no-img-element -- a stored upload, already sized by the browser
-      <img src={imageUrl} alt={alt ?? ""} className="fk-ghost-image" />
+      <img src={imageUrl} alt={alt ?? ""} className="lf-ghost-image" />
     ) : (
-      <div className="fk-ghost" data-tall="true" style={{ display: "grid", placeItems: "center", fontSize: 13 }}>
+      <div className="lf-ghost" data-tall="true" style={{ display: "grid", placeItems: "center", fontSize: 13 }}>
         Add a picture in its settings
       </div>
     );
   }
   if (shape === "video") {
     return (
-      <div className="fk-ghost" data-tall="true" style={{ display: "grid", placeItems: "center", fontSize: 13 }}>
+      <div className="lf-ghost" data-tall="true" style={{ display: "grid", placeItems: "center", fontSize: 13 }}>
         {videoUrl ? `Video: ${videoUrl}` : "Paste a YouTube or Vimeo link in its settings"}
       </div>
     );
   }
 
-  if (shape === "textarea") return <div className="fk-ghost" data-tall="true" />;
+  if (shape === "textarea") return <div className="lf-ghost" data-tall="true" />;
 
   if (shape === "choice" || shape === "multi") {
     return (
       <>
         {(choices.length ? choices : ["First option", "Second option"]).map((o, i) => (
-          <span key={i} className="fk-ghost-choice">
-            <span className="fk-ghost-dot" data-square={shape === "multi" ? "true" : undefined} />
+          <span key={i} className="lf-ghost-choice">
+            <span className="lf-ghost-dot" data-square={shape === "multi" ? "true" : undefined} />
             {o}
           </span>
         ))}
@@ -79,8 +79,8 @@ export function QuestionPreview({
   if (shape === "yesno") {
     return (
       <div style={{ display: "flex", gap: 8 }}>
-        <span className="fk-chip">Yes</span>
-        <span className="fk-chip">No</span>
+        <span className="lf-chip">Yes</span>
+        <span className="lf-chip">No</span>
       </div>
     );
   }
@@ -88,7 +88,7 @@ export function QuestionPreview({
   if (shape === "dropdown") {
     return (
       <div
-        className="fk-ghost"
+        className="lf-ghost"
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 18px", fontSize: 14.5, color: "var(--color-text-tertiary)" }}
       >
         {choices[0] ?? "Choose one"}
@@ -110,18 +110,18 @@ export function QuestionPreview({
   if (shape === "matrix") {
     const cols = (options ?? []).slice(0, 5);
     return (
-      <div className="fk-ghost-matrix" style={{ gridTemplateColumns: `minmax(90px, 1.4fr) repeat(${cols.length}, 1fr)` }}>
+      <div className="lf-ghost-matrix" style={{ gridTemplateColumns: `minmax(90px, 1.4fr) repeat(${cols.length}, 1fr)` }}>
         <span />
         {cols.map((c, i) => (
-          <span key={i} className="fk-ghost-matrix-head">
+          <span key={i} className="lf-ghost-matrix-head">
             {c}
           </span>
         ))}
         {(rows ?? []).slice(0, 4).map((r, i) => (
           <span key={i} style={{ display: "contents" }}>
-            <span className="fk-ghost-matrix-row">{r}</span>
+            <span className="lf-ghost-matrix-row">{r}</span>
             {cols.map((_, j) => (
-              <span key={j} className="fk-ghost-dot" style={{ justifySelf: "center" }} />
+              <span key={j} className="lf-ghost-dot" style={{ justifySelf: "center" }} />
             ))}
           </span>
         ))}
@@ -133,8 +133,8 @@ export function QuestionPreview({
     return (
       <>
         {(choices.length ? choices : ["First", "Second"]).map((o, i) => (
-          <span key={i} className="fk-ghost-choice">
-            <span className="fk-chip" style={{ minWidth: 26, textAlign: "center" }}>
+          <span key={i} className="lf-ghost-choice">
+            <span className="lf-chip" style={{ minWidth: 26, textAlign: "center" }}>
               {i + 1}
             </span>
             {o}
@@ -150,7 +150,7 @@ export function QuestionPreview({
     return (
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {Array.from({ length: Math.max(0, to - from + 1) }).map((_, i) => (
-          <span key={i} className="fk-chip" style={{ minWidth: 34, textAlign: "center" }}>
+          <span key={i} className="lf-chip" style={{ minWidth: 34, textAlign: "center" }}>
             {from + i}
           </span>
         ))}
@@ -160,7 +160,7 @@ export function QuestionPreview({
 
   if (shape === "file") {
     return (
-      <div className="fk-ghost" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontSize: 14, color: "var(--color-text-tertiary)" }}>
+      <div className="lf-ghost" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontSize: 14, color: "var(--color-text-tertiary)" }}>
         <Paperclip size={16} strokeWidth={1.8} aria-hidden />
         A file upload
       </div>
@@ -169,7 +169,7 @@ export function QuestionPreview({
 
   if (shape === "voice") {
     return (
-      <div className="fk-ghost" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontSize: 14, color: "var(--color-text-tertiary)" }}>
+      <div className="lf-ghost" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontSize: 14, color: "var(--color-text-tertiary)" }}>
         <Mic size={16} strokeWidth={1.8} aria-hidden />
         Record a voice answer, up to {voiceLabel(voiceLength(maxSeconds))}
       </div>
@@ -178,7 +178,7 @@ export function QuestionPreview({
 
   if (shape === "hidden") {
     return (
-      <div className="fk-ghost" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontSize: 14, color: "var(--color-text-tertiary)" }}>
+      <div className="lf-ghost" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontSize: 14, color: "var(--color-text-tertiary)" }}>
         Never shown. Filled from the link, or its default
       </div>
     );
@@ -186,12 +186,12 @@ export function QuestionPreview({
 
   if (shape === "signature") {
     return (
-      <div className="fk-ghost" data-tall="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--color-text-tertiary)", fontSize: 14 }}>
+      <div className="lf-ghost" data-tall="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, color: "var(--color-text-tertiary)", fontSize: 14 }}>
         <PenLine size={16} strokeWidth={1.8} aria-hidden />
         Sign here
       </div>
     );
   }
 
-  return <div className="fk-ghost" />;
+  return <div className="lf-ghost" />;
 }

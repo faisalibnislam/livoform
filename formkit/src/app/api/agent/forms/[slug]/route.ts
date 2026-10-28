@@ -1,7 +1,7 @@
 import { signedIpHeaders } from "@/lib/signedIp";
 
 /**
- * formkit.app/api/agent/forms/{slug} - forms an AI agent can read and fill in
+ * livoform.com/api/agent/forms/{slug} - forms an AI agent can read and fill in
  * for someone, when the owner allows it. The work is done by the Convex
  * deployment (convex/agents.ts); this passes requests through with the
  * caller's address, which the per-caller limit counts against.

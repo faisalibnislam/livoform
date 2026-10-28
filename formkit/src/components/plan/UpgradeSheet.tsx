@@ -14,11 +14,11 @@ import { onUpgradeRequest, openUpgrade, usePlan, type UpgradeAsk } from "./usePl
 export function ProChip({ plan = "pro", onClick }: { plan?: Exclude<PlanId, "free">; onClick?: () => void }) {
   const label = PLANS[plan].name;
   return onClick ? (
-    <button type="button" className="fk-prochip" data-plan={plan} onClick={onClick} title={`Part of ${label}`}>
+    <button type="button" className="lf-prochip" data-plan={plan} onClick={onClick} title={`Part of ${label}`}>
       {label}
     </button>
   ) : (
-    <span className="fk-prochip" data-plan={plan} title={`Part of ${label}`}>
+    <span className="lf-prochip" data-plan={plan} title={`Part of ${label}`}>
       {label}
     </span>
   );
@@ -79,24 +79,24 @@ export function UpgradeSheet() {
   const wants: PlanId = ask.feature ? FEATURES[ask.feature].plan : (ask.plan ?? "pro");
   // A feature from Core is offered with Pro while Core is not on sale.
   const needs: PlanId = wants === "core" && !core && current !== "core" ? "pro" : wants;
-  const title = ask.feature ? `${FEATURES[ask.feature].label} is part of ${PLANS[needs].name}` : "Upgrade Formkit";
+  const title = ask.feature ? `${FEATURES[ask.feature].label} is part of ${PLANS[needs].name}` : "Upgrade Livoform";
 
   return (
     <Modal
       title={title}
       description={
         current === "core" && needs === "pro"
-          ? "This is part of Pro. Core keeps Formkit AI off for your company, and nothing else changes if you stay. Switch to Pro whenever you want AI, and back whenever you like."
+          ? "This is part of Pro. Core keeps Livoform AI off for your company, and nothing else changes if you stay. Switch to Pro whenever you want AI, and back whenever you like."
           : needs === "business"
           ? "Business is for teams and agencies. Plans can be changed or cancelled any time."
           : needs === "core"
-            ? "Core adds your own brand, your own domain and your tools, with no AI. Pro adds Formkit AI. Change or cancel any time."
+            ? "Core adds your own brand, your own domain and your tools, with no AI. Pro adds Livoform AI. Change or cancel any time."
             : "Pro and Business add your own brand, your own domain and your tools. Change or cancel any time."
       }
       width={820}
       onClose={() => setAsk(null)}
     >
-      <div className="fk-upgrade-toolbar">
+      <div className="lf-upgrade-toolbar">
         <Segmented
           ariaLabel="Billing period"
           value={interval}
@@ -134,7 +134,7 @@ export function UpgradeSheet() {
           )
         }
       />
-      <p className="fk-upgrade-foot">
+      <p className="lf-upgrade-foot">
         Payments are handled by Polar, who send the receipt. Prices in US dollars; tax may be added at checkout.
       </p>
     </Modal>
@@ -148,7 +148,7 @@ export function UpgradeSheet() {
 export function LockedNote({ feature, children }: { feature: Feature; children: React.ReactNode }) {
   const needs = FEATURES[feature].plan;
   return (
-    <div className="fk-locked">
+    <div className="lf-locked">
       <ProChip plan={needs} />
       <p>{children}</p>
       <Button size="sm" variant="secondary" onClick={() => openUpgrade({ feature })}>

@@ -10,7 +10,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
  * personal company and can make as many more as it likes, each with its own
  * plan. Free is the whole form builder. Core is everything in Pro that is not
  * AI, with no AI at all: nothing of a Core company's is ever sent to an AI
- * model. Pro adds Formkit AI and AI on responses. Core and Pro are one price
+ * model. Pro adds Livoform AI and AI on responses. Core and Pro are one price
  * for the company, whatever its size; Business, which adds team controls, is
  * paid per seat. A form's features follow its company's plan, whoever is
  * editing. Nothing is ever deleted on a downgrade: features stop, and come back.
@@ -27,7 +27,7 @@ export function perSeat(plan: PlanId) {
 }
 
 /**
- * Whether a plan has any AI. Core has none: no Formkit AI, no AI on
+ * Whether a plan has any AI. Core has none: no Livoform AI, no AI on
  * responses, no credits, and nothing sent to an AI model.
  */
 export function planHasAi(plan: PlanId) {
@@ -117,7 +117,7 @@ export const CREDIT_LIFE_MS = 365 * 24 * 60 * 60 * 1000;
  */
 export const FEATURES = {
   // Core - presentation
-  "brand.badge": { plan: "core", label: "Remove “Powered by Formkit”", group: "Your brand" },
+  "brand.badge": { plan: "core", label: "Remove “Powered by Livoform”", group: "Your brand" },
   domains: { plan: "core", label: "Custom domain", group: "Your brand" },
   "email.domain": { plan: "core", label: "Send emails from your own domain", group: "Your brand" },
   "design.fonts": { plan: "core", label: "Custom fonts", group: "Your brand" },
@@ -126,7 +126,7 @@ export const FEATURES = {
   "analytics.full": { plan: "core", label: "Where people come from, and their devices", group: "Responses" },
   "exports.xlsx": { plan: "core", label: "Excel export", group: "Responses" },
   "exports.copy": { plan: "core", label: "Email a copy of every response", group: "Responses" },
-  "ai.brief": { plan: "pro", label: "Formkit AI from a brief, document or form", group: "Responses" },
+  "ai.brief": { plan: "pro", label: "Livoform AI from a brief, document or form", group: "Responses" },
   // Core - smarter forms
   "logic.calc": { plan: "core", label: "Calculations and scoring", group: "Smarter forms" },
   "logic.hidden": { plan: "core", label: "Hidden fields and pre-filled answers", group: "Smarter forms" },
@@ -145,7 +145,7 @@ export const FEATURES = {
   payments: { plan: "core", label: "Payments with your own Stripe", group: "Connections" },
   // Pro - AI on responses
   "ai.reply": { plan: "pro", label: "AI-written replies to every submission", group: "AI" },
-  "forms.helper": { plan: "pro", label: "Formkit AI answers people's questions on your form", group: "AI" },
+  "forms.helper": { plan: "pro", label: "Livoform AI answers people's questions on your form", group: "AI" },
   "ai.insights": { plan: "pro", label: "AI insights on your submissions", group: "AI" },
   "ai.transcribe": { plan: "pro", label: "Voice answers written out, searchable and in exports", group: "AI" },
   "logic.ai": { plan: "pro", label: "AI decides: logic that reads answers, and facts pulled from them", group: "AI" },
@@ -328,7 +328,7 @@ export function planSummary(id: PlanId, holder: BillingHolder, seats: number, bi
     /** Seats on the subscription, which the renewal charges for. */
     billedSeats: holder?.planSeats ?? null,
     comped: !!compOf(holder),
-    /** When a free plan from Formkit ends; null is for good. */
+    /** When a free plan from Livoform ends; null is for good. */
     compUntil: compOf(holder) ? (holder?.compEndsAt ?? null) : null,
     billed,
     seats,

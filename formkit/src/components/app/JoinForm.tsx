@@ -25,16 +25,16 @@ export function JoinForm({ token }: { token: string }) {
   const back = encodeURIComponent(`/j/${token}`);
 
   return (
-    <div className="fk-join">
+    <div className="lf-join">
       <NightSky />
-      <div className="fk-join-card">
+      <div className="lf-join-card">
         <Logo />
         {invite === undefined ? null : invite === null ? (
           <>
             <h1>That invite link has expired</h1>
             <p>Invite links last seven days. Ask whoever sent it for a new one.</p>
             <Link href="/" className="ui-btn" data-variant="secondary" data-size="md">
-              Go to Formkit
+              Go to Livoform
             </Link>
           </>
         ) : (
@@ -43,7 +43,7 @@ export function JoinForm({ token }: { token: string }) {
               {invite.owner} invited you to {invite.title}
             </h1>
             <p>You would join as {ROLE[invite.role]}. It is one form, not their whole account.</p>
-            {error && <p className="fk-join-error">{error}</p>}
+            {error && <p className="lf-join-error">{error}</p>}
             {isLoading ? null : isAuthenticated ? (
               <Button
                 disabled={busy}

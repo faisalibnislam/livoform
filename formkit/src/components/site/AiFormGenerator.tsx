@@ -3,14 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, ChevronDown, Paperclip, Star, Upload } from "lucide-react";
-import { FormkitAiMark, useAiMood } from "@/components/brand/FormkitAiMark";
+import { LivoformAiMark, useAiMood } from "@/components/brand/LivoformAiMark";
 import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/live/Turnstile";
 import { keepStart } from "@/lib/pendingStart";
 import { callSiteAi, useSiteAiToken, type SiteDraft } from "@/lib/siteAi";
 
 /**
  * The free AI form generator (/ai-form-generator): a visitor describes a form,
- * Formkit AI for visitors drafts it (convex/siteAssistant.ts, the same "draft"
+ * Livoform AI for visitors drafts it (convex/siteAssistant.ts, the same "draft"
  * the site assistant makes, under the same limits), and the draft is shown as
  * the form would look. Building it for real is one sign-up away, with the
  * description kept through sign-up (pendingStart).
@@ -26,13 +26,13 @@ const EXAMPLES = [
 function Field({ q }: { q: SiteDraft["questions"][number] }) {
   switch (q.type) {
     case "long-text":
-      return <span className="fk-gen-input" data-tall />;
+      return <span className="lf-gen-input" data-tall />;
     case "single-choice":
     case "multi-choice":
       return (
-        <span className="fk-gen-options">
+        <span className="lf-gen-options">
           {(q.options ?? ["Option 1", "Option 2"]).map((o) => (
-            <span key={o} className="fk-gen-option" data-multi={q.type === "multi-choice" || undefined}>
+            <span key={o} className="lf-gen-option" data-multi={q.type === "multi-choice" || undefined}>
               <i aria-hidden />
               {o}
             </span>
@@ -41,14 +41,14 @@ function Field({ q }: { q: SiteDraft["questions"][number] }) {
       );
     case "dropdown":
       return (
-        <span className="fk-gen-input" data-icon>
+        <span className="lf-gen-input" data-icon>
           {q.options?.[0] ?? "Choose one"}
           <ChevronDown size={16} aria-hidden />
         </span>
       );
     case "rating":
       return (
-        <span className="fk-gen-stars" aria-hidden>
+        <span className="lf-gen-stars" aria-hidden>
           {[0, 1, 2, 3, 4].map((i) => (
             <Star key={i} size={20} strokeWidth={1.6} />
           ))}
@@ -56,12 +56,12 @@ function Field({ q }: { q: SiteDraft["questions"][number] }) {
       );
     case "yes-no":
       return (
-        <span className="fk-gen-options" data-row>
-          <span className="fk-gen-option">
+        <span className="lf-gen-options" data-row>
+          <span className="lf-gen-option">
             <i aria-hidden />
             Yes
           </span>
-          <span className="fk-gen-option">
+          <span className="lf-gen-option">
             <i aria-hidden />
             No
           </span>
@@ -69,21 +69,21 @@ function Field({ q }: { q: SiteDraft["questions"][number] }) {
       );
     case "date":
       return (
-        <span className="fk-gen-input" data-icon>
+        <span className="lf-gen-input" data-icon>
           DD / MM / YYYY
           <Calendar size={16} aria-hidden />
         </span>
       );
     case "file":
       return (
-        <span className="fk-gen-input" data-icon data-drop>
+        <span className="lf-gen-input" data-icon data-drop>
           <Upload size={16} aria-hidden />
           Drop a file or browse
           <Paperclip size={16} aria-hidden />
         </span>
       );
     default:
-      return <span className="fk-gen-input" />;
+      return <span className="lf-gen-input" />;
   }
 }
 
@@ -128,17 +128,17 @@ export function AiFormGenerator() {
   const buildHref = draft ? `/signup?q=${encodeURIComponent(draft.prompt)}` : "/signup";
 
   return (
-    <div className="fk-gen">
+    <div className="lf-gen">
       {TURNSTILE_SITE_KEY && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
-      <form className="fk-gen-ask" onSubmit={onSubmit}>
-        <span className="fk-gen-mark" aria-hidden>
-          <FormkitAiMark size={34} mood={face.mood} lively />
+      <form className="lf-gen-ask" onSubmit={onSubmit}>
+        <span className="lf-gen-mark" aria-hidden>
+          <LivoformAiMark size={34} mood={face.mood} lively />
         </span>
-        <label htmlFor="fk-gen-text" className="sr-only">
+        <label htmlFor="lf-gen-text" className="sr-only">
           Describe the form you need
         </label>
         <textarea
-          id="fk-gen-text"
+          id="lf-gen-text"
           value={text}
           maxLength={500}
           rows={3}
@@ -154,14 +154,14 @@ export function AiFormGenerator() {
             }
           }}
         />
-        <button type="submit" className="fk-pill fk-pill-dark fk-pill-md" disabled={busy || !text.trim()}>
+        <button type="submit" className="lf-pill lf-pill-dark lf-pill-md" disabled={busy || !text.trim()}>
           {busy ? "Drafting…" : "Generate form"}
           {!busy && <ArrowRight size={16} strokeWidth={1.8} aria-hidden />}
         </button>
       </form>
 
       {!draft && (
-        <div className="fk-gen-examples">
+        <div className="lf-gen-examples">
           <span>Try one:</span>
           {EXAMPLES.map((x) => (
             <button key={x} type="button" disabled={busy} onClick={() => void generate(x)}>
@@ -172,36 +172,36 @@ export function AiFormGenerator() {
       )}
 
       <div aria-live="polite">
-        {notice && <p className="fk-gen-notice">{notice}</p>}
+        {notice && <p className="lf-gen-notice">{notice}</p>}
         {draft && (
-          <div className="fk-gen-result">
-            <div className="fk-gen-form">
+          <div className="lf-gen-result">
+            <div className="lf-gen-form">
               <h3>{draft.form.title}</h3>
               <ol>
                 {draft.form.questions.map((q, i) => (
                   <li key={i}>
-                    <span className="fk-gen-q">{q.title}</span>
+                    <span className="lf-gen-q">{q.title}</span>
                     <Field q={q} />
                   </li>
                 ))}
               </ol>
-              <span className="fk-gen-submit" aria-hidden>
+              <span className="lf-gen-submit" aria-hidden>
                 Submit
               </span>
             </div>
-            <div className="fk-gen-next">
+            <div className="lf-gen-next">
               <p>
-                <b>That&rsquo;s a first draft.</b> Sign up free and Formkit AI builds it for real: every question
+                <b>That&rsquo;s a first draft.</b> Sign up free and Livoform AI builds it for real: every question
                 editable, with logic, your colours and your own link. Nothing goes live until you publish.
               </p>
               <Link
                 href={buildHref}
-                className="fk-pill fk-pill-dark fk-pill-md"
+                className="lf-pill lf-pill-dark lf-pill-md"
                 onClick={() => keepStart({ prompt: draft.prompt })}
               >
                 Build this form free <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
               </Link>
-              <button type="button" className="fk-gen-again" onClick={() => setDraft(null)}>
+              <button type="button" className="lf-gen-again" onClick={() => setDraft(null)}>
                 Describe a different form
               </button>
             </div>

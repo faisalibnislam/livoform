@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./helpers";
 
 /**
- * Formkit's own date, time and dropdown controls on a published form: no
+ * Livoform's own date, time and dropdown controls on a published form: no
  * operating-system picker on a desktop, the phone's own on a touch screen.
- * The fixture (?fk_fields=1) has a date limited to 2026, a time, a dropdown
+ * The fixture (?lf_fields=1) has a date limited to 2026, a time, a dropdown
  * with a full place, a number and a file upload.
  */
-const FORM = "/studio-nine/client-onboarding?fk_fields=1";
+const FORM = "/studio-nine/client-onboarding?lf_fields=1";
 
 test.describe("on a desktop", () => {
   test.use({ locale: "en-US", timezoneId: "UTC" });
@@ -134,7 +134,7 @@ test.describe("on a desktop", () => {
     // The preview has no storage; the upload itself is answered here.
     await page.route("**/__preview_upload", (r) => r.fulfill({ json: { storageId: "s-preview" } }));
     await page.goto(FORM);
-    const zone = page.locator(".fk-live-file");
+    const zone = page.locator(".lf-live-file");
     const drop = await page.evaluateHandle(() => {
       const dt = new DataTransfer();
       dt.items.add(new File(["hello"], "brief.pdf", { type: "application/pdf" }));

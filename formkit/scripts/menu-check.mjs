@@ -12,22 +12,22 @@
  */
 import { chromium } from "playwright";
 
-const base = process.env.FK_BASE || "http://localhost:3001";
-const executablePath = process.env.FK_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const base = process.env.LF_BASE || "http://localhost:3001";
+const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 
 /** Each case opens one overlay and names the element it should end up inside. */
 const CASES = [
   {
     name: "account menu",
     route: "/app",
-    open: async (p) => p.locator(".fk-avatarpill").click(),
-    menu: ".fk-menu",
+    open: async (p) => p.locator(".lf-avatarpill").click(),
+    menu: ".lf-menu",
   },
   {
     name: "publish menu, over the dock",
     route: "/app/forms/f1",
     open: async (p) => p.locator('button[aria-label="More form actions"]').click(),
-    menu: ".fk-menu",
+    menu: ".lf-menu",
   },
   {
     name: "sort dropdown, forms",
@@ -45,7 +45,7 @@ const CASES = [
     name: "field type dropdown, inspector",
     route: "/app/forms/f1",
     open: async (p) => {
-      await p.locator(".fk-qcard").first().click();
+      await p.locator(".lf-qcard").first().click();
       await p.waitForTimeout(400);
       await p.locator(".ui-select-trigger").first().click();
     },
@@ -65,7 +65,7 @@ const CASES = [
     name: "row actions, forms list",
     route: "/app/forms",
     open: async (p) => p.locator('button[aria-label="More actions"]').first().click(),
-    menu: ".fk-menu",
+    menu: ".lf-menu",
   },
 ];
 

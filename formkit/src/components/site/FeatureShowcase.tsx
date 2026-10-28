@@ -26,8 +26,8 @@ export function FeatureShowcase({ items, base = "features" }: { items: ShowcaseI
   useStep(seen && !still && !held, DWELL, () => setAt((at + 1) % items.length), [at]);
 
   return (
-    <div ref={ref} className="fk-show">
-      <div className="fk-show-tabs" role="tablist" aria-label="Features">
+    <div ref={ref} className="lf-show">
+      <div className="lf-show-tabs" role="tablist" aria-label="Features">
         {items.map((it, i) => (
           <button
             key={it.slug}
@@ -41,25 +41,25 @@ export function FeatureShowcase({ items, base = "features" }: { items: ShowcaseI
               setAt(i);
             }}
           >
-            <span className="fk-show-icon">
+            <span className="lf-show-icon">
               <Glyph name={it.icon} size={16} />
             </span>
             {it.name}
             {i === at && !held && !still && seen && (
-              <i className="fk-show-timer" style={{ animationDuration: `${DWELL}ms` }} aria-hidden />
+              <i className="lf-show-timer" style={{ animationDuration: `${DWELL}ms` }} aria-hidden />
             )}
           </button>
         ))}
       </div>
-      <div id="show-panel" role="tabpanel" aria-labelledby={`show-tab-${item.slug}`} className="fk-show-panel" key={item.slug}>
-        <div className="fk-show-copy">
+      <div id="show-panel" role="tabpanel" aria-labelledby={`show-tab-${item.slug}`} className="lf-show-panel" key={item.slug}>
+        <div className="lf-show-copy">
           <h2>{item.title}</h2>
           <p>{item.lead}</p>
-          <Link href={`/${base}/${item.slug}`} className="fk-pill fk-pill-dark fk-pill-lg">
+          <Link href={`/${base}/${item.slug}`} className="lf-pill lf-pill-dark lf-pill-lg">
             See how it works <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
           </Link>
         </div>
-        <div className="fk-show-scene">
+        <div className="lf-show-scene">
           <StoryScene slug={item.slug} hint />
         </div>
       </div>

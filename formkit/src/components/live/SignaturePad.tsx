@@ -76,8 +76,8 @@ export function SignaturePad({
   }
 
   return (
-    <div className="fk-sign">
-      <div className="fk-sign-pad" style={{ borderRadius: radius }}>
+    <div className="lf-sign">
+      <div className="lf-sign-pad" style={{ borderRadius: radius }}>
         <canvas
           ref={canvas}
           role="img"
@@ -103,17 +103,17 @@ export function SignaturePad({
           onPointerUp={finish}
           onPointerCancel={finish}
         />
-        {!inked && !drawn && <span className="fk-sign-hint">{tx("signHere")}</span>}
+        {!inked && !drawn && <span className="lf-sign-hint">{tx("signHere")}</span>}
         {(inked || drawn) && (
-          <button type="button" className="fk-sign-clear" onClick={clear} style={{ color: accent }}>
+          <button type="button" className="lf-sign-clear" onClick={clear} style={{ color: accent }}>
             {tx("clear")}
           </button>
         )}
       </div>
-      {failed && <p className="fk-live-error">That signature did not save. Clear it and sign again.</p>}
+      {failed && <p className="lf-live-error">That signature did not save. Clear it and sign again.</p>}
       <input
         {...inputProps}
-        className="fk-sign-name"
+        className="lf-sign-name"
         autoComplete="name"
         placeholder={tx("typeName")}
         value={name}

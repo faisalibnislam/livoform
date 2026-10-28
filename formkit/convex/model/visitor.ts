@@ -3,7 +3,7 @@ import { sameText } from "./callerIp";
 /**
  * The visitor's address from the ticket a live form's page was rendered with
  * (src/lib/visitorTicket.ts): "v1.<address>.<time>.<signature>", signed with
- * FORMKIT_PROXY_SECRET. Null when there is no ticket, it isn't Formkit's, or
+ * LIVOFORM_PROXY_SECRET. Null when there is no ticket, it isn't Livoform's, or
  * it is more than a day old. The address is only ever used as a rate-limit
  * key; it is not stored with anything.
  */
@@ -22,7 +22,7 @@ export async function signTicket(secret: string, ip: string, now = Date.now()) {
 }
 
 export async function ticketAddress(ticket: string | undefined): Promise<string | null> {
-  const secret = process.env.FORMKIT_PROXY_SECRET;
+  const secret = process.env.LIVOFORM_PROXY_SECRET;
   if (!secret || !ticket || ticket.length > 300) return null;
   const [version, ipPart, at, sig] = ticket.split(".");
   if (version !== "v1" || !ipPart || !at || !sig) return null;

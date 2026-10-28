@@ -1,29 +1,29 @@
 /* The shared public footer: a dark inset card, matching the page's other
-   containers. Ported from Formkit Footer.dc.html. */
+   containers. Ported from Livoform Footer.dc.html. */
 
-.fk-foot {
+.lf-foot {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin: 0 var(--fk-gutter);
+  margin: 0 var(--lf-gutter);
   padding: clamp(56px, 8vw, 110px) clamp(24px, 7vw, 110px) 34px;
-  border-radius: var(--fk-round);
-  box-shadow: var(--fk-ring);
+  border-radius: var(--lf-round);
+  box-shadow: var(--lf-ring);
   overflow: hidden;
   background: var(--neutral-950);
   color: var(--neutral-0);
   font-family: var(--font-sans);
 }
 
-.fk-foot a {
+.lf-foot a {
   text-decoration: none;
   border-bottom: none;
   padding-bottom: 0;
 }
 
-.fk-foot-head {
+.lf-foot-head {
   margin: 0;
   max-width: 16ch;
   font-size: clamp(28px, 4.4vw, 58px);
@@ -32,7 +32,7 @@
   line-height: 1;
 }
 
-.fk-foot-ask {
+.lf-foot-ask {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -45,7 +45,7 @@
   text-align: left;
 }
 
-.fk-foot-ask input {
+.lf-foot-ask input {
   flex: 1;
   min-width: 0;
   border: none;
@@ -55,11 +55,11 @@
   font-size: clamp(15px, 1.6vw, 18px);
   color: var(--neutral-0);
 }
-.fk-foot-ask input::placeholder {
+.lf-foot-ask input::placeholder {
   color: rgba(255, 255, 255, 0.45);
 }
 
-.fk-foot-cta {
+.lf-foot-cta {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -71,18 +71,18 @@
   font-size: 15px;
   white-space: nowrap;
 }
-.fk-foot-cta:hover {
+.lf-foot-cta:hover {
   color: var(--neutral-900);
 }
-.fk-foot-cta span {
+.lf-foot-cta span {
   display: inline-flex;
   transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.fk-foot-cta[data-typed="true"] span {
+.lf-foot-cta[data-typed="true"] span {
   transform: translateX(4px);
 }
 
-.fk-foot-rows {
+.lf-foot-rows {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,7 +91,7 @@
   margin-top: clamp(40px, 6vw, 72px);
 }
 
-.fk-foot-row {
+.lf-foot-row {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,11 +100,11 @@
   width: 100%;
   padding-bottom: clamp(14px, 2.4vw, 24px);
 }
-.fk-foot-row:not(:last-child) {
+.lf-foot-row:not(:last-child) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.fk-foot-row > .fk-foot-heading {
+.lf-foot-row > .lf-foot-heading {
   min-width: 7ch;
   text-align: right;
   font-size: 11px;
@@ -112,18 +112,18 @@
   color: rgba(255, 255, 255, 0.48);
 }
 
-.fk-foot-row a {
+.lf-foot-row a {
   font-size: 15px;
   color: rgba(255, 255, 255, 0.82);
 }
-.fk-foot-row a:hover {
+.lf-foot-row a:hover {
   color: var(--neutral-0);
 }
 
 /* The wordmark: a ghost layer and a white copy revealed left to right.
    Both layers need display:flex to centre - the Logo renders a display:block
    SVG, so text-align cannot reach it and the two layers desynchronise. */
-.fk-foot-mark {
+.lf-foot-mark {
   position: relative;
   display: flex;
   justify-content: center;
@@ -132,13 +132,13 @@
   overflow: hidden;
 }
 
-.fk-foot-mark-ghost {
+.lf-foot-mark-ghost {
   display: flex;
   justify-content: center;
   color: rgba(255, 255, 255, 0.18);
 }
 
-.fk-foot-mark-fill {
+.lf-foot-mark-fill {
   position: absolute;
   inset: 0;
   display: flex;
@@ -146,7 +146,7 @@
   color: #ffffff;
 }
 
-.fk-foot-bottom {
+.lf-foot-bottom {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,20 +158,20 @@
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.48);
 }
-.fk-foot-bottom a {
+.lf-foot-bottom a {
   color: rgba(255, 255, 255, 0.48);
 }
-.fk-foot-bottom a:hover {
+.lf-foot-bottom a:hover {
   color: var(--neutral-0);
 }
 
 /* A phone: the three groups sit side by side as short columns rather than one
    long centred stack. */
 @media (max-width: 560px) {
-  .fk-foot {
+  .lf-foot {
     padding: 48px 20px 28px;
   }
-  .fk-foot-rows {
+  .lf-foot-rows {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
@@ -181,41 +181,41 @@
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     text-align: left;
   }
-  .fk-foot-row {
+  .lf-foot-row {
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
     gap: 12px;
     padding-bottom: 0;
   }
-  .fk-foot-row:not(:last-child) {
+  .lf-foot-row:not(:last-child) {
     border-bottom: none;
   }
-  .fk-foot-row > .fk-foot-heading {
+  .lf-foot-row > .lf-foot-heading {
     min-width: 0;
     margin-bottom: 2px;
     text-align: left;
   }
-  .fk-foot-row a {
+  .lf-foot-row a {
     font-size: 14px;
     line-height: 1.3;
   }
-  .fk-foot-ask {
+  .lf-foot-ask {
     flex-direction: column;
     border-radius: 20px;
     padding: 12px;
   }
-  .fk-foot-ask input {
+  .lf-foot-ask input {
     width: 100%;
     padding: 6px 8px;
     text-align: center;
   }
-  .fk-foot-ask .fk-foot-cta {
+  .lf-foot-ask .lf-foot-cta {
     width: 100%;
     justify-content: center;
     height: 50px;
   }
-  .fk-foot-bottom {
+  .lf-foot-bottom {
     gap: 8px 16px;
   }
 }

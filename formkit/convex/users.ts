@@ -10,7 +10,7 @@ import { securityChange } from "./model/securityAlert";
 
 /**
  * Everything the chrome needs to render: the person, their companies, whether
- * they are staff, and whether Formkit AI exists for them at all.
+ * they are staff, and whether Livoform AI exists for them at all.
  *
  * When AI access is false there is no AI surface anywhere - no launcher, no
  * drawer, no locked state, no mention in Settings. Do not add a request or
@@ -235,7 +235,7 @@ export const setPreferences = mutation({
       }),
     ),
     emailCopy: v.optional(v.object({ on: v.optional(v.boolean()), to: v.optional(v.string()) })),
-    /** Pro: no "Made with Formkit" on forms under the person's own name. */
+    /** Pro: no "Made with Livoform" on forms under the person's own name. */
     hideBadge: v.optional(v.boolean()),
   },
   returns: v.null(),
@@ -286,7 +286,7 @@ export const setPreferences = mutation({
     for (const [i, address] of [after.emailCopy?.to, after.emailPrefs?.to].entries()) {
       const next = address?.trim().toLowerCase();
       if (next && next !== before[i] && next !== user.email?.toLowerCase()) {
-        await securityChange(ctx, user._id, "Responses now go to a new address", `Formkit will send responses to ${next}.`);
+        await securityChange(ctx, user._id, "Responses now go to a new address", `Livoform will send responses to ${next}.`);
       }
     }
     return null;

@@ -1,7 +1,7 @@
 /*
- * Formkit's service worker, for push notifications only: no caching, no
+ * Livoform's service worker, for push notifications only: no caching, no
  * offline pages. A push carries { title, body, href, tag } (convex/push.ts);
- * clicking it opens the link in a Formkit tab, reusing one if it is open.
+ * clicking it opens the link in a Livoform tab, reusing one if it is open.
  */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -11,10 +11,10 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: event.data ? event.data.text() : "Formkit" };
+    data = { title: event.data ? event.data.text() : "Livoform" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Formkit", {
+    self.registration.showNotification(data.title || "Livoform", {
       body: data.body || "",
       tag: data.tag || undefined,
       renotify: !!data.tag,

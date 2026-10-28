@@ -45,7 +45,7 @@ import { EVENTS, publicHttps } from "./connections";
  *   POST  /api/v2/hooks                       responses:read  subscribe a URL to new responses (Pro)
  *   DELETE /api/v2/hooks/{id}                 responses:read  unsubscribe it
  *
- * Authorization: Bearer fk_live_… (a key from Settings → Developers) or an
+ * Authorization: Bearer lf_live_… (a key from Settings → Developers) or an
  * access token a connected app was given. One account's own forms only, and
  * nothing is ever deleted.
  */
@@ -53,7 +53,7 @@ import { EVENTS, publicHttps } from "./connections";
 type Json = Record<string, unknown> | unknown[];
 type Out = { status: number; body: Json };
 
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const MAX_TAGS = 12;
 
 const ok = (body: Json, status = 200): Out => ({ status, body });
@@ -336,7 +336,7 @@ export const read = internalQuery({
       });
     }
 
-    return err(404, "No such endpoint. See formkit.app/api-docs.");
+    return err(404, "No such endpoint. See livoform.com/api-docs.");
   },
 });
 
@@ -364,7 +364,7 @@ export const write = internalMutation({
 
     if (route === "create") {
       const checked = toDraft(specOf(body), { verbatim: true });
-      if (!checked) return err(422, "A form needs a title and at least one question in `items`. See formkit.app/api-docs.");
+      if (!checked) return err(422, "A form needs a title and at least one question in `items`. See livoform.com/api-docs.");
       const formId = await insertDraftForm(ctx, {
         draft: checked.draft,
         ownerId,
@@ -411,7 +411,7 @@ export const write = internalMutation({
         createdAt: Date.now(),
       });
       const made = await ctx.db.get(hookId);
-      // The signing secret, once: without it the receiver can't check a delivery came from Formkit.
+      // The signing secret, once: without it the receiver can't check a delivery came from Livoform.
       return ok({ id: hookId, formId: form._id, url, event, secret: made!.secret }, 201);
     }
 
@@ -443,9 +443,9 @@ export const write = internalMutation({
     if (!form) return NOT_FOUND;
 
     if (route === "publish") {
-      if (form.status === "archived") return err(409, "That form is archived. Restore it in Formkit first.");
+      if (form.status === "archived") return err(409, "That form is archived. Restore it in Livoform first.");
       if (await needsApproval(ctx, form, ownerId)) {
-        return err(409, "Forms on this team are approved by an admin before they go live. Ask for approval in Formkit.");
+        return err(409, "Forms on this team are approved by an admin before they go live. Ask for approval in Livoform.");
       }
       await publishNow(ctx, form, owner);
       return ok(await fullForm(ctx, (await ctx.db.get(form._id))!));
@@ -464,11 +464,11 @@ export const write = internalMutation({
       return ok(await fullForm(ctx, (await ctx.db.get(form._id))!));
     }
 
-    return err(404, "No such endpoint. See formkit.app/api-docs.");
+    return err(404, "No such endpoint. See livoform.com/api-docs.");
   },
 });
 
-/** A spec in the API's words, read the way Formkit AI's drafts are. */
+/** A spec in the API's words, read the way Livoform AI's drafts are. */
 function specOf(b: Body): RawDraft {
   const welcome = (b.welcome ?? {}) as Body;
   const thanks = (b.thanks ?? {}) as Body;
@@ -653,13 +653,13 @@ export const handle = httpAction(async (ctx, req) => {
   }
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const kind = KEY_PATTERN.test(token) ? "key" : TOKEN_PATTERN.test(token) ? "token" : null;
-  if (!kind) return json(err(401, "Send your API key as: Authorization: Bearer fk_live_…"), { "WWW-Authenticate": "Bearer" });
+  if (!kind) return json(err(401, "Send your API key as: Authorization: Bearer lf_live_…"), { "WWW-Authenticate": "Bearer" });
   const who = await ctx.runMutation(internal.apiV2.authorize, { hash: await sha256Hex(token), kind });
   if (!who.ok) return json(err(who.status, who.message), who.status === 401 ? { "WWW-Authenticate": "Bearer" } : {});
 
   const url = new URL(req.url);
   const op = routeOf(req.method, url.pathname);
-  if (!op) return json(err(404, "No such endpoint. See formkit.app/api-docs."));
+  if (!op) return json(err(404, "No such endpoint. See livoform.com/api-docs."));
   const needs = NEEDS[op.route === "response" && op.write ? "response-write" : op.route]!;
   if (!who.scopes.includes(needs)) return json(err(403, `This key cannot do that. It needs the ${needs} permission.`));
 

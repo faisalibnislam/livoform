@@ -142,20 +142,20 @@ export function ActScene() {
 
   return (
     <div ref={ref}>
-      <SceneFrame title="Enquiries · Inbox" label="AI reading each response and writing a reply" right={<span className="fk-act-pro">AI on</span>}>
-        <div className="fk-act">
-          <ul className="fk-act-list" role="listbox" aria-label="Responses">
+      <SceneFrame title="Enquiries · Inbox" label="AI reading each response and writing a reply" right={<span className="lf-act-pro">AI on</span>}>
+        <div className="lf-act">
+          <ul className="lf-act-list" role="listbox" aria-label="Responses">
             {PEOPLE.map((x, i) => (
               <li key={x.id}>
                 <button type="button" role="option" aria-selected={i === at} onClick={() => pick(i)}>
-                  <span className="fk-act-av" data-mood={x.mood}>
+                  <span className="lf-act-av" data-mood={x.mood}>
                     <Face name={x.name} />
                   </span>
-                  <span className="fk-act-who">
+                  <span className="lf-act-who">
                     <b>{x.name}</b>
                     <small>{x.said}</small>
                   </span>
-                  <span className="fk-act-score" data-empty={x.score === null || undefined}>
+                  <span className="lf-act-score" data-empty={x.score === null || undefined}>
                     {x.score ?? "–"}
                   </span>
                 </button>
@@ -163,8 +163,8 @@ export function ActScene() {
             ))}
           </ul>
 
-          <div className="fk-act-detail" key={p.id}>
-            <div className="fk-act-said">
+          <div className="lf-act-detail" key={p.id}>
+            <div className="lf-act-said">
               <span>
                 <b>{p.name}</b> · {p.org}
               </span>
@@ -181,42 +181,42 @@ export function ActScene() {
               </q>
             </div>
 
-            <div className="fk-act-read" data-on={readDone || undefined}>
-              <span className="fk-act-read-label">
+            <div className="lf-act-read" data-on={readDone || undefined}>
+              <span className="lf-act-read-label">
                 <AiIcon lively size={12} strokeWidth={2.2} aria-hidden /> The AI read
               </span>
-              <span className="fk-act-chip" data-mood={p.mood}>
+              <span className="lf-act-chip" data-mood={p.mood}>
                 {p.mood === "positive" ? "Positive" : p.mood === "negative" ? "Negative" : "Neutral"}
               </span>
-              <span className="fk-act-chip">{p.intent}</span>
-              <span className="fk-act-chip" data-urgent={p.when === "Urgent" || undefined}>
+              <span className="lf-act-chip">{p.intent}</span>
+              <span className="lf-act-chip" data-urgent={p.when === "Urgent" || undefined}>
                 {p.when}
               </span>
               {p.score !== null && (
-                <span className="fk-act-meter" aria-label={`Lead score ${p.score}`}>
+                <span className="lf-act-meter" aria-label={`Lead score ${p.score}`}>
                   Lead score <i style={{ ["--s" as string]: `${p.score}%` }} /> <b>{p.score}</b>
                 </span>
               )}
             </div>
 
-            <div className="fk-act-reply">
-              <span className="fk-act-reply-head">
+            <div className="lf-act-reply">
+              <span className="lf-act-reply-head">
                 <span>
                   <AiIcon lively size={13} strokeWidth={2.2} aria-hidden /> Reply
                 </span>
-                <span className="fk-act-sent" data-on={done || undefined}>
+                <span className="lf-act-sent" data-on={done || undefined}>
                   <Mail size={12} strokeWidth={2.2} aria-hidden /> {done ? "Sent" : readDone ? "Writing…" : "Reading…"}
                 </span>
               </span>
               <p>
-                {readDone ? p.reply.slice(0, full) : <span className="fk-act-wait">Reading the response…</span>}
-                {readDone && !done && <i className="fk-rs-caret" />}
+                {readDone ? p.reply.slice(0, full) : <span className="lf-act-wait">Reading the response…</span>}
+                {readDone && !done && <i className="lf-rs-caret" />}
               </p>
-              <span className="fk-act-out" data-on={done || undefined}>
+              <span className="lf-act-out" data-on={done || undefined}>
                 {OUT.map((o, i) => (
                   <span key={i} style={{ ["--i" as string]: i }}>
                     <o.icon size={12} strokeWidth={2.2} aria-hidden /> {o.text(p.name)}
-                    <Check size={12} strokeWidth={2.6} aria-hidden className="fk-act-tick" />
+                    <Check size={12} strokeWidth={2.6} aria-hidden className="lf-act-tick" />
                   </span>
                 ))}
               </span>
@@ -224,16 +224,16 @@ export function ActScene() {
           </div>
         </div>
 
-        <div className="fk-act-week">
-          <span className="fk-act-week-label">
+        <div className="lf-act-week">
+          <span className="lf-act-week-label">
             This week · <b>38</b> responses
           </span>
-          <span className="fk-act-bar" aria-label="61% positive, 26% neutral, 13% negative">
+          <span className="lf-act-bar" aria-label="61% positive, 26% neutral, 13% negative">
             <i style={{ flexGrow: 61 }} data-mood="positive" />
             <i style={{ flexGrow: 26 }} data-mood="neutral" />
             <i style={{ flexGrow: 13 }} data-mood="negative" />
           </span>
-          <span className="fk-act-topics">
+          <span className="lf-act-topics">
             {TOPICS.map((t) => (
               <span key={t.t}>
                 {t.t} <b>{t.n}</b>

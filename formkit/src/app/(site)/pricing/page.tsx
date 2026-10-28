@@ -63,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: `${SITE_URL}/pricing` },
     openGraph: {
       type: "website",
-      siteName: "Formkit",
+      siteName: "Livoform",
       url: `${SITE_URL}/pricing`,
       title: TITLE,
       description: DESCRIPTION,
@@ -78,8 +78,8 @@ const EVERYONE: { icon: typeof Check; title: string; line: string; soon?: boolea
   { icon: GitBranch, title: "Pages and conditional logic", line: "Every question type, voice included; skip, show, hide and jump back." },
   { icon: Undo2, title: "Undo and redo", line: "The last 40 changes to questions, pages and logic." },
   { icon: Palette, title: "Themes and your logo", line: "Colours, type and layout that look like you." },
-  { icon: Link2, title: "Your own link", line: "formkit.app/you, embeds and QR codes." },
-  { icon: Bot, title: "AI assistants and agents", line: "Formkit in Claude and ChatGPT; forms agents can fill in." },
+  { icon: Link2, title: "Your own link", line: "livoform.com/you, embeds and QR codes." },
+  { icon: Bot, title: "AI assistants and agents", line: "Livoform in Claude and ChatGPT; forms agents can fill in." },
   { icon: Bell, title: "Notifications and routing", line: "The right answers to the right inbox." },
   { icon: BarChart3, title: "Analytics and drop-off", line: "Views, completions and where people stop." },
   { icon: FileDown, title: "Partial responses and exports", line: "Half-finished answers kept; CSV, JSON and PDFs any time." },
@@ -168,8 +168,8 @@ const PICKS: { plan: PlanId; who: string; points: string[] }[] = [
   },
   {
     plan: "pro",
-    who: "You would like Formkit AI to build forms, reply to people and find patterns for you.",
-    points: ["Everything in Core", "AI replies, AI logic and insights", "Formkit AI on your live forms"],
+    who: "You would like Livoform AI to build forms, reply to people and find patterns for you.",
+    points: ["Everything in Core", "AI replies, AI logic and insights", "Livoform AI on your live forms"],
   },
   {
     plan: "business",
@@ -179,7 +179,7 @@ const PICKS: { plan: PlanId; who: string; points: string[] }[] = [
 ];
 
 /** Pro's points while Core is not shown, so they don't lean on it. */
-const PRO_ALONE = ["Your domain, brand and payments", "AI replies, AI logic and insights", "Formkit AI on your live forms"];
+const PRO_ALONE = ["Your domain, brand and payments", "AI replies, AI logic and insights", "Livoform AI on your live forms"];
 
 function faqs(core: boolean) {
   const b = PLANS.business;
@@ -193,15 +193,15 @@ function faqs(core: boolean) {
       ? [
           {
             q: "What is Core?",
-            a: `The complete form builder with your own brand and tools, for $${PLANS.core.price.month} a month or $${PLANS.core.price.year} a year for the whole company: your own domain, no “Powered by Formkit”, payments, webhooks and every connection, calculations, quizzes and Excel export. It is AI-free by design: Formkit AI is switched off for the company, including the AI form building Free has, so nothing you collect is sent to an AI model. If you want Formkit AI later, Pro adds it, and you can switch back whenever you like.`,
+            a: `The complete form builder with your own brand and tools, for $${PLANS.core.price.month} a month or $${PLANS.core.price.year} a year for the whole company: your own domain, no “Powered by Livoform”, payments, webhooks and every connection, calculations, quizzes and Excel export. It is AI-free by design: Livoform AI is switched off for the company, including the AI form building Free has, so nothing you collect is sent to an AI model. If you want Livoform AI later, Pro adds it, and you can switch back whenever you like.`,
           },
         ]
       : []),
     {
-      q: "Can I use Formkit without AI?",
+      q: "Can I use Livoform without AI?",
       a: core
-        ? "Yes. On every plan, Formkit AI only works when someone asks it to, so you can build, publish and read responses entirely by hand. If you want it off for good, choose Core: Formkit AI is switched off for the whole company, so nobody can turn it on by accident and nothing you collect is sent to an AI model. You keep the full builder, your own brand, payments and every connection."
-        : "Yes. On every plan, Formkit AI only works when someone asks it to, so you can build, publish and read responses entirely by hand. AI replies, AI logic and insights are off on a form until you switch them on.",
+        ? "Yes. On every plan, Livoform AI only works when someone asks it to, so you can build, publish and read responses entirely by hand. If you want it off for good, choose Core: Livoform AI is switched off for the whole company, so nobody can turn it on by accident and nothing you collect is sent to an AI model. You keep the full builder, your own brand, payments and every connection."
+        : "Yes. On every plan, Livoform AI only works when someone asks it to, so you can build, publish and read responses entirely by hand. AI replies, AI logic and insights are off on a form until you switch them on.",
     },
     ...FAQS.slice(2),
   ];
@@ -210,7 +210,7 @@ function faqs(core: boolean) {
 const FAQS = [
   {
     q: "Is the Free plan really free?",
-    a: "Yes, for as long as you like, with no card. Unlimited forms and responses, every question type, logic, partial responses, drop-off, themes, your own formkit.app link and unlimited members are all on Free.",
+    a: "Yes, for as long as you like, with no card. Unlimited forms and responses, every question type, logic, partial responses, drop-off, themes, your own livoform.com link and unlimited members are all on Free.",
   },
   {
     q: "What is a company?",
@@ -218,7 +218,7 @@ const FAQS = [
   },
   {
     q: "What does Pro add?",
-    a: "Looking like your own brand (a custom domain, no “Powered by Formkit”, emails from your domain, your fonts and CSS), webhooks, Slack, Discord, Teams, Google Sheets, Notion, Airtable, HubSpot, payments, calculations and several endings, quizzes, unlimited guests on every form, and AI on your responses: replies written for each person, logic that reads answers, insights reports, and Formkit AI answering people’s questions on your live forms.",
+    a: "Looking like your own brand (a custom domain, no “Powered by Livoform”, emails from your domain, your fonts and CSS), webhooks, Slack, Discord, Teams, Google Sheets, Notion, Airtable, HubSpot, payments, calculations and several endings, quizzes, unlimited guests on every form, and AI on your responses: replies written for each person, logic that reads answers, insights reports, and Livoform AI answering people’s questions on your live forms.",
   },
   {
     q: "Who is Business for?",
@@ -242,7 +242,7 @@ const FAQS = [
   },
   {
     q: "What happens to my forms if I downgrade?",
-    a: "Nothing is deleted. Features outside your new plan simply stop. A custom domain goes back to your formkit.app link, and everything you built or collected stays yours and exportable.",
+    a: "Nothing is deleted. Features outside your new plan simply stop. A custom domain goes back to your livoform.com link, and everything you built or collected stays yours and exportable.",
   },
   {
     q: "Who handles the payment?",
@@ -250,7 +250,7 @@ const FAQS = [
   },
   {
     q: "Do you take a cut of payments my forms collect?",
-    a: "No. Payments go straight to your own Stripe account. Formkit never touches the money and takes nothing.",
+    a: "No. Payments go straight to your own Stripe account. Livoform never touches the money and takes nothing.",
   },
 ];
 
@@ -268,14 +268,14 @@ const GROUP_ICON: Record<string, typeof Check> = {
 
 function Yes() {
   return (
-    <span className="fk-cmp-yes" role="img" aria-label="Included">
+    <span className="lf-cmp-yes" role="img" aria-label="Included">
       <Check size={13} strokeWidth={2.6} aria-hidden />
     </span>
   );
 }
 function No() {
   return (
-    <span className="fk-cmp-no" role="img" aria-label="Not included">
+    <span className="lf-cmp-no" role="img" aria-label="Not included">
       <Minus size={14} strokeWidth={2} aria-hidden />
     </span>
   );
@@ -293,7 +293,7 @@ export default async function PricingPage() {
           "@graph": [
             softwareApp(SITE_URL),
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Pricing", url: `${SITE_URL}/pricing` },
             ]),
             faqPage(FAQ.map((f) => ({ q: f.q, a: f.a }))),
@@ -302,21 +302,21 @@ export default async function PricingPage() {
       />
 
       <PublicPage current="pricing">
-        <section className="fk-hero fk-price-hero">
+        <section className="lf-hero lf-price-hero">
           <NightSky />
-          <div className="fk-hero-inner fk-price-hero-inner">
-            <span className="fk-price-eyebrow">Pricing</span>
-            <h1 className="fk-price-title">
+          <div className="lf-hero-inner lf-price-hero-inner">
+            <span className="lf-price-eyebrow">Pricing</span>
+            <h1 className="lf-price-title">
               Free to start.
               <br />
               <span>Simple when you grow.</span>
             </h1>
-            <p className="fk-price-sub">
+            <p className="lf-price-sub">
               Unlimited forms, responses and members on Free, for as long as you like.{" "}
-              {core ? "Core adds your own brand and tools, AI-free; Pro adds Formkit AI on top. " : "Pro puts your own brand, tools and AI on it. "}
+              {core ? "Core adds your own brand and tools, AI-free; Pro adds Livoform AI on top. " : "Pro puts your own brand, tools and AI on it. "}
               Business adds the controls a team needs, per seat. Every plan is company by company.
             </p>
-            <ul className="fk-price-trust">
+            <ul className="lf-price-trust">
               <li>
                 <Check size={14} strokeWidth={2.4} aria-hidden /> No card for Free
               </li>
@@ -331,14 +331,14 @@ export default async function PricingPage() {
           </div>
         </section>
 
-        <main id="fk-main" className="fk-main fk-price-main">
-          <Reveal className="fk-measure">
+        <main id="lf-main" className="lf-main lf-price-main">
+          <Reveal className="lf-measure">
             {/* The bill, worked out */}
-            <section className="fk-price-section fk-price-calc" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">Your bill</span>
-                <h2 className="fk-price-h2">What will you pay?</h2>
-                <p className="fk-price-lede">
+            <section className="lf-price-section lf-price-calc" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">Your bill</span>
+                <h2 className="lf-price-h2">What will you pay?</h2>
+                <p className="lf-price-lede">
                   Move the slider to the size of your team. {core ? "Core and Pro cost" : "Pro costs"} the same at any size;
                   on Business each seat adds its price, and its AI allowance to one pool the company shares.
                 </p>
@@ -347,14 +347,14 @@ export default async function PricingPage() {
             </section>
 
             {/* Which plan is right for me? */}
-            <section className="fk-price-section" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">Choosing</span>
-                <h2 className="fk-price-h2">Which plan is right for me?</h2>
+            <section className="lf-price-section" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">Choosing</span>
+                <h2 className="lf-price-h2">Which plan is right for me?</h2>
               </div>
-              <div className="fk-price-pick" data-count={core ? 4 : 3}>
+              <div className="lf-price-pick" data-count={core ? 4 : 3}>
                 {PICKS.filter((x) => core || x.plan !== "core").map((x) => ({ ...x, points: !core && x.plan === "pro" ? PRO_ALONE : x.points })).map((x) => (
-                  <div key={x.plan} className="fk-price-pick-card" data-plan={x.plan}>
+                  <div key={x.plan} className="lf-price-pick-card" data-plan={x.plan}>
                     <b>
                       {PLANS[x.plan].name}
                       {x.plan === "core" && <NoAiBadge />}
@@ -373,21 +373,21 @@ export default async function PricingPage() {
             </section>
 
             {/* Every plan */}
-            <section className="fk-price-section fk-price-everyone" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">On every plan</span>
-                <h2 className="fk-price-h2">The whole form builder, free.</h2>
-                <p className="fk-price-lede">Nothing below is a trial. It is what Free is.</p>
+            <section className="lf-price-section lf-price-everyone" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">On every plan</span>
+                <h2 className="lf-price-h2">The whole form builder, free.</h2>
+                <p className="lf-price-lede">Nothing below is a trial. It is what Free is.</p>
               </div>
-              <div className="fk-price-tiles">
+              <div className="lf-price-tiles">
                 {EVERYONE.map((t, i) => (
-                  <div key={t.title} className="fk-price-tile" style={{ transitionDelay: `${i * 50}ms` }}>
-                    <span className="fk-price-tile-icon">
+                  <div key={t.title} className="lf-price-tile" style={{ transitionDelay: `${i * 50}ms` }}>
+                    <span className="lf-price-tile-icon">
                       <t.icon size={18} strokeWidth={1.8} aria-hidden />
                     </span>
                     <strong>
                       {t.title}
-                      {t.soon && <span className="fk-soon">Coming soon</span>}
+                      {t.soon && <span className="lf-soon">Coming soon</span>}
                     </strong>
                     <span>{t.line}</span>
                   </div>
@@ -396,24 +396,24 @@ export default async function PricingPage() {
             </section>
 
             {/* AI */}
-            <section className="fk-price-section fk-price-ai" data-rise>
-              <div className="fk-price-ai-glow" aria-hidden />
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker" data-tone="inverse">
+            <section className="lf-price-section lf-price-ai" data-rise>
+              <div className="lf-price-ai-glow" aria-hidden />
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker" data-tone="inverse">
                   <AiIcon size={13} strokeWidth={2} aria-hidden /> AI, included
                 </span>
-                <h2 className="fk-price-h2">Free builds with AI. Pro puts it to work on every answer.</h2>
-                <p className="fk-price-lede">
+                <h2 className="lf-price-h2">Free builds with AI. Pro puts it to work on every answer.</h2>
+                <p className="lf-price-lede">
                   No add-on to buy and nothing to set up. The allowance comes with the plan, grows with every Business
                   seat, and credits cover the busy months.{core ? " Core is AI-free by design." : ""}
                 </p>
               </div>
-              <div className="fk-price-ai-cards">
-                <article className="fk-price-ai-card">
-                  <div className="fk-price-ai-scene" aria-hidden>
+              <div className="lf-price-ai-cards">
+                <article className="lf-price-ai-card">
+                  <div className="lf-price-ai-scene" aria-hidden>
                     <AiBuildScene compact />
                   </div>
-                  <span className="fk-price-ai-plan">{core ? "Every plan but Core" : "Every plan"}</span>
+                  <span className="lf-price-ai-plan">{core ? "Every plan but Core" : "Every plan"}</span>
                   <h3>Build and edit forms by asking</h3>
                   <p>
                     {PLANS.free.ai.builds} builds and {PLANS.free.ai.edits} edits a month on Free.{" "}
@@ -424,11 +424,11 @@ export default async function PricingPage() {
                     How it works <ArrowRight size={14} strokeWidth={2} aria-hidden />
                   </Link>
                 </article>
-                <article className="fk-price-ai-card">
-                  <div className="fk-price-ai-scene" aria-hidden>
+                <article className="lf-price-ai-card">
+                  <div className="lf-price-ai-scene" aria-hidden>
                     <ReplyScene compact />
                   </div>
-                  <span className="fk-price-ai-plan" data-plan="pro">
+                  <span className="lf-price-ai-plan" data-plan="pro">
                     Pro and Business
                   </span>
                   <h3>A reply to every response, and AI logic</h3>
@@ -440,11 +440,11 @@ export default async function PricingPage() {
                     How it works <ArrowRight size={14} strokeWidth={2} aria-hidden />
                   </Link>
                 </article>
-                <article className="fk-price-ai-card">
-                  <div className="fk-price-ai-scene" aria-hidden>
+                <article className="lf-price-ai-card">
+                  <div className="lf-price-ai-scene" aria-hidden>
                     <InsightsScene compact />
                   </div>
-                  <span className="fk-price-ai-plan" data-plan="pro">
+                  <span className="lf-price-ai-plan" data-plan="pro">
                     Pro and Business
                   </span>
                   <h3>Insights across your responses</h3>
@@ -460,32 +460,32 @@ export default async function PricingPage() {
             </section>
 
             {/* Pro */}
-            <section className="fk-price-section" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">{core ? "Core and Pro" : "Pro"}</span>
-                <h2 className="fk-price-h2">Look like you, and plug into everything.</h2>
+            <section className="lf-price-section" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">{core ? "Core and Pro" : "Pro"}</span>
+                <h2 className="lf-price-h2">Look like you, and plug into everything.</h2>
               </div>
-              <div className="fk-price-spots">
-                <Link href="/features/branding" className="fk-price-spot">
-                  <div className="fk-spot-live" aria-hidden>
+              <div className="lf-price-spots">
+                <Link href="/features/branding" className="lf-price-spot">
+                  <div className="lf-spot-live" aria-hidden>
                     <BrandScene compact />
                   </div>
                   <h3>
                     <Globe size={16} strokeWidth={1.8} aria-hidden /> Your domain, your emails
                   </h3>
-                  <p>Forms at forms.yourcompany.com, confirmations from your own address, no Formkit badge.</p>
+                  <p>Forms at forms.yourcompany.com, confirmations from your own address, no Livoform badge.</p>
                 </Link>
-                <Link href="/features/payments" className="fk-price-spot">
-                  <div className="fk-spot-live" aria-hidden>
+                <Link href="/features/payments" className="lf-price-spot">
+                  <div className="lf-spot-live" aria-hidden>
                     <PaymentScene compact />
                   </div>
                   <h3>
                     <CreditCard size={16} strokeWidth={1.8} aria-hidden /> Take payments
                   </h3>
-                  <p>People pay as they send the form, through your own Stripe. Formkit takes nothing.</p>
+                  <p>People pay as they send the form, through your own Stripe. Livoform takes nothing.</p>
                 </Link>
-                <Link href="/features/integrations" className="fk-price-spot">
-                  <div className="fk-spot-live" aria-hidden>
+                <Link href="/features/integrations" className="lf-price-spot">
+                  <div className="lf-spot-live" aria-hidden>
                     <ConnectScene compact />
                   </div>
                   <h3>
@@ -496,16 +496,16 @@ export default async function PricingPage() {
               </div>
             </section>
 
-            <section className="fk-price-section fk-price-biz" data-rise>
-              <div className="fk-price-biz-copy">
-                <span className="fk-price-kicker" data-tone="inverse">
+            <section className="lf-price-section lf-price-biz" data-rise>
+              <div className="lf-price-biz-copy">
+                <span className="lf-price-kicker" data-tone="inverse">
                   Business
                 </span>
-                <h2 className="fk-price-h2">Built for the whole team.</h2>
-                <p className="fk-price-lede">
+                <h2 className="lf-price-h2">Built for the whole team.</h2>
+                <p className="lf-price-lede">
                   Everything in Pro, with the controls an organisation needs.
                 </p>
-                <ul className="fk-price-biz-list">
+                <ul className="lf-price-biz-list">
                   <li>
                     <AiIcon size={16} strokeWidth={1.8} aria-hidden /> Bigger AI allowances on every seat
                   </li>
@@ -522,7 +522,7 @@ export default async function PricingPage() {
                     <KeyRound size={16} strokeWidth={1.8} aria-hidden /> Sign-in with your company’s Google Workspace
                   </li>
                 </ul>
-                <Link href="/app/settings?tab=plan&upgrade=business&interval=year" className="fk-pill fk-pill-lg fk-pill-light">
+                <Link href="/app/settings?tab=plan&upgrade=business&interval=year" className="lf-pill lf-pill-lg lf-pill-light">
                   Get Business <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
                 </Link>
               </div>
@@ -530,14 +530,14 @@ export default async function PricingPage() {
             </section>
 
             {/* Allowances */}
-            <section className="fk-price-section" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">Allowances</span>
-                <h2 className="fk-price-h2">How far each plan goes.</h2>
-                <p className="fk-price-lede">{priceNote(core)}</p>
+            <section className="lf-price-section" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">Allowances</span>
+                <h2 className="lf-price-h2">How far each plan goes.</h2>
+                <p className="lf-price-lede">{priceNote(core)}</p>
               </div>
-              <div className="fk-price-allow">
-                <div className="fk-price-allow-head" data-count={plans.length}>
+              <div className="lf-price-allow">
+                <div className="lf-price-allow-head" data-count={plans.length}>
                   <span />
                   {plans.map((p) => (
                     <span key={p} data-plan={p}>
@@ -546,15 +546,15 @@ export default async function PricingPage() {
                   ))}
                 </div>
                 {ALLOWANCES.map((row) => (
-                  <div key={row.label} className="fk-price-allow-row" data-count={plans.length}>
-                    <span className="fk-price-allow-label">
+                  <div key={row.label} className="lf-price-allow-row" data-count={plans.length}>
+                    <span className="lf-price-allow-label">
                       {row.label}
                       {row.note && <small>{row.note}</small>}
                     </span>
                     {plans.map((p) => (
-                      <span key={p} className="fk-price-allow-cell" data-plan={p}>
-                        <span className="fk-price-allow-val">{row.show(p)}</span>
-                        <span className="fk-price-allow-bar">
+                      <span key={p} className="lf-price-allow-cell" data-plan={p}>
+                        <span className="lf-price-allow-val">{row.show(p)}</span>
+                        <span className="lf-price-allow-bar">
                           <i style={{ width: `${barFor(row, p)}%` }} />
                         </span>
                       </span>
@@ -562,8 +562,8 @@ export default async function PricingPage() {
                   </div>
                 ))}
               </div>
-              <div className="fk-price-credits">
-                <div className="fk-price-credits-copy">
+              <div className="lf-price-credits">
+                <div className="lf-price-credits-copy">
                   <h3>
                     <AiIcon size={16} strokeWidth={1.8} aria-hidden /> AI credits, for when the month runs out
                   </h3>
@@ -579,13 +579,13 @@ export default async function PricingPage() {
             </section>
 
             {/* Full comparison */}
-            <section className="fk-price-section" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">Compare</span>
-                <h2 className="fk-price-h2">Every feature, plan by plan.</h2>
+            <section className="lf-price-section" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">Compare</span>
+                <h2 className="lf-price-h2">Every feature, plan by plan.</h2>
               </div>
-              <div className="fk-cmp-wrap">
-                <table className="fk-cmp">
+              <div className="lf-cmp-wrap">
+                <table className="lf-cmp">
                   <thead>
                     <tr>
                       <th scope="col">
@@ -603,9 +603,9 @@ export default async function PricingPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="fk-cmp-group">
+                    <tr className="lf-cmp-group">
                       <th scope="colgroup" colSpan={plans.length + 1}>
-                        <span className="fk-cmp-group-label">
+                        <span className="lf-cmp-group-label">
                           <Inbox size={15} strokeWidth={1.8} aria-hidden /> On every plan
                         </span>
                       </th>
@@ -629,14 +629,14 @@ export default async function PricingPage() {
             </section>
 
             {/* FAQ */}
-            <section className="fk-price-section" data-rise>
-              <div className="fk-price-section-head">
-                <span className="fk-price-kicker">Questions</span>
-                <h2 className="fk-price-h2">About pricing.</h2>
+            <section className="lf-price-section" data-rise>
+              <div className="lf-price-section-head">
+                <span className="lf-price-kicker">Questions</span>
+                <h2 className="lf-price-h2">About pricing.</h2>
               </div>
-              <div className="fk-price-faq">
+              <div className="lf-price-faq">
                 {FAQ.map((f) => (
-                  <details key={f.q} className="fk-price-q">
+                  <details key={f.q} className="lf-price-q">
                     <summary>{f.q}</summary>
                     <p>{f.a}</p>
                   </details>
@@ -645,16 +645,16 @@ export default async function PricingPage() {
             </section>
           </Reveal>
 
-          <section className="fk-price-final">
+          <section className="lf-price-final">
             <NightSky />
-            <div className="fk-price-final-inner">
+            <div className="lf-price-final-inner">
               <h2>Your next form is free.</h2>
               <p>Start on Free and upgrade the day you need your own domain, payments or AI on your responses.</p>
-              <div className="fk-price-final-ctas">
-                <Link href="/signup" className="fk-pill fk-pill-lg fk-pill-light">
+              <div className="lf-price-final-ctas">
+                <Link href="/signup" className="lf-pill lf-pill-lg lf-pill-light">
                   Start building free <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
                 </Link>
-                <Link href="/templates" className="fk-pill fk-pill-lg fk-price-ghost">
+                <Link href="/templates" className="lf-pill lf-pill-lg lf-price-ghost">
                   Browse templates
                 </Link>
               </div>
@@ -671,9 +671,9 @@ function GroupRows({ group, plans }: { group: string; plans: PlanId[] }) {
   const Icon = GROUP_ICON[group] ?? Check;
   return (
     <>
-      <tr className="fk-cmp-group">
+      <tr className="lf-cmp-group">
         <th scope="colgroup" colSpan={plans.length + 1}>
-          <span className="fk-cmp-group-label">
+          <span className="lf-cmp-group-label">
             <Icon size={15} strokeWidth={1.8} aria-hidden /> {group}
           </span>
         </th>
@@ -682,7 +682,7 @@ function GroupRows({ group, plans }: { group: string; plans: PlanId[] }) {
         <tr key={f}>
           <th scope="row">
             {FEATURES[f].label}
-            {SOON.has(f) && <span className="fk-soon">Coming soon</span>}
+            {SOON.has(f) && <span className="lf-soon">Coming soon</span>}
           </th>
           {plans.map((p) => (
             <td key={p}>{planIncludes(p, f) ? <Yes /> : <No />}</td>
@@ -693,7 +693,7 @@ function GroupRows({ group, plans }: { group: string; plans: PlanId[] }) {
         <tr key={r.label}>
           <th scope="row">
             {r.label}
-            <span className="fk-soon">Coming soon</span>
+            <span className="lf-soon">Coming soon</span>
           </th>
           {plans.map((p) => (
             <td key={p}>{p === "business" || (p === "pro" && r.pro) ? <Yes /> : <No />}</td>

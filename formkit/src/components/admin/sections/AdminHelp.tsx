@@ -18,19 +18,19 @@ export function AdminHelp() {
 
   return (
     <>
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Searches that found nothing</h3>
         {data.missed.length === 0 ? (
           <EmptyState title="Nothing yet" description="Terms people search for in the help centre without a match appear here." />
         ) : (
-          <div className="fk-rows">
+          <div className="lf-rows">
             {data.missed.map((m) => (
-              <div key={m.term} className="fk-row">
-                <span className="fk-row-main">
-                  <span className="fk-row-title">“{m.term}”</span>
-                  <span className="fk-row-meta">Last searched {relativeTime(m.lastAt)}</span>
+              <div key={m.term} className="lf-row">
+                <span className="lf-row-main">
+                  <span className="lf-row-title">“{m.term}”</span>
+                  <span className="lf-row-meta">Last searched {relativeTime(m.lastAt)}</span>
                 </span>
-                <span className="fk-row-side">
+                <span className="lf-row-side">
                   {m.count} {m.count === 1 ? "search" : "searches"}
                 </span>
               </div>
@@ -39,18 +39,18 @@ export function AdminHelp() {
         )}
       </section>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <h3>Was this helpful?</h3>
         {data.articles.length === 0 ? (
           <EmptyState title="No answers yet" description="Yes and No on each article appear here, least helpful first." />
         ) : (
-          <div className="fk-rows">
+          <div className="lf-rows">
             {data.articles.map((a) => {
               const article = helpArticle(a.id);
               return (
-                <div key={a.id} className="fk-row">
-                  <span className="fk-row-main">
-                    <span className="fk-row-title">
+                <div key={a.id} className="lf-row">
+                  <span className="lf-row-main">
+                    <span className="lf-row-title">
                       {article ? (
                         <Link href={`/help/${a.id}`} target="_blank">
                           {article.title}
@@ -59,11 +59,11 @@ export function AdminHelp() {
                         a.id
                       )}
                     </span>
-                    <span className="fk-row-meta">
+                    <span className="lf-row-meta">
                       {article?.category.name ?? "Removed article"} · last answer {relativeTime(a.lastAt)}
                     </span>
                   </span>
-                  <span className="fk-row-side">
+                  <span className="lf-row-side">
                     {a.yes} yes · {a.no} no
                   </span>
                 </div>

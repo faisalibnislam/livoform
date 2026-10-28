@@ -6,7 +6,7 @@ import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 const TITLE = "Privacy policy";
 const DESCRIPTION =
-  "What Formkit collects, how long it is kept, who can see it, and how to delete your forms, responses and account.";
+  "What Livoform collects, how long it is kept, who can see it, and how to delete your forms, responses and account.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   openGraph: {
     images: [SHARE_IMAGE],
     type: "article",
-    siteName: "Formkit",
+    siteName: "Livoform",
     url: `${SITE_URL}/privacy`,
-    title: `${TITLE} | Formkit`,
+    title: `${TITLE} | Livoform`,
     description: DESCRIPTION,
   },
 };
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           "@context": "https://schema.org",
           "@graph": [
             breadcrumb([
-              { name: "Formkit", url: `${SITE_URL}/` },
+              { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Privacy policy", url: `${SITE_URL}/privacy` },
             ]),
           ],
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       />
       <LegalDocument
         title={TITLE}
-        intro="What Formkit collects, how long it is kept, who can see it, and how to get rid of it. Your account is ours to look after; the answers in your forms are yours."
+        intro="What Livoform collects, how long it is kept, who can see it, and how to get rid of it. Your account is ours to look after; the answers in your forms are yours."
         updated={PRIVACY_UPDATED}
         sections={PRIVACY}
         foot={PRIVACY_FOOT}

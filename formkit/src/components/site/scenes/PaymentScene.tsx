@@ -47,19 +47,19 @@ export function PaymentScene({ compact }: SceneProps) {
       right={
         !compact &&
         shown === "paid" && (
-          <button type="button" className="fk-sc-icon" onClick={() => setStage("form")} aria-label="Start again">
+          <button type="button" className="lf-sc-icon" onClick={() => setStage("form")} aria-label="Start again">
             <RotateCcw size={14} strokeWidth={2} />
           </button>
         )
       }
     >
-      <div className="fk-py">
-        <div className="fk-py-form" data-dim={shown !== "form" || undefined}>
-          <div className="fk-py-row">
+      <div className="lf-py">
+        <div className="lf-py-form" data-dim={shown !== "form" || undefined}>
+          <div className="lf-py-row">
             <span>
               Places <em>${PRICE} each</em>
             </span>
-            <span className="fk-py-step">
+            <span className="lf-py-step">
               <button
                 type="button"
                 aria-label="One fewer place"
@@ -79,7 +79,7 @@ export function PaymentScene({ compact }: SceneProps) {
               </button>
             </span>
           </div>
-          <label className="fk-py-row fk-py-check">
+          <label className="lf-py-row lf-py-check">
             <span>
               Add lunch <em>+${LUNCH} a place</em>
             </span>
@@ -91,7 +91,7 @@ export function PaymentScene({ compact }: SceneProps) {
             />
             <i aria-hidden>{lunch && <Check size={13} strokeWidth={2.6} />}</i>
           </label>
-          <div className="fk-py-total">
+          <div className="lf-py-total">
             <span>
               Total <em>places × (price + lunch)</em>
             </span>
@@ -99,7 +99,7 @@ export function PaymentScene({ compact }: SceneProps) {
           </div>
           <button
             type="button"
-            className="fk-py-pay"
+            className="lf-py-pay"
             disabled={shown !== "form" || compact}
             onClick={() => setStage("checkout")}
           >
@@ -107,16 +107,16 @@ export function PaymentScene({ compact }: SceneProps) {
           </button>
         </div>
 
-        <div className="fk-py-side">
-          <div className="fk-py-checkout" data-stage={shown}>
+        <div className="lf-py-side">
+          <div className="lf-py-checkout" data-stage={shown}>
             {shown === "form" ? (
-              <span className="fk-py-wait">
+              <span className="lf-py-wait">
                 <CreditCard size={18} strokeWidth={1.8} aria-hidden />
                 Checkout opens when they send the form
               </span>
             ) : shown === "paid" ? (
-              <span className="fk-py-done">
-                <span className="fk-py-tick">
+              <span className="lf-py-done">
+                <span className="lf-py-tick">
                   <Check size={20} strokeWidth={2.6} aria-hidden />
                 </span>
                 <b>${total} paid</b>
@@ -124,11 +124,11 @@ export function PaymentScene({ compact }: SceneProps) {
               </span>
             ) : (
               <>
-                <span className="fk-py-ch">
+                <span className="lf-py-ch">
                   <Lock size={13} strokeWidth={2} aria-hidden /> Checkout · Stripe
                 </span>
-                <b className="fk-py-amt">${total}.00</b>
-                <span className="fk-py-card">
+                <b className="lf-py-amt">${total}.00</b>
+                <span className="lf-py-card">
                   <CreditCard size={15} strokeWidth={1.8} aria-hidden /> •••• 4242
                 </span>
                 <button
@@ -143,15 +143,15 @@ export function PaymentScene({ compact }: SceneProps) {
             )}
           </div>
 
-          <div className="fk-py-inbox">
-            <span className="fk-py-h">Responses</span>
+          <div className="lf-py-inbox">
+            <span className="lf-py-h">Responses</span>
             {shown !== "paid" ? (
-              <div className="fk-py-empty">
+              <div className="lf-py-empty">
                 {shown === "form" ? "Answers arrive here once they are paid for." : "Waiting for the payment to go through…"}
               </div>
             ) : (
-            <div className="fk-py-resp">
-              <span className="fk-rp-av" aria-hidden>
+            <div className="lf-py-resp">
+              <span className="lf-rp-av" aria-hidden>
                 <Face name="Alex Kim" />
               </span>
               <span>
@@ -160,7 +160,7 @@ export function PaymentScene({ compact }: SceneProps) {
                   {places} places{lunch ? ", lunch" : ""}
                 </em>
               </span>
-              <span className="fk-py-status" data-status={status}>
+              <span className="lf-py-status" data-status={status}>
                 {status}
               </span>
             </div>

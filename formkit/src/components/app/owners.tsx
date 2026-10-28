@@ -17,7 +17,7 @@ type Owned = { _id: string; title: string; owner: Owner };
 export function OwnerMark({ owner, size = 20 }: { owner: Owner; size?: number }) {
   return (
     <span
-      className="fk-owner-mark"
+      className="lf-owner-mark"
       data-kind={owner.kind}
       aria-hidden
       style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
@@ -35,7 +35,7 @@ export function OwnerMark({ owner, size = 20 }: { owner: Owner; size?: number })
 /** The owner's mark and name, as a quiet line under a form's title. */
 export function OwnerLine({ owner }: { owner: Owner }) {
   return (
-    <span className="fk-owner-line">
+    <span className="lf-owner-line">
       <OwnerMark owner={owner} size={16} />
       <span>{owner.name}</span>
     </span>

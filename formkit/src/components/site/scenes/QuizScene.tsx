@@ -62,14 +62,14 @@ export function QuizScene({ compact }: SceneProps) {
       title="Knowledge check"
       label="A three-question quiz with a timer, marked as each answer is given."
       right={
-        <span className="fk-qz-timer" data-low={left < 15 || undefined}>
+        <span className="lf-qz-timer" data-low={left < 15 || undefined}>
           <Timer size={13} strokeWidth={2} aria-hidden /> 0:{String(still ? LIMIT : left).padStart(2, "0")}
         </span>
       }
     >
       {!done ? (
-        <div className="fk-qz" key={at}>
-          <div className="fk-qz-progress" aria-hidden>
+        <div className="lf-qz" key={at}>
+          <div className="lf-qz-progress" aria-hidden>
             {QS.map((_, i) => (
               <i
                 key={i}
@@ -79,11 +79,11 @@ export function QuizScene({ compact }: SceneProps) {
               />
             ))}
           </div>
-          <span className="fk-qz-count">
+          <span className="lf-qz-count">
             Question {at + 1} of {QS.length} · 1 mark
           </span>
-          <p className="fk-qz-q">{q.q}</p>
-          <div className="fk-qz-opts">
+          <p className="lf-qz-q">{q.q}</p>
+          <div className="lf-qz-opts">
             {q.opts.map((o, i) => {
               const state =
                 pick === undefined ? undefined : i === q.right ? "right" : i === pick ? "wrong" : "dim";
@@ -96,7 +96,7 @@ export function QuizScene({ compact }: SceneProps) {
                   data-state={state}
                   onClick={() => choose(i)}
                 >
-                  <span className="fk-qz-letter">{"ABC"[i]}</span>
+                  <span className="lf-qz-letter">{"ABC"[i]}</span>
                   {o}
                   {state === "right" && <Check size={16} strokeWidth={2.4} aria-hidden />}
                   {state === "wrong" && <X size={16} strokeWidth={2.4} aria-hidden />}
@@ -106,8 +106,8 @@ export function QuizScene({ compact }: SceneProps) {
           </div>
         </div>
       ) : (
-        <div className="fk-qz-result">
-          <svg viewBox="0 0 40 40" className="fk-qz-ring" aria-hidden>
+        <div className="lf-qz-result">
+          <svg viewBox="0 0 40 40" className="lf-qz-ring" aria-hidden>
             <circle cx="20" cy="20" r="17" />
             <circle
               cx="20"
@@ -118,13 +118,13 @@ export function QuizScene({ compact }: SceneProps) {
             />
           </svg>
           <div>
-            <span className="fk-qz-score">
+            <span className="lf-qz-score">
               {score} / {QS.length}
             </span>
-            <span className="fk-qz-verdict" data-pass={pct >= PASS || undefined}>
+            <span className="lf-qz-verdict" data-pass={pct >= PASS || undefined}>
               {pct}% · {pct >= PASS ? "Passed" : "Not passed"} (pass mark {PASS}%)
             </span>
-            <ul className="fk-qz-list">
+            <ul className="lf-qz-list">
               {QS.map((x, i) => (
                 <li key={x.q} data-right={shownPicks[i] === x.right || undefined}>
                   {shownPicks[i] === x.right ? <Check size={13} strokeWidth={2.4} /> : <X size={13} strokeWidth={2.4} />}
@@ -133,7 +133,7 @@ export function QuizScene({ compact }: SceneProps) {
               ))}
             </ul>
             {!compact && (
-              <button type="button" className="fk-sc-link" onClick={reset}>
+              <button type="button" className="lf-sc-link" onClick={reset}>
                 <RotateCcw size={13} strokeWidth={2} aria-hidden /> Try again
               </button>
             )}

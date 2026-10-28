@@ -18,7 +18,7 @@ import { PageSkeleton } from "./Skeleton";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 
 /**
- * The template library: the ones Formkit ships with, filed by topic, and
+ * The template library: the ones Livoform ships with, filed by topic, and
  * the person's own saved ones, which can be renamed, copied or deleted. Any
  * template can be previewed question by question before it is used.
  */
@@ -61,7 +61,7 @@ export function TemplateLibrary() {
 
   return (
     <>
-      <div className="fk-toolbar-panel">
+      <div className="lf-toolbar-panel">
         <Input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
@@ -70,29 +70,29 @@ export function TemplateLibrary() {
           icon={<Search size={17} strokeWidth={1.8} aria-hidden />}
           wrapStyle={{ width: 280 }}
         />
-        <span className="fk-range-note">
+        <span className="lf-range-note">
           {templates.length} {templates.length === 1 ? "template" : "templates"}
         </span>
-        <span className="fk-section-spacer" />
+        <span className="lf-section-spacer" />
         <Button iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setPick("")}>
           Create form
         </Button>
       </div>
 
-      <section className="fk-panel">
+      <section className="lf-panel">
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
           <h3 style={{ margin: 0 }}>Your templates</h3>
-          <span className="fk-proprow-hint">{mine.length ? `${mine.length} saved` : "None yet"}</span>
+          <span className="lf-proprow-hint">{mine.length ? `${mine.length} saved` : "None yet"}</span>
         </div>
-        <p className="fk-panel-lede" style={{ marginBottom: 18 }}>
+        <p className="lf-panel-lede" style={{ marginBottom: 18 }}>
           {mine.length
             ? "Forms you saved to start from again. Each keeps what you chose when you saved it."
             : "Anything you save from one of your forms lands here."}
         </p>
 
         {mine.length === 0 ? (
-          <div className="fk-hint-row">
-            <span className="fk-hint-mark" aria-hidden>
+          <div className="lf-hint-row">
+            <span className="lf-hint-mark" aria-hidden>
               <Bookmark size={18} strokeWidth={1.8} />
             </span>
             <p>
@@ -108,22 +108,22 @@ export function TemplateLibrary() {
             )}
           </div>
         ) : mineShown.length === 0 ? (
-          <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 14 }}>
+          <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 14 }}>
             None of your templates match “{term}”.
           </p>
         ) : (
-          <div className="fk-mytemplates">
+          <div className="lf-mytemplates">
             {mineShown.map((t) => (
-              <div key={t.slug} className="fk-mytemplate">
+              <div key={t.slug} className="lf-mytemplate">
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                  <span className="fk-mytemplate-mark">
+                  <span className="lf-mytemplate-mark">
                     <Bookmark size={17} strokeWidth={1.8} aria-hidden />
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15.5, fontWeight: 500, letterSpacing: "-.01em" }}>
                       {t.name}
                     </span>
-                    <span className="fk-proprow-hint" style={{ display: "block" }}>
+                    <span className="lf-proprow-hint" style={{ display: "block" }}>
                       {t.team ? `From ${t.team}’s team · ` : t.shared ? "Shared with your team · " : ""}
                       {t.topic} · {t.questions} {t.questions === 1 ? "question" : "questions"}
                     </span>
@@ -169,12 +169,12 @@ export function TemplateLibrary() {
                   </span>
                   )}
                 </div>
-                <p className="fk-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
+                <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
                   {t.blurb}
                 </p>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {(t.keeps ?? []).map((k) => (
-                    <span key={k} className="fk-keep">
+                    <span key={k} className="lf-keep">
                       {k}
                     </span>
                   ))}
@@ -193,31 +193,31 @@ export function TemplateLibrary() {
         )}
       </section>
 
-      <div className="fk-filters" role="group" aria-label="Which templates">
+      <div className="lf-filters" role="group" aria-label="Which templates">
         {["All", ...TEMPLATE_TOPICS].map((t) => (
-          <button key={t} type="button" className="fk-filter" aria-pressed={topic === t} onClick={() => setTopic(t)}>
+          <button key={t} type="button" className="lf-filter" aria-pressed={topic === t} onClick={() => setTopic(t)}>
             {t}
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <div className="fk-panel">
+        <div className="lf-panel">
           <EmptyState title="No templates match that." description="Try another word, or browse every category." />
         </div>
       ) : (
-        <div className="fk-grid" data-cols="cards">
+        <div className="lf-grid" data-cols="cards">
           {shown.map((t) => (
-            <article key={t.slug} className="fk-template">
-              <div className="fk-template-plate" style={{ background: t.accent }} aria-hidden>
+            <article key={t.slug} className="lf-template">
+              <div className="lf-template-plate" style={{ background: t.accent }} aria-hidden>
                 <TemplateIcon name={t.icon} size={30} />
               </div>
-              <div className="fk-template-body">
-                <div className="fk-template-head">
+              <div className="lf-template-body">
+                <div className="lf-template-head">
                   <h3>{t.name}</h3>
                 </div>
                 <p>{t.blurb}</p>
-                <div className="fk-template-foot">
+                <div className="lf-template-foot">
                   <span>{t.topic}</span>
                   <span>·</span>
                   <span>
@@ -323,13 +323,13 @@ function TemplatePreview({ slug, onClose, onUse }: { slug: string; onClose: () =
     >
       {t && (
         <>
-          <p className="fk-proprow-hint" style={{ margin: "0 0 18px", fontSize: 14 }}>
+          <p className="lf-proprow-hint" style={{ margin: "0 0 18px", fontSize: 14 }}>
             {t.blurb}
           </p>
           {t.welcome && (
-            <div className="fk-comment-q">
+            <div className="lf-comment-q">
               <div style={{ fontWeight: 500 }}>{t.welcome.title}</div>
-              <div className="fk-proprow-hint" style={{ margin: "4px 0 0" }}>
+              <div className="lf-proprow-hint" style={{ margin: "4px 0 0" }}>
                 {t.welcome.message}
               </div>
             </div>
@@ -337,18 +337,18 @@ function TemplatePreview({ slug, onClose, onUse }: { slug: string; onClose: () =
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {t.blocks.map((b, i) =>
               b.kind === "pagebreak" ? (
-                <div key={i} className="fk-tplpreview-page">
+                <div key={i} className="lf-tplpreview-page">
                   {b.title || "New page"}
                 </div>
               ) : (
-                <div key={i} className="fk-tplpreview-q">
-                  <span className="fk-tplpreview-no">{String(++n).padStart(2, "0")}</span>
+                <div key={i} className="lf-tplpreview-q">
+                  <span className="lf-tplpreview-no">{String(++n).padStart(2, "0")}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 14.5 }}>
                       {b.title}
-                      {b.required && <span className="fk-qcard-required">*</span>}
+                      {b.required && <span className="lf-qcard-required">*</span>}
                     </span>
-                    <span className="fk-proprow-hint" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span className="lf-proprow-hint" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <FieldIcon name={fieldType(b.type).icon} size={13} />
                       {fieldType(b.type).label}
                       {b.options?.length ? ` · ${b.options.length} options` : ""}

@@ -27,8 +27,8 @@ export function LiveReply({ responseId, token }: { responseId: Id<"responses">; 
   // The AI flagged these answers for a person: say so instead of showing its draft.
   if (r.held) {
     return (
-      <div className="fk-live-reply" aria-live="polite">
-        <div className="fk-live-reply-wait">
+      <div className="lf-live-reply" aria-live="polite">
+        <div className="lf-live-reply-wait">
           <Mail size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
           Thanks. Someone will read your answers and get back to you personally.
         </div>
@@ -38,8 +38,8 @@ export function LiveReply({ responseId, token }: { responseId: Id<"responses">; 
 
   if (r.delivery === "email") {
     return byEmail ? (
-      <div className="fk-live-reply" aria-live="polite">
-        <div className="fk-live-reply-wait">
+      <div className="lf-live-reply" aria-live="polite">
+        <div className="lf-live-reply-wait">
           <Mail size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
           {r.emailed ? "A reply is in your inbox." : "A reply written for you is on its way to your inbox."}
         </div>
@@ -50,8 +50,8 @@ export function LiveReply({ responseId, token }: { responseId: Id<"responses">; 
   if (r.status === "pending") {
     if (slow) {
       return byEmail ? (
-        <div className="fk-live-reply" aria-live="polite">
-          <div className="fk-live-reply-wait">
+        <div className="lf-live-reply" aria-live="polite">
+          <div className="lf-live-reply-wait">
             <Mail size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
             Your reply is taking a moment. We’ll email it to you as well.
           </div>
@@ -59,9 +59,9 @@ export function LiveReply({ responseId, token }: { responseId: Id<"responses">; 
       ) : null;
     }
     return (
-      <div className="fk-live-reply" aria-live="polite">
-        <div className="fk-live-reply-wait">
-          <span className="fk-live-reply-dots" aria-hidden>
+      <div className="lf-live-reply" aria-live="polite">
+        <div className="lf-live-reply-wait">
+          <span className="lf-live-reply-dots" aria-hidden>
             <span />
             <span />
             <span />
@@ -74,14 +74,14 @@ export function LiveReply({ responseId, token }: { responseId: Id<"responses">; 
 
   if (!r.text) return null;
   return (
-    <div className="fk-live-reply" aria-live="polite">
-      <div className="fk-live-reply-label">
+    <div className="lf-live-reply" aria-live="polite">
+      <div className="lf-live-reply-label">
         <AiIcon size={14} strokeWidth={1.8} aria-hidden />
         A reply for you{byEmail ? ". We’ve emailed you a copy" : ""}
       </div>
-      <div className="fk-live-reply-text">{r.text}</div>
-      {r.signature && <div className="fk-live-reply-text fk-live-reply-sig">{r.signature}</div>}
-      <div className="fk-live-reply-rate">
+      <div className="lf-live-reply-text">{r.text}</div>
+      {r.signature && <div className="lf-live-reply-text lf-live-reply-sig">{r.signature}</div>}
+      <div className="lf-live-reply-rate">
         Was this helpful?
         <button
           type="button"

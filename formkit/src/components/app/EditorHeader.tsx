@@ -142,8 +142,8 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
 
   if (!form) {
     return (
-      <div className="fk-app-hero">
-        <div className="fk-app-hero-text">
+      <div className="lf-app-hero">
+        <div className="lf-app-hero-text">
           <h1 style={{ opacity: 0.35 }}>Loading…</h1>
         </div>
       </div>
@@ -199,17 +199,17 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
 
   return (
     <>
-      <div className="fk-app-hero" style={{ display: "block" }}>
+      <div className="lf-app-hero" style={{ display: "block" }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 24, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 240 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 7 }}>
-              <Link href="/app/forms" className="fk-app-back" style={{ marginBottom: 0 }}>
+              <Link href="/app/forms" className="lf-app-back" style={{ marginBottom: 0 }}>
                 ← Forms
               </Link>
               <span style={{ fontSize: 14.5, color: "var(--neutral-0)", opacity: 0.6 }}>/</span>
               <span style={{ fontSize: 14.5, color: "var(--neutral-0)" }}>{statusLabel}</span>
               {saved.label && (
-                <span className="fk-savestatus" data-tone={saved.tone} role="status" aria-live="polite">
+                <span className="lf-savestatus" data-tone={saved.tone} role="status" aria-live="polite">
                   {saved.label}
                 </span>
               )}
@@ -217,7 +217,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
             </div>
 
             <input
-              className="fk-app-title-input"
+              className="lf-app-title-input"
               value={title}
               aria-label="Form name"
               title="Click to rename"
@@ -230,13 +230,13 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
             />
 
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-              <span className="fk-pill-glass">
+              <span className="lf-pill-glass">
                 Questions <strong>{form.questions}</strong>
               </span>
-              <span className="fk-pill-glass">
+              <span className="lf-pill-glass">
                 Responses <strong>{form.responses}</strong>
               </span>
-              <span className="fk-pill-glass">
+              <span className="lf-pill-glass">
                 Pages <strong>{form.pages}</strong>
               </span>
             </div>
@@ -244,9 +244,9 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
 
           <div style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
             {others.length > 0 && (
-              <span className="fk-presence" aria-label={`${others.length} other ${others.length === 1 ? "person" : "people"} here`}>
+              <span className="lf-presence" aria-label={`${others.length} other ${others.length === 1 ? "person" : "people"} here`}>
                 {others.slice(0, 4).map((p) => (
-                  <span key={p.userId} className="fk-presence-face" style={{ background: p.color }} title={`${p.name} is here`}>
+                  <span key={p.userId} className="lf-presence-face" style={{ background: p.color }} title={`${p.name} is here`}>
                     {p.image ? (
                       <img src={p.image} alt="" />
                     ) : (
@@ -254,13 +254,13 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
                     )}
                   </span>
                 ))}
-                {others.length > 4 && <span className="fk-presence-face" data-more="true">+{others.length - 4}</span>}
+                {others.length > 4 && <span className="lf-presence-face" data-more="true">+{others.length - 4}</span>}
               </span>
             )}
-            <span className="fk-bell">
+            <span className="lf-bell">
               <button
                 type="button"
-                className="fk-ring-btn"
+                className="lf-ring-btn"
                 data-on-sky="true"
                 aria-label={openThreads ? `Comments, ${openThreads} open` : "Comments"}
                 title="Comments"
@@ -268,7 +268,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
               >
                 <MessageSquare size={18} strokeWidth={1.8} aria-hidden />
               </button>
-              {openThreads > 0 && <span className="fk-bell-count">{openThreads}</span>}
+              {openThreads > 0 && <span className="lf-bell-count">{openThreads}</span>}
             </span>
             <span
               style={{
@@ -284,7 +284,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
               <button
                 type="button"
                 onClick={onPublish}
-                className="fk-publish"
+                className="lf-publish"
                 title={form.status === "published" ? "Publishing and status" : undefined}
               >
                 <Rocket size={16} strokeWidth={1.8} aria-hidden />
@@ -293,7 +293,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
               <span style={{ width: 1, height: 20, background: "rgba(255,255,255,.24)" }} />
               <button
                 type="button"
-                className="fk-publish fk-publish-caret"
+                className="lf-publish lf-publish-caret"
                 aria-haspopup="menu"
                 aria-expanded={actionsOpen}
                 aria-label="More form actions"
@@ -304,32 +304,32 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
 
               {actionsOpen && (
                 <>
-                  <span className="fk-menu-scrim" onClick={() => setActionsOpen(false)} aria-hidden />
-                  <span className="fk-menu" data-align="right" role="menu" style={{ top: 56 }}>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("publish"); }}>
+                  <span className="lf-menu-scrim" onClick={() => setActionsOpen(false)} aria-hidden />
+                  <span className="lf-menu" data-align="right" role="menu" style={{ top: 56 }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("publish"); }}>
                       <Rocket size={16} strokeWidth={1.8} aria-hidden />{" "}
                       {form.status === "draft" ? "Publish this form" : "Publishing and status"}
                     </button>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("versions"); }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("versions"); }}>
                       <History size={16} strokeWidth={1.8} aria-hidden /> Version history
                     </button>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setPreview({}); }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setPreview({}); }}>
                       <Eye size={16} strokeWidth={1.8} aria-hidden /> Preview
                     </button>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setComments({ blockId: null }); }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setComments({ blockId: null }); }}>
                       <MessageSquare size={16} strokeWidth={1.8} aria-hidden /> Comments
                     </button>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("share"); }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("share"); }}>
                       <Share2 size={16} strokeWidth={1.8} aria-hidden /> Share
                     </button>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("people"); }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("people"); }}>
                       <UserPlus size={16} strokeWidth={1.8} aria-hidden /> Collaborators
                     </button>
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("template"); }}>
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("template"); }}>
                       <Bookmark size={16} strokeWidth={1.8} aria-hidden /> Save as template
                     </button>
-                    <span className="fk-menu-rule" />
-                    <button className="fk-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("close"); }}>
+                    <span className="lf-menu-rule" />
+                    <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("close"); }}>
                       {form.status === "closed" ? (
                         <>
                           <Unlock size={16} strokeWidth={1.8} aria-hidden /> Reopen this form
@@ -349,7 +349,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
 
       </div>
 
-      <Scroller className="fk-dock" shellClassName="fk-dock-shell">
+      <Scroller className="lf-dock" shellClassName="lf-dock-shell">
         {TABS.filter((t) => form?.seesResponses !== false || (t.id !== "responses" && t.id !== "analytics")).map((t) => (
           <ClientTab
             key={t.id}

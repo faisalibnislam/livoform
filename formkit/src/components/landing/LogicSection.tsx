@@ -121,7 +121,7 @@ const RULES: Rule[] = [
 /** What happens, step by step, lit as the demo plays. */
 const STEPS = [
   { title: "Say it", body: "Type the rule the way you'd say it." },
-  { title: "Formkit matches it", body: "Your words become your questions and answers." },
+  { title: "Livoform matches it", body: "Your words become your questions and answers." },
   { title: "It joins the map", body: "The new path appears beside the others." },
   { title: "Test it", body: "Walk a made-up person through before you publish." },
 ];
@@ -214,16 +214,16 @@ export function LogicSection() {
   const endName = ENDS.find((e) => e.id === rule.end)?.label;
 
   return (
-    <section id="logic" className="fk-rs" aria-labelledby="lg-title">
-      <div className="fk-rs-head">
-        <span className="fk-more-kicker">Advanced logic</span>
-        <h2 id="lg-title" className="fk-lp-h2">
+    <section id="logic" className="lf-rs" aria-labelledby="lg-title">
+      <div className="lf-rs-head">
+        <span className="lf-more-kicker">Advanced logic</span>
+        <h2 id="lg-title" className="lf-lp-h2">
           Say what should happen.
           <br />
           The rule writes itself.
         </h2>
-        <p className="fk-lp-lede">
-          Type a rule in plain words. Formkit writes it against your questions, draws it on
+        <p className="lf-lp-lede">
+          Type a rule in plain words. Livoform writes it against your questions, draws it on
           the map, and lets you test it before anyone else sees it.
         </p>
       </div>
@@ -232,7 +232,7 @@ export function LogicSection() {
           the heaviest part of the page to hydrate, and the words around them
           carry what it says. */}
       <NearView>
-        <ol className="fk-rs-steps" aria-label="How a rule gets made">
+        <ol className="lf-rs-steps" aria-label="How a rule gets made">
           {STEPS.map((st, i) => (
             <li key={st.title} data-on={(phase !== "idle" && i === step) || undefined} data-done={(phase !== "idle" && i < step) || undefined}>
               <em>{i < step && phase !== "idle" ? <Check size={13} strokeWidth={2.6} aria-hidden /> : i + 1}</em>
@@ -244,18 +244,18 @@ export function LogicSection() {
           ))}
         </ol>
 
-        <div ref={setFrame} className="fk-rs-demo">
-          <SceneFrame title="Client intake · Logic" label="Writing a logic rule from a sentence, and the logic map" right={<span className="fk-rs-count">{added.length + 2} rules</span>}>
-            <div className="fk-rs-body">
-              <div className="fk-rs-left">
-                <span className="fk-rs-label">
+        <div ref={setFrame} className="lf-rs-demo">
+          <SceneFrame title="Client intake · Logic" label="Writing a logic rule from a sentence, and the logic map" right={<span className="lf-rs-count">{added.length + 2} rules</span>}>
+            <div className="lf-rs-body">
+              <div className="lf-rs-left">
+                <span className="lf-rs-label">
                   <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Describe a rule
                 </span>
-                <div className="fk-rs-input" data-live={phase === "typing" || undefined}>
-                  {phase === "idle" ? <span className="fk-rs-ph">Say what should happen…</span> : shown}
-                  {phase === "typing" && <i className="fk-rs-caret" />}
+                <div className="lf-rs-input" data-live={phase === "typing" || undefined}>
+                  {phase === "idle" ? <span className="lf-rs-ph">Say what should happen…</span> : shown}
+                  {phase === "typing" && <i className="lf-rs-caret" />}
                 </div>
-                <div className="fk-rs-prompts" role="group" aria-label="Try a prompt">
+                <div className="lf-rs-prompts" role="group" aria-label="Try a prompt">
                   {RULES.map((r, i) => (
                     <button
                       key={r.id}
@@ -271,14 +271,14 @@ export function LogicSection() {
                   ))}
                 </div>
 
-                <div className="fk-rs-out" aria-live="polite">
+                <div className="lf-rs-out" aria-live="polite">
                   {phase === "writing" && (
-                    <div className="fk-rs-match" key={`m-${rule.id}`}>
-                      <span className="fk-rs-match-head">
+                    <div className="lf-rs-match" key={`m-${rule.id}`}>
+                      <span className="lf-rs-match-head">
                         <AiIcon lively size={13} strokeWidth={2} aria-hidden /> Matching your words to the form
                       </span>
                       {rule.match.map(([words, to], i) => (
-                        <span key={words} className="fk-rs-match-row" style={{ ["--i" as string]: i }}>
+                        <span key={words} className="lf-rs-match-row" style={{ ["--i" as string]: i }}>
                           <q>{words}</q>
                           <ArrowRight size={13} strokeWidth={2} aria-hidden />
                           <b>{to}</b>
@@ -287,9 +287,9 @@ export function LogicSection() {
                     </div>
                   )}
                   {(phase === "ready" || walking) && (
-                    <div className="fk-rs-rule" key={rule.id}>
+                    <div className="lf-rs-rule" key={rule.id}>
                       <p>
-                        <em className="fk-rs-if">If</em>
+                        <em className="lf-rs-if">If</em>
                         {rule.when.map((tk, i) => (
                           <span key={i} data-k={tk.k} style={{ ["--i" as string]: i }}>
                             {tk.t}
@@ -297,17 +297,17 @@ export function LogicSection() {
                         ))}
                       </p>
                       <p>
-                        <em className="fk-rs-if">Then</em>
+                        <em className="lf-rs-if">Then</em>
                         {rule.then.map((tk, i) => (
                           <span key={i} data-k={tk.k} style={{ ["--i" as string]: rule.when.length + i }}>
                             {tk.t}
                           </span>
                         ))}
                       </p>
-                      <div className="fk-rs-acts">
+                      <div className="lf-rs-acts">
                         <button
                           type="button"
-                          className="fk-rs-add"
+                          className="lf-rs-add"
                           data-done={isAdded || undefined}
                           onClick={() => {
                             setHeld(true);
@@ -326,7 +326,7 @@ export function LogicSection() {
                         </button>
                         <button
                           type="button"
-                          className="fk-rs-try"
+                          className="lf-rs-try"
                           onClick={() => {
                             setHeld(true);
                             test();
@@ -340,18 +340,18 @@ export function LogicSection() {
                 </div>
               </div>
 
-              <div className="fk-rs-map" data-hot={hot.length > 0 || undefined}>
-                <span className="fk-rs-label">
+              <div className="lf-rs-map" data-hot={hot.length > 0 || undefined}>
+                <span className="lf-rs-label">
                   <Waypoints size={13} strokeWidth={2} aria-hidden /> Logic map
                 </span>
                 <svg viewBox="0 0 320 370" role="img" aria-label={`Logic map with ${added.length} new rules`}>
                   {NODES.slice(0, -1).map((n, i) => (
-                    <line key={n.label} x1="160" y1={n.y + 30} x2="160" y2={NODES[i + 1]!.y} className="fk-rs-base" />
+                    <line key={n.label} x1="160" y1={n.y + 30} x2="160" y2={NODES[i + 1]!.y} className="lf-rs-base" />
                   ))}
-                  <path d="M 160 282 L 160 330" className="fk-rs-base" />
+                  <path d="M 160 282 L 160 330" className="lf-rs-base" />
                   {RULES.map((r) =>
                     added.includes(r.id) ? (
-                      <g key={r.id} className="fk-rs-edge" data-on={r.id === rule.id || undefined}>
+                      <g key={r.id} className="lf-rs-edge" data-on={r.id === rule.id || undefined}>
                         <path d={r.edge} />
                         {!still && r.id === rule.id && (
                           <circle r="4">
@@ -366,7 +366,7 @@ export function LogicSection() {
                     return (
                       <g
                         key={n.label}
-                        className="fk-rs-node"
+                        className="lf-rs-node"
                         data-dim={(hidden && !walked(i)) || undefined}
                         data-hot={hot.includes(i) || undefined}
                         data-walked={walked(i) || undefined}
@@ -382,7 +382,7 @@ export function LogicSection() {
                   {ENDS.map((e) => (
                     <g
                       key={e.id}
-                      className="fk-rs-node fk-rs-end"
+                      className="lf-rs-node lf-rs-end"
                       data-on={(e.id === "thanks" || added.includes(e.id)) || undefined}
                       data-reached={(reached && e.id === rule.end) || undefined}
                     >
@@ -393,7 +393,7 @@ export function LogicSection() {
                     </g>
                   ))}
                 </svg>
-                <span className="fk-rs-test" data-on={walking || undefined} data-done={reached || undefined}>
+                <span className="lf-rs-test" data-on={walking || undefined} data-done={reached || undefined}>
                   {reached ? (
                     <>
                       <Check size={13} strokeWidth={2.6} aria-hidden /> Reached {endName}
@@ -414,10 +414,10 @@ export function LogicSection() {
         </div>
       </NearView>
 
-      <ul className="fk-rs-can">
+      <ul className="lf-rs-can">
         {CAN.map((c) => (
           <li key={c.title}>
-            <span className="fk-rs-ic">
+            <span className="lf-rs-ic">
               <c.icon size={17} strokeWidth={2} aria-hidden />
             </span>
             <span>
@@ -429,7 +429,7 @@ export function LogicSection() {
           </li>
         ))}
       </ul>
-      <p className="fk-rs-more">
+      <p className="lf-rs-more">
         <Link href="/features/logic">
           How logic works <ArrowRight size={15} strokeWidth={2} aria-hidden />
         </Link>

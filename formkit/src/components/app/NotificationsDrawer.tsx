@@ -13,7 +13,7 @@ import { relativeTime } from "./bits";
 /**
  * The bell. Everything that happened that concerns this person - someone
  * added them to a form, replied to them, a form closed itself, responses came
- * in - plus announcements from Formkit. Opening a row marks it read.
+ * in - plus announcements from Livoform. Opening a row marks it read.
  */
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -60,7 +60,7 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
 
   return (
     <Drawer title="Notifications" onClose={onClose}>
-      <div className="fk-bell-head">
+      <div className="lf-bell-head">
         <Button
           variant="ghost"
           size="sm"
@@ -73,7 +73,7 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
         >
           Mark all read
         </Button>
-        <span className="fk-section-spacer" />
+        <span className="lf-section-spacer" />
         <Button
           variant="ghost"
           size="sm"
@@ -101,14 +101,14 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
       </div>
 
       {announcements.map((a) => (
-        <div key={a._id} className="fk-bell-news" data-read={a.read ? "true" : undefined}>
-          <span className="fk-bell-news-mark" aria-hidden>
+        <div key={a._id} className="lf-bell-news" data-read={a.read ? "true" : undefined}>
+          <span className="lf-bell-news-mark" aria-hidden>
             <Megaphone size={16} strokeWidth={1.8} />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span className="fk-bell-kicker">From Formkit · {relativeTime(a.at)}</span>
-            <span className="fk-bell-title">{a.title}</span>
-            <span className="fk-bell-body">{a.body}</span>
+            <span className="lf-bell-kicker">From Livoform · {relativeTime(a.at)}</span>
+            <span className="lf-bell-title">{a.title}</span>
+            <span className="lf-bell-body">{a.body}</span>
           </span>
           {!a.read && (
             <IconButton
@@ -133,21 +133,21 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
         />
       ) : (
         groups.map((g) => (
-          <div key={g.label} className="fk-bell-group">
-            <div className="fk-bell-day">{g.label}</div>
+          <div key={g.label} className="lf-bell-group">
+            <div className="lf-bell-day">{g.label}</div>
             {g.rows.map((n) => (
-              <div key={n._id} className="fk-bell-row" data-read={n.read ? "true" : undefined}>
-                <button type="button" className="fk-bell-dot" onClick={() => {
+              <div key={n._id} className="lf-bell-row" data-read={n.read ? "true" : undefined}>
+                <button type="button" className="lf-bell-dot" onClick={() => {
                   if (n.read) void markUnread({ id: n._id as Id<"inbox"> });
                   else void markRead({ ids: [n._id as Id<"inbox">] });
                 }} aria-label={n.read ? "Mark as unread" : "Mark as read"} title={n.read ? "Mark as unread" : "Mark as read"}>
-                  <span className="fk-bell-pip" data-on={n.read ? undefined : "true"} aria-hidden />
+                  <span className="lf-bell-pip" data-on={n.read ? undefined : "true"} aria-hidden />
                 </button>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <button type="button" className="fk-bell-open" onClick={() => open(n)} disabled={!n.href && n.read}>
-                    <span className="fk-bell-title">{n.title}</span>
-                    {n.body && <span className="fk-bell-body">{n.body}</span>}
-                    <span className="fk-bell-when">{relativeTime(n.at)}</span>
+                  <button type="button" className="lf-bell-open" onClick={() => open(n)} disabled={!n.href && n.read}>
+                    <span className="lf-bell-title">{n.title}</span>
+                    {n.body && <span className="lf-bell-body">{n.body}</span>}
+                    <span className="lf-bell-when">{relativeTime(n.at)}</span>
                   </button>
                   {n.href && (
                     <Button

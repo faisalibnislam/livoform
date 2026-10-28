@@ -16,7 +16,7 @@ export default function PageError({ error, retry }: { error: Error & { digest?: 
 
   return (
     <main
-      id="fk-main"
+      id="lf-main"
       role="alert"
       style={{
         minHeight: "60vh",
@@ -29,7 +29,7 @@ export default function PageError({ error, retry }: { error: Error & { digest?: 
       <div style={{ maxWidth: 420 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: "-.02em" }}>Something went wrong here</h1>
         <p style={{ margin: "10px 0 22px", color: "var(--color-text-secondary)", lineHeight: 1.55 }}>
-          Your work is saved. Try again, and if it keeps happening, let us know at hello@formkit.app
+          Your work is saved. Try again, and if it keeps happening, let us know at hello@livoform.com
           {error.digest ? ` and mention ${error.digest}` : ""}.
         </p>
         <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>

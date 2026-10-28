@@ -10,7 +10,7 @@ This harness swaps the Convex client hooks for fixtures, so
 
 serves the whole app at the real routes (`/app`, `/app/forms`, …) with a
 representative account in it. Nothing here is imported by a normal build:
-`next.config.ts` only installs the aliases when `FK_PREVIEW=1`.
+`next.config.ts` only installs the aliases when `LF_PREVIEW=1`.
 
 `npm run shots` drives a browser over those routes and writes
 `preview-shots/` - the pass that catches a layout that does not match the

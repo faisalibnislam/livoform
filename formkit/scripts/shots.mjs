@@ -61,7 +61,7 @@ const SCREENS = [
 ];
 
 // Playwright's bundled revision is not always the one this image ships.
-const executablePath = process.env.FK_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 
 mkdirSync(out, { recursive: true });
 
@@ -88,7 +88,7 @@ for (const [name, route] of SCREENS) {
   // dev router throw "action dispatched before initialization", which reads as
   // a fault in the page rather than in this script.
   await page.goto(base + route, { waitUntil: "load" });
-  await page.waitForTimeout(Number(process.env.FK_SETTLE || 2200));
+  await page.waitForTimeout(Number(process.env.LF_SETTLE || 2200));
   await page.screenshot({ path: `${out}/${name}.png` });
 
   const overflow = await page.evaluate(

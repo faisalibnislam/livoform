@@ -55,10 +55,10 @@ export function OpeningRule({ formId, opensAt, zone }: { formId: Id<"forms">; op
   const wall = opensAt ? epochToZoned(opensAt, zone) : null;
   return (
     <>
-      <div className="fk-proprow">
+      <div className="lf-proprow">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14 }}>Open on a date and time</div>
-          <div className="fk-proprow-hint">Goes live by itself, as it is then. Until that time its link says when it opens.</div>
+          <div className="lf-proprow-hint">Goes live by itself, as it is then. Until that time its link says when it opens.</div>
         </div>
         <Switch
           checked={opensAt !== null}
@@ -72,11 +72,11 @@ export function OpeningRule({ formId, opensAt, zone }: { formId: Id<"forms">; op
       </div>
       {wall && (
         <>
-          <div className="fk-closing-when">
+          <div className="lf-closing-when">
             <div>
               <span>Date</span>
               <DateField
-                className="fk-closing-field"
+                className="lf-closing-field"
                 value={wall.date}
                 inputProps={{ "aria-label": "Opening date" }}
                 onChange={(date) => {
@@ -88,7 +88,7 @@ export function OpeningRule({ formId, opensAt, zone }: { formId: Id<"forms">; op
             <div>
               <span>Time</span>
               <TimeField
-                className="fk-closing-field"
+                className="lf-closing-field"
                 value={wall.time}
                 inputProps={{ "aria-label": "Opening time" }}
                 onChange={(time) => {
@@ -99,13 +99,13 @@ export function OpeningRule({ formId, opensAt, zone }: { formId: Id<"forms">; op
             </div>
             <div style={{ flex: 1, minWidth: 180 }}>
               <span>Time zone</span>
-              <div className="fk-closing-zone" title={zone}>
+              <div className="lf-closing-zone" title={zone}>
                 <Globe size={15} strokeWidth={1.8} aria-hidden />
                 <span>{zoneLabel(zone)}</span>
               </div>
             </div>
           </div>
-          <div className="fk-closing-countdown">
+          <div className="lf-closing-countdown">
             <Clock size={15} strokeWidth={1.8} aria-hidden />
             <span>{`Opens ${formatIn(opensAt!, zone)}, ${untilLabel(opensAt!)}.`}</span>
           </div>
@@ -139,10 +139,10 @@ export function ClosingRules({
 
   return (
     <>
-      <div className="fk-proprow">
+      <div className="lf-proprow">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14 }}>Close on a date and time</div>
-          <div className="fk-proprow-hint">{dateHint}</div>
+          <div className="lf-proprow-hint">{dateHint}</div>
         </div>
         <Switch
           checked={at !== null}
@@ -152,11 +152,11 @@ export function ClosingRules({
       </div>
       {wall && (
         <>
-          <div className="fk-closing-when">
+          <div className="lf-closing-when">
             <div>
               <span>Date</span>
               <DateField
-                className="fk-closing-field"
+                className="lf-closing-field"
                 value={wall.date}
                 inputProps={{ "aria-label": "Closing date" }}
                 onChange={(date) => {
@@ -168,7 +168,7 @@ export function ClosingRules({
             <div>
               <span>Time</span>
               <TimeField
-                className="fk-closing-field"
+                className="lf-closing-field"
                 value={wall.time}
                 inputProps={{ "aria-label": "Closing time" }}
                 onChange={(time) => {
@@ -179,13 +179,13 @@ export function ClosingRules({
             </div>
             <div style={{ flex: 1, minWidth: 180 }}>
               <span>Time zone</span>
-              <div className="fk-closing-zone" title={zone}>
+              <div className="lf-closing-zone" title={zone}>
                 <Globe size={15} strokeWidth={1.8} aria-hidden />
                 <span>{zoneLabel(zone)}</span>
               </div>
             </div>
           </div>
-          <div className="fk-closing-countdown">
+          <div className="lf-closing-countdown">
             <Clock size={15} strokeWidth={1.8} aria-hidden />
             <span>
               {untilLabel(at!) === "already passed"
@@ -196,10 +196,10 @@ export function ClosingRules({
         </>
       )}
 
-      <div className="fk-proprow">
+      <div className="lf-proprow">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14 }}>Close after a response limit</div>
-          <div className="fk-proprow-hint">Useful for limited places</div>
+          <div className="lf-proprow-hint">Useful for limited places</div>
         </div>
         <Switch
           checked={limit !== null}
@@ -208,7 +208,7 @@ export function ClosingRules({
         />
       </div>
       {limit !== null && (
-        <div className="fk-closing-when" style={{ paddingBottom: 18 }}>
+        <div className="lf-closing-when" style={{ paddingBottom: 18 }}>
           <label>
             <span>Maximum responses</span>
             <NumberInput
@@ -219,7 +219,7 @@ export function ClosingRules({
               onChange={(e) => save({ closeAfter: Math.max(1, parseInt(e.target.value, 10) || 1) })}
             />
           </label>
-          <div className="fk-proprow-hint" style={{ flex: 1, minWidth: 190, paddingBottom: 14, margin: 0 }}>
+          <div className="lf-proprow-hint" style={{ flex: 1, minWidth: 190, paddingBottom: 14, margin: 0 }}>
             {left > 0
               ? `${responses.toLocaleString("en-US")} of ${limit.toLocaleString("en-US")} collected. It closes after ${left.toLocaleString("en-US")} more.`
               : "The limit is already met, so it closes on the next check."}

@@ -22,15 +22,15 @@ export function QuizResult({ token, full = false }: { token: string; full?: bool
 export function QuizResultCard({ r, full, token }: { r: Result; full?: boolean; token: string }) {
   if (!r.released) {
     return (
-      <div className="fk-quizres" data-held="true">
-        <div className="fk-quizres-held">
+      <div className="lf-quizres" data-held="true">
+        <div className="lf-quizres-held">
           <Clock3 size={17} strokeWidth={1.8} aria-hidden />
           {r.releaseAt
             ? `Your results will be ready ${new Date(r.releaseAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.`
             : "Your results will be released once everything is marked."}
         </div>
         {!full && (
-          <a className="fk-quizres-link" href={`/q/${token}`}>
+          <a className="lf-quizres-link" href={`/q/${token}`}>
             Bookmark your results page
           </a>
         )}
@@ -40,46 +40,46 @@ export function QuizResultCard({ r, full, token }: { r: Result; full?: boolean; 
 
   const verdict = r.passed === null ? null : r.passed ? "Pass" : "Not a pass";
   return (
-    <div className="fk-quizres">
-      <div className="fk-quizres-score">
-        <div className="fk-quizres-ring" style={{ ["--pct" as string]: `${Math.min(100, r.percent)}%` }}>
+    <div className="lf-quizres">
+      <div className="lf-quizres-score">
+        <div className="lf-quizres-ring" style={{ ["--pct" as string]: `${Math.min(100, r.percent)}%` }}>
           <span>{Math.round(r.percent)}%</span>
         </div>
         <div>
-          <div className="fk-quizres-big">
+          <div className="lf-quizres-big">
             {r.score} <span>out of {r.max}</span>
           </div>
           {verdict && (
-            <div className="fk-quizres-verdict" data-passed={r.passed ? "true" : "false"}>
+            <div className="lf-quizres-verdict" data-passed={r.passed ? "true" : "false"}>
               {verdict}
               {r.passMark !== null && <span> · pass mark {r.passMark}%</span>}
             </div>
           )}
           {r.pending > 0 && (
-            <div className="fk-quizres-note">
+            <div className="lf-quizres-note">
               {r.pending} written {r.pending === 1 ? "answer is" : "answers are"} still to be marked, so this may go up.
             </div>
           )}
-          {r.timedOut && <div className="fk-quizres-note">Sent when the time ran out.</div>}
+          {r.timedOut && <div className="lf-quizres-note">Sent when the time ran out.</div>}
         </div>
       </div>
       {r.questions && (full || r.questions.length <= 12) && (
-        <ol className="fk-quizres-list">
+        <ol className="lf-quizres-list">
           {r.questions.map((q, i) => {
             const right = !q.manual && q.got >= q.max;
             return (
               <li key={i} data-right={q.manual ? undefined : right ? "true" : "false"}>
-                <span className="fk-quizres-mark" aria-hidden>
+                <span className="lf-quizres-mark" aria-hidden>
                   {q.manual ? "·" : right ? <Check size={14} strokeWidth={2.4} /> : <X size={14} strokeWidth={2.4} />}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="fk-quizres-q">{q.title}</div>
-                  <div className="fk-quizres-a">
+                  <div className="lf-quizres-q">{q.title}</div>
+                  <div className="lf-quizres-a">
                     You said: {q.given || <em>nothing</em>}
                     {!right && q.answer && <> · Answer: {q.answer}</>}
                   </div>
                 </div>
-                <span className="fk-quizres-pts">
+                <span className="lf-quizres-pts">
                   {q.manual ? "to mark" : `${q.got}/${q.max}`}
                 </span>
               </li>
@@ -88,7 +88,7 @@ export function QuizResultCard({ r, full, token }: { r: Result; full?: boolean; 
         </ol>
       )}
       {!full && (
-        <a className="fk-quizres-link" href={`/q/${token}`}>
+        <a className="lf-quizres-link" href={`/q/${token}`}>
           Your results page
         </a>
       )}

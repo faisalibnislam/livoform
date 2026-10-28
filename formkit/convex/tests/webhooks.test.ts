@@ -71,8 +71,8 @@ test("a new secret signs from then on, and a delivery can be sent again", async 
 });
 
 test("in production a delivery is handed to the signed relay, which reports the status", async () => {
-  vi.stubEnv("FORMKIT_PROXY_SECRET", "relay-secret");
-  vi.stubEnv("SITE_URL", "https://formkit.app");
+  vi.stubEnv("LIVOFORM_PROXY_SECRET", "relay-secret");
+  vi.stubEnv("SITE_URL", "https://livoform.com");
   try {
     const calls: { url: string; headers: Record<string, string>; body: string }[] = [];
     vi.stubGlobal(
@@ -94,8 +94,8 @@ test("in production a delivery is handed to the signed relay, which reports the 
     await t.action(internal.connections.deliver, { connectionId: hook.id, responseId, attempt: 1 });
 
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe("https://formkit.app/api/deliver");
-    const [at, mac] = calls[0]!.headers["x-formkit-delivery"]!.split(".");
+    expect(calls[0]!.url).toBe("https://livoform.com/api/deliver");
+    const [at, mac] = calls[0]!.headers["x-livoform-delivery"]!.split(".");
     const key = await crypto.subtle.importKey("raw", new TextEncoder().encode("relay-secret"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const want = Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`deliver:${at}:${calls[0]!.body}`))), (b) =>
       b.toString(16).padStart(2, "0"),

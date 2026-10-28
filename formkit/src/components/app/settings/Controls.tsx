@@ -31,20 +31,20 @@ function AuditPanel() {
       aside={gate.locked ? chip("audit") : null}
     >
       {gate.locked || !data?.enabled ? (
-        <p className="fk-proprow-hint">The log starts as soon as the company is on Business.</p>
+        <p className="lf-proprow-hint">The log starts as soon as the company is on Business.</p>
       ) : data.rows.length === 0 ? (
-        <p className="fk-proprow-hint">Nothing yet.</p>
+        <p className="lf-proprow-hint">Nothing yet.</p>
       ) : (
         <>
-          <div className="fk-rows">
+          <div className="lf-rows">
             {data.rows.map((r) => (
-              <div key={r._id} className="fk-row" data-static="true">
-                <span className="fk-row-main">
-                  <span className="fk-row-title">
+              <div key={r._id} className="lf-row" data-static="true">
+                <span className="lf-row-main">
+                  <span className="lf-row-title">
                     {r.action}
                     {r.subject ? `: ${r.subject}` : ""}
                   </span>
-                  <span className="fk-row-meta">
+                  <span className="lf-row-meta">
                     {r.who} · {fullTime(r.at)}
                   </span>
                 </span>
@@ -134,13 +134,13 @@ function SsoPanel() {
       aside={gate.locked ? chip("sso") : null}
     >
       {data && available.length === 0 && (
-        <p className="fk-proprow-hint" style={{ margin: "0 0 12px" }}>
-          Google sign-in is being switched on for Formkit. You can prove your domain now; requiring it becomes
+        <p className="lf-proprow-hint" style={{ margin: "0 0 12px" }}>
+          Google sign-in is being switched on for Livoform. You can prove your domain now; requiring it becomes
           possible as soon as it is.
         </p>
       )}
       {!sso ? (
-        <div className="fk-domainadd">
+        <div className="lf-domainadd">
           <Field label="Your company's email domain">
             <Input value={domain} placeholder="studionine.co" onChange={(e) => setDomainText(e.target.value)} />
           </Field>
@@ -159,7 +159,7 @@ function SsoPanel() {
           </Button>
         </div>
       ) : (
-        <div className="fk-domainrow">
+        <div className="lf-domainrow">
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <ShieldCheck size={17} strokeWidth={1.8} aria-hidden />
             <strong style={{ fontWeight: 500 }}>@{sso.domain}</strong>
@@ -201,7 +201,7 @@ function SsoPanel() {
           </div>
           {!sso.verified ? (
             <>
-              <p className="fk-proprow-hint" style={{ margin: "8px 0 10px" }}>
+              <p className="lf-proprow-hint" style={{ margin: "8px 0 10px" }}>
                 Prove the domain is yours: add this record where its DNS is managed, then check.
               </p>
               <DnsRecords records={[sso.record]} />
@@ -242,11 +242,11 @@ function PaperworkPanel() {
   return (
     <Panel
       title="Paperwork and support"
-      lede="The data processing agreement covers how Formkit handles the personal data in your responses on your behalf."
+      lede="The data processing agreement covers how Livoform handles the personal data in your responses on your behalf."
       aside={gate.locked ? <ProChip plan="business" onClick={() => openUpgrade({ feature: "support.priority" })} /> : null}
     >
       <Row label="Data processing agreement" hint="Included with Business. Read it, print it, or ask for a countersigned copy.">
-        <Link href="/dpa" target="_blank" className="fk-pill">
+        <Link href="/dpa" target="_blank" className="lf-pill">
           Read the DPA
         </Link>
       </Row>

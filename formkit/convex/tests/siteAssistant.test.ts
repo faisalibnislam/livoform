@@ -5,9 +5,9 @@ import { solve } from "../../src/components/live/puzzle";
 import { signedIpHeaders } from "../../src/lib/signedIp";
 
 beforeEach(() => {
-  vi.stubEnv("FORMKIT_PUZZLE_BITS", "8");
+  vi.stubEnv("LIVOFORM_PUZZLE_BITS", "8");
   vi.stubEnv("GEMINI_API_KEY", "test");
-  vi.stubEnv("FORMKIT_PROXY_SECRET", "shared");
+  vi.stubEnv("LIVOFORM_PROXY_SECRET", "shared");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -29,7 +29,7 @@ function modelSays(json: unknown) {
 }
 
 async function post(t: Backend, body: unknown, ip = "203.0.113.9") {
-  const headers = await signedIpHeaders(new Request("https://formkit.app/", { headers: { "x-real-ip": ip } }));
+  const headers = await signedIpHeaders(new Request("https://livoform.com/", { headers: { "x-real-ip": ip } }));
   const res = await t.fetch("/assistant", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
   return (await res.json()) as Record<string, unknown>;
 }
@@ -42,7 +42,7 @@ async function chat(t: Backend, ip?: string, deviceId = "browser-1") {
   return solved.token as string;
 }
 
-describe("Formkit AI on the website", () => {
+describe("Livoform AI on the website", () => {
   test("a chat needs the bot check first", async () => {
     const t = backend();
     modelSays({ reply: "Hi", links: [], actions: [] });

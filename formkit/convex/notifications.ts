@@ -30,7 +30,7 @@ import { csv, xlsx } from "./model/sheet";
 import { contactsSheet, readPages, responsesSheet, type ExportContact, type ExportPage } from "./model/exportSheet";
 
 /**
- * What Formkit sends on a customer's behalf.
+ * What Livoform sends on a customer's behalf.
  *
  * Notification settings belong to the *form*, not the account - a support form
  * and a job application go to different people. The account's email only
@@ -41,8 +41,8 @@ import { contactsSheet, readPages, responsesSheet, type ExportContact, type Expo
  * disappearing.
  */
 
-export const FROM = process.env.AUTH_EMAIL_FROM ?? "Formkit <onboarding@resend.dev>";
-const SITE = process.env.SITE_URL ?? "https://formkit.app";
+export const FROM = process.env.AUTH_EMAIL_FROM ?? "Livoform <onboarding@resend.dev>";
+const SITE = process.env.SITE_URL ?? "https://livoform.com";
 
 export type NotifySettings = {
   /** Email the owner about each new response. */
@@ -65,7 +65,7 @@ export type AccountPrefs = Doc<"users">["emailPrefs"];
 
 /**
  * The settings a form has. Anything the form leaves blank comes from the
- * account's Settings → Notifications, and then from Formkit's own wording.
+ * account's Settings → Notifications, and then from Livoform's own wording.
  */
 export function notifyDefaults(stored: unknown, ownerEmail: string, prefs?: AccountPrefs): NotifySettings {
   const n = (stored ?? {}) as Partial<NotifySettings>;
@@ -148,7 +148,7 @@ export const forResponse = internalQuery({
     const brand = await brandOf(ctx, form);
     const brandName = brand.name;
     const confirmationFrom = await senderFor(ctx, owner._id, brandName);
-    // Free accounts' confirmations go from Formkit's own address to any address
+    // Free accounts' confirmations go from Livoform's own address to any address
     // a respondent typed: their links are taken out (model/phishing.ts).
     const plain = !confirmationFrom && (await planOfId(ctx, form)) === "free" ? stripLinks : (t: string) => t;
 
@@ -226,7 +226,7 @@ export async function send(
     /** Plain text, sent alone or alongside the HTML. */
     text?: string;
     replyTo?: string;
-    /** A verified sender of the form owner's own; Formkit's address otherwise. */
+    /** A verified sender of the form owner's own; Livoform's address otherwise. */
     from?: string | null;
   },
 ): Promise<{ state: "sent" | "failed"; detail?: string }> {
@@ -553,7 +553,7 @@ export const exportByEmail = action({
       format === "xlsx"
         ? bytesToBase64(xlsx([{ name: data.title, columns: data.columns, rows: data.rows }]))
         : toBase64("\uFEFF" + csv(data));
-    const subject = `Your export from Formkit: ${data.title}`;
+    const subject = `Your export from Livoform: ${data.title}`;
 
     const key = process.env.AUTH_RESEND_KEY;
     let result: { state: "sent" | "failed"; detail?: string };
@@ -623,7 +623,7 @@ function toBase64(text: string) {
 /* What the customer sees                                              */
 /* ------------------------------------------------------------------ */
 
-/** Settings → Email log: everything Formkit sent on their behalf, newest first. */
+/** Settings → Email log: everything Livoform sent on their behalf, newest first. */
 export const log = query({
   args: { formId: v.optional(v.id("forms")), limit: v.optional(v.number()) },
   handler: async (ctx, { formId, limit = 60 }) => {

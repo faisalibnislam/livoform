@@ -10,16 +10,16 @@ export function PlanLadder({ ladder }: { ladder: Ladder }) {
     { id: "business" as const, items: ladder.business, lead: "Everything in Pro" + (ladder.business.length ? ", and" : "") },
   ];
   return (
-    <div className="fk-ladder">
+    <div className="lf-ladder">
       {cols.map((c) => {
         const p = LADDER_PRICES[c.id];
         return (
-          <div key={c.id} className="fk-ladder-col" data-plan={c.id}>
-            <span className="fk-ladder-name">{p.name}</span>
-            <span className="fk-ladder-price">
+          <div key={c.id} className="lf-ladder-col" data-plan={c.id}>
+            <span className="lf-ladder-name">{p.name}</span>
+            <span className="lf-ladder-price">
               <b>{p.price}</b> {c.id === "free" ? "forever" : c.id === "business" ? "a seat a month" : "a month"}
             </span>
-            {c.lead && <span className="fk-ladder-lead">{c.lead}</span>}
+            {c.lead && <span className="lf-ladder-lead">{c.lead}</span>}
             {c.items.length ? (
               <ul>
                 {c.items.map((x) => (
@@ -30,7 +30,7 @@ export function PlanLadder({ ladder }: { ladder: Ladder }) {
               </ul>
             ) : (
               c.id === "free" && (
-                <p className="fk-ladder-none">
+                <p className="lf-ladder-none">
                   <Minus size={14} strokeWidth={2.4} aria-hidden /> Not on the free plan. It starts on Pro.
                 </p>
               )
@@ -38,7 +38,7 @@ export function PlanLadder({ ladder }: { ladder: Ladder }) {
           </div>
         );
       })}
-      <Link href="/pricing" className="fk-ladder-more">
+      <Link href="/pricing" className="lf-ladder-more">
         Compare every plan <ArrowRight size={15} strokeWidth={2} aria-hidden />
       </Link>
     </div>

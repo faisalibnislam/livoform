@@ -23,7 +23,7 @@ import { fontOf, skinStyle, type Skin } from "./popover";
 import { Check, ChevronDown, Pipette, X } from "lucide-react";
 
 /**
- * Formkit's control primitives.
+ * Livoform's control primitives.
  *
  * These mirror the design system's components rather than re-deriving their
  * look: every control is a pill, icon buttons are circles, and nothing is
@@ -198,7 +198,7 @@ export function Checkbox({
       <span className="ui-check-box">
         <Check size={13} strokeWidth={3} aria-hidden />
       </span>
-      <span style={{ flex: 1, minWidth: 0 }} className={hideLabel ? "fk-visually-hidden" : undefined}>
+      <span style={{ flex: 1, minWidth: 0 }} className={hideLabel ? "lf-visually-hidden" : undefined}>
         <span style={{ display: "block", fontSize: 14.5, lineHeight: 1.45 }}>{label}</span>
         {description && (
           <span
@@ -643,7 +643,7 @@ function isLight(hex: string) {
 }
 
 /**
- * A colour: a row of swatches, Formkit's own picker behind an eyedropper (the
+ * A colour: a row of swatches, Livoform's own picker behind an eyedropper (the
  * phone's own on a touch screen), and a hex field that only commits six
  * valid digits - anything else says so in red and changes nothing.
  */
@@ -819,7 +819,7 @@ export function PillTabs<T extends string>({
   ariaLabel: string;
 }) {
   return (
-    <div className="ui-pilltabs fk-no-scrollbar" role="tablist" aria-label={ariaLabel}>
+    <div className="ui-pilltabs lf-no-scrollbar" role="tablist" aria-label={ariaLabel}>
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -852,7 +852,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div className="ui-pilltabs fk-no-scrollbar" role="radiogroup" aria-label={ariaLabel} data-size={size}>
+    <div className="ui-pilltabs lf-no-scrollbar" role="radiogroup" aria-label={ariaLabel} data-size={size}>
       {options.map((o) => (
         <button
           key={o.value}

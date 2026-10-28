@@ -21,9 +21,9 @@ export function renderAuthCodeEmail({
     lede,
     preheader: `${token}: ${lede}`,
     body: `${code(token, minutes)}${paragraph(
-      "Formkit will never ask you for this code by email, phone or message. If you did not ask for it, you can ignore this email. Nothing changes without the code.",
+      "Livoform will never ask you for this code by email, phone or message. If you did not ask for it, you can ignore this email. Nothing changes without the code.",
       { muted: true, top: 20 },
     )}`,
-    reason: "Sent because this address was entered on Formkit.",
+    reason: "Sent because this address was entered on Livoform.",
   });
 }

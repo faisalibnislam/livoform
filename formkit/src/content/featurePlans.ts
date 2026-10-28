@@ -83,12 +83,12 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
     business: [],
   },
   branding: {
-    free: ["Ten ready-made themes", "Your colours and logo", "formkit.app/your-name, or a link per company", "Embed on any site"],
+    free: ["Ten ready-made themes", "Your colours and logo", "livoform.com/your-name, or a link per company", "Embed on any site"],
     pro: ["domains", "brand.badge", "design.fonts", "design.css", "email.domain"],
     business: ["templates.shared"],
   },
-  "formkit-ai": {
-    free: ["Formkit AI on every screen", "Reads and acts on the page you have open", "Any language", `${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`],
+  "livoform-ai": {
+    free: ["Livoform AI on every screen", "Reads and acts on the page you have open", "Any language", `${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`],
     pro: ["forms.helper", `${pro.ai.builds} builds, ${pro.ai.edits} edits and ${pro.ai.responses} responses AI works on, ${month}`],
     business: [`${business.ai.builds} builds, ${business.ai.edits} edits and ${business.ai.responses} responses AI works on, ${seat}`],
   },
@@ -133,7 +133,7 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
     business: [],
   },
   "share-and-embed": {
-    free: ["formkit.app/your-name", "Embed on any site", "QR codes", "Open and close on a date"],
+    free: ["livoform.com/your-name", "Embed on any site", "QR codes", "Open and close on a date"],
     pro: ["domains", "brand.badge"],
     business: [],
   },

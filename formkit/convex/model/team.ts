@@ -70,7 +70,7 @@ export async function auditAlways(
   await ctx.db.insert("accountAudit", {
     ownerId,
     actorId: actor?._id,
-    actorName: actor ? (actor.name ?? actor.email ?? "Someone") : "Formkit",
+    actorName: actor ? (actor.name ?? actor.email ?? "Someone") : "Livoform",
     action,
     subject: subject?.slice(0, 200),
     kind,
@@ -90,7 +90,7 @@ export async function audit(
   await ctx.db.insert("accountAudit", {
     ownerId,
     actorId: actor?._id,
-    actorName: actor ? (actor.name ?? actor.email ?? "Someone") : "Formkit",
+    actorName: actor ? (actor.name ?? actor.email ?? "Someone") : "Livoform",
     action,
     subject: subject?.slice(0, 200),
     at: Date.now(),

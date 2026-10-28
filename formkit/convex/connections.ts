@@ -17,7 +17,7 @@ import { forgetRefs, pushToApp } from "./integrations";
  * Connections (Pro): where a form's new responses go.
  *
  * - Webhook: every complete response is POSTed as JSON to the owner's URL,
- *   signed with a secret (Formkit-Signature: t=<unix>,v1=<hex HMAC-SHA256 of
+ *   signed with a secret (Livoform-Signature: t=<unix>,v1=<hex HMAC-SHA256 of
  *   "<t>.<body>">). Automation tools' webhook triggers take these too.
  *   A failed delivery is tried again after a minute, then after ten.
  * - Slack, Discord and Microsoft Teams: a short message in a channel, each
@@ -25,7 +25,7 @@ import { forgetRefs, pushToApp } from "./integrations";
  * - Each webhook can pick its events: created, updated, paid, deleted.
  * - Google Sheets: a private link the sheet pulls from - =IMPORTDATA() for
  *   CSV, or a small Apps Script for faster refreshes - so Google never needs
- *   to grant Formkit access to anything.
+ *   to grant Livoform access to anything.
  *
  * Everything follows the form owner's plan; without it nothing is sent and
  * the sheet link answers with nothing.
@@ -511,7 +511,7 @@ function slackText(p: Payload) {
   }
   const head =
     p.event === "response.test"
-      ? `Test from Formkit: ${p.form.title}`
+      ? `Test from Livoform: ${p.form.title}`
       : p.event === "response.updated"
         ? `Answers changed on *${p.form.title}*`
         : p.event === "response.deleted"
@@ -584,7 +584,7 @@ async function logged(
 }
 
 /**
- * In production, deliveries are sent from formkit.app/api/deliver, which
+ * In production, deliveries are sent from livoform.com/api/deliver, which
  * connects only to the addresses it has just checked are public
  * (src/lib/pinnedPost.ts): checking here and then letting fetch() look the
  * name up again would leave room for DNS rebinding. Null when there is no
@@ -593,7 +593,7 @@ async function logged(
 type Relayed = { status: number; statusText?: string } | { error: "not-public" | "timeout" | "connect" };
 
 async function viaRelay(url: string, headers: Record<string, string>, body: string): Promise<Relayed | null> {
-  const secret = process.env.FORMKIT_PROXY_SECRET;
+  const secret = process.env.LIVOFORM_PROXY_SECRET;
   const site = process.env.SITE_URL;
   if (!secret || !site?.startsWith("https://")) return null;
   const raw = JSON.stringify({ url, headers, body });
@@ -601,7 +601,7 @@ async function viaRelay(url: string, headers: Record<string, string>, body: stri
   try {
     const res = await fetch(`${site.replace(/\/$/, "")}/api/deliver`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-formkit-delivery": `${at}.${await sign(secret, `deliver:${at}:${raw}`)}` },
+      headers: { "Content-Type": "application/json", "x-livoform-delivery": `${at}.${await sign(secret, `deliver:${at}:${raw}`)}` },
       body: raw,
       signal: AbortSignal.timeout(15_000),
     });
@@ -624,12 +624,12 @@ async function sendOne(
   const body = bodyFor(c, payload);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "User-Agent": "Formkit-Webhooks/1",
+    "User-Agent": "Livoform-Webhooks/1",
   };
   if (c.kind === "webhook" && c.secret) {
     const t = Math.floor(Date.now() / 1000);
-    headers["Formkit-Event"] = payload.event;
-    headers["Formkit-Signature"] = `t=${t},v1=${await sign(c.secret, `${t}.${body}`)}`;
+    headers["Livoform-Event"] = payload.event;
+    headers["Livoform-Signature"] = `t=${t},v1=${await sign(c.secret, `${t}.${body}`)}`;
   }
   let ok = false;
   let status = 0;
