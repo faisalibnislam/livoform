@@ -1,0 +1,30 @@
+[
+  {
+    "version": "1.0.00",
+    "releasedAt": "2026-10-29T03:57:34.000Z",
+    "type": "major",
+    "summary": "Livoform's first numbered release. It covers everything in the changelog up to 26 October 2026, and the changes since.",
+    "added": [
+      "Version numbers: Livoform shows its version in Settings and on the changelog.",
+      "Comparisons with Typeform, Google Forms and Tally, more alternatives roundups, and a free AI form generator page.",
+      "Links to Livoform's X, LinkedIn and Facebook profiles."
+    ],
+    "improved": [
+      "Formkit is now Livoform, at livoform.com.",
+      "The app works properly on a phone.",
+      "Livoform AI answers \"how do I\" questions with the way there.",
+      "Continue with Google shows as soon as the sign-in page opens.",
+      "Deleting a company asks for its name first.",
+      "Report this form appears in the form's own language, and staff are emailed about each report."
+    ],
+    "fixed": [
+      "Limits on live forms count by the visitor's address, not a made-up device id.",
+      "Signed-in pages enforce their content policy, with a fresh nonce for each request.",
+      "Slower form-password hashing, API keys that expire, and every export download on record.",
+      "DNS rebinding, webhooks made through the API before 26 October, and restored response links are closed off."
+    ],
+    "breaking": [],
+    "commit": null,
+    "tag": "v1.0.00"
+  }
+]

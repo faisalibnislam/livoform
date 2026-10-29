@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { APP_BUILD, APP_VERSION } from "@/content/releases";
 import { reportError } from "@/lib/reportError";
 
 /**
@@ -40,6 +41,9 @@ export default function PageError({ error, retry }: { error: Error & { digest?: 
             Go home
           </Link>
         </div>
+        <p style={{ margin: "22px 0 0", fontSize: 13, color: "var(--color-text-tertiary)" }}>
+          Livoform {APP_VERSION}, build {APP_BUILD}
+        </p>
       </div>
     </main>
   );

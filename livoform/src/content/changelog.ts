@@ -2,9 +2,15 @@
  * /changelog: what shipped, newest first. Plain words, what changed for the
  * person using Livoform, and a link to the page or help article that explains
  * it. Plans named here are the plans today, not at release.
+ *
+ * From 1.0.00 on, each entry names the release it shipped in; the release
+ * record itself lives in src/content/releases.json, which `npm run release`
+ * writes. Entries before 1.0.00 came before version numbers and keep none.
  */
 
 export type ChangelogEntry = {
+  /** The release it shipped in (src/content/releases.json); none before 1.0.00. */
+  version?: string;
   date: string;
   title: string;
   body: string;
@@ -14,6 +20,20 @@ export type ChangelogEntry = {
 };
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "1.0.00",
+    date: "2026-10-29",
+    title: "Livoform 1.0.00, on a phone too",
+    tag: "Improved",
+    body: "Livoform now has version numbers, starting here at 1.0.00. You'll find the version at the bottom of Settings and beside each release on this page.",
+    points: [
+      "Formkit is now Livoform, at livoform.com.",
+      "The app works properly on a phone.",
+      "Ask Livoform AI how to do something and it tells you the way there.",
+      "Deleting a company asks you to type its name first.",
+      "Report this form appears in the form's own language.",
+    ],
+  },
   {
     date: "2026-10-26",
     title: "Pro is one price for the whole company",

@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { APP_BUILD, SENTRY_RELEASE } from "@/content/releases";
 import { scrub } from "@/lib/sentryScrub";
 
 /**
@@ -11,6 +12,9 @@ if (dsn) {
   Sentry.init({
     dsn,
     environment: process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development",
+    // The public version groups errors; the build tells deploys of it apart.
+    release: SENTRY_RELEASE,
+    dist: APP_BUILD,
     tracesSampleRate: 0,
     beforeSend: scrub,
   });

@@ -4,6 +4,7 @@ import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
 import { CHANGELOG } from "@/content/changelog";
+import { APP_VERSION } from "@/content/releases";
 import { ChangelogList } from "@/components/site/ChangelogList";
 import { SITE_URL } from "@/lib/site";
 
@@ -56,6 +57,9 @@ export default function ChangelogPage() {
               </li>
               <li>
                 <b>{CHANGELOG.filter((e) => e.tag === "New").length}</b> new features
+              </li>
+              <li>
+                Version <b>{APP_VERSION}</b>
               </li>
               <li>Since {DAY.format(new Date(`${first}T00:00:00Z`))}</li>
             </ul>

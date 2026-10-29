@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { APP_BUILD, APP_VERSION } from "@/content/releases";
 import { reportError } from "@/lib/reportError";
 
 /**
@@ -51,6 +52,9 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           >
             Try again
           </button>
+          <p style={{ margin: "22px 0 0", fontSize: 13, color: "#5f666c" }}>
+            Livoform {APP_VERSION}, build {APP_BUILD}
+          </p>
         </main>
       </body>
     </html>

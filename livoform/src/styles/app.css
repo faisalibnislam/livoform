@@ -5010,6 +5010,25 @@ body:has(.lf-live-lang) .lf-live-credit {
   line-height: 1.55;
   color: var(--color-text-tertiary);
 }
+/* Settings' last line: the version, its build and what changed in it. */
+.lf-settings-about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.lf-settings-about a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lf-settings-about a:hover {
+  color: var(--color-text-secondary);
+}
+
 .lf-setpanel-note {
   display: flex;
   align-items: center;

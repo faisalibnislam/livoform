@@ -139,6 +139,50 @@ To push Convex by hand instead:
 npx convex deploy
 ```
 
+## Versions and releases
+
+Livoform's version is `MAJOR.UPDATE.PATCH`: `1.0.00`, `1.0.09`, `1.10.100`,
+`10.250.1500`. PATCH is written with at least two digits; no part has a
+ceiling, and nothing rolls over.
+
+| Release | Rule | Example |
+| --- | --- | --- |
+| Small update (`patch`, `small`) | PATCH + 1 | 1.0.99 to 1.0.100 |
+| Big update (`update`, `big`) | UPDATE + 1, PATCH kept | 1.9.99 to 1.10.99 |
+| Major release (`major`) | MAJOR + 1, then .0.00 | 1.5.25 to 2.0.00 |
+
+The rules are `src/lib/version.ts` (bigints, so no size overflows, and
+comparison by number) and `src/lib/release.ts`. `src/content/releases.json` is
+the record of every release, newest first: version, time, type, summary, what
+was added, improved, fixed or broken, the commit and the tag. Its newest entry
+is the version Settings, the changelog, the error pages and Sentry show
+(`getCurrentVersion()`), and `package.json` and `package-lock.json` carry the
+same string. The changelog before 1.0.00 came before version numbers and
+keeps its dates only.
+
+Commits never change the version. A release is cut by hand:
+
+```bash
+npm run release -- small --summary "Phone fixes" --fixed "The date picker on phones" --dry-run
+```
+
+- `--added`, `--improved`, `--fixed` and `--breaking` can each be given more
+  than once; `--summary` and at least one change are required.
+- A major release must name the version it makes:
+  `npm run release -- major --confirm-major 2.0.00 --summary "…" --breaking "…"`.
+- `--date` sets the release time (now by default); `--dry-run` writes nothing.
+- It refuses a version or tag that exists already, anything lower than the
+  newest release, and files that disagree about the current version. Every
+  check runs before anything is written, and the three files are replaced
+  together or not at all.
+- `--commit` commits the three files and tags the commit `v<version>`,
+  locally. Nothing is pushed: `git push origin HEAD v<version>` once the
+  release is approved.
+
+The build is kept apart from the version: Vercel's short commit SHA, exposed
+as `LF_BUILD` in `next.config.ts`. Sentry reports `livoform@<version>` as the
+release and the build as its `dist`.
+
 ## The shape of the code
 
 ```
