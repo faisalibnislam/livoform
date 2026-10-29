@@ -1,4 +1,4 @@
-import type { ReleaseType } from "@/lib/version";
+import type { Release } from "@/lib/release";
 import releases from "./releases.json";
 
 /**
@@ -6,21 +6,19 @@ import releases from "./releases.json";
  * `npm run release` (scripts/release.mjs) is the only thing that adds to it,
  * and copies the new version into package.json; ordinary commits never do.
  */
+const RELEASES = releases as Release[];
 
-export type Release = {
-  /** MAJOR.UPDATE.PATCH, as lib/version writes it. */
-  version: string;
-  /** The day it shipped, YYYY-MM-DD. */
-  date: string;
-  type: ReleaseType;
-  /** One line per change; the full story is in content/changelog.ts. */
-  changes: string[];
-};
-
-export const RELEASES = releases as Release[];
-
-/** The version people see: Settings, the changelog, Sentry's release. */
+/** The version people see: Settings, the changelog, error pages, Sentry's release. */
 export const APP_VERSION = RELEASES[0]!.version;
+
+export function getCurrentVersion() {
+  return APP_VERSION;
+}
+
+/** Every release, newest first. A copy: the record itself is never changed here. */
+export function getReleaseHistory(): Release[] {
+  return RELEASES.map((r) => ({ ...r }));
+}
 
 /**
  * The build behind it, kept apart from the version: the commit it was built

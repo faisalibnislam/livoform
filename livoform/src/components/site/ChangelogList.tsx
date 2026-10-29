@@ -8,7 +8,7 @@ import type { ChangelogEntry } from "@/content/changelog";
 
 /**
  * The changelog as a timeline: a day at a time with the version it shipped
- * in, each change marked by what kind it is, and the ones that shipped a feature with a live scene show it
+ * in (from 1.0.00 on), each change marked by what kind it is, and the ones that shipped a feature with a live scene show it
  * playing beside the words. A filter narrows it to one kind.
  */
 
@@ -57,13 +57,13 @@ export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
       <ol className="lf-cl-days" key={kind ?? "all"}>
         {days.map((d) => {
           const date = new Date(`${d}T00:00:00Z`);
-          const versions = [...new Set(shown.filter((e) => e.date === d).map((e) => e.version))];
+          const versions = [...new Set(shown.filter((e) => e.date === d).flatMap((e) => e.version ?? []))];
           return (
             <li key={d} className="lf-cl-day">
               <time className="lf-cl-date" dateTime={d}>
                 <b>{DAY.format(date)}</b>
                 <small>{YEAR.format(date)}</small>
-                <small className="lf-cl-version">Version {versions.join(", ")}</small>
+                {versions.length > 0 && <small className="lf-cl-version">Version {versions.join(", ")}</small>}
               </time>
               <div className="lf-cl-entries">
                 {shown

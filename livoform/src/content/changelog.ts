@@ -3,14 +3,14 @@
  * person using Livoform, and a link to the page or help article that explains
  * it. Plans named here are the plans today, not at release.
  *
- * Each entry names the release it shipped in; the release record itself
- * (version, date, type) lives in src/content/releases.json, which
- * `npm run release` writes. Add the entries here for a new release.
+ * From 1.0.00 on, each entry names the release it shipped in; the release
+ * record itself lives in src/content/releases.json, which `npm run release`
+ * writes. Entries before 1.0.00 came before version numbers and keep none.
  */
 
 export type ChangelogEntry = {
-  /** The release it shipped in: one of src/content/releases.json. */
-  version: string;
+  /** The release it shipped in (src/content/releases.json); none before 1.0.00. */
+  version?: string;
   date: string;
   title: string;
   body: string;
@@ -21,7 +21,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "2.1.00",
+    version: "1.0.00",
+    date: "2026-10-29",
+    title: "Livoform 1.0.00, on a phone too",
+    tag: "Improved",
+    body: "Livoform now has version numbers, starting here at 1.0.00. You'll find the version at the bottom of Settings and beside each release on this page.",
+    points: [
+      "Formkit is now Livoform, at livoform.com.",
+      "The app works properly on a phone.",
+      "Ask Livoform AI how to do something and it tells you the way there.",
+      "Deleting a company asks you to type its name first.",
+      "Report this form appears in the form's own language.",
+    ],
+  },
+  {
     date: "2026-10-26",
     title: "Pro is one price for the whole company",
     tag: "Plans",
@@ -38,7 +51,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "2.1.00",
     date: "2026-10-26",
     title: "Stronger protection for forms, accounts and the people who answer",
     tag: "Improved",
@@ -59,7 +71,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "2.1.00",
     date: "2026-10-26",
     title: "A new icon, and Make and Zapier apps retired",
     tag: "Improved",
@@ -71,7 +82,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Webhooks", href: "/help/webhooks" }],
   },
   {
-    version: "2.0.00",
     date: "2026-10-25",
     title: "Livoform AI on every screen, and on your live forms",
     tag: "New",
@@ -90,7 +100,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "2.0.00",
     date: "2026-10-25",
     title: "Google Sheets in the export bar, logos on your connections, and a settings menu",
     tag: "Improved",
@@ -105,7 +114,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Google Sheets", href: "/help/google-sheets" }],
   },
   {
-    version: "1.9.01",
     date: "2026-10-24",
     title: "Livoform's own date, time, dropdown, number and colour controls",
     tag: "Improved",
@@ -117,7 +125,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.9.00",
     date: "2026-10-17",
     title: "Sign in with Google, and a Google Sheet that keeps itself up to date",
     tag: "New",
@@ -136,7 +143,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.9.00",
     date: "2026-10-17",
     title: "Notion, Airtable and HubSpot, and push notifications",
     tag: "New",
@@ -152,7 +158,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.8.00",
     date: "2026-10-15",
     title: "Payments that arrive paid, Livoform in the chat, and forms AI agents can fill in",
     tag: "New",
@@ -174,7 +179,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.7.00",
     date: "2026-10-14",
     title: "Forms in twelve languages, a form check, and your team in the inbox",
     tag: "New",
@@ -196,7 +200,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.7.00",
     date: "2026-10-14",
     title: "Livoform in your AI assistant, imports, and AI that reads every answer",
     tag: "New",
@@ -219,7 +222,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.6.00",
     date: "2026-10-01",
     title: "Voice recordings",
     tag: "New",
@@ -236,7 +238,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.5.00",
     date: "2026-09-30",
     title: "37 templates, feature pages and more comparisons",
     tag: "New",
@@ -248,7 +249,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.4.00",
     date: "2026-09-29",
     title: "Plan controls with no tricks",
     tag: "Improved",
@@ -262,7 +262,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Pricing", href: "/pricing" }],
   },
   {
-    version: "1.4.00",
     date: "2026-09-29",
     title: "Companies as workspaces",
     tag: "Plans",
@@ -278,7 +277,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.4.00",
     date: "2026-09-29",
     title: "Custom domains, step by step",
     tag: "Improved",
@@ -286,7 +284,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Branding and domains", href: "/features/branding" }],
   },
   {
-    version: "1.3.00",
     date: "2026-09-28",
     title: "Quizzes and exams",
     tag: "New",
@@ -300,7 +297,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Quizzes", href: "/features/quizzes" }],
   },
   {
-    version: "1.3.00",
     date: "2026-09-28",
     title: "AI replies and AI insights",
     tag: "New",
@@ -311,7 +307,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: "1.3.00",
     date: "2026-09-28",
     title: "Logic, rebuilt",
     tag: "Improved",
@@ -324,7 +319,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Logic", href: "/features/logic" }],
   },
   {
-    version: "1.3.00",
     date: "2026-09-28",
     title: "Free, Pro and Business",
     tag: "Plans",
@@ -338,14 +332,12 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "Pricing", href: "/pricing" }],
   },
   {
-    version: "1.3.00",
     date: "2026-09-28",
     title: "Emails that look like your brand",
     tag: "Improved",
     body: "Every email was redesigned. The confirmation a respondent receives carries your logo and brand colour, not ours.",
   },
   {
-    version: "1.2.00",
     date: "2026-09-27",
     title: "Livoform AI",
     tag: "New",
@@ -353,21 +345,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     links: [{ label: "AI form builder", href: "/features/ai-form-builder" }],
   },
   {
-    version: "1.1.00",
     date: "2026-09-23",
     title: "Notifications and @mentions",
     tag: "New",
     body: "The bell is now a real inbox: new responses, comments and replies, @mentions, forms shared with you, and security alerts. Replies and mentions you have not read after ten minutes arrive by email.",
   },
   {
-    version: "1.1.00",
     date: "2026-09-23",
     title: "Working together on a form",
     tag: "New",
     body: "Share a form as Editor, Commenter or Viewer, leave comments on questions, see who else is in the form, and preview it exactly as respondents will.",
   },
   {
-    version: "1.0.00",
     date: "2026-09-22",
     title: "Livoform opens",
     tag: "New",

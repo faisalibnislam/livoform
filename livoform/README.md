@@ -141,24 +141,43 @@ npx convex deploy
 
 ## Versions and releases
 
-Livoform's version is `MAJOR.UPDATE.PATCH`, always written `#.#.##`: `1.0.00`,
-`1.4.07`, `2.0.00`. A patch after `.99` becomes the next update, and an update
-after `9` becomes the next major. The rules live in `src/lib/version.ts`.
+Livoform's version is `MAJOR.UPDATE.PATCH`: `1.0.00`, `1.0.09`, `1.10.100`,
+`10.250.1500`. PATCH is written with at least two digits; no part has a
+ceiling, and nothing rolls over.
 
-`src/content/releases.json` is the record of every release, newest first, and
-its newest entry is the version Settings, the changelog and Sentry show.
-Commits never change it. A release is cut by hand:
+| Release | Rule | Example |
+| --- | --- | --- |
+| Small update (`patch`, `small`) | PATCH + 1 | 1.0.99 to 1.0.100 |
+| Big update (`update`, `big`) | UPDATE + 1, PATCH kept | 1.9.99 to 1.10.99 |
+| Major release (`major`) | MAJOR + 1, then .0.00 | 1.5.25 to 2.0.00 |
+
+The rules are `src/lib/version.ts` (bigints, so no size overflows, and
+comparison by number) and `src/lib/release.ts`. `src/content/releases.json` is
+the record of every release, newest first: version, time, type, summary, what
+was added, improved, fixed or broken, the commit and the tag. Its newest entry
+is the version Settings, the changelog, the error pages and Sentry show
+(`getCurrentVersion()`), and `package.json` and `package-lock.json` carry the
+same string. The changelog before 1.0.00 came before version numbers and
+keeps its dates only.
+
+Commits never change the version. A release is cut by hand:
 
 ```bash
-npm run release -- patch --change "Fixed the date picker on phones"
+npm run release -- small --summary "Phone fixes" --fixed "The date picker on phones" --dry-run
 ```
 
-The type is `major`, `update` or `patch`; `--change` can be given more than
-once, `--date` sets the day (today by default) and `--dry-run` writes nothing.
-It refuses a version that exists already or is lower than the newest, and
-writes the new version to `releases.json`, `package.json` and
-`package-lock.json`. Add the matching entries to `src/content/changelog.ts`,
-then commit.
+- `--added`, `--improved`, `--fixed` and `--breaking` can each be given more
+  than once; `--summary` and at least one change are required.
+- A major release must name the version it makes:
+  `npm run release -- major --confirm-major 2.0.00 --summary "…" --breaking "…"`.
+- `--date` sets the release time (now by default); `--dry-run` writes nothing.
+- It refuses a version or tag that exists already, anything lower than the
+  newest release, and files that disagree about the current version. Every
+  check runs before anything is written, and the three files are replaced
+  together or not at all.
+- `--commit` commits the three files and tags the commit `v<version>`,
+  locally. Nothing is pushed: `git push origin HEAD v<version>` once the
+  release is approved.
 
 The build is kept apart from the version: Vercel's short commit SHA, exposed
 as `LF_BUILD` in `next.config.ts`. Sentry reports `livoform@<version>` as the

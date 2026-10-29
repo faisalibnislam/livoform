@@ -2,75 +2,92 @@
 /**
  * Cuts a release by hand: the only thing that changes Livoform's version.
  *
- *   npm run release -- patch  --change "Fixed the date picker on phones"
- *   npm run release -- update --change "Quizzes" --change "AI insights"
- *   npm run release -- major  --change "…" --date 2026-11-02 --dry-run
+ *   npm run release -- small --summary "Phone fixes" --fixed "The date picker on phones"
+ *   npm run release -- big --summary "Quizzes" --added "Quizzes and exams" --improved "Logic"
+ *   npm run release -- major --confirm-major 2.0.00 --summary "…" --breaking "…"
  *
- * Works out the next version from the newest release (src/lib/version), then
- * writes it to src/content/releases.json, package.json and package-lock.json.
- * Refuses a version that already exists or is lower than the newest, and
- * refuses to run when those files disagree. Commit the result yourself, with
- * the matching entries in src/content/changelog.ts.
+ * Types: major, update (or big), patch (or small). A major release must name
+ * the version it makes with --confirm-major. Changes are listed with --added,
+ * --improved, --fixed and --breaking, each as often as needed. --date sets
+ * when it was released (now by default), --dry-run writes nothing, and
+ * --commit commits the release files and tags them v<version>, locally only.
+ * Nothing is ever pushed, published or deployed from here.
+ *
+ * The rules are src/lib/version.ts and src/lib/release.ts; this file only
+ * reads and writes. Every check runs before anything is written, and the
+ * files are replaced all together or not at all.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { RELEASE_TYPES, compareVersions, isVersion, nextVersion } from "../src/lib/version.ts";
+import { RELEASE_LABELS } from "../src/lib/version.ts";
+import { parseReleaseArgs, planRelease, writeAll } from "../src/lib/release.ts";
 
-const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const FILES = { releases: root("src/content/releases.json"), pkg: root("package.json"), lock: root("package-lock.json") };
+const at = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+const FILES = { releases: at("src/content/releases.json"), pkg: at("package.json"), lock: at("package-lock.json") };
+const json = (data) => `${JSON.stringify(data, null, 2)}\n`;
+const git = (...args) => execFileSync("git", args, { cwd: at("."), encoding: "utf8" }).trim();
 
-function fail(message) {
-  console.error(`release: ${message}`);
+try {
+  const req = parseReleaseArgs(process.argv.slice(2));
+  const history = JSON.parse(readFileSync(FILES.releases, "utf8"));
+  const pkg = JSON.parse(readFileSync(FILES.pkg, "utf8"));
+  const lock = JSON.parse(readFileSync(FILES.lock, "utf8"));
+
+  if (req.commit && git("status", "--porcelain", "--", FILES.releases, FILES.pkg, FILES.lock)) {
+    throw new Error("releases.json, package.json or package-lock.json has uncommitted changes; commit or undo them first");
+  }
+
+  const release = planRelease(
+    {
+      history,
+      written: {
+        "package.json": pkg.version,
+        "package-lock.json": lock.version,
+        "package-lock.json (root package)": lock.packages?.[""]?.version,
+      },
+      tags: git("tag", "--list").split("\n").filter(Boolean),
+      commit: git("rev-parse", "HEAD"),
+      now: new Date().toISOString(),
+    },
+    req,
+  );
+
+  console.log(`${history[0].version} → ${release.version}: ${RELEASE_LABELS[release.type]}, ${release.releasedAt}`);
+  console.log(`  ${release.summary}`);
+  for (const k of ["added", "improved", "fixed", "breaking"]) {
+    for (const line of release[k]) console.log(`  ${k}: ${line}`);
+  }
+  if (req.dryRun) {
+    console.log("Dry run: nothing written.");
+    process.exit(0);
+  }
+
+  const { version } = release;
+  writeAll(
+    [
+      { path: FILES.releases, text: json([release, ...history]) },
+      { path: FILES.pkg, text: json({ ...pkg, version }) },
+      { path: FILES.lock, text: json({ ...lock, version, packages: { ...lock.packages, "": { ...lock.packages[""], version } } }) },
+    ],
+    {
+      read: (p) => readFileSync(p, "utf8"),
+      write: (p, text) => writeFileSync(p, text),
+      rename: (from, to) => renameSync(from, to),
+      remove: (p) => rmSync(p, { force: true }),
+    },
+  );
+  console.log(`Wrote ${version}.`);
+
+  if (req.commit) {
+    git("commit", "-m", `Release ${version}`, "--", FILES.releases, FILES.pkg, FILES.lock);
+    git("tag", "-a", release.tag, "-m", `Livoform ${version}: ${release.summary}`);
+    console.log(`Committed and tagged ${release.tag} locally. Push it when the release is approved:`);
+    console.log(`  git push origin HEAD ${release.tag}`);
+  } else {
+    console.log(`Add any public entries to src/content/changelog.ts, commit, then tag that commit ${release.tag}.`);
+  }
+} catch (e) {
+  console.error(`release: ${e instanceof Error ? e.message : String(e)}`);
   process.exit(1);
 }
-
-function args(argv) {
-  const out = { type: null, changes: [], date: null, dryRun: false };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--change") out.changes.push(argv[++i] ?? "");
-    else if (a === "--date") out.date = argv[++i] ?? "";
-    else if (a === "--dry-run") out.dryRun = true;
-    else if (!a.startsWith("-") && !out.type) out.type = a;
-    else fail(`unknown argument "${a}"`);
-  }
-  return out;
-}
-
-const read = (file) => JSON.parse(readFileSync(file, "utf8"));
-const write = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
-
-const opts = args(process.argv.slice(2));
-if (!RELEASE_TYPES.includes(opts.type)) fail(`choose a release type: ${RELEASE_TYPES.join(", ")}`);
-const changes = opts.changes.map((c) => c.trim()).filter(Boolean);
-if (!changes.length) fail('say what changed: --change "…" (once per change)');
-
-const releases = read(FILES.releases);
-const pkg = read(FILES.pkg);
-const lock = read(FILES.lock);
-const current = releases[0]?.version;
-if (!isVersion(current)) fail(`the newest release in releases.json has no valid version (${current})`);
-if (pkg.version !== current || lock.version !== current || lock.packages?.[""]?.version !== current) {
-  fail(`package.json (${pkg.version}) and package-lock.json must both say ${current}, the newest release`);
-}
-
-const version = nextVersion(current, opts.type);
-if (releases.some((r) => r.version === version)) fail(`${version} has already been released`);
-if (compareVersions(version, current) <= 0) fail(`${version} is not newer than ${current}`);
-
-const date = opts.date ?? new Date().toISOString().slice(0, 10);
-if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) fail(`"${date}" is not a YYYY-MM-DD date`);
-if (date < releases[0].date) fail(`${date} is before the newest release (${releases[0].date})`);
-
-const release = { version, date, type: opts.type, changes };
-console.log(`${current} → ${version} (${opts.type}, ${date})`);
-for (const c of changes) console.log(`  - ${c}`);
-if (opts.dryRun) {
-  console.log("Dry run: nothing written.");
-  process.exit(0);
-}
-
-write(FILES.releases, [release, ...releases]);
-write(FILES.pkg, { ...pkg, version });
-write(FILES.lock, { ...lock, version, packages: { ...lock.packages, "": { ...lock.packages[""], version } } });
-console.log(`Wrote ${version}. Add its entries to src/content/changelog.ts, then commit.`);

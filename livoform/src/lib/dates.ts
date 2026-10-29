@@ -15,7 +15,7 @@ export const SITE_DATES = {
   useCases: "2026-10-26",
   integrations: "2026-10-26",
   guides: "2026-10-26",
-  changelog: "2026-10-26",
+  changelog: "2026-10-29",
   contact: "2026-10-15",
   apiDocs: "2026-10-26",
   legal: "2026-10-26",

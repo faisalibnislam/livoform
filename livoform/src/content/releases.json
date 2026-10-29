@@ -1,118 +1,30 @@
 [
   {
-    "version": "2.1.00",
-    "date": "2026-10-26",
-    "type": "update",
-    "changes": [
-      "Pro is one price for the whole company",
-      "Stronger protection for forms, accounts and the people who answer",
-      "A new icon, and Make and Zapier apps retired"
-    ]
-  },
-  {
-    "version": "2.0.00",
-    "date": "2026-10-25",
-    "type": "update",
-    "changes": [
-      "Livoform AI on every screen, and on your live forms",
-      "Google Sheets in the export bar, logos on your connections, and a settings menu"
-    ]
-  },
-  {
-    "version": "1.9.01",
-    "date": "2026-10-24",
-    "type": "patch",
-    "changes": [
-      "Livoform's own date, time, dropdown, number and colour controls"
-    ]
-  },
-  {
-    "version": "1.9.00",
-    "date": "2026-10-17",
-    "type": "update",
-    "changes": [
-      "Sign in with Google, and a Google Sheet that keeps itself up to date",
-      "Notion, Airtable and HubSpot, and push notifications"
-    ]
-  },
-  {
-    "version": "1.8.00",
-    "date": "2026-10-15",
-    "type": "update",
-    "changes": [
-      "Payments that arrive paid, Livoform in the chat, and forms AI agents can fill in"
-    ]
-  },
-  {
-    "version": "1.7.00",
-    "date": "2026-10-14",
-    "type": "update",
-    "changes": [
-      "Forms in twelve languages, a form check, and your team in the inbox",
-      "Livoform in your AI assistant, imports, and AI that reads every answer"
-    ]
-  },
-  {
-    "version": "1.6.00",
-    "date": "2026-10-01",
-    "type": "update",
-    "changes": [
-      "Voice recordings"
-    ]
-  },
-  {
-    "version": "1.5.00",
-    "date": "2026-09-30",
-    "type": "update",
-    "changes": [
-      "37 templates, feature pages and more comparisons"
-    ]
-  },
-  {
-    "version": "1.4.00",
-    "date": "2026-09-29",
-    "type": "update",
-    "changes": [
-      "Plan controls with no tricks",
-      "Companies as workspaces",
-      "Custom domains, step by step"
-    ]
-  },
-  {
-    "version": "1.3.00",
-    "date": "2026-09-28",
-    "type": "update",
-    "changes": [
-      "Quizzes and exams",
-      "AI replies and AI insights",
-      "Logic, rebuilt",
-      "Free, Pro and Business",
-      "Emails that look like your brand"
-    ]
-  },
-  {
-    "version": "1.2.00",
-    "date": "2026-09-27",
-    "type": "update",
-    "changes": [
-      "Livoform AI"
-    ]
-  },
-  {
-    "version": "1.1.00",
-    "date": "2026-09-23",
-    "type": "update",
-    "changes": [
-      "Notifications and @mentions",
-      "Working together on a form"
-    ]
-  },
-  {
     "version": "1.0.00",
-    "date": "2026-09-22",
+    "releasedAt": "2026-10-29T03:57:34.000Z",
     "type": "major",
-    "changes": [
-      "Livoform opens"
-    ]
+    "summary": "Livoform's first numbered release. It covers everything in the changelog up to 26 October 2026, and the changes since.",
+    "added": [
+      "Version numbers: Livoform shows its version in Settings and on the changelog.",
+      "Comparisons with Typeform, Google Forms and Tally, more alternatives roundups, and a free AI form generator page.",
+      "Links to Livoform's X, LinkedIn and Facebook profiles."
+    ],
+    "improved": [
+      "Formkit is now Livoform, at livoform.com.",
+      "The app works properly on a phone.",
+      "Livoform AI answers \"how do I\" questions with the way there.",
+      "Continue with Google shows as soon as the sign-in page opens.",
+      "Deleting a company asks for its name first.",
+      "Report this form appears in the form's own language, and staff are emailed about each report."
+    ],
+    "fixed": [
+      "Limits on live forms count by the visitor's address, not a made-up device id.",
+      "Signed-in pages enforce their content policy, with a fresh nonce for each request.",
+      "Slower form-password hashing, API keys that expire, and every export download on record.",
+      "DNS rebinding, webhooks made through the API before 26 October, and restored response links are closed off."
+    ],
+    "breaking": [],
+    "commit": null,
+    "tag": "v1.0.00"
   }
 ]
