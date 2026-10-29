@@ -1252,6 +1252,10 @@
   font-size: 13px;
   color: var(--neutral-500);
 }
+.lf-cl-date .lf-cl-version {
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
 .lf-cl-entries {
   position: relative;
   display: flex;

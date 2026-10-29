@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Bell, CircleUser, Code, CreditCard, Download, ShieldCheck, SlidersHorizontal, Store, UsersRound, Users } from "lucide-react";
 import { PillTabs } from "@/components/ui";
+import { APP_BUILD, APP_VERSION } from "@/content/releases";
 import { Scroller } from "./Scroller";
 import { AccountSection } from "./settings/Account";
 import { CompanySection } from "./settings/Company";
@@ -118,6 +120,12 @@ export function Settings() {
       {tab === "team" && <TeamSection />}
       {tab === "controls" && <ControlsSection />}
       {tab === "developers" && <DevelopersSection />}
+
+      <p className="lf-settings-about">
+        <span>Livoform {APP_VERSION}</span>
+        <span title="The build this version was made from">Build {APP_BUILD}</span>
+        <Link href="/changelog">What&apos;s new</Link>
+      </p>
     </div>
   );
 }

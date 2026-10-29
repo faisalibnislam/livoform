@@ -89,8 +89,14 @@ const redirects: NextConfig["redirects"] = async () => [
   { source: "/integrations/zapier", destination: "/integrations/webhooks", permanent: true },
 ];
 
+/**
+ * The build number, kept apart from the public version (src/content/releases):
+ * the short commit Vercel built from. Read as process.env.LF_BUILD on both sides.
+ */
+const env = { LF_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) };
+
 const nextConfig: NextConfig = preview
-  ? { turbopack: { resolveAlias: previewAliases }, headers, redirects }
-  : { headers, redirects };
+  ? { turbopack: { resolveAlias: previewAliases }, headers, redirects, env }
+  : { headers, redirects, env };
 
 export default nextConfig;

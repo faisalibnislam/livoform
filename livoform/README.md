@@ -139,6 +139,31 @@ To push Convex by hand instead:
 npx convex deploy
 ```
 
+## Versions and releases
+
+Livoform's version is `MAJOR.UPDATE.PATCH`, always written `#.#.##`: `1.0.00`,
+`1.4.07`, `2.0.00`. A patch after `.99` becomes the next update, and an update
+after `9` becomes the next major. The rules live in `src/lib/version.ts`.
+
+`src/content/releases.json` is the record of every release, newest first, and
+its newest entry is the version Settings, the changelog and Sentry show.
+Commits never change it. A release is cut by hand:
+
+```bash
+npm run release -- patch --change "Fixed the date picker on phones"
+```
+
+The type is `major`, `update` or `patch`; `--change` can be given more than
+once, `--date` sets the day (today by default) and `--dry-run` writes nothing.
+It refuses a version that exists already or is lower than the newest, and
+writes the new version to `releases.json`, `package.json` and
+`package-lock.json`. Add the matching entries to `src/content/changelog.ts`,
+then commit.
+
+The build is kept apart from the version: Vercel's short commit SHA, exposed
+as `LF_BUILD` in `next.config.ts`. Sentry reports `livoform@<version>` as the
+release and the build as its `dist`.
+
 ## The shape of the code
 
 ```

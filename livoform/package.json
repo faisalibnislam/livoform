@@ -1,6 +1,6 @@
 {
   "name": "livoform",
-  "version": "0.1.0",
+  "version": "2.1.00",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit -p . && tsc --noEmit -p convex",
     "test": "vitest run",
     "test:watch": "vitest",
+    "release": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release.mjs",
     "preview": "LF_PREVIEW=1 next dev --port 3001",
     "shots": "node scripts/shots.mjs",
     "drag-check": "node scripts/drag-check.mjs",
