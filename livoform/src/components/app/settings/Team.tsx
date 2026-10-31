@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
-import { BadgeCheck, Mail, Trash2, UserPlus } from "lucide-react";
+import { BadgeCheck, Copy, LogOut, Mail, Trash2, UserCog, UserPlus } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Select, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { relativeTime } from "../bits";
@@ -34,10 +36,44 @@ export function TeamSection() {
   const [emails, setEmails] = useState("");
   const [role, setNewRole] = useState("editor");
   const [busy, setBusy] = useState(false);
+  const menu = useContextMenu();
 
   const chip = (feature: "approvals") => <ProChip plan="business" onClick={() => openUpgrade({ feature })} />;
   const paid = data && data.plan !== "free";
   const seatPrice = data ? data.pricePerSeat.month : 0;
+
+  type Member = NonNullable<typeof data>["members"][number];
+
+  function changeRole(m: Member, r: string) {
+    void setRole({ memberId: m._id, role: r as "admin" | "editor" | "viewer" }).then(() => toast("Role changed"));
+  }
+
+  async function removeMember(m: Member) {
+    await remove({ memberId: m._id as Id<"teamMembers"> });
+    toast(m.me ? `You left ${data?.company}` : `${m.email} removed`);
+  }
+
+  const memberMenu = (m: Member) =>
+    menu(
+      () => [
+        ...(data?.canManage
+          ? ROLES.filter((r) => r.value !== m.role).map((r) => ({
+              label: `Make ${r.label}`,
+              icon: <UserCog size={16} aria-hidden />,
+              onSelect: () => changeRole(m, r.value),
+            }))
+          : []),
+        { label: "Copy email", icon: <Copy size={16} aria-hidden />, divide: true, onSelect: () => copyWithToast(m.email, "Email copied", toast) },
+        (data?.canManage || m.me) && {
+          label: m.me ? "Leave" : "Remove",
+          icon: m.me ? <LogOut size={16} aria-hidden /> : <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => removeMember(m),
+        },
+      ],
+      { label: `Actions for ${m.name ?? m.email}`, title: m.name ?? m.email },
+    );
 
   return (
     <>
@@ -118,7 +154,7 @@ export function TeamSection() {
               </span>
             </div>
             {data.members.map((m) => (
-              <div key={m._id} className="lf-row" data-static="true">
+              <div key={m._id} className="lf-row" data-static="true" {...memberMenu(m)}>
                 <span className="lf-row-main">
                   <span className="lf-row-title">
                     {m.name ?? m.email}
@@ -137,11 +173,7 @@ export function TeamSection() {
                         ariaLabel={`Role for ${m.email}`}
                         size="sm"
                         value={m.role}
-                        onChange={(r) =>
-                          void setRole({ memberId: m._id, role: r as "admin" | "editor" | "viewer" }).then(() =>
-                            toast("Role changed"),
-                          )
-                        }
+                        onChange={(r) => changeRole(m, r)}
                         options={ROLES.map((r) => ({ value: r.value, label: r.label }))}
                       />
                     </div>
@@ -153,10 +185,7 @@ export function TeamSection() {
                       variant="ghost"
                       size="sm"
                       iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
-                      onClick={async () => {
-                        await remove({ memberId: m._id as Id<"teamMembers"> });
-                        toast(m.me ? `You left ${data.company}` : `${m.email} removed`);
-                      }}
+                      onClick={() => removeMember(m)}
                     >
                       {m.me ? "Leave" : "Remove"}
                     </Button>

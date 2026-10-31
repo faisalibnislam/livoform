@@ -12,6 +12,7 @@ import { Badge, Button, EmptyState, Field, Input, Modal, PillTabs, ProgressBar, 
 import { NumberField } from "@/components/ui/NumberField";
 import { DateField } from "@/components/ui/DateField";
 import { useToast } from "@/components/ui/Toast";
+import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
 import { StatCard } from "@/components/app/ds";
 import { OwnerMark } from "@/components/app/owners";
 import { fullTime, relativeTime } from "@/components/app/bits";
@@ -51,15 +52,19 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
   const owner = params.get("owner") as Id<"users"> | null;
   const open = params.get("open");
 
-  const setParam = (next: Record<string, string | null>) => {
+  const hrefFor = (next: Record<string, string | null>) => {
     const q = new URLSearchParams(params.toString());
     q.set("section", "companies");
     for (const [k, val] of Object.entries(next)) {
       if (val === null || val === "all" || (k === "sort" && val === "newest")) q.delete(k);
       else q.set(k, val);
     }
-    router.replace(`/admin?${q}`, { scroll: false });
+    return `/admin?${q}`;
   };
+  const setParam = (next: Record<string, string | null>) => router.replace(hrefFor(next), { scroll: false });
+  const menu = useContextMenu();
+  const companyMenu = (c: { key: string; name: string }) =>
+    menu(() => openItems(hrefFor({ open: c.key }), () => setParam({ open: c.key })), { label: `Actions for ${c.name}`, title: c.name });
   const filter = (next: Record<string, string | null>) => setParam(next);
   const pages = useCursorPages(JSON.stringify([term, kind, plan, sort, owner]));
 
@@ -205,6 +210,7 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") setParam({ open: c.key });
                       }}
+                      {...companyMenu(c)}
                     >
                       <td>
                         <span className="lf-admin-co">
@@ -246,6 +252,7 @@ export function AdminCompanies({ permissions }: { permissions: string[] }) {
                     className="lf-row"
                     onClick={() => setParam({ open: c.key })}
                     style={open === c.key ? { background: "var(--blue-50)" } : undefined}
+                    {...companyMenu(c)}
                   >
                     <OwnerMark owner={{ key: c.key, kind: c.kind, name: c.name, imageUrl: c.imageUrl }} size={32} />
                     <span className="lf-row-main">

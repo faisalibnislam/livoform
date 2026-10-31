@@ -10,6 +10,7 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Select, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
 import { relativeTime } from "../bits";
 import { useExporter } from "../exporting";
 import { downloadAnalytics } from "../analyticsExport";
@@ -242,6 +243,7 @@ function Recent() {
   const convex = useConvex();
   const exportRows = useExporter();
   const recent = useQuery(api.exports.recent, {});
+  const menu = useContextMenu();
   if (!recent || recent.length === 0) {
     return (
       <Panel title="Recent exports">
@@ -249,11 +251,47 @@ function Recent() {
       </Panel>
     );
   }
+  async function download(x: NonNullable<typeof recent>[number]) {
+    const formId = (x.formId ?? undefined) as Id<"forms"> | undefined;
+    if (x.what === "analytics") {
+      const data = await convex.query(api.analytics.overview, {
+        formId,
+        from: x.from ?? undefined,
+        to: x.to ?? undefined,
+      });
+      await downloadAnalytics(data, x.formTitle ?? "All forms", x.format === "xlsx" ? "xlsx" : "csv");
+      toast(`Downloading ${x.filename}`);
+      return;
+    }
+    await exportRows({
+      what: x.what,
+      format: x.format,
+      formId,
+      ids: (x.ids ?? undefined) as Id<"responses">[] | undefined,
+      from: x.from ?? undefined,
+      to: x.to ?? undefined,
+    });
+  }
+
   return (
     <Panel title="Recent exports">
       <div className="lf-maillog">
         {recent.map((x) => (
-          <div key={x._id} className="lf-maillog-row">
+          <div
+            key={x._id}
+            className="lf-maillog-row"
+            {...menu(
+              () => [
+                {
+                  label: "Download",
+                  icon: <Download size={16} aria-hidden />,
+                  disabled: x.formTitle === null,
+                  onSelect: () => void download(x),
+                },
+              ],
+              { label: `Actions for ${x.filename}`, title: x.filename },
+            )}
+          >
             <span className="lf-export-mark" aria-hidden>
               {x.format === "xlsx" ? <FileSpreadsheet size={17} strokeWidth={1.8} /> : x.format === "json" ? <FileJson size={17} strokeWidth={1.8} /> : <FileText size={17} strokeWidth={1.8} />}
             </span>
@@ -270,27 +308,7 @@ function Recent() {
               size="sm"
               disabled={x.formTitle === null}
               iconLeft={<Download size={15} strokeWidth={1.8} aria-hidden />}
-              onClick={async () => {
-                const formId = (x.formId ?? undefined) as Id<"forms"> | undefined;
-                if (x.what === "analytics") {
-                  const data = await convex.query(api.analytics.overview, {
-                    formId,
-                    from: x.from ?? undefined,
-                    to: x.to ?? undefined,
-                  });
-                  await downloadAnalytics(data, x.formTitle ?? "All forms", x.format === "xlsx" ? "xlsx" : "csv");
-                  toast(`Downloading ${x.filename}`);
-                  return;
-                }
-                await exportRows({
-                  what: x.what,
-                  format: x.format,
-                  formId,
-                  ids: (x.ids ?? undefined) as Id<"responses">[] | undefined,
-                  from: x.from ?? undefined,
-                  to: x.to ?? undefined,
-                });
-              }}
+              onClick={() => download(x)}
             >
               Download
             </Button>

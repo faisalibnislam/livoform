@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import {
   ArrowRight,
+  BarChart3,
   CircleCheck,
+  Eye,
   FilePlus2,
   FileText,
   Inbox,
@@ -31,6 +33,7 @@ import { relativeTime } from "./bits";
 import { CreateFormDialog } from "./CreateFormDialog";
 import { TemplateIcon } from "./TemplateIcon";
 import { useToast } from "@/components/ui/Toast";
+import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
 import { PageSkeleton } from "./Skeleton";
 import { useFirstLoad } from "./useFirstLoad";
 
@@ -63,6 +66,7 @@ function statusBadge(status: string) {
 export function Dashboard() {
   const router = useRouter();
   const toast = useToast();
+  const menu = useContextMenu();
   const [creating, setCreating] = useState(false);
   const templates = useSeededQuery(api.templates.list, {});
   const create = useMutation(api.forms.create);
@@ -254,6 +258,23 @@ export function Dashboard() {
               fields={f.questions}
               updated={`edited ${relativeTime(f.updatedAt)}`}
               accent={accentFor(f.status)}
+              menu={menu(
+                () => {
+                  const href = `/app/forms/${f._id}`;
+                  return [
+                    ...openItems(href, () => router.push(href), "Edit"),
+                    { label: "Preview", icon: <Eye size={16} aria-hidden />, onSelect: () => router.push(`${href}?open=preview`) },
+                    {
+                      label: "Responses",
+                      icon: <Inbox size={16} aria-hidden />,
+                      divide: true,
+                      onSelect: () => router.push(`${href}?tab=responses`),
+                    },
+                    { label: "Analytics", icon: <BarChart3 size={16} aria-hidden />, onSelect: () => router.push(`${href}?tab=analytics`) },
+                  ];
+                },
+                { label: `Actions for ${f.title}`, title: f.title },
+              )}
             />
           ))}
         </div>
@@ -322,7 +343,24 @@ export function Dashboard() {
             .filter((t) => !t.mine)
             .slice(0, 5)
             .map((t) => (
-              <button key={t.slug} type="button" className="lf-quicktpl" onClick={() => startFrom(t.slug, t.name)}>
+              <button
+                key={t.slug}
+                type="button"
+                className="lf-quicktpl"
+                onClick={() => startFrom(t.slug, t.name)}
+                {...menu(
+                  () => [
+                    { label: "Use template", icon: <Plus size={16} aria-hidden />, onSelect: () => startFrom(t.slug, t.name) },
+                    {
+                      label: "All templates",
+                      icon: <LayoutTemplate size={16} aria-hidden />,
+                      divide: true,
+                      onSelect: () => router.push("/app/templates"),
+                    },
+                  ],
+                  { label: `Actions for ${t.name}`, title: t.name },
+                )}
+              >
                 <span className="lf-quicktpl-mark" style={{ background: t.accent }}>
                   <TemplateIcon name={t.icon} size={17} />
                 </span>

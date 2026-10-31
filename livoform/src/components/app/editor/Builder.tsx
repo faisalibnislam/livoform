@@ -7,14 +7,17 @@ import { UNDO_EVENT } from "./UndoRedo";
 import type { DragEvent, PointerEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
+  Asterisk,
   ChevronDown,
   ChevronUp,
   Copy,
+  Eye,
   GitBranch,
   GripVertical,
   Lock,
   MessageSquare,
   Plus,
+  Replace,
   Rows3,
   Search,
   Settings2,
@@ -24,6 +27,7 @@ import { api } from "../../../../convex/_generated/api";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import { Button, IconButton, Input, Modal, Portal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
 import { DraftInput, DraftTextarea } from "./Draft";
 import { FieldIcon } from "./FieldIcon";
 import { FieldPicker } from "./FieldPicker";
@@ -128,6 +132,7 @@ const SHORTCUTS: [string, string][] = [
 
 export function Builder({ formId }: { formId: Id<"forms"> }) {
   const toast = useToast();
+  const menu = useContextMenu();
   const form = useSeededQuery(api.forms.get, { formId });
   const rules = useQuery(api.logic.list, { formId });
   const commentCounts = useQuery(api.comments.counts, { formId });
@@ -410,6 +415,18 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
     toast("Duplicated");
   }
 
+  async function dupPage(id: Id<"blocks">) {
+    const copy = await tracked(duplicatePage({ blockId: id }));
+    if (copy) setSelected(copy);
+    toast("Page duplicated");
+  }
+
+  /** Opens a question's settings: beside the canvas, or as a sheet on a phone. */
+  function openSettings(id: Id<"blocks">) {
+    setSelected(id);
+    setSheet(true);
+  }
+
   // ⌘Z first brings back a question still waiting on its toast's Undo.
   const pendingUndo = useRef(undoDelete);
   useEffect(() => {
@@ -477,6 +494,116 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
   if (!form) return <PageSkeleton kind="editor" label="Opening the form" />;
 
   const runs = pageRuns(blocks);
+
+  function askPageDelete(id: Id<"blocks">) {
+    const run = runs.find((r) => r.id === id);
+    setPageDel({ id, title: run?.title ?? "this page", count: run?.count ?? 0 });
+  }
+
+  // The right-click menus: what each card's own buttons do, and what is
+  // otherwise a trip to its settings.
+  const questionMenu = (b: Block, i: number) =>
+    menu(
+      () => {
+        const canRequire = !!b.type && b.type !== "hidden" && !CONTENT_TYPES.has(b.type);
+        return [
+          { label: "Settings", icon: <Settings2 size={16} aria-hidden />, onSelect: () => openSettings(b._id) },
+          canRequire && {
+            label: b.required ? "Make optional" : "Make required",
+            icon: <Asterisk size={16} aria-hidden />,
+            onSelect: () => {
+              void tracked(updateBlock({ blockId: b._id, patch: { required: !b.required } }));
+              toast(b.required ? "Optional now" : "Required now");
+            },
+          },
+          canRequire && {
+            label: "Change type",
+            icon: <Replace size={16} aria-hidden />,
+            onSelect: () => {
+              openSettings(b._id);
+              // The type picker is in the settings; open it once they are drawn.
+              window.setTimeout(() => document.querySelector<HTMLElement>('[aria-label="Field type"]')?.click(), 60);
+            },
+          },
+          { label: "Duplicate", icon: <Copy size={16} aria-hidden />, onSelect: () => void duplicate(b._id), divide: true },
+          { label: "Add a question below", icon: <Plus size={16} aria-hidden />, onSelect: () => setPickerAt(i + 1) },
+          { label: "Move up", icon: <ChevronUp size={16} aria-hidden />, onSelect: () => void nudge(b._id, -1), disabled: i === 0 },
+          {
+            label: "Move down",
+            icon: <ChevronDown size={16} aria-hidden />,
+            onSelect: () => void nudge(b._id, 1),
+            disabled: i >= blocks.length - 1,
+          },
+          {
+            label: "Comment",
+            icon: <MessageSquare size={16} aria-hidden />,
+            divide: true,
+            onSelect: () => {
+              setSelected(b._id);
+              onComment(b._id);
+            },
+          },
+          { label: "Preview the form", icon: <Eye size={16} aria-hidden />, onSelect: () => openPreview() },
+          { label: "Delete", icon: <Trash2 size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => deleteQuestion(b._id) },
+        ];
+      },
+      { label: "Question actions", title: b.title || "Untitled question" },
+    );
+
+  const pageBreakMenu = (b: Block, i: number) =>
+    menu(
+      () => [
+        { label: "Move page up", icon: <ChevronUp size={16} aria-hidden />, onSelect: () => void nudge(b._id, -1), disabled: i === 0 },
+        {
+          label: "Move page down",
+          icon: <ChevronDown size={16} aria-hidden />,
+          onSelect: () => void nudge(b._id, 1),
+          disabled: i >= blocks.length - 1,
+        },
+        { label: "Add a question below", icon: <Plus size={16} aria-hidden />, onSelect: () => setPickerAt(i + 1) },
+        { label: "Duplicate page", icon: <Copy size={16} aria-hidden />, divide: true, onSelect: () => void dupPage(b._id) },
+        { label: "Delete page", icon: <Trash2 size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => askPageDelete(b._id) },
+      ],
+      { label: "Page actions", title: b.pageName || "Untitled page" },
+    );
+
+  const pageChipMenu = (r: Run, i: number) => {
+    const lead = runs[0]?.id === null ? 1 : 0;
+    return menu(
+      () => [
+        {
+          label: "Go to page",
+          icon: <Rows3 size={16} aria-hidden />,
+          onSelect: () => {
+            setSelected(r.anchor);
+            scrollToBlock(r.anchor);
+          },
+        },
+        r.id !== null && {
+          label: "Move page up",
+          icon: <ChevronUp size={16} aria-hidden />,
+          onSelect: () => void movePage(i, i - 1),
+          disabled: i - 1 < lead,
+          divide: true,
+        },
+        r.id !== null && {
+          label: "Move page down",
+          icon: <ChevronDown size={16} aria-hidden />,
+          onSelect: () => void movePage(i, i + 1),
+          disabled: i >= runs.length - 1,
+        },
+        r.id !== null && { label: "Duplicate page", icon: <Copy size={16} aria-hidden />, onSelect: () => void dupPage(r.id!) },
+        r.id !== null && {
+          label: "Delete page",
+          icon: <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => setPageDel({ id: r.id!, title: r.title, count: r.count }),
+        },
+      ],
+      { label: "Page actions", title: r.title },
+    );
+  };
   const breaks = blocks.filter((b) => b.kind === "pagebreak").length;
   const firstBreak = blocks.findIndex((b) => b.kind === "pagebreak");
   const totalPages = 1 + (breaks === 0 ? 1 : firstBreak > 0 ? breaks + 1 : breaks);
@@ -722,6 +849,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                 onDragEnd={onDragFinished}
                 onClick={() => setSelected(b._id)}
                 {...cardDrop(b, i)}
+                {...pageBreakMenu(b, i)}
               >
                 {indicator(b)}
                 <span className="lf-pagebreak-no">{pageNumber(b._id)}</span>
@@ -745,23 +873,10 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                 >
                   <ChevronDown size={16} strokeWidth={1.8} aria-hidden />
                 </IconButton>
-                <IconButton
-                  label="Duplicate page"
-                  onClick={async () => {
-                    const copy = await tracked(duplicatePage({ blockId: b._id }));
-                    if (copy) setSelected(copy);
-                    toast("Page duplicated");
-                  }}
-                >
+                <IconButton label="Duplicate page" onClick={() => void dupPage(b._id)}>
                   <Copy size={15} strokeWidth={1.8} aria-hidden />
                 </IconButton>
-                <IconButton
-                  label="Delete page"
-                  onClick={() => {
-                    const run = runs.find((r) => r.id === b._id);
-                    setPageDel({ id: b._id, title: run?.title ?? "this page", count: run?.count ?? 0 });
-                  }}
-                >
+                <IconButton label="Delete page" onClick={() => askPageDelete(b._id)}>
                   <Trash2 size={15} strokeWidth={1.8} aria-hidden />
                 </IconButton>
                 <span
@@ -793,6 +908,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                 onDragStart={(e) => onCardDragStart(e, b._id)}
                 onDragEnd={onDragFinished}
                 {...cardDrop(b, i)}
+                {...questionMenu(b, i)}
               >
                 {indicator(b)}
                 <span className="lf-qcard-rail">
@@ -885,8 +1001,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     label="Settings for this question"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelected(b._id);
-                      setSheet(true);
+                      openSettings(b._id);
                     }}
                   >
                     <Settings2 size={15} strokeWidth={1.8} aria-hidden />
@@ -1071,6 +1186,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                     setPageDrag(null);
                     setPageOver(null);
                   }}
+                  {...pageChipMenu(r, i)}
                 >
                   <span className="lf-pagechip-lead" data-grip={draggable ? "true" : undefined}>
                     {draggable ? (

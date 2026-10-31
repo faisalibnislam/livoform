@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Send, Trash2 } from "lucide-react";
+import { Copy, Send, Trash2 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { IconButton } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { relativeTime as ago } from "./bits";
 import { MentionField, mentionsIn, withMentions } from "./dialogs/MentionField";
 
@@ -23,6 +25,7 @@ export function ResponseComments({ responseId, formId }: { responseId: Id<"respo
   const remove = useMutation(api.comments.remove);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const menu = useContextMenu();
 
   if (!data) return null;
   if (!data.comments.length && !data.canComment) return null;
@@ -44,12 +47,29 @@ export function ResponseComments({ responseId, formId }: { responseId: Id<"respo
     }
   }
 
+  const deleteComment = (id: Id<"comments">) => void remove({ commentId: id });
+
+  const commentMenu = (c: (typeof data.comments)[number]) =>
+    menu(
+      () => [
+        { label: "Copy text", icon: <Copy size={16} aria-hidden />, onSelect: () => copyWithToast(c.body, "Comment copied", toast) },
+        c.canDelete && {
+          label: "Delete comment",
+          icon: <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => deleteComment(c._id),
+        },
+      ],
+      { label: `Actions for ${c.author}'s comment`, title: c.author },
+    );
+
   return (
     <div style={{ marginTop: 20 }}>
       <div className="lf-resp-group-title">Comments</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {data.comments.map((c) => (
-          <div key={c._id} style={{ display: "flex", gap: 10 }}>
+          <div key={c._id} style={{ display: "flex", gap: 10 }} {...commentMenu(c)}>
             <span className="lf-thread-avatar" data-size="sm" style={{ background: c.color }}>
               {c.author.slice(0, 1).toUpperCase()}
             </span>
@@ -61,7 +81,7 @@ export function ResponseComments({ responseId, formId }: { responseId: Id<"respo
                   <IconButton
                     label="Delete comment"
                     style={{ marginLeft: "auto", width: 28, height: 28 }}
-                    onClick={() => void remove({ commentId: c._id })}
+                    onClick={() => deleteComment(c._id)}
                   >
                     <Trash2 size={13} strokeWidth={1.8} aria-hidden />
                   </IconButton>

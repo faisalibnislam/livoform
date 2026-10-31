@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { PLANS, type PlanId } from "../../../../convex/model/plans";
-import { Eye, Search, X } from "lucide-react";
+import { Copy, Eye, Search, X } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, EmptyState, Field, Input, PillTabs, Segmented, Select, Switch, Textarea } from "@/components/ui";
 import { NumberField } from "@/components/ui/NumberField";
 import { useToast } from "@/components/ui/Toast";
+import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { fullTime, relativeTime } from "@/components/app/bits";
 import { CursorPager, useCursorPages } from "./CursorPager";
 
@@ -37,18 +39,34 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
   const plan = (params.get("plan") as PlanFilter | null) ?? "all";
   const open = params.get("open") as Id<"users"> | null;
 
-  const setParam = (next: Record<string, string | null>) => {
+  const hrefFor = (next: Record<string, string | null>) => {
     const q = new URLSearchParams(params.toString());
     q.set("section", "users");
     for (const [k, val] of Object.entries(next)) {
       if (val === null || val === "all") q.delete(k);
       else q.set(k, val);
     }
-    router.replace(`/admin?${q}`, { scroll: false });
+    return `/admin?${q}`;
   };
+  const setParam = (next: Record<string, string | null>) => router.replace(hrefFor(next), { scroll: false });
 
   const pages = useCursorPages(JSON.stringify([term, status, ai, plan]));
   const data = useQuery(api.admin.usersPage, { search: term || undefined, status, ai, plan, cursor: pages.cursor });
+  const menu = useContextMenu();
+  const toast = useToast();
+  const userMenu = (u: { _id: string; name?: string | null; email?: string | null }) =>
+    menu(
+      () => [
+        ...openItems(hrefFor({ open: u._id }), () => setParam({ open: u._id })),
+        u.email && {
+          label: "Copy email",
+          icon: <Copy size={16} aria-hidden />,
+          divide: true,
+          onSelect: () => copyWithToast(u.email!, "Email copied", toast),
+        },
+      ],
+      { label: `Actions for ${u.name || u.email}`, title: u.name || u.email || undefined },
+    );
   const filtered = Boolean(term) || status !== "all" || ai !== "all" || plan !== "all";
 
   return (
@@ -153,6 +171,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") setParam({ open: u._id });
                       }}
+                      {...userMenu(u)}
                     >
                       <td>
                         {u.name || u.email}
@@ -181,6 +200,7 @@ export function AdminUsers({ permissions }: { permissions: string[] }) {
                     className="lf-row"
                     onClick={() => setParam({ open: u._id })}
                     style={open === u._id ? { background: "var(--blue-50)" } : undefined}
+                    {...userMenu(u)}
                   >
                     <span className="lf-row-main">
                       <span className="lf-row-title">{u.name || u.email}</span>

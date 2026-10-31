@@ -9,6 +9,8 @@ import { api } from "../../../../convex/_generated/api";
 import { SCOPES, SCOPE_TEXT, type Scope } from "../../../../convex/model/apiAuth";
 import { Button, Checkbox, Field, Input, Modal, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { SITE_URL } from "@/lib/site";
 import { relativeTime } from "../bits";
 import { Panel, errorText } from "./bits";
@@ -48,6 +50,24 @@ function KeysPanel() {
   const [scopes, setScopes] = useState<Set<Scope>>(new Set(STARTER));
   const [fresh, setFresh] = useState<string | null>(null);
   const [expires, setExpires] = useState<"never" | "30" | "90" | "365">("90");
+  const menu = useContextMenu();
+
+  type Key = NonNullable<typeof keys>[number];
+
+  async function revokeKey(k: Key) {
+    await revoke({ keyId: k._id });
+    toast("Key revoked", { detail: "Anything using it stops working now." });
+  }
+
+  const keyMenu = (k: Key) =>
+    menu(
+      () => [
+        { label: "Copy key prefix", icon: <Copy size={16} aria-hidden />, onSelect: () => copyWithToast(k.prefix, "Key prefix copied", toast) },
+        { label: "Revoke", icon: <Trash2 size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => revokeKey(k) },
+      ],
+      { label: `Actions for ${k.name}`, title: k.name },
+    );
+
   return (
     <Panel
       title="API keys"
@@ -114,7 +134,7 @@ function KeysPanel() {
       {(keys ?? []).length > 0 && (
         <div className="lf-rows" style={{ marginTop: 16 }}>
           {keys!.map((k) => (
-            <div key={k._id} className="lf-row" data-static="true">
+            <div key={k._id} className="lf-row" data-static="true" {...keyMenu(k)}>
               <span className="lf-row-main">
                 <span className="lf-row-title">{k.name}</span>
                 <span className="lf-row-meta">
@@ -128,10 +148,7 @@ function KeysPanel() {
                   variant="ghost"
                   size="sm"
                   iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
-                  onClick={async () => {
-                    await revoke({ keyId: k._id });
-                    toast("Key revoked", { detail: "Anything using it stops working now." });
-                  }}
+                  onClick={() => revokeKey(k)}
                 >
                   Revoke
                 </Button>
@@ -180,12 +197,27 @@ function AppsPanel() {
   const toast = useToast();
   const apps = useQuery(api.oauth.connectedApps, {});
   const disconnect = useMutation(api.oauth.disconnect);
+  const menu = useContextMenu();
   if (!apps?.length) return null;
+
+  async function disconnectApp(a: NonNullable<typeof apps>[number]) {
+    await disconnect({ clientId: a.clientId });
+    toast(`${a.name} disconnected`);
+  }
+
   return (
     <Panel title="Connected apps" lede="Apps you allowed to use your Livoform. Disconnecting one stops it at once.">
       <div className="lf-rows">
         {apps.map((a) => (
-          <div key={a.clientId} className="lf-row" data-static="true">
+          <div
+            key={a.clientId}
+            className="lf-row"
+            data-static="true"
+            {...menu(
+              () => [{ label: "Disconnect", icon: <Unplug size={16} aria-hidden />, tone: "danger", onSelect: () => disconnectApp(a) }],
+              { label: `Actions for ${a.name}`, title: a.name },
+            )}
+          >
             <span className="lf-row-main">
               <span className="lf-row-title">{a.name}</span>
               <span className="lf-row-meta">
@@ -198,10 +230,7 @@ function AppsPanel() {
                 variant="ghost"
                 size="sm"
                 iconLeft={<Unplug size={15} strokeWidth={1.8} aria-hidden />}
-                onClick={async () => {
-                  await disconnect({ clientId: a.clientId });
-                  toast(`${a.name} disconnected`);
-                }}
+                onClick={() => disconnectApp(a)}
               >
                 Disconnect
               </Button>

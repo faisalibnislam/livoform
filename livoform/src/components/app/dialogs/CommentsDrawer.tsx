@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { ArrowLeft, Check, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, Copy, MessageSquare, RotateCcw, Send, Trash2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Drawer, IconButton, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { relativeTime as ago } from "../bits";
 import { MentionField, mentionsIn, withMentions } from "./MentionField";
 
@@ -34,6 +36,7 @@ export function CommentsDrawer({
   const remove = useMutation(api.comments.remove);
   const people = useQuery(api.comments.mentionable, { formId }) ?? [];
   const readFor = useMutation(api.inbox.readFor);
+  const menu = useContextMenu();
 
   // Opening the comments counts as reading their notices.
   const readForRef = useRef(readFor);
@@ -75,6 +78,67 @@ export function CommentsDrawer({
     }
   }
 
+  type Thread = (typeof all)[number];
+  type Reply = Thread["replies"][number];
+
+  async function toggleResolved(c: Thread) {
+    const ok = await run(resolve({ commentId: c._id as Id<"comments">, resolved: !c.resolved }), "That did not change");
+    if (ok !== null) toast(c.resolved ? "Reopened" : "Resolved");
+  }
+
+  async function deleteThread(c: Thread) {
+    const ok = await run(remove({ commentId: c._id as Id<"comments"> }), "That comment was not deleted");
+    if (ok !== null) toast("Comment deleted");
+  }
+
+  const deleteReply = (r: Reply) => run(remove({ commentId: r._id as Id<"comments"> }), "That reply was not deleted");
+
+  const copyItem = (body: string) => ({
+    label: "Copy text",
+    icon: <Copy size={16} aria-hidden />,
+    onSelect: () => copyWithToast(body, "Comment copied", toast),
+  });
+
+  const threadMenu = (c: Thread) =>
+    menu(
+      () => [
+        !blockId && {
+          label: c.blockId ? `Go to ${label(c.blockId)}` : "Show comments on the whole form",
+          icon: <MessageSquare size={16} aria-hidden />,
+          onSelect: () => onScope(c.blockId),
+        },
+        data?.canComment && {
+          label: c.resolved ? "Reopen" : "Resolve",
+          icon: c.resolved ? <RotateCcw size={16} aria-hidden /> : <Check size={16} aria-hidden />,
+          onSelect: () => toggleResolved(c),
+        },
+        copyItem(c.body),
+        c.canDelete && {
+          label: "Delete",
+          icon: <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => deleteThread(c),
+        },
+      ],
+      { label: `Actions for ${c.author}'s comment`, title: c.author },
+    );
+
+  const replyMenu = (r: Reply) =>
+    menu(
+      () => [
+        copyItem(r.body),
+        r.canDelete && {
+          label: "Delete reply",
+          icon: <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => deleteReply(r),
+        },
+      ],
+      { label: `Actions for ${r.author}'s reply`, title: r.author },
+    );
+
   return (
     <Drawer title={blockId ? `Comments on ${label(blockId)}` : "All comments"} onClose={onClose}>
       {blockId && (
@@ -100,7 +164,7 @@ export function CommentsDrawer({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {shown.map((c) => (
-          <div key={c._id} className="lf-thread" data-resolved={c.resolved ? "true" : undefined}>
+          <div key={c._id} className="lf-thread" data-resolved={c.resolved ? "true" : undefined} {...threadMenu(c)}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 10 }}>
               <span className="lf-thread-avatar" style={{ background: c.color }}>
                 {initials(c.author)}
@@ -129,7 +193,7 @@ export function CommentsDrawer({
             {c.replies.length > 0 && (
               <div className="lf-thread-replies">
                 {c.replies.map((r) => (
-                  <div key={r._id}>
+                  <div key={r._id} {...replyMenu(r)}>
                     <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 6 }}>
                       <span className="lf-thread-avatar" data-size="sm" style={{ background: r.color }}>
                         {initials(r.author)}
@@ -140,7 +204,7 @@ export function CommentsDrawer({
                         <IconButton
                           label="Delete reply"
                           style={{ marginLeft: "auto", width: 28, height: 28 }}
-                          onClick={() => run(remove({ commentId: r._id as Id<"comments"> }), "That reply was not deleted")}
+                          onClick={() => deleteReply(r)}
                         >
                           <Trash2 size={13} strokeWidth={1.8} aria-hidden />
                         </IconButton>
@@ -192,13 +256,7 @@ export function CommentsDrawer({
                   variant="ghost"
                   size="sm"
                   iconLeft={<Check size={15} strokeWidth={1.8} aria-hidden />}
-                  onClick={async () => {
-                    const ok = await run(
-                      resolve({ commentId: c._id as Id<"comments">, resolved: !c.resolved }),
-                      "That did not change",
-                    );
-                    if (ok !== null) toast(c.resolved ? "Reopened" : "Resolved");
-                  }}
+                  onClick={() => toggleResolved(c)}
                 >
                   {c.resolved ? "Reopen" : "Resolve"}
                 </Button>
@@ -208,10 +266,7 @@ export function CommentsDrawer({
                   variant="ghost"
                   size="sm"
                   iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
-                  onClick={async () => {
-                    const ok = await run(remove({ commentId: c._id as Id<"comments"> }), "That comment was not deleted");
-                    if (ok !== null) toast("Comment deleted");
-                  }}
+                  onClick={() => deleteThread(c)}
                 >
                   Delete
                 </Button>
