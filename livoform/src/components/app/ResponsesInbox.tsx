@@ -60,6 +60,7 @@ import {
 } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { initials, StatCard } from "./ds";
+import { Face } from "@/components/brand/Face";
 import { fullTime, relativeTime } from "./bits";
 import { PDF_CAP, useExporter, type Format } from "./exporting";
 import { useFlag } from "./useFlags";
@@ -71,6 +72,9 @@ import { useGate } from "@/components/plan/usePlan";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useAskScreen } from "./ai/AskProvider";
 import { formOptions, ownerOptions, ownersFrom, OwnerLine, type Owner } from "./owners";
+
+/** Local dev only: made-up respondents get a demo face to test with. */
+const DEV_FACES = process.env.NODE_ENV === "development";
 
 /**
  * The response inbox, for one form or for everything, and - across every
@@ -1383,7 +1387,7 @@ function ResponseDrawer({
     >
       <div className="lf-resp-who">
         <span className="lf-resp-avatar" aria-hidden>
-          {initials(name)}
+          {DEV_FACES && response.respondentName ? <Face name={response.respondentName} /> : initials(name)}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span className="lf-resp-who-name">{name}</span>

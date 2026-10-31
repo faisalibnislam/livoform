@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { accessOf, colourFor } from "./model/access";
+import { avatarUrl } from "./model/avatar";
 
 /**
  * Who else has a form open. The editor beats every 20 seconds with the
@@ -38,7 +39,7 @@ export const here = query({
         return {
           userId: r.userId,
           name: p?.name ?? p?.email ?? "Someone",
-          image: p?.image ?? null,
+          image: await avatarUrl(ctx, p),
           color: colourFor(r.userId),
           blockId: r.blockId ?? null,
         };
