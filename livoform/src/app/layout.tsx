@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { ToastProvider } from "@/components/ui/Toast";
+import { ContextMenuProvider } from "@/components/ui/ContextMenu";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import { Suspense } from "react";
@@ -53,7 +54,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          {/* Livoform's own right-click menu on every page; the browser's is Shift + right-click. */}
+          <ContextMenuProvider>{children}</ContextMenuProvider>
+        </ToastProvider>
       </body>
     </html>
   );

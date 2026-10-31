@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
   Check,
+  Copy,
   History,
   Link2,
   LogIn,
@@ -12,14 +13,18 @@ import {
   Rocket,
   Send,
   Shield,
+  UserCog,
   UserMinus,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, IconButton, Input, Modal, PillTabs, Select, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { relativeTime } from "../bits";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError } from "@/components/plan/usePlan";
@@ -83,11 +88,72 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
   const [role, setRoleValue] = useState<Role>("editor");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const menu = useContextMenu();
 
   const owner = data?.owner;
   const manage = data?.myRole === "owner";
   const active = (data?.people ?? []).filter((p) => p.status === "active");
   const pending = (data?.people ?? []).filter((p) => p.status === "pending");
+
+  type Person = NonNullable<typeof data>["people"][number];
+
+  async function changeRole(p: Person, v: string) {
+    await setRole({ collaboratorId: p._id, role: v as Role });
+    toast("Role changed", { detail: `${p.name ?? p.email} is now ${ROLES.find((r) => r.value === v)?.label}` });
+  }
+
+  async function removePerson(p: Person) {
+    await remove({ collaboratorId: p._id });
+    toast("Removed from the form", { detail: p.name ?? p.email });
+  }
+
+  async function resendInvite(p: Person) {
+    await resend({ collaboratorId: p._id });
+    toast("Invitation resent", { detail: p.email });
+  }
+
+  async function revokeInvite(p: Person) {
+    await remove({ collaboratorId: p._id });
+    toast("Invitation revoked", { detail: p.email });
+  }
+
+  const copyEmail = (p: Person) => ({
+    label: "Copy email",
+    icon: <Copy size={16} aria-hidden />,
+    onSelect: () => copyWithToast(p.email, "Email copied", toast),
+  });
+
+  const activeMenu = (p: Person) =>
+    menu(
+      () => [
+        ...(manage
+          ? ROLES.filter((r) => r.value !== p.role).map((r) => ({
+              label: `Make ${r.label}`,
+              icon: <UserCog size={16} aria-hidden />,
+              onSelect: () => changeRole(p, r.value),
+            }))
+          : []),
+        { ...copyEmail(p), divide: true },
+        manage && {
+          label: "Remove from form",
+          icon: <UserMinus size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => removePerson(p),
+        },
+      ],
+      { label: `Actions for ${p.name ?? p.email}`, title: p.name ?? p.email },
+    );
+
+  const pendingMenu = (p: Person) =>
+    menu(
+      () => [
+        manage && { label: "Resend", icon: <Send size={16} aria-hidden />, onSelect: () => resendInvite(p) },
+        copyEmail(p),
+        manage && { label: "Revoke", icon: <X size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => revokeInvite(p) },
+      ],
+      { label: `Actions for ${p.email}`, title: p.email },
+    );
 
   async function send() {
     setBusy(true);
@@ -219,7 +285,7 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
               </div>
             )}
             {active.map((p) => (
-              <div key={p._id} className="lf-person">
+              <div key={p._id} className="lf-person" {...activeMenu(p)}>
                 <span style={{ position: "relative", flex: "0 0 auto" }}>
                   <Face name={p.name ?? p.email} color={p.color} image={p.image} />
                   {p.online && <span className="lf-online" title="Here now" />}
@@ -241,18 +307,12 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
                         ariaLabel={`Role for ${p.name ?? p.email}`}
                         value={p.role}
                         options={ROLES}
-                        onChange={async (v) => {
-                          await setRole({ collaboratorId: p._id, role: v as Role });
-                          toast("Role changed", { detail: `${p.name ?? p.email} is now ${ROLES.find((r) => r.value === v)?.label}` });
-                        }}
+                        onChange={(v) => changeRole(p, v)}
                       />
                     </div>
                     <IconButton
                       label="Remove from form"
-                      onClick={async () => {
-                        await remove({ collaboratorId: p._id });
-                        toast("Removed from the form", { detail: p.name ?? p.email });
-                      }}
+                      onClick={() => removePerson(p)}
                     >
                       <UserMinus size={16} strokeWidth={1.8} aria-hidden />
                     </IconButton>
@@ -274,7 +334,7 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {pending.map((p) => (
-                  <div key={p._id} className="lf-person" data-pending="true">
+                  <div key={p._id} className="lf-person" data-pending="true" {...pendingMenu(p)}>
                     <span className="lf-face" style={{ width: 36, height: 36, background: "var(--neutral-100)", color: "var(--color-text-tertiary)" }}>
                       <Mail size={16} strokeWidth={1.8} aria-hidden />
                     </span>
@@ -289,20 +349,14 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={async () => {
-                            await resend({ collaboratorId: p._id });
-                            toast("Invitation resent", { detail: p.email });
-                          }}
+                          onClick={() => resendInvite(p)}
                         >
                           Resend
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={async () => {
-                            await remove({ collaboratorId: p._id });
-                            toast("Invitation revoked", { detail: p.email });
-                          }}
+                          onClick={() => revokeInvite(p)}
                         >
                           Revoke
                         </Button>

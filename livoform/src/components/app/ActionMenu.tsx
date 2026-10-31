@@ -1,34 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { IconButton, Portal } from "@/components/ui";
+import { MenuList, focusFirstItem, menuItems, type MenuItem } from "@/components/ui/MenuList";
 
 /**
  * A "more actions" menu. It renders in a portal placed from its trigger, so a
  * menu opened from a row near the bottom of the page flips above it, and no
  * card or panel it sits in can clip it. Escape and a click outside close it;
- * the arrow keys move between items.
+ * the arrow keys move between items. The same items, handed to
+ * useContextMenu, are the row's right-click menu.
  */
-export type MenuAction = {
-  label: string;
-  icon: ReactNode;
-  onSelect: () => void;
-  tone?: "danger";
-  /** A rule above this item. */
-  divide?: boolean;
-};
+export type MenuAction = MenuItem;
 
 export function ActionMenu({ label, actions }: { label: string; actions: MenuAction[] }) {
   const trigger = useRef<HTMLSpanElement | null>(null);
   const menu = useRef<HTMLDivElement | null>(null);
   const [at, setAt] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
+  const items = menuItems(actions);
 
   const close = () => setAt(null);
 
   useEffect(() => {
     if (!at) return;
-    menu.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    focusFirstItem(menu.current);
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (menu.current?.contains(t) || trigger.current?.contains(t)) return;
@@ -39,13 +35,6 @@ export function ActionMenu({ label, actions }: { label: string; actions: MenuAct
         e.stopPropagation();
         close();
         trigger.current?.querySelector("button")?.focus();
-      }
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
-        const i = items.indexOf(document.activeElement as HTMLButtonElement);
-        const next = items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length];
-        next?.focus();
       }
     };
     const onScroll = () => close();
@@ -62,7 +51,7 @@ export function ActionMenu({ label, actions }: { label: string; actions: MenuAct
   function open() {
     const r = trigger.current?.getBoundingClientRect();
     if (!r) return;
-    const needed = actions.length * 44 + 24;
+    const needed = items.length * 44 + 24;
     const below = window.innerHeight - r.bottom;
     setAt({
       top: below < needed && r.top > needed ? undefined : r.bottom + 8,
@@ -78,32 +67,13 @@ export function ActionMenu({ label, actions }: { label: string; actions: MenuAct
       </IconButton>
       {at && (
         <Portal>
-          <div
+          <MenuList
             ref={menu}
-            className="lf-menu"
-            role="menu"
-            aria-label={label}
+            label={label}
+            items={items}
+            onChoose={close}
             style={{ position: "fixed", top: at.top ?? "auto", bottom: at.bottom ?? "auto", right: at.right, zIndex: 400 }}
-          >
-            {actions.map((a) => (
-              <span key={a.label} style={{ display: "contents" }}>
-                {a.divide && <span className="lf-menu-rule" />}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="lf-menu-item"
-                  data-tone={a.tone}
-                  onClick={() => {
-                    close();
-                    a.onSelect();
-                  }}
-                >
-                  {a.icon}
-                  {a.label}
-                </button>
-              </span>
-            ))}
-          </div>
+          />
         </Portal>
       )}
     </span>

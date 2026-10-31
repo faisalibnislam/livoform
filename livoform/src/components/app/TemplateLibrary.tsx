@@ -9,6 +9,8 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Drawer, EmptyState, IconButton, Input, Modal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import type { MenuItem } from "@/components/ui/MenuList";
 import { CreateFormDialog } from "./CreateFormDialog";
 import { SaveTemplateDialog, TEMPLATE_TOPICS } from "./dialogs/SaveTemplateDialog";
 import { FieldIcon } from "./editor/FieldIcon";
@@ -44,8 +46,51 @@ export function TemplateLibrary() {
   const [preview, setPreview] = useState<string | null>(null);
   const [editing, setEditing] = useState<Row | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
+  const menu = useContextMenu();
 
   if (!templates) return <PageSkeleton kind="cards" />;
+
+  async function toggleShared(t: Row) {
+    if (!t.shared && teamGate.locked) {
+      openUpgrade({ feature: "templates.shared" });
+      return;
+    }
+    try {
+      await setShared({ templateId: t._id as Id<"templates">, shared: !t.shared });
+      toast(t.shared ? "No longer shared" : "Shared with your team", {
+        detail: t.shared ? undefined : "Everyone on your team can start from it.",
+      });
+    } catch (e) {
+      upgradeOnPlanError(e);
+    }
+  }
+
+  async function copyTemplate(t: Row) {
+    await duplicate({ templateId: t._id as Id<"templates"> });
+    toast("Template copied", { detail: `${t.name} (copy)` });
+  }
+
+  const startItems = (t: Row): MenuItem[] => [
+    { label: "Use template", icon: <ArrowRight size={16} aria-hidden />, onSelect: () => setPick(t.slug) },
+    { label: "Preview", icon: <Eye size={16} aria-hidden />, onSelect: () => setPreview(t.slug) },
+  ];
+
+  const templateMenu = (t: Row) =>
+    menu(
+      () => [
+        ...startItems(t),
+        t.mine && {
+          label: t.shared ? "Stop sharing with the team" : "Share with the team",
+          icon: <Users size={16} aria-hidden />,
+          divide: true,
+          onSelect: () => void toggleShared(t),
+        },
+        t.mine && { label: "Edit", icon: <Pencil size={16} aria-hidden />, onSelect: () => setEditing(t) },
+        t.mine && { label: "Copy", icon: <Copy size={16} aria-hidden />, onSelect: () => void copyTemplate(t) },
+        t.mine && { label: "Delete", icon: <Trash2 size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => setDeleting(t) },
+      ],
+      { label: `Actions for ${t.name}`, title: t.name },
+    );
 
   const needle = term.trim().toLowerCase();
   // Templates shared on a team sit with the person's own, marked as the team's.
@@ -114,7 +159,7 @@ export function TemplateLibrary() {
         ) : (
           <div className="lf-mytemplates">
             {mineShown.map((t) => (
-              <div key={t.slug} className="lf-mytemplate">
+              <div key={t.slug} className="lf-mytemplate" {...templateMenu(t)}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <span className="lf-mytemplate-mark">
                     <Bookmark size={17} strokeWidth={1.8} aria-hidden />
@@ -133,20 +178,7 @@ export function TemplateLibrary() {
                   <IconButton
                     tip
                     label={t.shared ? "Stop sharing with the team" : "Share with the team"}
-                    onClick={async () => {
-                      if (!t.shared && teamGate.locked) {
-                        openUpgrade({ feature: "templates.shared" });
-                        return;
-                      }
-                      try {
-                        await setShared({ templateId: t._id as Id<"templates">, shared: !t.shared });
-                        toast(t.shared ? "No longer shared" : "Shared with your team", {
-                          detail: t.shared ? undefined : "Everyone on your team can start from it.",
-                        });
-                      } catch (e) {
-                        upgradeOnPlanError(e);
-                      }
-                    }}
+                    onClick={() => toggleShared(t)}
                   >
                     <Users size={15} strokeWidth={1.8} aria-hidden style={t.shared ? { color: "var(--green-600)" } : undefined} />
                   </IconButton>
@@ -156,10 +188,7 @@ export function TemplateLibrary() {
                   <IconButton
                     tip
                     label="Copy"
-                    onClick={async () => {
-                      await duplicate({ templateId: t._id as Id<"templates"> });
-                      toast("Template copied", { detail: `${t.name} (copy)` });
-                    }}
+                    onClick={() => copyTemplate(t)}
                   >
                     <Copy size={15} strokeWidth={1.8} aria-hidden />
                   </IconButton>
@@ -208,7 +237,7 @@ export function TemplateLibrary() {
       ) : (
         <div className="lf-grid" data-cols="cards">
           {shown.map((t) => (
-            <article key={t.slug} className="lf-template">
+            <article key={t.slug} className="lf-template" {...templateMenu(t)}>
               <div className="lf-template-plate" style={{ background: t.accent }} aria-hidden>
                 <TemplateIcon name={t.icon} size={30} />
               </div>

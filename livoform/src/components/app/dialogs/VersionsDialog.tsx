@@ -6,6 +6,7 @@ import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, Drawer } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
 import { fullTime } from "../bits";
 import { tracked } from "../editor/saveStatus";
 import { ProChip } from "@/components/plan/UpgradeSheet";
@@ -23,6 +24,16 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
   const restore = useMutation(api.forms.restoreVersion);
   const toast = useToast();
   const published = form?.status === "published";
+  const menu = useContextMenu();
+
+  type Version = NonNullable<typeof versions>[number];
+
+  async function restoreVersion(v: Version) {
+    await tracked(restore({ versionId: v._id }));
+    toast(`Version ${v.number} is back`, {
+      detail: "What was there a moment ago is saved as its own version.",
+    });
+  }
 
   return (
     <Drawer title="Version history" onClose={onClose}>
@@ -56,7 +67,16 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
           </p>
         )}
         {(versions ?? []).map((v, i) => (
-          <div key={v._id} className="lf-version">
+          <div
+            key={v._id}
+            className="lf-version"
+            {...(i > 0
+              ? menu(
+                  () => [{ label: "Restore", icon: <History size={16} aria-hidden />, onSelect: () => void restoreVersion(v) }],
+                  { label: `Actions for version ${v.number}`, title: `Version ${v.number}` },
+                )
+              : {})}
+          >
             <span style={{ flex: 1, minWidth: 170 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 15, fontWeight: 500 }}>Version {v.number}</span>
@@ -75,12 +95,7 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
                 size="sm"
                 iconLeft={<History size={15} strokeWidth={1.8} aria-hidden />}
                 aria-label={`Restore version ${v.number}`}
-                onClick={async () => {
-                  await tracked(restore({ versionId: v._id }));
-                  toast(`Version ${v.number} is back`, {
-                    detail: "What was there a moment ago is saved as its own version.",
-                  });
-                }}
+                onClick={() => restoreVersion(v)}
               >
                 Restore
               </Button>

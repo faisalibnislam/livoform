@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Check, FileText, X } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { PlanAvatar } from "@/components/plan/PlanBadge";
+import type { ContextMenuProps } from "@/components/ui/ContextMenu";
 
 /**
  * The design system's data and navigation components, ported.
@@ -209,6 +210,7 @@ export function FormCard({
   updated,
   accent = "var(--blue-300)",
   actions,
+  menu,
 }: {
   href: string;
   title: string;
@@ -219,9 +221,11 @@ export function FormCard({
   updated: string;
   accent?: string;
   actions?: ReactNode;
+  /** The card's right-click menu (useContextMenu). */
+  menu?: ContextMenuProps;
 }) {
   return (
-    <div className="lf-formcard">
+    <div className="lf-formcard" {...menu}>
       <Link href={href} className="lf-formcard-plate" style={{ background: accent }} aria-label={title}>
         <span className="lf-formcard-preview" aria-hidden>
           <span />

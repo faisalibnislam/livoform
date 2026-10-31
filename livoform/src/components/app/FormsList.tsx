@@ -13,6 +13,7 @@ import {
   Copy,
   Eye,
   LayoutGrid,
+  Link2,
   List,
   Lock,
   Pencil,
@@ -27,7 +28,11 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Badge, Button, EmptyState, IconButton, Input, Modal, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
-import { ActionMenu } from "./ActionMenu";
+import { ActionMenu, type MenuAction } from "./ActionMenu";
+import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
+import type { MenuItem } from "@/components/ui/MenuList";
+import { copyWithToast } from "@/lib/clipboard";
+import { useRouter } from "next/navigation";
 import { CloseFormDialog } from "./dialogs/CloseFormDialog";
 import { SaveTemplateDialog } from "./dialogs/SaveTemplateDialog";
 import { ShareDialog } from "./dialogs/ShareDialog";
@@ -129,6 +134,8 @@ export function FormsList() {
   const [purgeOne, setPurgeOne] = useState<Row | null>(null);
   const [purgeAll, setPurgeAll] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const menu = useContextMenu();
+  const router = useRouter();
 
   const data = useFormsList(filter, term);
   const softDelete = useMutation(api.forms.softDelete);
@@ -161,6 +168,91 @@ export function FormsList() {
     toast(putAway ? "Archived" : "Restored to drafts", { detail: f.title });
   }
 
+  async function restoreForm(f: Row) {
+    await restore({ formId: f._id });
+    toast("Restored", { detail: `${f.title} is back in your drafts` });
+  }
+
+  // The "More actions" menu: the same items lead the row's right-click menu's second half.
+  const moreFor = (f: Row): MenuAction[] => [
+    { label: "Duplicate", icon: <Copy size={16} strokeWidth={1.8} aria-hidden />, onSelect: () => dup(f) },
+    {
+      label: "Save as template",
+      icon: <Bookmark size={16} strokeWidth={1.8} aria-hidden />,
+      onSelect: () => setTemplate(f),
+    },
+    ...(f.status === "published" || f.status === "closed"
+      ? [
+          {
+            label: f.status === "closed" ? "Reopen" : "Close",
+            icon:
+              f.status === "closed" ? (
+                <Unlock size={16} strokeWidth={1.8} aria-hidden />
+              ) : (
+                <Lock size={16} strokeWidth={1.8} aria-hidden />
+              ),
+            onSelect: () => setClosing(f),
+          },
+        ]
+      : []),
+    {
+      label: f.status === "archived" ? "Restore from archive" : "Archive",
+      icon:
+        f.status === "archived" ? (
+          <ArchiveRestore size={16} strokeWidth={1.8} aria-hidden />
+        ) : (
+          <Archive size={16} strokeWidth={1.8} aria-hidden />
+        ),
+      onSelect: () => toggleArchive(f),
+    },
+    {
+      label: "Move to Deleted",
+      icon: <Trash2 size={16} strokeWidth={1.8} aria-hidden />,
+      tone: "danger",
+      divide: true,
+      onSelect: () => setTrash(f),
+    },
+  ];
+
+  // Everything the row's buttons do, as its right-click menu.
+  const menuFor = (f: Row) => {
+    const href = `/app/forms/${f._id}`;
+    const preview: MenuItem = {
+      label: "Preview",
+      icon: <Eye size={16} strokeWidth={1.8} aria-hidden />,
+      onSelect: () => router.push(`${href}?open=preview`),
+    };
+    if (inBin)
+      return menu(
+        () => [
+          { label: "Restore", icon: <RotateCcw size={16} strokeWidth={1.8} aria-hidden />, onSelect: () => restoreForm(f) },
+          {
+            label: "Delete forever",
+            icon: <Trash2 size={16} strokeWidth={1.8} aria-hidden />,
+            tone: "danger",
+            divide: true,
+            onSelect: () => setPurgeOne(f),
+          },
+        ],
+        { label: `Actions for ${f.title}`, title: f.title },
+      );
+    return menu(
+      () => [
+        ...openItems(href, () => router.push(href), f.sharedAs && f.sharedAs.role !== "editor" ? "Open" : "Edit"),
+        preview,
+        !f.sharedAs && { label: "Share", icon: <Share2 size={16} strokeWidth={1.8} aria-hidden />, onSelect: () => setShare(f._id) },
+        !f.sharedAs &&
+          (f.status === "published" || f.status === "closed") && {
+            label: "Copy form link",
+            icon: <Link2 size={16} strokeWidth={1.8} aria-hidden />,
+            onSelect: () => copyWithToast(f.url, "Link copied", toast),
+          },
+        ...(f.sharedAs ? [] : moreFor(f).map((a, i) => (i === 0 ? { ...a, divide: true } : a))),
+      ],
+      { label: `Actions for ${f.title}`, title: f.title },
+    );
+  };
+
   const actionsFor = (f: Row) =>
     f.sharedAs ? (
       // Someone else's form: open it, or preview it. Sharing, closing and
@@ -179,14 +271,7 @@ export function FormsList() {
       </>
     ) : inBin ? (
       <>
-        <IconButton
-          tip
-          label="Restore"
-          onClick={async () => {
-            await restore({ formId: f._id });
-            toast("Restored", { detail: `${f.title} is back in your drafts` });
-          }}
-        >
+        <IconButton tip label="Restore" onClick={() => restoreForm(f)}>
           <RotateCcw size={16} strokeWidth={1.8} aria-hidden />
         </IconButton>
         <IconButton tip label="Delete forever" tone="danger" onClick={() => setPurgeOne(f)}>
@@ -208,48 +293,7 @@ export function FormsList() {
         <IconButton tip label="Share" onClick={() => setShare(f._id)}>
           <Share2 size={16} strokeWidth={1.8} aria-hidden />
         </IconButton>
-        <ActionMenu
-          label="More actions"
-          actions={[
-            { label: "Duplicate", icon: <Copy size={16} strokeWidth={1.8} aria-hidden />, onSelect: () => dup(f) },
-            {
-              label: "Save as template",
-              icon: <Bookmark size={16} strokeWidth={1.8} aria-hidden />,
-              onSelect: () => setTemplate(f),
-            },
-            ...(f.status === "published" || f.status === "closed"
-              ? [
-                  {
-                    label: f.status === "closed" ? "Reopen" : "Close",
-                    icon:
-                      f.status === "closed" ? (
-                        <Unlock size={16} strokeWidth={1.8} aria-hidden />
-                      ) : (
-                        <Lock size={16} strokeWidth={1.8} aria-hidden />
-                      ),
-                    onSelect: () => setClosing(f),
-                  },
-                ]
-              : []),
-            {
-              label: f.status === "archived" ? "Restore from archive" : "Archive",
-              icon:
-                f.status === "archived" ? (
-                  <ArchiveRestore size={16} strokeWidth={1.8} aria-hidden />
-                ) : (
-                  <Archive size={16} strokeWidth={1.8} aria-hidden />
-                ),
-              onSelect: () => toggleArchive(f),
-            },
-            {
-              label: "Move to Deleted",
-              icon: <Trash2 size={16} strokeWidth={1.8} aria-hidden />,
-              tone: "danger",
-              divide: true,
-              onSelect: () => setTrash(f),
-            },
-          ]}
-        />
+        <ActionMenu label="More actions" actions={moreFor(f)} />
       </>
     );
 
@@ -366,6 +410,7 @@ export function FormsList() {
               }
               accent={markFor(f.status)}
               actions={actionsFor(f)}
+              menu={menuFor(f)}
             />
           ))}
         </div>
@@ -374,7 +419,7 @@ export function FormsList() {
           {forms.map((f) => {
             const sched = schedule(f);
             return (
-              <div key={f._id} className="lf-formrow">
+              <div key={f._id} className="lf-formrow" {...menuFor(f)}>
                 <FormMark accent={markFor(f.status)} />
 
                 <Link href={inBin ? "#" : `/app/forms/${f._id}`} className="lf-formrow-main" aria-disabled={inBin}>

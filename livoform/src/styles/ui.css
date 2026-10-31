@@ -1211,3 +1211,204 @@ input[type="number"] {
   outline: none;
   box-shadow: none;
 }
+
+/* ---------- menus: "more actions" and right-click (MenuList.tsx) ---------- */
+
+.lf-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 228px;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--neutral-0);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-float);
+  animation: lf-menu-in var(--duration-base) var(--ease-soft);
+}
+.lf-menu[data-align="right"] {
+  right: 0;
+}
+.lf-menu[data-align="left"] {
+  left: 0;
+}
+.lf-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+.lf-menu-item:hover {
+  background: var(--neutral-100);
+}
+.lf-menu-item[data-tone="danger"] {
+  color: var(--red-600);
+}
+.lf-menu-head {
+  padding: 10px 12px 8px;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+.lf-menu-rule {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--neutral-200);
+}
+.lf-menu-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.lf-menu-item[aria-disabled="true"]:hover {
+  background: transparent;
+}
+.lf-menu-item:focus-visible {
+  outline: none;
+  background: var(--neutral-100);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-focus, var(--blue-500));
+}
+.lf-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lf-menu:focus {
+  outline: none;
+}
+@keyframes lf-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* ---------- the right-click menu (ContextMenu.tsx) ---------- */
+
+/* At the pointer: placed by placeAtPoint, scrolling within the screen. */
+.lf-cmenu {
+  position: fixed;
+  z-index: 450;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation-name: lf-cmenu-in;
+  transform-origin: top left;
+}
+@keyframes lf-cmenu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+/* On a touch screen: a sheet from the bottom, with room for a thumb, above
+   the keyboard if one is up (useVisibleViewport). */
+.lf-cmenu[data-sheet="true"] {
+  top: auto !important;
+  right: 0;
+  bottom: var(--lf-vv-bottom, 0px);
+  left: 0 !important;
+  max-height: min(78dvh, calc(var(--lf-vv-height, 100dvh) - 24px));
+  min-width: 0;
+  padding: 6px 10px max(14px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -18px 50px -20px rgba(15, 23, 32, 0.45);
+  animation: lf-cmenu-up var(--duration-base, 0.2s) var(--ease-out, ease-out);
+}
+.lf-cmenu[data-sheet="true"]::before {
+  content: "";
+  align-self: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 4px;
+  margin: 4px 0 6px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.18;
+}
+.lf-cmenu[data-sheet="true"] .lf-menu-item {
+  min-height: 48px;
+  font-size: 16px;
+}
+.lf-cmenu-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.7;
+}
+.lf-cmenu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 445;
+  background: var(--color-surface-overlay, rgba(10, 20, 30, 0.35));
+  animation: lf-menu-in var(--duration-base) var(--ease-out);
+  animation-name: lf-cmenu-fade;
+}
+@keyframes lf-cmenu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lf-cmenu-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+/* On a published form: the form's colours, font and rounding (Skin). */
+.lf-cmenu[data-skin="true"] {
+  background: var(--pk-bg);
+  color: var(--pk-ink);
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.3),
+    0 0 0 1px color-mix(in srgb, var(--pk-ink) 12%, transparent);
+}
+.lf-cmenu[data-skin="true"] .lf-menu-item {
+  border-radius: min(var(--pk-radius), 12px);
+}
+.lf-cmenu[data-skin="true"] .lf-menu-item:hover,
+.lf-cmenu[data-skin="true"] .lf-menu-item:focus-visible {
+  background: color-mix(in srgb, var(--pk-ink) 8%, transparent);
+}
+.lf-cmenu[data-skin="true"] .lf-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--pk-accent);
+}
+.lf-cmenu[data-skin="true"] .lf-menu-rule {
+  background: color-mix(in srgb, var(--pk-ink) 12%, transparent);
+}
+/* A long press belongs to the menu: no text selection or iOS callout on
+   anything that has one, nor on links and pictures. */
+@media (pointer: coarse) {
+  [data-cmenu],
+  a[href],
+  img {
+    -webkit-touch-callout: none;
+  }
+  [data-cmenu] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-menu,
+  .lf-cmenu,
+  .lf-cmenu[data-sheet="true"],
+  .lf-cmenu-scrim {
+    animation: none;
+  }
+}

@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Check, Copy, CreditCard, ExternalLink, KeyRound, Link2, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
+import { Check, Copy, CreditCard, ExternalLink, KeyRound, Link2, Power, RefreshCw, RotateCcw, Send, Trash2, Unplug } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Modal, Select, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { Row, errorText } from "../settings/bits";
@@ -195,6 +197,80 @@ export function ConnectionsSection({
   const loadPlaces = useAction(api.integrations.places);
   const [app, setApp] = useState<{ kind: AppKind; provider: string; label: string; accountId: string; places: { id: string; name: string }[] | null; place: string } | null>(null);
   const appsGate = useGate("connect.apps", features);
+  const menu = useContextMenu();
+
+  type Conn = NonNullable<typeof rows>[number];
+
+  async function sendTest(c: Conn) {
+    setBusy(c._id);
+    try {
+      const r = await test({ connectionId: c._id });
+      if (r.ok) toast("Test delivered");
+      else toast("The test did not arrive", { detail: r.detail ?? `Answered ${r.status}`, tone: "error" });
+    } catch (e) {
+      toast(errorText(e, "The test did not go out."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function removeConnection(c: Conn, name: string) {
+    await remove({ connectionId: c._id });
+    toast(`${name} removed`);
+  }
+
+  const newSecret = async (c: Conn) => setSecret(await rotateSecret({ connectionId: c._id }));
+
+  async function newFeedLink(c: Conn) {
+    await rotate({ connectionId: c._id });
+    toast("New link made", { detail: "The old one no longer works. Update your sheet." });
+  }
+
+  const connectionMenu = (c: Conn, name: string) =>
+    menu(
+      () => [
+        {
+          label: c.enabled ? "Turn off" : "Turn on",
+          icon: <Power size={16} aria-hidden />,
+          onSelect: () => void setEnabled({ connectionId: c._id, enabled: !c.enabled }),
+        },
+        c.kind !== "sheets" &&
+          !c.place && {
+            label: "Send a test",
+            icon: <Send size={16} aria-hidden />,
+            disabled: busy === c._id,
+            onSelect: () => void sendTest(c),
+          },
+        c.place?.url && {
+          label: `Open ${c.place.name}`,
+          icon: <ExternalLink size={16} aria-hidden />,
+          onSelect: () => window.open(c.place!.url!, "_blank", "noopener"),
+        },
+        c.url && {
+          label: "Copy address",
+          icon: <Copy size={16} aria-hidden />,
+          divide: true,
+          onSelect: () => copyWithToast(c.url!, "Address copied", toast),
+        },
+        c.feed && {
+          label: "Copy sheet formula",
+          icon: <Copy size={16} aria-hidden />,
+          divide: true,
+          onSelect: () => copyWithToast(`=IMPORTDATA("${c.feed}")`, "Formula copied", toast),
+        },
+        c.feed && { label: "Make a new link", icon: <RefreshCw size={16} aria-hidden />, onSelect: () => void newFeedLink(c) },
+        c.kind === "webhook" &&
+          !c.place && { label: "New secret", icon: <KeyRound size={16} aria-hidden />, onSelect: () => void newSecret(c) },
+        {
+          label: "Remove",
+          icon: <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => void removeConnection(c, name),
+        },
+      ],
+      { label: `Actions for ${c.label ?? name}`, title: c.label ?? name },
+    );
 
   /**
    * Signing in to an app happens in a new tab, so this page and anything on
@@ -337,7 +413,7 @@ export function ConnectionsSection({
           ({ kind: c.kind, label: apps?.providers.find((p) => p.kind === c.kind)?.label ?? "App", icon: c.kind in APP_BRAND ? <BrandLogo brand={APP_BRAND[c.kind as AppKind]} /> : <Link2 size={17} strokeWidth={1.8} aria-hidden />, hint: "", feature: "connect.sheets" } as (typeof KINDS)[number]);
         return (
           <div key={c._id} className="lf-domainrow">
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }} {...connectionMenu(c, meta.label)}>
               <span className="lf-connect-icon">{meta.icon}</span>
               <strong style={{ fontWeight: 500 }}>{c.label ?? meta.label}</strong>
               {c.last ? (
@@ -361,18 +437,7 @@ export function ConnectionsSection({
                   size="sm"
                   iconLeft={<Send size={15} strokeWidth={1.8} aria-hidden />}
                   disabled={busy === c._id}
-                  onClick={async () => {
-                    setBusy(c._id);
-                    try {
-                      const r = await test({ connectionId: c._id });
-                      if (r.ok) toast("Test delivered");
-                      else toast("The test did not arrive", { detail: r.detail ?? `Answered ${r.status}`, tone: "error" });
-                    } catch (e) {
-                      toast(errorText(e, "The test did not go out."));
-                    } finally {
-                      setBusy(null);
-                    }
-                  }}
+                  onClick={() => sendTest(c)}
                 >
                   {busy === c._id ? "Sending…" : "Send a test"}
                 </Button>
@@ -381,10 +446,7 @@ export function ConnectionsSection({
                 variant="ghost"
                 size="sm"
                 iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
-                onClick={async () => {
-                  await remove({ connectionId: c._id });
-                  toast(`${meta.label} removed`);
-                }}
+                onClick={() => removeConnection(c, meta.label)}
               >
                 Remove
               </Button>
@@ -437,7 +499,7 @@ export function ConnectionsSection({
                     variant="ghost"
                     size="sm"
                     iconLeft={<KeyRound size={15} strokeWidth={1.8} aria-hidden />}
-                    onClick={async () => setSecret(await rotateSecret({ connectionId: c._id }))}
+                    onClick={() => newSecret(c)}
                   >
                     New secret
                   </Button>
@@ -460,10 +522,7 @@ export function ConnectionsSection({
                   <button
                     type="button"
                     className="lf-linkbtn"
-                    onClick={async () => {
-                      await rotate({ connectionId: c._id });
-                      toast("New link made", { detail: "The old one no longer works. Update your sheet." });
-                    }}
+                    onClick={() => newFeedLink(c)}
                   >
                     make a new link
                   </button>{" "}

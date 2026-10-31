@@ -9,6 +9,8 @@ import { INBOX_PAGE } from "@/lib/inbox";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ResponseComments } from "./ResponseComments";
 import { StatusManager } from "./StatusManager";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { errorText } from "./settings/bits";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useConfirmed } from "@/components/app/Reauth";
@@ -31,6 +33,7 @@ import {
   Plus,
   Printer,
   Search,
+  SquareCheck,
   Sunrise,
   Tag,
   Timer,
@@ -191,6 +194,7 @@ function Responses({
   setTerm: (v: string) => void;
 }) {
   const toast = useToast();
+  const menu = useContextMenu();
   const narrow = useNarrow();
   const exportRows = useExporter();
   const excel = useFlag("exports.xlsx");
@@ -362,6 +366,70 @@ function Responses({
       return next;
     });
   }
+
+  /**
+   * A response's right-click menu. On one of several selected rows it acts on
+   * the selection, like the bar above the list; otherwise on that response.
+   */
+  const rowMenu = (r: (typeof rows)[number]) =>
+    menu(
+      () => {
+        const ids = picked.has(r._id) && selected.length > 1 ? selected : [r._id];
+        const many = ids.length > 1;
+        const n = `${ids.length} responses`;
+        const exportForm = formId ?? (pickedForm !== "all" ? (pickedForm as Id<"forms">) : undefined);
+        return [
+          !many && { label: "Open", icon: <MailOpen size={16} aria-hidden />, onSelect: () => setOpen(r._id) },
+          {
+            label: picked.has(r._id) ? (many ? "Deselect all" : "Deselect") : "Select",
+            icon: <SquareCheck size={16} aria-hidden />,
+            onSelect: () => (many ? setPicked(new Set()) : toggle(r._id)),
+          },
+          manage &&
+            !r.partial && {
+              label: many ? `Mark ${n} unread` : r.status === "new" ? "Mark as read" : "Mark as unread",
+              icon: <Mail size={16} aria-hidden />,
+              divide: true,
+              onSelect: async () => {
+                const to = !many && r.status === "new" ? "read" : "new";
+                try {
+                  await setStatus({ ids, status: to });
+                  toast(to === "new" ? "Marked unread" : "Marked read", many ? { detail: n } : undefined);
+                } catch (err) {
+                  toast(errorText(err, "That did not change."));
+                }
+              },
+            },
+          !many && {
+            label: "Copy link to response",
+            icon: <Link2 size={16} aria-hidden />,
+            divide: !manage || !!r.partial,
+            onSelect: () =>
+              copyWithToast(`${window.location.origin}/app/forms/${r.formId}?tab=responses&open=${r._id}`, "Link copied", toast),
+          },
+          !many &&
+            r.partial &&
+            r.resumeToken && {
+              label: "Copy resume link",
+              icon: <Link2 size={16} aria-hidden />,
+              onSelect: () => copyWithToast(`${window.location.origin}/r/${r.resumeToken}`, "Resume link copied", toast),
+            },
+          {
+            label: many ? `Export ${n}` : "Export as CSV",
+            icon: <FileDown size={16} aria-hidden />,
+            onSelect: () => void exportRows({ what: "responses", format: "csv", formId: exportForm, ids }),
+          },
+          manage && {
+            label: many ? `Delete ${n}` : "Delete",
+            icon: <Trash2 size={16} aria-hidden />,
+            tone: "danger",
+            divide: true,
+            onSelect: () => setConfirm(ids),
+          },
+        ];
+      },
+      { label: "Response actions", title: who(r) },
+    );
 
   // A whole form, or the whole inbox, exports on the server; a search, a kind
   // or one owner's forms exports the rows shown.
@@ -822,7 +890,7 @@ function Responses({
           ) : narrow ? (
             <div className="lf-resp-cards">
               {rows.map((r) => (
-                <button key={r._id} type="button" className="lf-resp-card" onClick={() => setOpen(r._id)}>
+                <button key={r._id} type="button" className="lf-resp-card" onClick={() => setOpen(r._id)} {...rowMenu(r)}>
                   <span className="lf-resp-card-head">
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span className="lf-resp-card-name" data-unread={r.status === "new" ? "true" : undefined}>
@@ -903,6 +971,7 @@ function Responses({
                         }}
                         data-unread={r.status === "new" && !r.partial ? "true" : undefined}
                         data-picked={picked.has(r._id) ? "true" : undefined}
+                        {...rowMenu(r)}
                       >
                         <td className="lf-table-pick" onClick={(e) => e.stopPropagation()}>
                           <Checkbox

@@ -3,11 +3,12 @@
 import { useState, useSyncExternalStore } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useConfirmed } from "@/components/app/Reauth";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
 import { cancelled, createPasskey, guessName, passkeysHere, passkeysSupported } from "@/lib/passkeys";
 import { SITE_URL } from "@/lib/site";
 import { Panel } from "./bits";
@@ -36,6 +37,7 @@ export function PasskeysPanel() {
   const rename = useMutation(api.passkeys.rename);
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState<{ id: Id<"passkeys">; name: string } | null>(null);
+  const menu = useContextMenu();
   const supported = useSyncExternalStore(
     () => () => {},
     () => passkeysSupported(),
@@ -61,6 +63,22 @@ export function PasskeysPanel() {
     }
   }
 
+  type Key = NonNullable<typeof keys>[number];
+
+  async function removeKey(k: Key) {
+    await remove({ id: k._id });
+    toast("Passkey removed", { detail: `${k.name} can no longer sign you in. Remove it from the device too.` });
+  }
+
+  const keyMenu = (k: Key) =>
+    menu(
+      () => [
+        { label: "Rename", icon: <Pencil size={16} aria-hidden />, onSelect: () => setNaming({ id: k._id, name: k.name }) },
+        { label: "Remove", icon: <Trash2 size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => void removeKey(k) },
+      ],
+      { label: `Actions for ${k.name}`, title: k.name },
+    );
+
   const hint = !supported
     ? "This browser can't make passkeys."
     : !here
@@ -80,7 +98,7 @@ export function PasskeysPanel() {
       {keys && keys.length > 0 ? (
         <div className="lf-sessions">
           {keys.map((k) => (
-            <div key={k._id} className="lf-session">
+            <div key={k._id} className="lf-session" {...keyMenu(k)}>
               <span className="lf-session-mark" aria-hidden>
                 <KeyRound size={18} strokeWidth={1.7} />
               </span>
@@ -116,10 +134,7 @@ export function PasskeysPanel() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={async () => {
-                  await remove({ id: k._id });
-                  toast("Passkey removed", { detail: `${k.name} can no longer sign you in. Remove it from the device too.` });
-                }}
+                onClick={() => removeKey(k)}
               >
                 Remove
               </Button>

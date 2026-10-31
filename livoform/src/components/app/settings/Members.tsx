@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
-import { FileText, Mail, UserMinus } from "lucide-react";
+import { Copy, FileText, Mail, Send, UserCog, UserMinus, X } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, IconButton, Modal, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { initials } from "../ds";
 import { relativeTime } from "../bits";
 import { Panel } from "./bits";
@@ -44,8 +46,59 @@ export function MembersSection() {
   const revoke = useMutation(api.collaborators.remove);
   const [removing, setRemoving] = useState<{ key: string; name: string; forms: number } | null>(null);
 
+  const menu = useContextMenu();
+
   const people = data?.people ?? [];
   const pending = data?.pending ?? [];
+  type Person = (typeof people)[number];
+  type Invite = (typeof pending)[number];
+
+  async function changeRole(p: Person, role: string) {
+    const n = await setRole({ key: p.key, role: role as "editor" | "commenter" | "viewer" });
+    toast(`${p.name ?? p.email} is now ${role === "editor" ? "an Editor" : role === "commenter" ? "a Commenter" : "a Viewer"}`, {
+      detail: n ? `On ${n} ${n === 1 ? "form" : "forms"}` : "Nothing needed changing",
+    });
+  }
+
+  async function resendInvite(i: Invite) {
+    await resend({ collaboratorId: i._id as Id<"collaborators"> });
+    toast("Invitation sent again", { detail: i.email });
+  }
+
+  async function revokeInvite(i: Invite) {
+    await revoke({ collaboratorId: i._id as Id<"collaborators"> });
+    toast("Invitation revoked", { detail: i.email });
+  }
+
+  const personMenu = (p: Person) =>
+    menu(
+      () => [
+        ...ROLES.filter((o) => o.value !== p.role).map((o) => ({
+          label: `Make ${o.label}`,
+          icon: <UserCog size={16} aria-hidden />,
+          onSelect: () => changeRole(p, o.value),
+        })),
+        { label: "Copy email", icon: <Copy size={16} aria-hidden />, divide: true, onSelect: () => copyWithToast(p.email, "Email copied", toast) },
+        {
+          label: "Revoke all access",
+          icon: <UserMinus size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => setRemoving({ key: p.key, name: p.name ?? p.email, forms: p.forms.length }),
+        },
+      ],
+      { label: `Actions for ${p.name ?? p.email}`, title: p.name ?? p.email },
+    );
+
+  const inviteMenu = (i: Invite) =>
+    menu(
+      () => [
+        { label: "Resend", icon: <Send size={16} aria-hidden />, onSelect: () => resendInvite(i) },
+        { label: "Copy email", icon: <Copy size={16} aria-hidden />, onSelect: () => copyWithToast(i.email, "Email copied", toast) },
+        { label: "Revoke", icon: <X size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => revokeInvite(i) },
+      ],
+      { label: `Actions for ${i.email}`, title: i.email },
+    );
 
   return (
     <>
@@ -58,7 +111,7 @@ export function MembersSection() {
         ) : (
           <div className="lf-people">
             {people.map((p) => (
-              <div key={p.key} className="lf-person">
+              <div key={p.key} className="lf-person" {...personMenu(p)}>
                 <span className="lf-person-avatar" style={{ background: p.color }} aria-hidden>
                   {initials(p.name ?? p.email)}
                 </span>
@@ -84,12 +137,7 @@ export function MembersSection() {
                   value={p.role === "mixed" ? null : p.role}
                   placeholder="Mixed roles"
                   options={ROLES}
-                  onChange={async (role) => {
-                    const n = await setRole({ key: p.key, role: role as "editor" | "commenter" | "viewer" });
-                    toast(`${p.name ?? p.email} is now ${role === "editor" ? "an Editor" : role === "commenter" ? "a Commenter" : "a Viewer"}`, {
-                      detail: n ? `On ${n} ${n === 1 ? "form" : "forms"}` : "Nothing needed changing",
-                    });
-                  }}
+                  onChange={(role) => changeRole(p, role)}
                 />
                 <IconButton
                   tip
@@ -114,7 +162,7 @@ export function MembersSection() {
         <Panel title="Pending invitations" aside={<Badge>{pending.length}</Badge>}>
           <div className="lf-people">
             {pending.map((i) => (
-              <div key={i._id} className="lf-person">
+              <div key={i._id} className="lf-person" {...inviteMenu(i)}>
                 <span className="lf-person-avatar" data-kind="mail" aria-hidden>
                   <Mail size={16} strokeWidth={1.8} />
                 </span>
@@ -127,20 +175,14 @@ export function MembersSection() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={async () => {
-                    await resend({ collaboratorId: i._id as Id<"collaborators"> });
-                    toast("Invitation sent again", { detail: i.email });
-                  }}
+                  onClick={() => resendInvite(i)}
                 >
                   Resend
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={async () => {
-                    await revoke({ collaboratorId: i._id as Id<"collaborators"> });
-                    toast("Invitation revoked", { detail: i.email });
-                  }}
+                  onClick={() => revokeInvite(i)}
                 >
                   Revoke
                 </Button>

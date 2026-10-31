@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { ArrowRight, Copy } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, EmptyState, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { fullTime, relativeTime } from "@/components/app/bits";
 
 /** Support tickets. A reply goes out as Livoform, under the person's own name. */
@@ -15,6 +18,7 @@ export function AdminSupport() {
   const reply = useMutation(api.admin.replyToTicket);
   const [open, setOpen] = useState<Id<"tickets"> | null>(null);
   const [body, setBody] = useState("");
+  const menu = useContextMenu();
 
   const current = tickets?.find((t) => t._id === open) ?? null;
 
@@ -26,6 +30,11 @@ export function AdminSupport() {
     );
   }
 
+  const openTicket = (id: Id<"tickets">) => {
+    setOpen(id);
+    setBody("");
+  };
+
   return (
     <div className="lf-resp-layout">
       <section className="lf-panel" data-pad="none">
@@ -36,10 +45,19 @@ export function AdminSupport() {
               className="lf-row"
               role="button"
               tabIndex={0}
-              onClick={() => {
-                setOpen(t._id);
-                setBody("");
-              }}
+              onClick={() => openTicket(t._id)}
+              {...menu(
+                () => [
+                  { label: "Open", icon: <ArrowRight size={16} aria-hidden />, onSelect: () => openTicket(t._id) },
+                  {
+                    label: "Copy email",
+                    icon: <Copy size={16} aria-hidden />,
+                    divide: true,
+                    onSelect: () => copyWithToast(t.fromEmail, "Email copied", toast),
+                  },
+                ],
+                { label: `Actions for ${t.subject}`, title: t.subject },
+              )}
               onKeyDown={(e) => {
                 if (e.key === "Enter") setOpen(t._id);
               }}

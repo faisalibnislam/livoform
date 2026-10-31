@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { ArrowRight, CheckCheck, Megaphone, Settings2, X } from "lucide-react";
+import { ArrowRight, CheckCheck, Mail, MailOpen, Megaphone, Settings2, X } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Drawer, EmptyState, IconButton, Segmented } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
 import { relativeTime } from "./bits";
 
 /**
@@ -37,6 +38,7 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
   const seeAnnouncement = useMutation(api.inbox.seeAnnouncement);
   const [show, setShow] = useState<"all" | "unread">("all");
   const [now] = useState(() => Date.now());
+  const menu = useContextMenu();
 
   const items = (data?.items ?? []).filter((i) => (show === "unread" ? !i.read : true));
   const announcements = (data?.announcements ?? []).filter((a) => (show === "unread" ? !a.read : true));
@@ -57,6 +59,28 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
       router.push(row.href);
     }
   }
+
+  function toggleRead(row: (typeof items)[number]) {
+    if (row.read) void markUnread({ id: row._id as Id<"inbox"> });
+    else void markRead({ ids: [row._id as Id<"inbox">] });
+  }
+
+  const removeRow = (row: (typeof items)[number]) => void remove({ id: row._id as Id<"inbox"> });
+
+  const rowMenu = (n: (typeof items)[number]) =>
+    menu(
+      () => [
+        ...(n.href ? openItems(n.href, () => open(n), n.action ?? "Open") : []),
+        {
+          label: n.read ? "Mark as unread" : "Mark as read",
+          icon: n.read ? <Mail size={16} aria-hidden /> : <MailOpen size={16} aria-hidden />,
+          divide: !!n.href,
+          onSelect: () => toggleRead(n),
+        },
+        { label: "Remove", icon: <X size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => removeRow(n) },
+      ],
+      { label: `Actions for ${n.title}`, title: n.title },
+    );
 
   return (
     <Drawer title="Notifications" onClose={onClose}>
@@ -136,11 +160,8 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
           <div key={g.label} className="lf-bell-group">
             <div className="lf-bell-day">{g.label}</div>
             {g.rows.map((n) => (
-              <div key={n._id} className="lf-bell-row" data-read={n.read ? "true" : undefined}>
-                <button type="button" className="lf-bell-dot" onClick={() => {
-                  if (n.read) void markUnread({ id: n._id as Id<"inbox"> });
-                  else void markRead({ ids: [n._id as Id<"inbox">] });
-                }} aria-label={n.read ? "Mark as unread" : "Mark as read"} title={n.read ? "Mark as unread" : "Mark as read"}>
+              <div key={n._id} className="lf-bell-row" data-read={n.read ? "true" : undefined} {...rowMenu(n)}>
+                <button type="button" className="lf-bell-dot" onClick={() => toggleRead(n)} aria-label={n.read ? "Mark as unread" : "Mark as read"} title={n.read ? "Mark as unread" : "Mark as read"}>
                   <span className="lf-bell-pip" data-on={n.read ? undefined : "true"} aria-hidden />
                 </button>
                 <span style={{ flex: 1, minWidth: 0 }}>
@@ -160,7 +181,7 @@ export function NotificationsDrawer({ onClose }: { onClose: () => void }) {
                     </Button>
                   )}
                 </span>
-                <IconButton tip label="Remove" onClick={() => void remove({ id: n._id as Id<"inbox"> })}>
+                <IconButton tip label="Remove" onClick={() => removeRow(n)}>
                   <X size={15} strokeWidth={1.8} aria-hidden />
                 </IconButton>
               </div>

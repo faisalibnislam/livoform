@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../../convex/_generated/api";
 import { Segmented } from "@/components/ui";
+import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
 import { StatCard } from "@/components/app/ds";
 
 /**
@@ -43,11 +44,13 @@ export function AdminAiCost() {
   const router = useRouter();
   const [days, setDays] = useState<"7" | "30" | "90">("30");
   const data = useQuery(api.aiUsage.summary, { days: Number(days) });
+  const menu = useContextMenu();
   if (!data) return null;
   const t = data.total;
   const perDay = t.usd / data.span;
   const peak = Math.max(1e-9, ...data.daily.map((d) => d.usd));
-  const open = (id: string) => router.push(`/admin?section=users&open=${id}`, { scroll: false });
+  const hrefOf = (id: string) => `/admin?section=users&open=${id}`;
+  const open = (id: string) => router.push(hrefOf(id), { scroll: false });
 
   return (
     <>
@@ -210,7 +213,15 @@ export function AdminAiCost() {
           </thead>
           <tbody>
             {data.topAccounts.map((a) => (
-              <tr key={a.who} onClick={() => open(a.who)} style={{ cursor: "pointer" }}>
+              <tr
+                key={a.who}
+                onClick={() => open(a.who)}
+                style={{ cursor: "pointer" }}
+                {...menu(() => openItems(hrefOf(a.who), () => open(a.who)), {
+                  label: `Actions for ${a.name ?? a.email ?? "an account"}`,
+                  title: a.name ?? a.email ?? undefined,
+                })}
+              >
                 <th scope="row">{a.name ?? a.email ?? "An account"}</th>
                 <td>{PLAN_NAME[a.plan]}</td>
                 <td>{a.calls.toLocaleString()}</td>

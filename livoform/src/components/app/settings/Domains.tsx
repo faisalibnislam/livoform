@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Check, Copy, Globe, Mail, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Copy, ExternalLink, Globe, Mail, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, Field, Input, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { useContextMenu } from "@/components/ui/ContextMenu";
+import { copyWithToast } from "@/lib/clipboard";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { Panel, errorText } from "./bits";
@@ -81,8 +83,42 @@ export function DomainsPanel({
   const [host, setHost] = useState("");
   const [owner, setOwner] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const menu = useContextMenu();
 
   const free = identities.filter((i) => !data?.domains.some((d) => d.owner === i.value));
+
+  type Domain = NonNullable<typeof data>["domains"][number];
+
+  async function removeDomain(d: Domain) {
+    await remove({ domainId: d._id });
+    toast(`${d.host} removed`, { detail: "Your livoform.com link is the link again." });
+  }
+
+  const domainMenu = (d: Domain) =>
+    menu(
+      () => [
+        d.status === "active" && {
+          label: "Open domain in new tab",
+          icon: <ExternalLink size={16} aria-hidden />,
+          onSelect: () => window.open(`https://${d.host}`, "_blank", "noopener"),
+        },
+        { label: "Copy address", icon: <Copy size={16} aria-hidden />, onSelect: () => copyWithToast(d.host, "Address copied", toast) },
+        {
+          label: "Check again",
+          icon: <RefreshCw size={16} aria-hidden />,
+          disabled: check.busy === d._id,
+          onSelect: () => check.run(d._id),
+        },
+        data?.canManage && {
+          label: "Remove",
+          icon: <Trash2 size={16} aria-hidden />,
+          tone: "danger",
+          divide: true,
+          onSelect: () => removeDomain(d),
+        },
+      ],
+      { label: `Actions for ${d.host}`, title: d.host },
+    );
 
   return (
     <Panel
@@ -93,7 +129,7 @@ export function DomainsPanel({
     >
       {(data?.domains ?? []).map((d) => (
         <div key={d._id} className="lf-domainrow">
-          <div className="lf-domainrow-head">
+          <div className="lf-domainrow-head" {...domainMenu(d)}>
             <Globe size={17} strokeWidth={1.8} aria-hidden />
             <strong style={{ fontWeight: 500 }}>{d.host}</strong>
             <StatusBadge status={d.status} />
@@ -117,10 +153,7 @@ export function DomainsPanel({
                 variant="ghost"
                 size="sm"
                 iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
-                onClick={async () => {
-                  await remove({ domainId: d._id });
-                  toast(`${d.host} removed`, { detail: "Your livoform.com link is the link again." });
-                }}
+                onClick={() => removeDomain(d)}
               >
                 Remove
               </Button>
@@ -212,6 +245,38 @@ export function EmailDomainPanel() {
   const [local, setLocal] = useState("hello");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const menu = useContextMenu();
+
+  async function check() {
+    setBusy(true);
+    try {
+      await checkNow({});
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeDomain() {
+    await remove({});
+    toast("Back to sending from Livoform");
+  }
+
+  const address = row ? (row.fromName ? `${row.fromName} <${row.fromLocal}@${row.domain}>` : `${row.fromLocal}@${row.domain}`) : "";
+
+  const rowMenu = menu(
+    () => [
+      row && { label: "Copy address", icon: <Copy size={16} aria-hidden />, onSelect: () => copyWithToast(`${row.fromLocal}@${row.domain}`, "Address copied", toast) },
+      row &&
+        row.status !== "verified" && {
+          label: "Check now",
+          icon: <RefreshCw size={16} aria-hidden />,
+          disabled: busy,
+          onSelect: () => void check(),
+        },
+      { label: "Remove", icon: <Trash2 size={16} aria-hidden />, tone: "danger", divide: true, onSelect: () => void removeDomain() },
+    ],
+    { label: `Actions for ${address}`, title: address },
+  );
 
   return (
     <Panel
@@ -221,11 +286,9 @@ export function EmailDomainPanel() {
     >
       {row ? (
         <div className="lf-domainrow">
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }} {...rowMenu}>
             <Mail size={17} strokeWidth={1.8} aria-hidden />
-            <strong style={{ fontWeight: 500 }}>
-              {row.fromName ? `${row.fromName} <${row.fromLocal}@${row.domain}>` : `${row.fromLocal}@${row.domain}`}
-            </strong>
+            <strong style={{ fontWeight: 500 }}>{address}</strong>
             <StatusBadge status={row.status} />
             <span style={{ flex: 1 }} />
             {row.status !== "verified" && (
@@ -234,14 +297,7 @@ export function EmailDomainPanel() {
                 size="sm"
                 iconLeft={<RefreshCw size={15} strokeWidth={1.8} aria-hidden />}
                 disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    await checkNow({});
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
+                onClick={check}
               >
                 {busy ? "Checking…" : "Check now"}
               </Button>
@@ -250,10 +306,7 @@ export function EmailDomainPanel() {
               variant="ghost"
               size="sm"
               iconLeft={<Trash2 size={15} strokeWidth={1.8} aria-hidden />}
-              onClick={async () => {
-                await remove({});
-                toast("Back to sending from Livoform");
-              }}
+              onClick={removeDomain}
             >
               Remove
             </Button>
