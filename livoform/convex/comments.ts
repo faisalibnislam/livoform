@@ -3,6 +3,7 @@ import { mutation, query } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { accessOf, canComment, colourFor, logActivity } from "./model/access";
 import { nameOf, notify, peopleOn } from "./model/inbox";
+import { avatarUrl } from "./model/avatar";
 
 /**
  * Comments on a form, on one question of it, or on one response (in the
@@ -32,7 +33,7 @@ export const list = query({
       for (const id of [r.authorId, ...(r.mentions ?? [])]) {
         if (people.has(id)) continue;
         const p = await ctx.db.get(id);
-        people.set(id, { name: p?.name ?? p?.email ?? "Someone", image: p?.image ?? null });
+        people.set(id, { name: p?.name ?? p?.email ?? "Someone", image: await avatarUrl(ctx, p) });
       }
     }
     const shape = (r: (typeof rows)[number]) => ({
