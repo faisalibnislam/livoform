@@ -10,6 +10,7 @@ import { renderInvite } from "./emails/response";
 import { nameOf, notify } from "./model/inbox";
 import type { Doc } from "./_generated/dataModel";
 import { send } from "./notifications";
+import { avatarUrl } from "./model/avatar";
 
 /**
  * People on a form.
@@ -110,7 +111,7 @@ export const list = query({
         _id: form.ownerId,
         name: owner?.name ?? "The owner",
         email: owner?.email ?? "",
-        image: owner?.image ?? null,
+        image: await avatarUrl(ctx, owner),
         color: colourFor(form.ownerId),
         you: form.ownerId === user._id,
         online: !!seenOf(form.ownerId) && now - seenOf(form.ownerId)!.at < ONLINE_MS,
@@ -127,7 +128,7 @@ export const list = query({
               userId: r.userId ?? null,
               email: r.email,
               name: person?.name ?? null,
-              image: person?.image ?? null,
+              image: await avatarUrl(ctx, person),
               color: colourFor(r.userId ?? r.email),
               role: r.role,
               status: r.status,
@@ -509,7 +510,7 @@ export const activity = query({
     for (const r of sorted) {
       if (!people.has(r.userId)) {
         const p = await ctx.db.get(r.userId);
-        people.set(r.userId, { name: p?.name ?? p?.email ?? "Someone", image: p?.image ?? null });
+        people.set(r.userId, { name: p?.name ?? p?.email ?? "Someone", image: await avatarUrl(ctx, p) });
       }
     }
     return sorted.map((r) => ({

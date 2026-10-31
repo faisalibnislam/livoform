@@ -8,6 +8,7 @@ import { resolveSpace, spaceKey } from "./model/spaces";
 import { billingOf, standing } from "./model/standing";
 import { mergeSorted, scanPage } from "./model/scan";
 import { readReport, type CompaniesReport } from "./adminReports";
+import { avatarUrl } from "./model/avatar";
 
 /**
  * Admin → Companies: every company on Livoform, personal ones included, with
@@ -380,17 +381,13 @@ export const list = query({
             responses: work.get(c.key)?.responses ?? 0,
             /** More forms than were counted. */
             formsMore: work.get(c.key)?.more ?? false,
-            imageUrl: markId ? await ctx.storage.getUrl(markId) : c.company ? null : await avatarOf(ctx, o),
+            imageUrl: markId ? await ctx.storage.getUrl(markId) : c.company ? null : await avatarUrl(ctx, o),
           };
         }),
       ),
     };
   },
 });
-
-async function avatarOf(ctx: { storage: { getUrl: (id: Id<"_storage">) => Promise<string | null> } }, u: Doc<"users">) {
-  return u.avatarId ? await ctx.storage.getUrl(u.avatarId) : (u.image ?? null);
-}
 
 /** One company, for the side panel. */
 export const detail = query({
@@ -452,7 +449,7 @@ export const detail = query({
           : company.logoId
             ? await ctx.storage.getUrl(company.logoId)
             : null
-        : await avatarOf(ctx, owner),
+        : await avatarUrl(ctx, owner),
       brandColor: company?.brandColor ?? null,
       website: company?.website ?? null,
       createdAt: company ? company._creationTime : owner._creationTime,
