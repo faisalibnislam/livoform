@@ -234,9 +234,9 @@ async function ask(
   history: Turn[],
   path: string,
 ): Promise<SiteReply> {
-  const pages = retrieve(`${question} ${history.filter((h) => h.from === "user").slice(-1).map((h) => h.text).join(" ")}`, path, 5);
-  const templates = matchTemplates(question, 4);
   const sale = await ctx.runQuery(api.billing.onSale, {});
+  const pages = retrieve(`${question} ${history.filter((h) => h.from === "user").slice(-1).map((h) => h.text).join(" ")}`, path, 5, sale.core);
+  const templates = matchTemplates(question, 4);
   const context = `Plans:\n${plansSummary(sale.core)}\n\nPages:\n${pages.map((p) => `[${p.title}] (${p.href})\n${p.text}`).join("\n\n")}${
     templates.length ? `\n\nTemplates that may fit:\n${templates.map((t) => `${t.line}: slug ${t.slug}, page /templates/${t.slug}`).join("\n")}` : ""
   }\n\nThe visitor is on ${path || "/"}.`;

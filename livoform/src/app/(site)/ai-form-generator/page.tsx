@@ -8,6 +8,7 @@ import { AiFormGenerator } from "@/components/site/AiFormGenerator";
 import { JsonLd, breadcrumb, faqPage } from "@/components/site/JsonLd";
 import { ROUNDUPS, rivalBySlug } from "@/content/compare";
 import { templateBySlug, templateTitle } from "@/content/templates";
+import { FEATURES, PLANS } from "@convex/model/plans";
 import { SITE_URL } from "@/lib/site";
 
 const URL = `${SITE_URL}/ai-form-generator`;
@@ -44,7 +45,7 @@ const STARTERS = [
 const FAQS = [
   {
     q: "Is the AI form generator free?",
-    a: "Yes. You can draft a few forms a day here without an account. Livoform's free plan then includes 3 AI-built forms and 10 AI edits a month, with unlimited forms and responses.",
+    a: `Yes. You can draft a few forms a day here without an account. Livoform's free plan then includes ${PLANS.free.ai.builds} AI-built forms and ${PLANS.free.ai.edits} AI edits a month, with unlimited forms and responses.`,
   },
   {
     q: "Do I need an account to try it?",
@@ -60,7 +61,8 @@ const FAQS = [
   },
   {
     q: "Can it build from a document or an existing form?",
-    a: "On Pro, Livoform AI can build from a brief, a document or an old form. You can also paste a Google Forms, Typeform, Jotform or Tally link and Livoform imports it as a draft.",
+    // Building from a brief is AI, so it is on Pro whether or not Core is on sale.
+    a: `On ${PLANS[FEATURES["ai.brief"].plan].name}, Livoform AI can build from a brief, a document or an old form. You can also paste a Google Forms, Typeform, Jotform or Tally link and Livoform imports it as a draft.`,
   },
 ];
 

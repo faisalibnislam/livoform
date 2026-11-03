@@ -3,6 +3,7 @@ import { StoryIndex } from "@/components/site/StoryPage";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
 import { GUIDE_PAGES } from "@/content/guides";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
 
 const title = "Form guides: payments, logic and Google Sheets";
 const description =
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${title} | Livoform`, description },
 };
 
-export default function GuidesPage() {
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
+
+export default async function GuidesPage() {
+  const core = await coreOnSale();
   return (
     <>
       <JsonLd
@@ -36,6 +41,7 @@ export default function GuidesPage() {
       />
       <StoryIndex
         stories={GUIDE_PAGES}
+        core={core}
         base="guides"
         crumb="Guides"
         title="Guides to building better forms."

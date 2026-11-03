@@ -5,13 +5,15 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Glyph } from "@/components/brand/Glyph";
 import { USE_CASES } from "@/content/features";
+import { withPlans } from "@/lib/planCopy";
 
 /**
  * "Made for your team" on the home and features pages: every use case in a light-blue
  * panel, as a row that scrolls sideways (swipe on phones, the arrows move it
  * a card at a time), with a link to all of them.
  */
-export function TeamCarousel() {
+/** `core` is whether Core is on sale, for any plan names in the cards. */
+export function TeamCarousel({ core }: { core: boolean }) {
   const row = useRef<HTMLDivElement>(null);
 
   const move = (dir: 1 | -1) => {
@@ -42,7 +44,7 @@ export function TeamCarousel() {
         </div>
       </div>
       <div ref={row} className="lf-teams lf-teams-row" role="list">
-        {USE_CASES.map((u) => (
+        {withPlans(USE_CASES, core).map((u) => (
           <Link key={u.slug} href={`/use-cases/${u.slug}`} className="lf-team" role="listitem">
             <span className="lf-tpl-tile">
               <Glyph name={u.icon} size={20} />

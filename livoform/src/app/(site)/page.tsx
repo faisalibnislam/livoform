@@ -4,6 +4,7 @@ import { coreOnSale } from "@/lib/onSale";
 import { JsonLd, faqPage, organization, softwareApp, website } from "@/components/site/JsonLd";
 import { LANDING_FAQS } from "@/content/landing";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { withPlans } from "@/lib/planCopy";
 
 const TITLE = "Livoform: free AI form builder with logic and payments";
 const DESCRIPTION =
@@ -45,8 +46,8 @@ export default async function Home() {
           "@graph": [
             organization(SITE_URL),
             website(SITE_URL),
-            softwareApp(SITE_URL),
-            faqPage(LANDING_FAQS),
+            softwareApp(SITE_URL, core),
+            faqPage(withPlans(LANDING_FAQS, core)),
           ],
         }}
       />

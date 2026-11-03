@@ -9,7 +9,7 @@ export const API_DOCS: LegalSection[] = [
     id: "overview",
     title: "Overview",
     paras: [
-      "The Livoform API builds forms, edits their drafts, publishes them, and reads and tags their responses. It is on every plan and answers in JSON. Summaries and AI insight reports are on Pro and Business.",
+      "The Livoform API builds forms, edits their drafts, publishes them, and reads and tags their responses. It is on every plan and answers in JSON. Summaries and AI insight reports are on {plans:ai.insights}.",
       "Everything lives under https://livoform.com/api/v2. Times are ISO 8601 in UTC. Nothing can be deleted through the API: edits change a form's draft, which goes live only when it is published, and team approvals still apply.",
     ],
   },
@@ -26,14 +26,14 @@ export const API_DOCS: LegalSection[] = [
       "forms:publish: publish, close and reopen forms.",
       "responses:read: read responses, including names and email addresses.",
       "responses:write: mark responses new, read or reviewed, and tag them.",
-      "insights:read: per-question summaries and AI insight reports (Pro).",
+      "insights:read: per-question summaries and AI insight reports ({plan:ai.insights}).",
     ],
   },
   {
     id: "limits",
     title: "Rate limits",
     paras: [
-      "60 requests a minute on Free and 600 on Pro and Business, for each account across all its keys and connected apps. The limit covers v2 and the first API (v1) together. Past it, requests get a 429 with the message \"Too many requests this minute.\" until the minute is up.",
+      "60 requests a minute on Free and 600 on every paid plan, for each account across all its keys and connected apps. The limit covers v2 and the first API (v1) together. Past it, requests get a 429 with the message \"Too many requests this minute.\" until the minute is up.",
     ],
   },
   {
@@ -93,7 +93,7 @@ export const API_DOCS: LegalSection[] = [
   },
   {
     id: "insights",
-    title: "Summaries and insights (Pro)",
+    title: "Summaries and insights ({plan:ai.insights})",
     paras: [
       "GET /api/v2/forms/{id}/summary totals each question across finished responses: choices counted, ratings averaged, NPS worked out. No individual answers.",
       "GET /api/v2/forms/{id}/insights returns the latest AI insight report already written for the form, or null. New reports are written in Livoform.",
@@ -101,7 +101,7 @@ export const API_DOCS: LegalSection[] = [
   },
   {
     id: "hooks",
-    title: "Subscribe to new responses (Pro)",
+    title: "Subscribe to new responses ({plan:connect.webhooks})",
     paras: [
       "POST /api/v2/hooks with formId, url (a public https address) and optionally event (response.created, response.updated, response.paid or response.deleted) sends that form's responses to the address as they happen, in the webhook format below. The address must be public: not localhost, a private network or a cloud metadata address, and it is checked again before every delivery. It answers with the subscription's id; DELETE /api/v2/hooks/{id} ends it. Automation tools can subscribe this way. GET /api/v2/me says which account a key belongs to.",
     ],
@@ -144,7 +144,7 @@ export const API_DOCS: LegalSection[] = [
     id: "webhooks",
     title: "Webhook signatures",
     paras: [
-      "Webhooks (Pro and Business, in a form's Settings → Connections) POST each new response as JSON. The Livoform-Event header says what happened (response.created, response.updated when someone changes a response they sent, response.paid, response.deleted with only the response id, or response.test; each webhook picks which it is sent) and Livoform-Signature proves it came from Livoform:",
+      "Webhooks ({plans:connect.webhooks}, in a form's Settings → Connections) POST each new response as JSON. The Livoform-Event header says what happened (response.created, response.updated when someone changes a response they sent, response.paid, response.deleted with only the response id, or response.test; each webhook picks which it is sent) and Livoform-Signature proves it came from Livoform:",
       "Livoform-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" keyed with the webhook's secret>. Check it, and refuse anything older than five minutes. In Node:",
     ],
     code: [

@@ -16,6 +16,7 @@ import { MobileLanding } from "./MobileLanding";
 import { MoreScenes } from "./MoreScenes";
 import { AiBand } from "./AiBand";
 import { LandingShell } from "./LandingShell";
+import { withPlans } from "@/lib/planCopy";
 
 /**
  * The marketing home: the headline in the night sky with form pieces that lean
@@ -47,18 +48,18 @@ export function LandingPage({ core = false }: { core?: boolean }) {
             hydrates them one at a time in short tasks rather than the whole
             page in one long one; the HTML is all there from the server. */}
         <Suspense fallback={null}>
-          <AiBand />
+          <AiBand core={core} />
         </Suspense>
         <Suspense fallback={null}>
-          <LogicSection />
+          <LogicSection core={core} />
         </Suspense>
         <Suspense fallback={null}>
-          <LandingFeatures />
+          <LandingFeatures core={core} />
         </Suspense>
         <Suspense fallback={null}>
           <AnalyticsSection />
         </Suspense>
-        <IntegrationsSection />
+        <IntegrationsSection core={core} />
 
         {/* The plans. */}
         <Suspense fallback={null}>
@@ -72,7 +73,7 @@ export function LandingPage({ core = false }: { core?: boolean }) {
             three are good tools.
           </p>
           <div className="lf-lp-compare-table">
-            <CompareTable />
+            <CompareTable core={core} />
           </div>
           <p className="lf-lp-close">
             Pick the tool that fits the job. Pick Livoform when the form is part of how people see
@@ -101,7 +102,7 @@ export function LandingPage({ core = false }: { core?: boolean }) {
             </div>
 
             <div className="lf-lp-faq-list">
-              {LANDING_FAQS.map((f, i) => (
+              {withPlans(LANDING_FAQS, core).map((f, i) => (
                 <details key={f.q} className="lf-lp-faq-item" open={i === 0}>
                   <summary>
                     <h3>{f.q}</h3>

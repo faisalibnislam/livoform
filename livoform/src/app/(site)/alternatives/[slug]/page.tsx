@@ -9,6 +9,11 @@ import { COMPARE_ASOF, ROUNDUPS, rivalBySlug, roundupBySlug } from "@/content/co
 import { Reveal } from "@/components/site/Reveal";
 import { Logo } from "@/components/brand/Logo";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
+import { withPlans } from "@/lib/planCopy";
+
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return ROUNDUPS.map((r) => ({ slug: r.slug }));
@@ -16,7 +21,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/alternatives/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const r = roundupBySlug(slug);
+  const r = withPlans(roundupBySlug(slug), await coreOnSale());
   if (!r) return {};
   const url = `${SITE_URL}/alternatives/${r.slug}`;
   return {
@@ -50,7 +55,7 @@ function initials(name: string) {
  */
 export default async function AlternativesPage(props: PageProps<"/alternatives/[slug]">) {
   const { slug } = await props.params;
-  const r = roundupBySlug(slug);
+  const r = withPlans(roundupBySlug(slug), await coreOnSale());
   const replaced = r ? rivalBySlug(r.slug) : null;
   if (!r || !replaced) notFound();
 

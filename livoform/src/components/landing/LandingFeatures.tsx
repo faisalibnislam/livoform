@@ -2,6 +2,7 @@ import { SceneCard } from "@/components/site/SceneCard";
 import { Reveal } from "@/components/site/Reveal";
 import { FEATURE_PAGES } from "@/content/features";
 import { TeamCarousel } from "./TeamCarousel";
+import { withPlans } from "@/lib/planCopy";
 
 /**
  * Everything on /features, on the home page too: each feature as a card
@@ -26,7 +27,8 @@ const ORDER = [
 const WIDE = new Set([0, 3, 4, 7]);
 const FULL = 8;
 
-export function LandingFeatures() {
+/** `core` is whether Core is on sale, for the plan names in the cards. */
+export function LandingFeatures({ core }: { core: boolean }) {
   return (
     <section id="every-feature" className="lf-lf" aria-labelledby="lf-title">
       <Reveal className="lf-lf-inner">
@@ -43,13 +45,13 @@ export function LandingFeatures() {
 
         <div data-rise>
           <div className="lf-bento">
-            {ORDER.map((s, i) => (
+            {withPlans(ORDER, core).map((s, i) => (
               <SceneCard key={s.slug} story={s} base="features" wide={WIDE.has(i)} full={i === FULL} />
             ))}
           </div>
         </div>
 
-        <TeamCarousel />
+        <TeamCarousel core={core} />
       </Reveal>
     </section>
   );

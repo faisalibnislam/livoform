@@ -11,8 +11,12 @@ import { HelpFigure } from "@/components/site/HelpFigure";
 import { HelpFeedback } from "@/components/site/HelpFeedback";
 import { JsonLd, article as articleData, breadcrumb } from "@/components/site/JsonLd";
 import { SITE_DATES } from "@/lib/dates";
-import { HELP_ARTICLES, HELP_CATEGORIES, helpArticle } from "@/content/help";
+import { HELP_ARTICLES, helpFor } from "@/content/help";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
+
+/** Plan names in the articles follow whether Core is on sale; rebuilt every few minutes to notice. */
+export const revalidate = 300;
 
 const UPDATED = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -51,7 +55,7 @@ export async function generateMetadata(
   props: PageProps<"/help/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const article = helpArticle(slug);
+  const article = helpFor(await coreOnSale()).article(slug);
   if (!article) return {};
   const description = describe(article.summary, article.body);
   return {
@@ -70,12 +74,14 @@ export async function generateMetadata(
 
 export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) {
   const { slug } = await props.params;
-  const article = helpArticle(slug);
+  const core = await coreOnSale();
+  const help = helpFor(core);
+  const article = help.article(slug);
   if (!article) notFound();
 
-  const index = HELP_ARTICLES.findIndex((a) => a.id === article.id);
-  const prev = index > 0 ? HELP_ARTICLES[index - 1] : null;
-  const next = index < HELP_ARTICLES.length - 1 ? HELP_ARTICLES[index + 1] : null;
+  const index = help.articles.findIndex((a) => a.id === article.id);
+  const prev = index > 0 ? help.articles[index - 1] : null;
+  const next = index < help.articles.length - 1 ? help.articles[index + 1] : null;
   const cat = article.category;
   const updated = article.updated ?? SITE_DATES.help;
   const toc = headingsOf(article.body);
@@ -84,10 +90,10 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
   const related = (
     article.related
       ? article.related
-          .map(helpArticle)
+          .map(help.article)
           .filter((a) => a !== null)
           .filter((a) => a.id !== prev?.id && a.id !== next?.id)
-      : HELP_ARTICLES.filter(
+      : help.articles.filter(
           (a) => a.category.id === cat.id && a.id !== article.id && a.id !== prev?.id && a.id !== next?.id,
         )
   ).slice(0, 3);
@@ -157,7 +163,7 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
               {article.summary}
             </p>
             <div className="lf-help-hero-search">
-              <HelpSearch />
+              <HelpSearch core={core} />
             </div>
           </div>
         </section>
@@ -201,7 +207,7 @@ export default async function HelpArticlePage(props: PageProps<"/help/[slug]">) 
               >
                 OTHER CATEGORIES
               </span>
-              {HELP_CATEGORIES.filter((c) => c.id !== cat.id).map((c) => (
+              {help.categories.filter((c) => c.id !== cat.id).map((c) => (
                 <Link key={c.id} href={`/help/${c.articles[0]!.id}`}>
                   {c.name}
                 </Link>

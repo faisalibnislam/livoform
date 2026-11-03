@@ -4,6 +4,7 @@ import { INTEGRATION_PAGES } from "../../src/content/integrations";
 import { RIVALS } from "../../src/content/compare";
 import { TEMPLATES } from "../../src/content/templates";
 import { SECURITY } from "../../src/content/legal";
+import { planText } from "../../src/lib/planCopy";
 import { CREDIT_PACKS, FEATURES, PLANS, PLAN_ORDER, perSeat } from "./plans";
 import { API_RATE } from "./apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "./mailCaps";
@@ -40,7 +41,7 @@ function storyText(s: Story) {
   return [s.lead, ...s.sections.map((x) => `${x.title}: ${x.body}${x.points ? ` ${x.points.join("; ")}` : ""}`), ...s.faqs.map((f) => `Q: ${f.q} A: ${f.a}`)].join("\n");
 }
 
-function chunk(title: string, href: string, text: string): Chunk {
+function makeChunk(title: string, href: string, text: string): Chunk {
   const body = clip(text.replace(/\n{2,}/g, "\n"), 1600);
   return { title, href, text: body, words: new Set(words(`${title} ${body}`)), titleWords: new Set(words(title)) };
 }
@@ -69,11 +70,14 @@ export function plansSummary(core = false): string {
   return `${lines.join("\n")}\nEach plan includes everything in the plans before it${core ? ", except that Core has none of Free's AI" : ""}. Extra AI credits: ${packs}. No address gets more than ${PER_RECIPIENT.max} emails a day from Livoform forms. Free has unlimited forms and responses.`;
 }
 
-let cache: Chunk[] | null = null;
+const cache = new Map<boolean, Chunk[]>();
 
-export function chunks(): Chunk[] {
-  if (cache) return cache;
+/** The site cut into chunks, with plan names worked out for whether Core is on sale. */
+export function chunks(core = false): Chunk[] {
+  const had = cache.get(core);
+  if (had) return had;
   const out: Chunk[] = [];
+  const chunk = (title: string, href: string, text: string) => makeChunk(planText(title, core), href, planText(text, core));
   for (const cat of HELP_CATEGORIES) {
     for (const a of cat.articles) out.push(chunk(`Help: ${a.title}`, `/help/${a.id}`, `${a.summary}\n${a.body}`));
   }
@@ -91,7 +95,7 @@ export function chunks(): Chunk[] {
     );
   }
   out.push(chunk("Security at Livoform", "/security", SECURITY.map((s) => `${s.title}: ${[...(s.paras ?? []), ...(s.bullets ?? [])].join(" ")}`).join("\n")));
-  cache = out;
+  cache.set(core, out);
   return out;
 }
 
@@ -101,8 +105,8 @@ export function templateList(): { slug: string; name: string; line: string }[] {
 }
 
 /** The chunks that best match a question (and the page it was asked on). */
-export function retrieve(question: string, path: string | undefined, n = 5): Chunk[] {
-  const all = chunks();
+export function retrieve(question: string, path: string | undefined, n = 5, core = false): Chunk[] {
+  const all = chunks(core);
   const q = words(question);
   const df = new Map<string, number>();
   for (const w of new Set(q)) df.set(w, all.filter((c) => c.words.has(w)).length);

@@ -17,6 +17,7 @@ import { SceneFrame, useReducedMotion, useStep } from "@/components/site/scenes/
 import { NearView } from "@/components/site/NearView";
 
 import { AiIcon } from "@/components/brand/AiIcon";
+import { withPlans } from "@/lib/planCopy";
 /**
  * Logic, on its own stage: say what should happen in plain words, watch the
  * AI write the rule against the form's questions, add it, and see the new
@@ -144,16 +145,17 @@ const CAN = [
   { icon: GitBranch, title: "Skip, show and hide", body: "Send people past what doesn't apply to them.", plan: "Every plan" },
   { icon: Split, title: "Groups and comparisons", body: "And, or, more than, contains, the first rule that matches wins.", plan: "Every plan" },
   { icon: Waypoints, title: "The logic map and tester", body: "Every path at once, and a made-up person to walk it.", plan: "Every plan" },
-  { icon: AiIcon, title: "Describe a rule", body: "Say it in words; the AI writes it against your questions.", plan: "Every plan" },
-  { icon: Eye, title: "AI decides", body: "“Does this sound urgent?” The AI reads the answer and picks the path.", plan: "Pro" },
-  { icon: Calculator, title: "Calculations and endings", body: "Add answers into a price or a score, then end in the right place.", plan: "Pro" },
+  { icon: AiIcon, title: "Describe a rule", body: "Say it in words; the AI writes it against your questions.", plan: "{core:Every plan but Core|Every plan}" },
+  { icon: Eye, title: "AI decides", body: "“Does this sound urgent?” The AI reads the answer and picks the path.", plan: "{plan:logic.ai}" },
+  { icon: Calculator, title: "Calculations and endings", body: "Add answers into a price or a score, then end in the right place.", plan: "{plan:logic.calc}" },
 ];
 
 type Phase = "idle" | "typing" | "writing" | "ready" | "testing" | "tested";
 
 const WALK_MS = 420;
 
-export function LogicSection() {
+/** `core` is whether Core is on sale, for the plan under each kind of rule. */
+export function LogicSection({ core }: { core: boolean }) {
   // The demo mounts late (NearView), so it is watched once it exists.
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [seen, setSeen] = useState(false);
@@ -415,7 +417,7 @@ export function LogicSection() {
       </NearView>
 
       <ul className="lf-rs-can">
-        {CAN.map((c) => (
+        {withPlans(CAN, core).map((c) => (
           <li key={c.title}>
             <span className="lf-rs-ic">
               <c.icon size={17} strokeWidth={2} aria-hidden />

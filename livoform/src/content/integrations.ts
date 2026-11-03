@@ -14,11 +14,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Notion",
     title: "Every response, a row in a Notion database.",
     seo: "Notion form builder: responses to a database",
-    meta: "Send Livoform form responses to Notion: each one becomes a row in a database Livoform makes in the page you pick, and edits update it. On Pro.",
+    meta: "Send Livoform form responses to Notion: each one becomes a row in a database Livoform makes in the page you pick, and edits update it. On {plan:connect.apps}.",
     kicker: "Notion integration",
     lead: "Sign in to Notion once and pick a page. Livoform makes a database in it with a column for each question, and every response becomes a row. If someone changes what they sent, the row changes with it.",
     icon: "database",
-    plan: "Pro",
+    plan: "{plan:connect.apps}",
     sections: [
       {
         title: "A database made for the form",
@@ -51,7 +51,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Does it use a database I already have?", a: "Livoform makes a new database for the form, inside the page you pick, with the columns already set up." },
       { q: "What happens if I add a question later?", a: "The columns come from the form's questions when you connect. Connect again after a big change to get a database with the new questions." },
       { q: "Does it send partial responses?", a: "No. Only responses people sent arrive in Notion. Partial ones stay in Livoform's inbox." },
-      { q: "Which plan do I need?", a: "Pro or Business. Notion, Airtable and HubSpot are part of Pro." },
+      { q: "Which plan do I need?", a: "Any paid plan: {plans:connect.apps}. Notion, Airtable and HubSpot are part of {plan:connect.apps}." },
     ],
     updated: "2026-10-26",
   },
@@ -60,11 +60,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Airtable",
     title: "Responses as records, in a table of their own.",
     seo: "Airtable form builder: responses as records",
-    meta: "Connect Livoform forms to Airtable: pick a base, and each response becomes a record in a table made for the form, with edits kept in step. On Pro.",
+    meta: "Connect Livoform forms to Airtable: pick a base, and each response becomes a record in a table made for the form, with edits kept in step. On {plan:connect.apps}.",
     kicker: "Airtable integration",
     lead: "Sign in to Airtable and pick a base. Livoform makes a table in it with a field for each question, and each response becomes a record as it arrives.",
     icon: "table",
-    plan: "Pro",
+    plan: "{plan:connect.apps}",
     sections: [
       {
         title: "A table built from your questions",
@@ -100,11 +100,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "HubSpot",
     title: "Every lead in HubSpot, with their answers on the record.",
     seo: "HubSpot form integration: contacts and notes",
-    meta: "Livoform's HubSpot integration turns each response with an email into a contact, or updates theirs, and adds a note with every answer. On Pro.",
+    meta: "Livoform's HubSpot integration turns each response with an email into a contact, or updates theirs, and adds a note with every answer. On {plan:connect.apps}.",
     kicker: "HubSpot integration",
     lead: "Connect HubSpot and each response with an email address creates that contact, or updates the one with the same email. Every answer lands on the contact as a note, so sales sees what the person said.",
     icon: "user-check",
-    plan: "Pro",
+    plan: "{plan:connect.apps}",
     sections: [
       {
         title: "Matched by email",
@@ -135,7 +135,7 @@ export const INTEGRATION_PAGES: Story[] = [
     faqs: [
       { q: "Does it create duplicate contacts?", a: "No. A response whose email HubSpot already has updates that contact and adds a note to it." },
       { q: "What if someone leaves the email blank?", a: "That response is not sent to HubSpot, because there is nothing to match it to. It is still in Livoform." },
-      { q: "Can I score leads before they reach HubSpot?", a: "On Pro, AI logic can read a written answer and decide where someone goes, and on forms with AI replies, AI insights give each response a lead score." },
+      { q: "Can I score leads before they reach HubSpot?", a: "On {plan:logic.ai}, AI logic can read a written answer and decide where someone goes, and on forms with AI replies, AI insights give each response a lead score." },
     ],
     updated: "2026-10-26",
   },
@@ -144,11 +144,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Google Sheets",
     title: "A Google Sheet that fills itself in.",
     seo: "Send form responses to Google Sheets",
-    meta: "Send Livoform form responses to Google Sheets: a spreadsheet Livoform makes and keeps up to date, or a private link your own sheet reads. On Pro.",
+    meta: "Send Livoform form responses to Google Sheets: a spreadsheet Livoform makes and keeps up to date, or a private link your own sheet reads. On {plan:connect.sheets}.",
     kicker: "Google Sheets integration",
     lead: "Two ways in. Sign in with Google and Livoform makes a spreadsheet in your Drive, adding a row for each response. Or keep your own sheet and have it read your responses from a private link, with nothing to sign in to.",
     icon: "sheet",
-    plan: "Pro",
+    plan: "{plan:connect.sheets}",
     sections: [
       {
         title: "A spreadsheet Livoform keeps",
@@ -185,7 +185,7 @@ export const INTEGRATION_PAGES: Story[] = [
       { q: "Can Livoform see the rest of my Google Drive?", a: "No. When you sign in, Livoform asks only for the files it makes itself. The link way needs no Google sign-in at all." },
       { q: "How quickly do responses appear?", a: "In a spreadsheet Livoform made, as each response arrives. With the formula, about once an hour; with the Apps Script, every few minutes." },
       { q: "Are partial responses included?", a: "No. Only responses people sent reach the sheet. Partial ones stay in Livoform, where you can filter for them." },
-      { q: "Is there a free way?", a: "Export to CSV on any plan and open the file in Google Sheets. The live connections are part of Pro." },
+      { q: "Is there a free way?", a: "Export to CSV on any plan and open the file in Google Sheets. The live connections are part of {plan:connect.sheets}." },
     ],
     updated: "2026-10-26",
   },
@@ -194,11 +194,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Slack",
     title: "New responses, posted in the channel that needs them.",
     seo: "Slack form notifications for new responses",
-    meta: "Post Livoform form responses to Slack: a short message in the channel you choose for each response, and a line of its own for each payment. On Pro.",
+    meta: "Post Livoform form responses to Slack: a short message in the channel you choose for each response, and a line of its own for each payment. On {plan:connect.slack}.",
     kicker: "Slack integration",
     lead: "Add Slack's Incoming Webhooks app to a channel, paste its address into Livoform, and each new response posts its first few answers there. Payments post a line of their own.",
     icon: "hash",
-    plan: "Pro",
+    plan: "{plan:connect.slack}",
     sections: [
       {
         title: "A message people can act on",
@@ -239,11 +239,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Discord",
     title: "Form responses, straight into a Discord channel.",
     seo: "Discord form notifications for any channel",
-    meta: "Post Livoform form responses to a Discord channel with a channel webhook: a short message for each response and each payment, with no pings. On Pro.",
+    meta: "Post Livoform form responses to a Discord channel with a channel webhook: a short message for each response and each payment, with no pings. On {plan:connect.slack}.",
     kicker: "Discord integration",
     lead: "Make a webhook in the channel's settings, paste its address into Livoform, and each new response posts a short message there. Good for community sign-ups, bug reports and waitlists.",
     icon: "message-square",
-    plan: "Pro",
+    plan: "{plan:connect.slack}",
     sections: [
       {
         title: "Made with a channel webhook",
@@ -268,7 +268,7 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["webhooks", "notify-self"],
     related: ["slack", "microsoft-teams", "webhooks"],
     faqs: [
-      { q: "Which plan includes Discord?", a: "Pro and Business, along with Slack and Microsoft Teams." },
+      { q: "Which plan includes Discord?", a: "{plans:connect.slack}, along with Slack and Microsoft Teams." },
       { q: "Can a response ping the whole server?", a: "No. Livoform sends every message with mentions turned off." },
       { q: "What if the webhook is deleted in Discord?", a: "Deliveries start failing, and the connection shows it. Make a new webhook and add it again." },
     ],
@@ -279,11 +279,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Microsoft Teams",
     title: "A card in Teams for every response.",
     seo: "Microsoft Teams form notifications",
-    meta: "Post Livoform form responses to a Microsoft Teams channel through a Workflows webhook: a card for each response and each payment. On Pro.",
+    meta: "Post Livoform form responses to a Microsoft Teams channel through a Workflows webhook: a card for each response and each payment. On {plan:connect.slack}.",
     kicker: "Microsoft Teams integration",
     lead: "In the channel, set up the Teams workflow that posts when a webhook request arrives, paste its address into Livoform, and each new response appears as a card.",
     icon: "users",
-    plan: "Pro",
+    plan: "{plan:connect.slack}",
     sections: [
       {
         title: "Through Teams Workflows",
@@ -310,7 +310,7 @@ export const INTEGRATION_PAGES: Story[] = [
     faqs: [
       { q: "Do I need an Incoming Webhook connector?", a: "No. Use the Workflows template “Post to a channel when a webhook request is received” and paste the address it gives you." },
       { q: "Can people sign in to Livoform with Microsoft?", a: "No. Teams is for posting responses to a channel. You sign in to Livoform with an email and password, Google or a passkey." },
-      { q: "Which plan includes Teams?", a: "Pro and Business, with Slack and Discord." },
+      { q: "Which plan includes Teams?", a: "{plans:connect.slack}, with Slack and Discord." },
     ],
     updated: "2026-10-26",
   },
@@ -319,11 +319,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Webhooks",
     title: "Every response as signed JSON, to any address you like.",
     seo: "Form webhooks: signed JSON for every response",
-    meta: "Livoform form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On Pro.",
+    meta: "Livoform form webhooks POST every response as JSON, signed with HMAC-SHA256, retried if your end is down, with a log you can replay. On {plan:connect.webhooks}.",
     kicker: "Webhooks",
     lead: "Paste an address and every new response is sent there as JSON the moment it arrives. It works with your own code and with any automation tool that accepts a webhook.",
     icon: "webhook",
-    plan: "Pro",
+    plan: "{plan:connect.webhooks}",
     sections: [
       {
         title: "What arrives",
@@ -369,11 +369,11 @@ export const INTEGRATION_PAGES: Story[] = [
     name: "Stripe",
     title: "Take payment through your own Stripe, as the form is sent.",
     seo: "Stripe payment form builder",
-    meta: "Build a Stripe payment form with Livoform: fixed, calculated or pay what you want, with quantities, promotion codes and Stripe Tax. No Livoform fee. On Pro.",
+    meta: "Build a Stripe payment form with Livoform: fixed, calculated or pay what you want, with quantities, promotion codes and Stripe Tax. No Livoform fee. On {plan:payments}.",
     kicker: "Stripe integration",
     lead: "Connect your own Stripe account with a restricted key and people pay as they send the form. Their answers arrive once the payment has gone through, and the money goes straight to you. Livoform takes nothing.",
     icon: "credit-card",
-    plan: "Pro",
+    plan: "{plan:payments}",
     sections: [
       {
         title: "A key that can do one thing",
@@ -427,7 +427,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "What it can do",
-        body: "List and read forms, make new ones from a description, change drafts, publish, close and reopen them, and read, search, mark and tag responses. On Pro, per-question summaries and AI insight reports too.",
+        body: "List and read forms, make new ones from a description, change drafts, publish, close and reopen them, and read, search, mark and tag responses. On {plan:ai.insights}, per-question summaries and AI insight reports too.",
         points: ["Edits stay in the draft until it is published", "Nothing can be deleted through it", "Disconnect it from Settings → Developers at any time"],
       },
       {
@@ -449,10 +449,10 @@ export const INTEGRATION_PAGES: Story[] = [
     help: ["api", "agent-forms"],
     related: ["webhooks", "notion"],
     faqs: [
-      { q: "Is it on the free plan?", a: "Yes. The connector, the in-chat views and forms agents can fill in are on every plan. Summaries and AI insights through it are on Pro." },
+      { q: "Is it on the free plan?", a: "Yes. The connector, the in-chat views and forms agents can fill in are on every plan. Summaries and AI insights through it are on {plan:ai.insights}." },
       { q: "Can it delete my forms or responses?", a: "No. Nothing can be deleted through the connector or the API, and changes stay in the draft until the form is published." },
       { q: "Which assistants work?", a: "Any that connect to MCP servers: Claude, ChatGPT and Cursor among them. Claude Code and other tools can use an API key." },
-      { q: "Is there a rate limit?", a: "60 requests a minute on Free, 600 on Pro and Business." },
+      { q: "Is there a rate limit?", a: "60 requests a minute on Free, 600 on every paid plan." },
     ],
     updated: "2026-10-17",
   },

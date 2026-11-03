@@ -65,7 +65,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Everything you need from a new client before the work starts, in one form they can finish over a coffee.",
     meta: "A free client onboarding form template: contact, scope, brand assets, budget and sign-off, with logic that skips returning clients past what you know.",
-    lead: "Eleven questions, split across four pages so nobody faces a wall of inputs. Two rules hide the brand questions from returning clients, so they answer nine. An AI reply that plays the brief back to the client is written and ready; it switches on with Pro.",
+    lead: "Eleven questions, split across four pages so nobody faces a wall of inputs. Two rules hide the brand questions from returning clients, so they answer nine. An AI reply that plays the brief back to the client is written and ready; it switches on with {plan:ai.reply}.",
     questions: [
       q("Who is the main contact for this project?", "Name", "user"),
       q("Where should we send the proposal?", "Email", "at-sign"),
@@ -90,7 +90,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "What file types can clients upload?",
-        a: "Anything you allow, except web pages and scripts, which are never accepted. The question can list accepted extensions, and each file can be up to 20 MB (150 MB on Pro, 250 MB on Business).",
+        a: "Anything you allow, except web pages and scripts, which are never accepted. The question can list accepted extensions, and each file can be up to 20 MB (150 MB on {plan:core}, 250 MB on Business).",
       },
       {
         q: "Can the response go to a specific person?",
@@ -139,7 +139,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I ask for the current site analytics?",
-        a: "Add a file upload question. Up to 20 MB per file on Free, 150 MB on Pro and 250 MB on Business, and you can restrict it to the formats you want.",
+        a: "Add a file upload question. Up to 20 MB per file on Free, 150 MB on {plan:core} and 250 MB on Business, and you can restrict it to the formats you want.",
       },
       {
         q: "Does it work for a redesign as well as a new build?",
@@ -159,7 +159,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Six questions people will actually finish, ending with the one that tells you whether to change anything.",
     meta: "A free customer feedback form template: six short questions on how the work landed, what to change, and whether they would recommend you.",
-    lead: "Short on purpose. Feedback forms fail because they are long, so this one asks six questions on a single page and can be finished in about two minutes. A thank-you written by AI to what each person said, and AI insights across every answer, are set up and switch on with Pro.",
+    lead: "Short on purpose. Feedback forms fail because they are long, so this one asks six questions on a single page and can be finished in about two minutes. A thank-you written by AI to what each person said, and AI insights across every answer, are set up and switch on with {plan:ai.reply}.",
     questions: [
       q("How did the work land?", "Rating", "star"),
       q("What worked best?", "Long text", "circle-check"),
@@ -179,7 +179,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "What does the AI do with the answers?",
-        a: "On Pro, each person sees a short thank-you written to what they said, on the thank-you screen, and AI insights read every response for sentiment and topics. Both are set up in the template and switch on with Pro.",
+        a: "On {plan:ai.reply}, each person sees a short thank-you written to what they said, on the thank-you screen, and AI insights read every response for sentiment and topics. Both are set up in the template and switch on with {plan:ai.reply}.",
       },
       {
         q: "Can I see how many people dropped out?",
@@ -199,7 +199,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Enough to know whether an enquiry is worth a call, without making a good lead fill in a form they resent.",
     meta: "A free lead qualification form template: the problem, timeline, budget, who else decides and how they found you, routed to the right person.",
-    lead: "Eight questions across two pages. Small jobs and requests for advice skip the question about who else decides. On Pro, the form scores each lead from the kind of work, the timeline and the budget, sends strong and weak leads to their own endings, and has an AI reply ready to write back.",
+    lead: "Eight questions across two pages. Small jobs and requests for advice skip the question about who else decides. On {plan:logic.calc}, the form scores each lead from the kind of work, the timeline and the budget, sends strong and weak leads to their own endings{core:, and on {plan:ai.reply} it has|, and has} an AI reply ready to write back.",
     questions: [
       q("What is your name?", "Name", "user"),
       q("What is the best email to reach you on?", "Email", "at-sign"),
@@ -225,7 +225,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "How does the lead score work?",
-        a: "Each answer to the kind of work and the timeline carries points, and the budget scale adds its own value, for a score out of eleven. A score of nine or more sees an ending promising a call within the day; three or less sees a slower reply. Calculations and several endings are on Pro, and you can change the points to suit.",
+        a: "Each answer to the kind of work and the timeline carries points, and the budget scale adds its own value, for a score out of eleven. A score of nine or more sees an ending promising a call within the day; three or less sees a slower reply. Calculations and several endings are on {plan:logic.calc}, and you can change the points to suit.",
       },
     ],
   },
@@ -241,7 +241,7 @@ export const TEMPLATES: FormTemplate[] = [
     blurb:
       "Sessions, dietary needs, accessibility and guests: the four things you would otherwise chase by email.",
     meta: "A free event registration form template: attendee details, session choices, dietary requirements, accessibility needs and guests, with a confirmation email.",
-    lead: "Ten questions over two pages. Online guests are not asked about food or seating, and the question about guests appears only when someone books more than one ticket. On Pro, the form charges for each ticket through your own Stripe account, starting at $25 a ticket until you set your price.",
+    lead: "Ten questions over two pages. Online guests are not asked about food or seating, and the question about guests appears only when someone books more than one ticket. On {plan:payments}, the form charges for each ticket through your own Stripe account, starting at $25 a ticket until you set your price.",
     questions: [
       q("What is your name?", "Name", "user"),
       q("Which email should we send the ticket to?", "Email", "at-sign"),
@@ -265,7 +265,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "How do tickets get paid for?",
-        a: "On Pro, once your Stripe account is connected, people pay for the number of tickets they asked for, up to ten, when they send the form. The money goes to your own Stripe account and Livoform takes no cut. Change the price, or remove the payment for a free event, in the form's settings.",
+        a: "On {plan:payments}, once your Stripe account is connected, people pay for the number of tickets they asked for, up to ten, when they send the form. The money goes to your own Stripe account and Livoform takes no cut. Change the price, or remove the payment for a free event, in the form's settings.",
       },
       {
         q: "Do attendees get a confirmation?",
@@ -273,7 +273,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I export the attendee list?",
-        a: "Yes, to CSV, JSON or PDF on every plan and Excel on Pro, matching whatever filter you have applied.",
+        a: "Yes, to CSV, JSON or PDF on every plan and Excel on {plan:exports.xlsx}, matching whatever filter you have applied.",
       },
     ],
   },
@@ -313,7 +313,7 @@ export const TEMPLATES: FormTemplate[] = [
       },
       {
         q: "Can I summarise the responses?",
-        a: "Open the responses and ask Livoform AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. AI insights are set up in the template and switch on with Pro: they read each response for sentiment and topics and write a report across all of them.",
+        a: "Open the responses and ask Livoform AI, in the corner of the screen, about what is on it. Plain chat and reading the page are free. AI insights are set up in the template and switch on with {plan:ai.insights}: they read each response for sentiment and topics and write a report across all of them.",
       },
       {
         q: "What if somebody abandons it halfway?",

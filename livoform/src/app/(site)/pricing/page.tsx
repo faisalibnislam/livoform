@@ -291,7 +291,7 @@ export default async function PricingPage() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            softwareApp(SITE_URL),
+            softwareApp(SITE_URL, core),
             breadcrumb([
               { name: "Livoform", url: `${SITE_URL}/` },
               { name: "Pricing", url: `${SITE_URL}/pricing` },

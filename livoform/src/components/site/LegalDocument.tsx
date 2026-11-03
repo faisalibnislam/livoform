@@ -1,17 +1,21 @@
 import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import type { LegalSection } from "@/content/legal";
+import { coreOnSale } from "@/lib/onSale";
+import { withPlans } from "@/lib/planCopy";
 
 /**
  * The shared shell for the privacy policy and the terms: a Night Sky hero, a
- * sticky on-this-page nav, and the document body.
+ * sticky on-this-page nav, and the document body. Plan names in it follow
+ * whether Core is on sale (src/lib/planCopy.ts), so each page using it
+ * revalidates every few minutes.
  */
-export function LegalDocument({
+export async function LegalDocument({
   title,
   intro,
   updated,
-  sections,
-  foot,
+  sections: rawSections,
+  foot: rawFoot,
   eyebrow = "LEGAL",
 }: {
   eyebrow?: string;
@@ -21,6 +25,9 @@ export function LegalDocument({
   sections: LegalSection[];
   foot: string;
 }) {
+  const core = await coreOnSale();
+  const sections = withPlans(rawSections, core);
+  const foot = withPlans(rawFoot, core);
   return (
     <PublicPage>
       <section

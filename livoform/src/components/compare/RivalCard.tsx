@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, Minus, X } from "lucide-react";
 import { keyDifference, type Cell, type Rival } from "@/content/compare";
+import { withPlans } from "@/lib/planCopy";
 
 /**
  * One comparison, as a card: the other product by its initials (no logos or
@@ -32,8 +33,10 @@ function Side({ name, cell, ours }: { name: string; cell: Cell; ours?: boolean }
   );
 }
 
-export function RivalCard({ r }: { r: Rival }) {
-  const diff = keyDifference(r);
+/** `core` is whether Core is on sale, for Livoform's plan names. */
+export function RivalCard({ r: raw, core }: { r: Rival; core: boolean }) {
+  const r = withPlans(raw, core);
+  const diff = withPlans(keyDifference(raw), core);
   return (
     <Link href={`/compare/${r.slug}`} className="lf-rc">
       <span className="lf-rc-head">

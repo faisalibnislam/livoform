@@ -3,6 +3,7 @@ import { StoryIndex } from "@/components/site/StoryPage";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
 import { INTEGRATION_PAGES } from "@/content/integrations";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
 
 const title = "Form integrations: Sheets, Notion, HubSpot, Slack";
 const description =
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${title} | Livoform`, description },
 };
 
-export default function IntegrationsPage() {
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
+
+export default async function IntegrationsPage() {
+  const core = await coreOnSale();
   return (
     <>
       <JsonLd
@@ -36,6 +41,7 @@ export default function IntegrationsPage() {
       />
       <StoryIndex
         stories={INTEGRATION_PAGES}
+        core={core}
         base="integrations"
         crumb="Integrations"
         title="Every response, in the tools you already use."

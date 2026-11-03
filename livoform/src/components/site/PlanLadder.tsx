@@ -2,15 +2,27 @@ import Link from "next/link";
 import { ArrowRight, Check, Minus } from "lucide-react";
 import { LADDER_PRICES, type PlanLadder as Ladder } from "@/content/featurePlans";
 
-/** Which plan includes what, for one feature: Free, Pro and Business side by side. */
+/** Which plan includes what, for one feature: Free, Core while it is on sale, Pro and Business side by side. */
 export function PlanLadder({ ladder }: { ladder: Ladder }) {
   const cols = [
     { id: "free" as const, items: ladder.free, lead: null },
-    { id: "pro" as const, items: ladder.pro, lead: ladder.free.length ? "Everything in Free, and" : null },
+    ...(ladder.core
+      ? [{ id: "core" as const, items: ladder.core, lead: ladder.free.length ? "Everything in Free but its AI, and" : null }]
+      : []),
+    {
+      id: "pro" as const,
+      items: ladder.pro,
+      lead: ladder.core
+        ? "Everything in Core" + (ladder.pro.length ? ", and" : "")
+        : ladder.free.length
+          ? "Everything in Free, and"
+          : null,
+    },
     { id: "business" as const, items: ladder.business, lead: "Everything in Pro" + (ladder.business.length ? ", and" : "") },
   ];
+  const first = LADDER_PRICES[ladder.core ? "core" : "pro"].name;
   return (
-    <div className="lf-ladder">
+    <div className="lf-ladder" data-count={cols.length}>
       {cols.map((c) => {
         const p = LADDER_PRICES[c.id];
         return (
@@ -31,7 +43,7 @@ export function PlanLadder({ ladder }: { ladder: Ladder }) {
             ) : (
               c.id === "free" && (
                 <p className="lf-ladder-none">
-                  <Minus size={14} strokeWidth={2.4} aria-hidden /> Not on the free plan. It starts on Pro.
+                  <Minus size={14} strokeWidth={2.4} aria-hidden /> Not on the free plan. It starts on {first}.
                 </p>
               )
             )}

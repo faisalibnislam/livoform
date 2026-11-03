@@ -16,6 +16,11 @@ import { templateCard } from "@/content/templateCards";
 import { SceneCard } from "@/components/site/SceneCard";
 import { Reveal } from "@/components/site/Reveal";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
+import { planText, withPlans } from "@/lib/planCopy";
+
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return TEMPLATES.map((t) => ({ slug: t.slug }));
@@ -25,7 +30,7 @@ export async function generateMetadata(
   props: PageProps<"/templates/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const t = templateBySlug(slug);
+  const t = withPlans(templateBySlug(slug), await coreOnSale());
   if (!t) return {};
   const title = templateSeoTitle(t);
   return {
@@ -45,15 +50,16 @@ export async function generateMetadata(
 
 export default async function TemplateDetailPage(props: PageProps<"/templates/[slug]">) {
   const { slug } = await props.params;
-  const t = templateBySlug(slug);
+  const core = await coreOnSale();
+  const t = withPlans(templateBySlug(slug), core);
   if (!t) notFound();
 
   // Neighbours from the same category first, then a few from elsewhere.
-  const others = [
+  const others = withPlans([
     ...TEMPLATES.filter((x) => x.slug !== t.slug && x.category === t.category),
     ...TEMPLATES.filter((x) => x.slug !== t.slug && x.category !== t.category),
-  ].slice(0, 8);
-  const features = (t.features ?? []).map(featureBySlug).filter((f) => f !== null);
+  ].slice(0, 8), core);
+  const features = withPlans((t.features ?? []).map(featureBySlug).filter((f) => f !== null), core);
   const preview = templatePreview(t.slug);
 
   return (
@@ -249,10 +255,10 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                       <Check size={15} strokeWidth={2.4} aria-hidden /> Partial answers and drop-off by question, on every plan
                     </li>
                     <li>
-                      <Check size={15} strokeWidth={2.4} aria-hidden /> CSV, JSON and PDF on every plan, Excel on Pro
+                      <Check size={15} strokeWidth={2.4} aria-hidden /> {planText("CSV, JSON and PDF on every plan, Excel on {plan:exports.xlsx}", core)}
                     </li>
                     <li>
-                      <Check size={15} strokeWidth={2.4} aria-hidden /> Sheets, Slack, Notion, Airtable, HubSpot and webhooks on Pro
+                      <Check size={15} strokeWidth={2.4} aria-hidden /> {planText("Sheets, Slack, Notion, Airtable, HubSpot and webhooks on {plan:connect.sheets}", core)}
                     </li>
                   </ul>
                 </div>
