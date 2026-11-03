@@ -41,19 +41,20 @@ export const VOICE = `House style:
 export const FORM_RULES = `${VOICE}
 
 Writing a form:
-- Ask the fewest questions that do the job, usually between five and twelve. A shorter form gets finished.
+- Ask the fewest questions that do the job, usually between five and twelve. A shorter form gets finished. When the person asks for a number of questions or for particular question types, give exactly that.
 - Write each question as a person would say it out loud, ending in a question mark when it is a question.
 - Prefer a choice question whenever the answers can be listed. single-choice, multi-choice and dropdown must always carry their options, between two and eight, each a real answer somebody might give. No other type carries options.
 - Use a page item wherever the subject changes; never more than about six questions on one page.
 - Mark a question required only when the form is useless without its answer.
-- help is an optional one-line hint, usually empty.
+- help is an optional one-line hint, usually empty. Never call a question required, or say who must answer it, unless required is true; one shown only to some people is "Shown only for ...".
+- number: when the request gives a lowest or highest allowed value, set low and high to those numbers. Words in help alone do not stop a wrong answer.
 - Never ask for more personal data than the stated purpose needs.
 - Types: ${QUESTION_TYPES.join(", ")}, ${AI_FIELD_TYPES.join(", ")}.
 - matrix rates several things on one scale: options are the columns (two to eight), rows are the things rated (two to ten).
 - ranking asks people to put three to eight options in order.
 - nps is "How likely are you to recommend ...", answered 0 to 10. No options.
 - hidden is never shown: it carries a value from the link, like where someone came from. Give it a key. Never required.
-- Content items (kind content) are not questions: statement (title is the text, help a second line), image (title is the caption; the owner adds the picture), video (only with a YouTube or Vimeo link they gave you, in videoUrl).
+- Content items (kind content) are not questions: statement (title is the text, help a second line), image (title is the caption; the owner adds the picture), video (only with a YouTube or Vimeo link they gave you, in videoUrl; never invent or remember one, and leave the video out when they gave none).
 - A score (a lead score, a total, a quiz mark): give each question that feeds it a key and points for each option, in the same order as the options, then add a calculation whose formula adds or weighs those keys with + - * / ( ) and min, max, round, abs.
 - A quiz or test: set quiz true and give each marked question correct, its right option or options. passMark is a percent, or 0.
 - Different people finishing differently: add endings (name, title, message) and an ending rule for each.
@@ -78,11 +79,13 @@ export const ITEM_SCHEMA = {
     points: { type: "ARRAY", items: { type: "NUMBER" }, description: "Points per option, in the options' order, when the form keeps a score. Empty otherwise." },
     correct: { type: "ARRAY", items: { type: "STRING" }, description: "Quiz only: the right option or options. Empty otherwise." },
     videoUrl: { type: "STRING", description: "video only: the YouTube or Vimeo link they gave." },
+    low: { type: "NUMBER", description: "number only: the lowest answer allowed, when the request gives one." },
+    high: { type: "NUMBER", description: "number only: the highest answer allowed, when the request gives one." },
   },
   // Gemini leaves optional properties out more often than not, so every one is
   // asked for; an empty value is how "not this" is said.
   required: ["kind", "type", "title", "help", "required", "options", "rows", "key", "points", "correct"],
-  propertyOrdering: ["kind", "type", "title", "help", "required", "options", "rows", "key", "points", "correct", "videoUrl"],
+  propertyOrdering: ["kind", "type", "title", "help", "required", "options", "rows", "key", "points", "correct", "videoUrl", "low", "high"],
 };
 
 export const RULE_SCHEMA = {
@@ -147,7 +150,7 @@ export const DRAFT_SCHEMA = {
     quiz: { type: "BOOLEAN", description: "True only for a quiz or test with right answers." },
     passMark: { type: "NUMBER", description: "A quiz's pass mark as a percent, or 0." },
     theme: { type: "STRING", enum: THEME_PRESETS.map((t) => t.id) },
-    note: { type: "STRING", description: "One sentence on anything the person should know, or empty." },
+    note: { type: "STRING", description: "One sentence on anything the person should know, or empty. Never claim a count or that every type is covered." },
   },
   required: ["title", "description", "welcomeTitle", "welcomeMessage", "thanksTitle", "thanksMessage", "items", "rules", "endings", "calculations", "quiz", "note"],
 };
@@ -169,6 +172,9 @@ export type DraftField = {
   points?: number[];
   /** Quiz: the right answer or answers. */
   correct?: string[];
+  /** A number's lowest and highest allowed answers. */
+  min?: number;
+  max?: number;
 };
 
 export type DraftItem =
@@ -234,6 +240,8 @@ export type RawItem = {
   points?: unknown;
   correct?: unknown;
   videoUrl?: string;
+  low?: unknown;
+  high?: unknown;
 };
 
 const texts = (list: unknown, max: number, verbatim: boolean) =>
@@ -255,7 +263,7 @@ export function keyOf(raw: unknown) {
  * spec types; Livoform AI's own drafts may also use grids, ordering, NPS,
  * hidden values, content blocks, keys, points and quiz answers.
  */
-export function toItem(raw: RawItem, verbatim = false): DraftItem | null {
+export function toItem(raw: RawItem, verbatim = false, links?: string[]): DraftItem | null {
   const title = clean(raw.title, 240, verbatim);
   if (!title) return null;
   if (raw.kind === "page") return { kind: "pagebreak", pageName: title.slice(0, 60) };
@@ -266,9 +274,12 @@ export function toItem(raw: RawItem, verbatim = false): DraftItem | null {
     const type = ((CONTENT_TYPES as readonly string[]).includes(String(raw.type)) ? raw.type : "statement") as ContentType;
     const help = clean(raw.help, 300);
     if (type === "video") {
-      // Only a link the platform can embed; the model never makes one up.
+      // Only a link the platform can embed, and, given the links the person
+      // wrote, one of those: a model asked for a video otherwise makes one up.
       const url = String(raw.videoUrl ?? "").trim();
-      return url && videoEmbed(url) ? { kind: "content", type, title, videoUrl: url.slice(0, 300) } : null;
+      const embed = url ? videoEmbed(url) : null;
+      if (!embed || (links && !links.some((l) => videoEmbed(l) === embed))) return null;
+      return { kind: "content", type, title, videoUrl: url.slice(0, 300) };
     }
     return { kind: "content", type, title, ...(help ? { help } : {}) };
   }
@@ -296,6 +307,14 @@ export function toItem(raw: RawItem, verbatim = false): DraftItem | null {
     if (rows.length >= 2) item.rows = rows;
     else item.type = "single-choice";
   }
+  if (item.type === "number") {
+    const said = boundsIn(`${title} ${help}`);
+    const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+    const min = n(raw.low) ?? said.min;
+    const max = n(raw.high) ?? said.max;
+    if (min !== undefined && (max === undefined || min <= max)) item.min = min;
+    if (max !== undefined && (min === undefined || min <= max)) item.max = max;
+  }
   if (!extended) return item;
 
   const key = keyOf(raw.key);
@@ -319,6 +338,45 @@ export function toItem(raw: RawItem, verbatim = false): DraftItem | null {
     if (correct.length) item.correct = correct;
   }
   return item;
+}
+
+const NUM = String.raw`(-?\d+(?:\.\d+)?)`;
+
+/**
+ * Limits a number question's own words state ("between 1 and 10", "at least
+ * 2", "up to 50"), for when the model wrote them into the help but not into
+ * the field, which would let any answer through.
+ */
+export function boundsIn(text: string): { min?: number; max?: number } {
+  const t = text.toLowerCase().replace(/,(?=\d{3})/g, "");
+  const range = new RegExp(String.raw`(?:between|from)\s+${NUM}\s+(?:and|to)\s+${NUM}`).exec(t);
+  if (range) return { min: Number(range[1]), max: Number(range[2]) };
+  const min = new RegExp(String.raw`(?:at least|minimum(?: of)?|no fewer than|no less than)\s+${NUM}`).exec(t);
+  const max = new RegExp(String.raw`(?:at most|up to|maximum(?: of)?|no more than)\s+${NUM}`).exec(t);
+  return { ...(min ? { min: Number(min[1]) } : {}), ...(max ? { max: Number(max[1]) } : {}) };
+}
+
+/** The video links a person's own words carry, the only ones a draft may embed. */
+export function linksIn(...texts: (string | undefined)[]) {
+  return texts.flatMap((t) => t?.match(/https?:\/\/[^\s"'<>)\]]+/g) ?? []).filter((u) => videoEmbed(u));
+}
+
+/**
+ * What a draft leaves out of a request that named a number of questions or
+ * asked for every type, said plainly, since the model tends to claim it did
+ * it all. Empty when nothing is short.
+ */
+export function shortfall(request: string, draft: Draft) {
+  const fields = fieldsOf(draft.items).filter((f) => f.type !== "hidden");
+  const said: string[] = [];
+  const asked = /\b(\d{1,3})\s+(?:questions|fields)\b/i.exec(request);
+  if (asked && Number(asked[1]) > fields.length) said.push(`It has ${fields.length} of the ${asked[1]} questions you asked for`);
+  if (/\b(?:every|all(?: the)?)\s+(?:supported\s+)?(?:question|field)\s+types?\b/i.test(request)) {
+    const used = new Set(fieldsOf(draft.items).map((f) => (f.nps ? "nps" : f.type)));
+    const missing = [...QUESTION_TYPES, ...AI_FIELD_TYPES].filter((t) => !used.has(t));
+    if (missing.length) said.push(`${said.length ? "and" : "It"} leaves out ${missing.join(", ")}`);
+  }
+  return said.length ? `${said.join(" ")}. Ask me to add the rest.` : "";
 }
 
 export type RuleField = { type?: string; title?: string; options?: string[] };
@@ -486,12 +544,15 @@ function toCalc(raw: RawDraft["calculations"], keys: Set<string>) {
   return out;
 }
 
-export function toDraft(raw: RawDraft | null, { verbatim = false }: { verbatim?: boolean } = {}): { draft: Draft; note: string } | null {
+export function toDraft(
+  raw: RawDraft | null,
+  { verbatim = false, links }: { verbatim?: boolean; links?: string[] } = {},
+): { draft: Draft; note: string } | null {
   if (!raw || !Array.isArray(raw.items)) return null;
   const items = raw.items
-    .map((i) => toItem(i, verbatim))
+    .map((i) => toItem(i, verbatim, links))
     .filter((i): i is DraftItem => i !== null)
-    .slice(0, verbatim ? 200 : 40);
+    .slice(0, verbatim ? 200 : 60);
   // No page break at the very start or end, and never two in a row.
   const tidy = items.filter(
     (it, i, all) =>
@@ -577,6 +638,8 @@ export function draftAsJson(d: Draft) {
               key: i.key ?? "",
               points: i.points ?? [],
               correct: i.correct ?? [],
+              ...(i.min !== undefined ? { low: i.min } : {}),
+              ...(i.max !== undefined ? { high: i.max } : {}),
             },
     ),
     // Rules go out naming their questions and endings, the way the model is asked to write them.

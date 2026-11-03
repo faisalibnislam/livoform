@@ -41,7 +41,9 @@ import {
   DRAFT_SCHEMA,
   FORM_RULES,
   ITEM_SCHEMA,
+  linksIn,
   PERSONAL_TYPES,
+  shortfall,
   toDraft,
   toItem,
   VOICE,
@@ -1014,13 +1016,18 @@ Rules: optional. Only add a rule when some questions plainly apply to some peopl
 Theme: optional, one of ${THEME_PRESETS.map((t) => `${t.id} (${t.name})`).join(", ")}. Leave it out unless the request suggests a mood.
 ${notOnPlan(seat.plan)}`;
 
-  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.build" }, system, turns: [{ role: "user", parts }], schema: DRAFT_SCHEMA, maxTokens: 6000 });
-  const checked = toDraft(parseJson<RawDraft>(raw));
+  const { text: raw } = await generate({ audience: "builder", meter: { ...m, feature: "ask.build" }, system, turns: [{ role: "user", parts }], schema: DRAFT_SCHEMA, maxTokens: 10000 });
+  // A video may only be one the person linked to. A PDF read whole can carry
+  // links we cannot see, so then any embeddable one stands.
+  const unread = attach?.kind === "file" && !attach.text;
+  const links = unread ? undefined : linksIn(text, attach?.kind === "brief" || attach?.kind === "file" ? attach.text : undefined);
+  const checked = toDraft(parseJson<RawDraft>(raw), { links });
   if (!checked) throw new ModelError("What came back was not a usable form.", "empty");
+  const note = shortfall(text, checked.draft) || checked.note;
 
   const from = await ctx.runMutation(internal.ai.spend, { ownerId: seat.space.ownerId, brand: seat.space.brand, kind: "builds" });
   const used = seat.used + (from === "allowance" ? 1 : 0);
-  return { kind: "draft", draft: checked.draft, note: checked.note || undefined, revised: false, used, limit: seat.limit };
+  return { kind: "draft", draft: checked.draft, note: note || undefined, revised: false, used, limit: seat.limit };
 }
 
 
@@ -1035,9 +1042,10 @@ In note, say in one sentence what you changed.`;
     system,
     turns: [{ role: "user", parts: [{ text: `The draft:\n${draftAsJson(draft)}\n\nChange it: ${text}` }] }],
     schema: DRAFT_SCHEMA,
-    maxTokens: 6000,
+    maxTokens: 10000,
   });
-  const checked = toDraft(parseJson<RawDraft>(raw));
+  const kept = draft.items.flatMap((i) => (i.kind === "content" && i.videoUrl ? [i.videoUrl] : []));
+  const checked = toDraft(parseJson<RawDraft>(raw), { links: [...linksIn(text), ...kept] });
   if (!checked) throw new ModelError("What came back was not a usable form.", "empty");
   return {
     kind: "draft",

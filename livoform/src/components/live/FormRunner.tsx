@@ -352,6 +352,15 @@ function FormRunnerInner({
   const standalone = blocks[0]?.kind === "pagebreak";
 
   const [started, setStarted] = useState(!!resume || !standalone);
+  // A start is counted once: on the welcome page's button, or, for a form
+  // that opens on its questions, at the first answer (or at sending, if
+  // nothing was typed). A resumed form was counted the first time.
+  const startCounted = useRef(!!resume);
+  const countStart = () => {
+    if (startCounted.current) return;
+    startCounted.current = true;
+    onStart?.();
+  };
   const [page, setPage] = useState(0);
   const [step, setStep] = useState(0);
   const [trail, setTrail] = useState<number[]>([]);
@@ -575,6 +584,7 @@ function FormRunnerInner({
   }, [done, mode, redirectTo]);
 
   async function send(over?: { answers?: Record<string, Answer>; ending?: string | null; timedOut?: boolean }) {
+    countStart();
     const sending = over?.answers ?? kept;
     const ending = over && "ending" in over ? over.ending : outcome.ending;
     const choose = payFirst ? data.payment?.choose : null;
@@ -1023,7 +1033,7 @@ function FormRunnerInner({
             style={button(true)}
             onClick={() => {
               setStarted(true);
-              onStart?.();
+              countStart();
               toTop();
             }}
           >
@@ -1178,6 +1188,7 @@ function FormRunnerInner({
           theme={theme}
           value={answers[b._id]}
           onChange={(a) => {
+            countStart();
             setAnswers((prev) => ({ ...prev, [b._id]: a }));
             if (problem === b._id) setProblem(null);
             if (ruleErrors[b._id]) setRuleErrors({});

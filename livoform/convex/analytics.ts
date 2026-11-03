@@ -11,7 +11,8 @@ import { summarize } from "./model/summary";
  * Analytics, computed from what is actually stored.
  *
  * Nothing here is modelled or smoothed. Views and starts are the events the
- * published form records each time it is opened or begun, so they can be
+ * published form records each time it is opened or begun (never fewer than
+ * the responses that came of them), so they can be
  * counted inside any range and by where people came from; drop-off is counted
  * from the answers a response carries; and a form with no traffic says so
  * rather than drawing a curve. Answers sent from the builder's preview are
@@ -57,13 +58,14 @@ function median(values: number[]) {
 
 function summarise(events: Doc<"formEvents">[], responses: Doc<"responses">[], ids: Set<string>) {
   const inScope = events.filter((e) => ids.has(e.formId));
-  const views = inScope.filter((e) => e.kind === "view").length;
-  const starts = inScope.filter((e) => e.kind === "start").length;
   const completed = responses.filter((r) => !r.partial).length;
-  // Of everyone who began, how many sent it. Before starts were recorded, the
-  // responses themselves are the only denominator there is.
-  const base = starts || responses.length;
-  const rate = base ? Math.round((completed / base) * 1000) / 10 : null;
+  // Everyone who sent something began, and everyone who began opened it, so
+  // the funnel never narrows the wrong way: a start or view missed (counted
+  // before starts were recorded, or past a rate limit) is made up from below.
+  const starts = Math.max(inScope.filter((e) => e.kind === "start").length, responses.length);
+  const views = Math.max(inScope.filter((e) => e.kind === "view").length, starts);
+  // Of everyone who began, how many sent it.
+  const rate = starts ? Math.round((completed / starts) * 1000) / 10 : null;
   const seconds = median(
     responses.filter((r) => !r.partial && r.durationMs && r.durationMs > 0).map((r) => r.durationMs!),
   );
@@ -182,6 +184,10 @@ export const overview = query({
       d.responses++;
       if (!r.partial) d.completed++;
     }
+    for (const d of daily) {
+      d.starts = Math.max(d.starts, d.responses);
+      d.views = Math.max(d.views, d.starts);
+    }
 
     /* Where people leave: for each question, the share of everyone who began
        that stopped on it - the first question after the last they answered. */
@@ -284,8 +290,8 @@ export const overview = query({
         .slice(0, 50),
       /** Lifetime counters, which the dashboard and form list still show. */
       lifetime: {
-        views: forms.reduce((n, f) => n + (f.views ?? 0), 0),
-        starts: forms.reduce((n, f) => n + (f.starts ?? 0), 0),
+        views: forms.reduce((n, f) => n + Math.max(f.views ?? 0, f.starts ?? 0, f.responsesCount), 0),
+        starts: forms.reduce((n, f) => n + Math.max(f.starts ?? 0, f.responsesCount), 0),
         responses: forms.reduce((n, f) => n + f.responsesCount, 0),
       },
       formCount: forms.length,
@@ -296,7 +302,7 @@ export const overview = query({
           status: f.status,
           responses: f.responsesCount,
           completed: f.completedCount,
-          views: f.views ?? 0,
+          views: Math.max(f.views ?? 0, f.starts ?? 0, f.responsesCount),
           completionRate: completionRate(f),
           inRange: inRange.get(f._id) ?? 0,
           owner: owners.get(f._id)!,

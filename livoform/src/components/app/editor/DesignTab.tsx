@@ -118,7 +118,8 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
   const scale = SIZE_SCALE[theme.size];
   const split = theme.layout === "split";
   const ink = buttonInk(theme.primary);
-  const fields = form.blocks.filter((b) => b.kind === "field");
+  // What a respondent sees: a hidden field never shows on the form.
+  const fields = form.blocks.filter((b) => b.kind === "field" && b.type !== "hidden");
   const logos = theme.logos ?? [];
   const logoUrls = form.logos ?? [];
 
@@ -675,7 +676,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
       <div className="lf-design-preview">
         <div className="lf-design-bar">
           <Badge>
-            <Eye size={13} strokeWidth={1.8} aria-hidden /> Live preview
+            <Eye size={13} strokeWidth={1.8} aria-hidden /> Style preview
           </Badge>
           <span style={{ flex: 1, minWidth: 10 }} />
           <Segmented

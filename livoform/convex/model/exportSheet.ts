@@ -59,6 +59,7 @@ export type ExportContact = {
 
 export type SheetData = { filename: string; title: string; columns: string[]; rows: string[][] };
 
+/** A moment in UTC, which the column heading says, so nobody reads it as local time. */
 export function fmtDate(at: number) {
   return new Date(at).toISOString().replace("T", " ").slice(0, 16);
 }
@@ -110,7 +111,7 @@ export function responsesSheet(pages: ExportPage[]): SheetData {
 
   const columns = [
     ...(many ? ["Form"] : []),
-    "Submitted",
+    "Submitted (UTC)",
     "Status",
     "Complete",
     "Name",
@@ -161,7 +162,7 @@ export function contactsSheet(pages: { people: ExportContact[] }[]): SheetData {
   return {
     filename: "contacts",
     title: "Contacts",
-    columns: ["Name", "Email", "Phone", "Company", "Tags", "Source", "Created", "Responses"],
+    columns: ["Name", "Email", "Phone", "Company", "Tags", "Source", "Created (UTC)", "Responses"],
     rows: people.map((c) => [
       c.name ?? "",
       c.email ?? "",
