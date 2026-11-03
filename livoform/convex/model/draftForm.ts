@@ -45,6 +45,9 @@ export function fieldBlock(it: DraftField, allowed: DraftAllowed, quiz: boolean)
     required: it.required,
     options: it.options,
     ...(it.rows ? { rows: it.rows } : {}),
+    ...(it.min !== undefined || it.max !== undefined
+      ? { validation: { ...(it.min !== undefined ? { min: it.min } : {}), ...(it.max !== undefined ? { max: it.max } : {}) } }
+      : {}),
     ...(it.nps ? { nps: true, scaleMin: 0, scaleMax: 10, scaleLabels: { start: "Not likely", end: "Very likely" } } : {}),
     ...(it.key ? { key: it.key } : {}),
     ...(it.points && allowed.calc ? { scores: it.points } : {}),

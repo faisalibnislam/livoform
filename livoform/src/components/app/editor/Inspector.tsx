@@ -2,7 +2,7 @@
 
 import { conditionsOf } from "../../../../convex/model/logicEval";
 import { VOICE_LENGTHS, voiceLabel, voiceLength } from "../../../../convex/model/voice";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { useSeededQuery } from "@/lib/seed";
@@ -170,6 +170,7 @@ export function FieldSettings({
 
   const patch = (p: Parameters<typeof update>[0]["patch"]) =>
     tracked(update({ blockId: block._id, patch: p }));
+  const mergeLabels = useMerge(block._id, block.scaleLabels ?? {});
 
   const meta = fieldType(block.type);
   const calcGate = useGate("logic.calc");
@@ -462,7 +463,7 @@ export function FieldSettings({
                 value={block.scaleLabels?.start ?? ""}
                 placeholder="Not likely"
                 maxLength={40}
-                onCommit={(v) => patch({ scaleLabels: { ...block.scaleLabels, start: v.trim() || undefined } })}
+                onCommit={(v) => patch({ scaleLabels: mergeLabels({ start: v.trim() || undefined }) })}
               />
             </Field>
             <Field label="Label at the end">
@@ -470,7 +471,7 @@ export function FieldSettings({
                 value={block.scaleLabels?.end ?? ""}
                 placeholder="Very likely"
                 maxLength={40}
-                onCommit={(v) => patch({ scaleLabels: { ...block.scaleLabels, end: v.trim() || undefined } })}
+                onCommit={(v) => patch({ scaleLabels: mergeLabels({ end: v.trim() || undefined }) })}
               />
             </Field>
           </div>
@@ -893,8 +894,9 @@ function AnswerRules({
   patch: (p: Partial<Doc<"blocks">>) => void;
 }) {
   const r = block.validation ?? {};
+  const merge = useMerge(block._id, r);
   const set = (next: Partial<NonNullable<Doc<"blocks">["validation"]>>) => {
-    const merged = { ...r, ...next };
+    const merged = merge(next);
     for (const k of Object.keys(merged) as (keyof typeof merged)[]) if (merged[k] === undefined || merged[k] === "") delete merged[k];
     // An empty set, not undefined: Convex drops undefined, so the old rules would stay.
     patch({ validation: merged });
@@ -973,6 +975,23 @@ function AnswerRules({
     default:
       return null;
   }
+}
+
+/**
+ * Merges an edit into a block's saved settings object (its rules, its scale
+ * labels). Until the save comes back, the next edit builds on the last one
+ * sent instead of on what is still shown, so typing Lowest then Highest keeps
+ * both. Once the saved value changes, it is the base again.
+ */
+function useMerge<T extends object>(id: string, current: T) {
+  const sent = useRef<{ id: string; shown: string; value: T } | null>(null);
+  return (next: Partial<T>): T => {
+    const shown = JSON.stringify(current);
+    const base = sent.current?.id === id && sent.current.shown === shown ? sent.current.value : current;
+    const value = { ...base, ...next };
+    sent.current = { id, shown, value };
+    return value;
+  };
 }
 
 /**
