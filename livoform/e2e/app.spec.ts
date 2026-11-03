@@ -9,6 +9,22 @@ test("the home page is accessible", async ({ page }) => {
   await expectAccessible(page, { exclude: ".lf-hero-eyebrow, .lf-hero-sub" });
 });
 
+test("the client onboarding kit links every stage to its template, and is accessible", async ({ page }) => {
+  await page.goto("/resources/client-onboarding-kit");
+  await expect(page.getByRole("heading", { level: 1, name: "The client onboarding kit" })).toBeVisible();
+  for (const slug of ["lead-qualification", "website-questionnaire", "client-onboarding", "branding-questionnaire", "creative-brief", "project-handover"]) {
+    await expect(page.locator(`a[href="/signup?template=${slug}"]`).first()).toBeAttached();
+  }
+  // The hero sits on the sky, which axe cannot see; checked by eye instead.
+  await expectAccessible(page, { include: "main" });
+});
+
+test("an agency template shows advice on its answers and points to the kit", async ({ page }) => {
+  await page.goto("/templates/website-questionnaire");
+  await expect(page.getByRole("heading", { name: "From answers to scope and a quote" })).toBeVisible();
+  await expect(page.locator('a[href="/resources/client-onboarding-kit#discovery"]')).toBeAttached();
+});
+
 test("the inbox filters by the company's own statuses, and they can be changed", async ({ page }) => {
   await page.goto("/app/responses");
   await expect(page.getByRole("heading", { name: "Responses" })).toBeVisible();

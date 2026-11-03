@@ -25,9 +25,9 @@ const fields = (t: BuiltinTemplate) => t.blocks.filter((b): b is Field => b.kind
 const field = (t: BuiltinTemplate, name: string) => t.blocks[blockIndex(t.blocks, name)] as Field;
 const optionsOf = (b: Field) => (b.type === "yes-no" ? ["Yes", "No"] : (b.options ?? []));
 
-test("there are a hundred, each with its own slug", () => {
-  expect(BUILTIN_TEMPLATES).toHaveLength(100);
-  expect(new Set(BUILTIN_TEMPLATES.map((t) => t.slug)).size).toBe(100);
+test("there are a hundred and one, each with its own slug", () => {
+  expect(BUILTIN_TEMPLATES).toHaveLength(101);
+  expect(new Set(BUILTIN_TEMPLATES.map((t) => t.slug)).size).toBe(101);
   for (const t of BUILTIN_TEMPLATES) expect(t.slug, t.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 });
 

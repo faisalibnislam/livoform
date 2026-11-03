@@ -34,6 +34,8 @@ export type Story = {
   related: string[];
   faqs: { q: string; a: string }[];
   updated: string;
+  /** A free resource to point to, such as the client onboarding kit. */
+  resource?: { label: string; href: string; body: string; cta: string };
   /** A second button beside Start free, for a page about another company's app. */
   cta?: { label: string; href: string };
 };
@@ -516,14 +518,15 @@ export const USE_CASES: Story[] = [
       { title: "Briefs that come back complete", body: "Onboarding and brief templates split into short pages, with uploads for assets. Add a rule so returning clients skip what you already know." },
       { title: "Quote faster", body: "On Pro, calculations turn answers into an estimate, AI replies send a first response from your price list, and payments take a deposit." },
     ],
-    templates: ["client-onboarding", "creative-brief", "quote-request", "website-questionnaire", "client-feedback"],
+    templates: ["client-onboarding", "creative-brief", "quote-request", "website-questionnaire", "project-handover", "client-feedback"],
+    resource: { label: "Client onboarding kit", href: "/resources/client-onboarding-kit", cta: "Open the kit", body: "Free templates for every stage of a client project, from the first inquiry to a signed handover, with when to send each one and what to do with the answers." },
     help: ["add-company", "team", "custom-domain"],
     related: ["branding", "ai-replies", "payments"],
     faqs: [
       { q: "Can clients see each other's forms?", a: "No. Each company is separate, with its own members and forms." },
       { q: "Can I put a client's logo on the form?", a: "Yes, on any plan, and two logos side by side for joint work." },
     ],
-    updated: "2026-09-30",
+    updated: "2026-11-03",
   },
   {
     slug: "education",

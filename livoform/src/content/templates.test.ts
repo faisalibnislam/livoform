@@ -13,7 +13,7 @@ import { ICONS } from "@/components/app/TemplateIcon";
 
 test("every template the app has has a page, and no page lacks a template", () => {
   expect(TEMPLATES.map((t) => t.slug).sort()).toEqual(BUILTIN_TEMPLATES.map((t) => t.slug).sort());
-  expect(TEMPLATES).toHaveLength(100);
+  expect(TEMPLATES).toHaveLength(101);
 });
 
 describe.each(TEMPLATES.map((t) => [t.slug, t] as const))("%s", (slug, t) => {

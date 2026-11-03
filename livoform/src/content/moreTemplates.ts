@@ -76,6 +76,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     features: ["branding"],
   }),
   fromApp("branding-questionnaire", {
+    updated: "2026-11-03",
     category: "Agency",
     meta: "A free branding questionnaire template: the business, its audience, personality, competitors and references, before a brand project starts.",
     lead: "The questions a brand designer asks in the first meeting, answered before it. Clients pick the words that fit and upload what they have, and a brand-new business skips the questions about what is not working and existing assets. An AI reply that plays their answers back is written and ready; it switches on with Pro.",
@@ -336,16 +337,37 @@ export const MORE_TEMPLATES: FormTemplate[] = [
   }),
   fromApp("creative-brief", {
     category: "Agency",
-    meta: "A free creative brief template: objective, audience, message, tone, deliverables, deadline and budget.",
-    lead: "A creative brief the client fills in, so the team starts from an agreed goal. Picking other deliverables opens a line to say what they are.",
-    who: ["Agencies and in-house creative teams taking briefs from clients or colleagues."],
+    updated: "2026-11-03",
+    meta: "A free creative brief template: objective, success measure, audience, one message with proof, mandatories, deliverables, deadline, budget and approver.",
+    lead: "A creative brief the client fills in, so the team starts from an agreed goal: what it should achieve and how you will know, who it is for, the one thing to remember and why to believe it, and what must be included or avoided. Picking other deliverables asks what they are, and the last question names the one person who approves.",
+    who: [
+      "Agencies and in-house creative teams taking briefs from clients or colleagues.",
+      "Send it once per piece of work, not once per client. A website project might have one brief; a year of campaigns has one for each.",
+    ],
     faqs: [
       { q: "Can clients attach guidelines?", a: "Yes, files up to 20 MB on Free, 150 MB on Pro and 250 MB on Business." },
       { q: "Can I brand it as my agency?", a: "Yes. Your logo and colours on any plan; your domain and no Livoform badge on Pro." },
     ],
     features: ["branding", "logic"],
   }),
+  fromApp("project-handover", {
+    category: "Agency",
+    updated: "2026-11-03",
+    meta: "A free project handover checklist template: files received, accounts in the client's name, aftercare, anything missing and a signed sign-off.",
+    lead: "The end of a project, confirmed in writing. The client says whether everything was delivered and what is missing, which final files they have, and, for a website, which accounts are now in their name. Then who looks after it, what aftercare was agreed, and a signature to sign off, or what has to happen first.",
+    who: [
+      "Studios, freelancers and agencies finishing client work, who want a record of what was handed over and when it was accepted.",
+      "Walk through it on the handover call, then let the client sign in their own time. Six months later, the response answers \"did we ever get the font licences?\"",
+    ],
+    faqs: [
+      { q: "Should clients send passwords through it?", a: "No, and the form says so. It asks which accounts are in the client's name and whether they have logged in, never for the logins themselves. Share those with a password manager." },
+      { q: "What if the client is not ready to sign off?", a: "Answering no hides the signature and asks what needs to happen first, so you get a list to work through rather than silence." },
+      { q: "Does it suit projects that are not websites?", a: "Yes. The account questions only appear for a website. A brand, a campaign or anything else goes straight from the files to looking after it." },
+    ],
+    features: ["logic", "branding", "notifications"],
+  }),
   fromApp("client-feedback", {
+    updated: "2026-11-03",
     category: "Agency",
     meta: "A free project feedback form template: satisfaction with the result and the process, what stood out and permission to quote.",
     lead: "Send it when a project wraps. A few questions tell you how it went and hand you a testimonial: a result rated 1 or 2 makes the what-could-be-better question required, and a yes to being quoted asks how to credit them.",

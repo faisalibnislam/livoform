@@ -6,6 +6,7 @@ import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
 import { TEMPLATES, TEMPLATE_CATEGORIES } from "@/content/templates";
 import { templateCard } from "@/content/templateCards";
 import { TemplateBrowser, type BrowserTemplate } from "@/components/templates/TemplateBrowser";
+import { KitCallout } from "@/components/templates/KitCallout";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Free form templates";
@@ -125,6 +126,8 @@ export default function TemplatesPage() {
         >
           <div className="lf-measure">
             <TemplateBrowser templates={BROWSER} categories={CATEGORIES} />
+
+            <KitCallout />
 
             <h2
               style={{
