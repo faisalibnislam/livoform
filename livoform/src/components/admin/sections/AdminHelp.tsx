@@ -5,7 +5,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { EmptyState } from "@/components/ui";
 import { relativeTime } from "@/components/app/bits";
-import { helpArticle } from "@/content/help";
+import { helpFor } from "@/content/help";
 
 /**
  * Admin → Help centre. What people searched for and did not find (the
@@ -46,7 +46,7 @@ export function AdminHelp() {
         ) : (
           <div className="lf-rows">
             {data.articles.map((a) => {
-              const article = helpArticle(a.id);
+              const article = helpFor(true).article(a.id);
               return (
                 <div key={a.id} className="lf-row">
                   <span className="lf-row-main">

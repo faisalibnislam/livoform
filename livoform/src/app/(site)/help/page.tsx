@@ -7,7 +7,8 @@ import { PublicPage } from "@/components/site/PublicPage";
 import { HelpSearch } from "@/components/site/HelpSearch";
 import { HelpCta } from "@/components/site/HelpCta";
 import { JsonLd, breadcrumb, organization } from "@/components/site/JsonLd";
-import { HELP_ARTICLES, HELP_CATEGORIES } from "@/content/help";
+import { HELP_ARTICLES, HELP_CATEGORIES, helpFor } from "@/content/help";
+import { coreOnSale } from "@/lib/onSale";
 import { ArrowRight, Check, GitBranch, Link2, Plus, QrCode, } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 
@@ -110,7 +111,12 @@ function StartArt({ kind }: { kind: (typeof START)[number]["art"] }) {
   }
 }
 
-export default function HelpPage() {
+/** Plan names in the articles follow whether Core is on sale; rebuilt every few minutes to notice. */
+export const revalidate = 300;
+
+export default async function HelpPage() {
+  const core = await coreOnSale();
+  const { categories } = helpFor(core);
   return (
     <>
       <JsonLd
@@ -173,7 +179,7 @@ export default function HelpPage() {
               Guides for building forms, sharing them and reading what comes back.
             </p>
 
-            <HelpSearch />
+            <HelpSearch core={core} />
 
             <div
               style={{ display: "flex", gap: 9, flexWrap: "wrap", marginTop: 22 }}
@@ -219,9 +225,9 @@ export default function HelpPage() {
           </section>
 
           <div className="lf-measure lf-help-grid">
-            {HELP_CATEGORIES.map((cat, i) => (
+            {categories.map((cat, i) => (
               <Fragment key={cat.id}>
-              {cat.group !== HELP_CATEGORIES[i - 1]?.group && <h2 className="lf-help-group">{cat.group}</h2>}
+              {cat.group !== categories[i - 1]?.group && <h2 className="lf-help-group">{cat.group}</h2>}
               <section id={cat.id} className="lf-help-cat" aria-labelledby={`c-${cat.id}`}>
                 <div className="lf-help-cat-head">
                   <span className="lf-help-cat-tile">

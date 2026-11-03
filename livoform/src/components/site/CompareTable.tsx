@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Minus, X } from "lucide-react";
 import { COMPARE_ROWS, COLUMNS, type Cell, type Rival } from "@/content/compare";
 import { Logo } from "@/components/brand/Logo";
+import { withPlans } from "@/lib/planCopy";
 
 /** Each product by its own logo; the name stays for screen readers. */
 function ProductLogo({ name, height = 22 }: { name: string; height?: number }) {
@@ -77,9 +78,22 @@ function matrixOf(columns?: (0 | 1 | 2)[], rival?: Rival): Matrix {
   };
 }
 
-/** The hub table, one rival against Livoform, or a matrix built elsewhere (two rivals and Livoform). */
-export function CompareTable({ columns, rival, matrix }: { columns?: (0 | 1 | 2)[]; rival?: Rival; matrix?: Matrix }) {
-  const { names, rows } = matrix ?? matrixOf(columns, rival);
+/**
+ * The hub table, one rival against Livoform, or a matrix built elsewhere (two
+ * rivals and Livoform). `core` is whether Core is on sale, for Livoform's plan names.
+ */
+export function CompareTable({
+  columns,
+  rival,
+  matrix,
+  core,
+}: {
+  columns?: (0 | 1 | 2)[];
+  rival?: Rival;
+  matrix?: Matrix;
+  core: boolean;
+}) {
+  const { names, rows } = withPlans(matrix ?? matrixOf(columns, rival), core);
 
   return (
     <>

@@ -17,7 +17,7 @@ export const GUIDE_PAGES: Story[] = [
     kicker: "Guide",
     lead: "Taking the money as the form is sent saves chasing invoices later. This guide covers the choices you have, how to set the amount, tax and discounts, and how to set it up in Livoform with your own Stripe account.",
     icon: "credit-card",
-    plan: "Pro",
+    plan: "{plan:payments}",
     sections: [
       {
         title: "Pay as they send, or invoice later",
@@ -63,7 +63,7 @@ export const GUIDE_PAGES: Story[] = [
     help: ["payments", "calculations", "export-responses"],
     related: ["payments", "conditional-logic-forms", "integrations"],
     faqs: [
-      { q: "Can I take payments on Livoform's free plan?", a: "No. Payments through your own Stripe account are part of Pro. Stripe's own fees apply, and Livoform adds nothing." },
+      { q: "Can I take payments on Livoform's free plan?", a: "No. Payments through your own Stripe account are part of {plan:payments}. Stripe's own fees apply, and Livoform adds nothing." },
       { q: "Do I need a Stripe account?", a: "Yes. Payments go to your own Stripe account, through a restricted key you make there." },
       { q: "What if someone closes the tab while paying?", a: "If the payment went through, Stripe tells Livoform and the response arrives anyway. If it didn't, nothing is sent." },
       { q: "Can the total come from the answers?", a: "Yes. Write a calculation, like places times price, and choose its result as the amount in Settings → Payments." },
@@ -80,7 +80,7 @@ export const GUIDE_PAGES: Story[] = [
     kicker: "Guide",
     lead: "Conditional logic means each person only sees what applies to them. This guide explains the kinds of rules, how to plan the paths before you build, how to test them, and how it is done in Livoform, where logic is on every plan.",
     icon: "git-branch",
-    plan: "Every plan · more on Pro",
+    plan: "Every plan · more on {plan:logic.advanced}",
     sections: [
       {
         title: "What conditional logic is",
@@ -126,7 +126,7 @@ export const GUIDE_PAGES: Story[] = [
     help: ["logic-basics", "logic-skip", "logic-show-hide", "logic-groups", "logic-jumps", "logic-map"],
     related: ["logic", "quizzes", "accept-payments-online-form"],
     faqs: [
-      { q: "Is conditional logic free on Livoform?", a: "Yes. Show, hide, skip and jump rules, groups of conditions, the logic map and the tester are on every plan. Several endings, hidden options, limited places, calculations and AI logic are on Pro." },
+      { q: "Is conditional logic free on Livoform?", a: "Yes. Show, hide, skip and jump rules, groups of conditions, the logic map and the tester are on every plan. Several endings, hidden options, limited places and calculations are on {plan:logic.advanced}{core:, and AI logic on {plan:logic.ai}|, and so is AI logic}." },
       { q: "Can a rule send people back?", a: "Yes. A jump back sends people round again to change an answer. If it stays the same, they go round at most five times and then the form moves on." },
       { q: "Can I combine conditions?", a: "Yes. A rule can hold groups of conditions, each joined with AND or OR, like “(budget over £20k and a company email) or they asked for a call”." },
       { q: "Do hidden questions still have to be answered?", a: "No. A hidden question never counts towards required checks, and in responses it shows as blank." },
@@ -142,7 +142,7 @@ export const GUIDE_PAGES: Story[] = [
     kicker: "Guide",
     lead: "A spreadsheet is still where most teams sort, count and share answers. There are three ways to get a form's responses into Google Sheets, from a one-off export to a sheet that fills itself in. This guide covers each, when to use it, and what goes wrong.",
     icon: "sheet",
-    plan: "Pro · CSV export on every plan",
+    plan: "{plan:connect.sheets} · CSV export on every plan",
     sections: [
       {
         title: "Three ways in",
@@ -153,11 +153,11 @@ export const GUIDE_PAGES: Story[] = [
         body: "Choose Export CSV above the responses table and open the file in Google Sheets. You get one row per response and one column per question, and whatever filter you applied carries over. It is the right choice for a one-off count or a report, but it does not update.",
       },
       {
-        title: "A spreadsheet Livoform keeps (Pro)",
+        title: "A spreadsheet Livoform keeps ({plan:connect.sheets})",
         body: "In a form's Settings → Connections, choose Google Sheets and sign in with Google. Livoform makes a spreadsheet in your Drive with Submitted, Name, Email and a column for each question, adds a row as each response arrives, and updates that row if the person changes their answers. It can only reach the files it makes. The Google sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Livoform. Afterwards, Google Sheets leads the export bar above your responses and opens the sheet.",
       },
       {
-        title: "A sheet that reads a private link (Pro)",
+        title: "A sheet that reads a private link ({plan:connect.sheets})",
         body: "Choose Google Sheets, by link, and type the =IMPORTDATA formula Livoform shows into any cell. Google refreshes it about once an hour; the Apps Script Livoform gives you, on a time-driven trigger, refreshes every few minutes. The link carries the latest 3,000 complete responses, with calculations and payments, and needs no Google sign-in.",
       },
       {
@@ -186,7 +186,7 @@ export const GUIDE_PAGES: Story[] = [
     help: ["google-sheets", "export-responses", "partials"],
     related: ["integrations", "versions", "accept-payments-online-form"],
     faqs: [
-      { q: "Can I send form responses to Google Sheets for free?", a: "Export a CSV on any plan and open it in Sheets. The live connections, the spreadsheet Livoform keeps and the private link, are part of Pro." },
+      { q: "Can I send form responses to Google Sheets for free?", a: "Export a CSV on any plan and open it in Sheets. The live connections, the spreadsheet Livoform keeps and the private link, are part of {plan:connect.sheets}." },
       { q: "How often does the sheet update?", a: "A spreadsheet Livoform made updates as each response arrives. With the formula, about once an hour; with the Apps Script, every few minutes." },
       { q: "Does Livoform get access to my whole Google Drive?", a: "No. When you sign in, it asks only for the files it makes. The link way needs no Google access at all." },
       { q: "Can one form go to Sheets and Slack?", a: "Yes. A form can have up to ten connections of any kind." },

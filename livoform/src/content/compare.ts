@@ -57,11 +57,11 @@ export const COMPARE_ROWS: CompareRow[] = [
   },
   {
     label: "CSV and spreadsheet export",
-    cells: [y("Sheets and CSV"), y("CSV and XLSX"), y("CSV, JSON and PDF; Excel on Pro")],
+    cells: [y("Sheets and CSV"), y("CSV and XLSX"), y("CSV, JSON and PDF; Excel on {plan:exports.xlsx}")],
   },
   {
     label: "Collaborators on the free tier",
-    cells: [y("Editors"), p("Paid seats"), y("Three per form, unlimited on Pro")],
+    cells: [y("Editors"), p("Paid seats"), y("Three per form, unlimited on {plan:collaborators}")],
   },
   {
     label: "Works in Claude and ChatGPT (MCP)",
@@ -114,7 +114,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Does Livoform export to Sheets?",
-        a: "Livoform exports CSV, which Sheets opens directly. On Pro, new responses also flow into a Google Sheet as they arrive.",
+        a: "Livoform exports CSV, which Sheets opens directly. On {plan:connect.sheets}, new responses also flow into a Google Sheet as they arrive.",
       },
       {
         q: "Which one is better for a long form?",
@@ -143,11 +143,11 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I publish under my own domain?",
-        a: "Livoform gives you livoform.com/your-name free. A fully custom domain, like forms.acme.com, is on Livoform Pro from $6 a month; neither product offers one on a free tier.",
+        a: "Livoform gives you livoform.com/your-name free. A fully custom domain, like forms.acme.com, is on Livoform {plan:domains}, from {price:domains} a month; neither product offers one on a free tier.",
       },
       {
         q: "How many people can work on a form?",
-        a: "Three guests per form on Livoform's free plan, as Editor, Commenter or Viewer, plus unlimited members in each company. Pro and Business allow unlimited guests.",
+        a: "Three guests per form on Livoform's free plan, as Editor, Commenter or Viewer, plus unlimited members in each company. {plans:collaborators} allow unlimited guests.",
       },
     ],
   },
@@ -166,8 +166,8 @@ export const RIVALS: Rival[] = [
       { label: "Build a form with AI", them: y("AI form builder"), us: y("3 builds and 10 edits a month") },
       { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
       { label: "People working on a form", them: p("One user on Starter"), us: y("Unlimited members, 3 guests per form") },
-      { label: "Take payments", them: y("10 payments a month free"), us: p("Pro, with your own Stripe") },
-      { label: "Price of the first paid plan", them: p("Bronze, $39 a month"), us: y("Pro, $6 a month") },
+      { label: "Take payments", them: y("10 payments a month free"), us: p("{plan:payments}, with your own Stripe") },
+      { label: "Price of the first paid plan", them: p("Bronze, $39 a month"), us: y("{plan:core}, {price:core} a month") },
       { label: "Works in Claude and ChatGPT (MCP)", them: y("All plans, with in-chat views"), us: y("Every plan, with in-chat views") },
       { label: "Sign in with a passkey", them: n("Not offered"), us: y("Every plan") },
       { label: "Responses as JSON", them: p("Through the API"), us: y("A download, or the API") },
@@ -184,7 +184,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I take payments on the free plan?",
-        a: "Not on Livoform. Payments through your own Stripe account are on Pro. Jotform lets you take a small number of payments on its free plan.",
+        a: "Not on Livoform. Payments through your own Stripe account are on {plan:payments}. Jotform lets you take a small number of payments on its free plan.",
       },
       {
         q: "Can I move my Jotform forms across?",
@@ -203,12 +203,12 @@ export const RIVALS: Rival[] = [
     ourWhen: "several people work on your forms, or you want partial responses, drop-off by question and version history without paying.",
     rows: [
       { label: "Unlimited forms and responses", them: y("Within fair use"), us: y("Included") },
-      { label: "Conditional logic", them: y("Logic and calculations"), us: y("Skip, show, hide; calculations on Pro") },
+      { label: "Conditional logic", them: y("Logic and calculations"), us: y("Skip, show, hide; calculations on {plan:logic.calc}") },
       { label: "Partial responses kept", them: n("Pro"), us: y("On every plan") },
       { label: "Drop-off by question", them: n("Pro"), us: y("On every plan") },
       { label: "Version history with restore", them: n("Pro"), us: y("30 days on Free") },
       { label: "People working on a form", them: n("Pro"), us: y("Unlimited members, 3 guests per form") },
-      { label: "Sheets, Notion, Airtable and webhooks", them: y("On the free plan"), us: p("Pro") },
+      { label: "Sheets, Notion, Airtable and webhooks", them: y("On the free plan"), us: p("{plan:connect.sheets}") },
       { label: "Publish under your own link", them: n("Custom domain on Pro"), us: y("livoform.com/your-name") },
       { label: "Works in Claude and ChatGPT (MCP)", them: y("Free on all plans, in beta"), us: y("Every plan, with in-chat views") },
       { label: "Responses as JSON", them: p("Through the API"), us: y("A download, or the API") },
@@ -216,19 +216,19 @@ export const RIVALS: Rival[] = [
     faqs: [
       {
         q: "Tally is free too. Why switch?",
-        a: "If you work alone and your forms are simple, you may not need to. Livoform's free plan adds things Tally keeps for Pro: partial responses, drop-off by question, version history and people working together.",
+        a: "If you work alone and your forms are simple, you may not need to. Livoform's free plan adds things that need Tally Pro: partial responses, drop-off by question, version history and people working together.",
       },
       {
         q: "Which one has more integrations for free?",
-        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Livoform, Google Sheets, Slack, Discord, Teams, Notion, Airtable, HubSpot and webhooks are on Pro, and any automation tool's webhook trigger can catch those webhooks.",
+        a: "Tally. It connects to Google Sheets, Notion, Airtable, Zapier, Make and webhooks on its free plan. On Livoform, Google Sheets, Slack, Discord, Teams, Notion, Airtable, HubSpot and webhooks are on {plan:connect.webhooks}, and any automation tool's webhook trigger can catch those webhooks.",
       },
       {
         q: "How do the paid plans compare?",
-        a: "Tally Pro is $24 a month. Livoform Pro is $6 a month for the whole company, however many members it has, so it costs less on Livoform at any size.",
+        a: "Tally Pro is $24 a month. Livoform {plan:core} is {price:core} a month for the whole company, however many members it has, so it costs less on Livoform at any size.",
       },
       {
         q: "Does Livoform build forms with AI?",
-        a: "Yes. Describe the form and Livoform writes the questions. The free plan includes 3 builds and 10 edits a month, and Pro can also build from a brief or a document.",
+        a: "Yes. Describe the form and Livoform writes the questions. The free plan includes 3 builds and 10 edits a month, and {plan:ai.brief} can also build from a brief or a document.",
       },
     ],
   },
@@ -246,15 +246,15 @@ export const RIVALS: Rival[] = [
       { label: "People working on a form", them: y("Unlimited seats"), us: y("Unlimited members, 3 guests per form") },
       { label: "Partial responses kept", them: n("Paid plans"), us: y("On every plan") },
       { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
-      { label: "Custom domain", them: p("Business plan, $75 a month"), us: p("Pro, $6 a month") },
+      { label: "Custom domain", them: p("Business plan, $75 a month"), us: p("{plan:domains}, {price:domains} a month") },
       { label: "Works in Claude and ChatGPT (MCP)", them: n("Not offered for forms"), us: y("Every plan") },
-      { label: "Pay what you want", them: y("Included"), us: p("Pro, with a minimum") },
-      { label: "Tax worked out for you", them: n("No automatic VAT"), us: p("Stripe Tax, on Pro") },
+      { label: "Pay what you want", them: y("Included"), us: p("{plan:payments}, with a minimum") },
+      { label: "Tax worked out for you", them: n("No automatic VAT"), us: p("Stripe Tax, on {plan:payments}") },
     ],
     faqs: [
       {
         q: "Which is better with Airtable or Notion?",
-        a: "Fillout. It is built around those tools. Livoform connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
+        a: "Fillout. It is built around those tools. Livoform connects to Notion, Airtable, HubSpot, Google Sheets and Slack on {plan:connect.apps}, and to anything else through signed webhooks.",
       },
       {
         q: "What happens after 1,000 responses?",
@@ -262,7 +262,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I use my own domain?",
-        a: "On Livoform, a domain like forms.acme.com is on Pro from $6 a month. On Fillout, custom domains are on the Business plan.",
+        a: "On Livoform, a domain like forms.acme.com is on {plan:domains}, from {price:domains} a month. On Fillout, custom domains are on the Business plan.",
       },
       {
         q: "Does Livoform do one question at a time?",
@@ -283,7 +283,7 @@ export const RIVALS: Rival[] = [
       { label: "Conditional logic", them: y("Branching"), us: y("Skip, show, hide") },
       { label: "Your own colours, type and logo", them: p("Built-in themes"), us: y("Full theme editor") },
       { label: "Publish under your own link", them: n("Shared domain"), us: y("livoform.com/your-name") },
-      { label: "Export", them: y("Excel"), us: y("CSV, JSON and PDF; Excel on Pro") },
+      { label: "Export", them: y("Excel"), us: y("CSV, JSON and PDF; Excel on {plan:exports.xlsx}") },
       { label: "Logic that jumps back", them: n("Branching goes forward only"), us: y("With loop protection") },
     ],
     faqs: [
@@ -293,7 +293,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Does Livoform do quizzes?",
-        a: "Yes, on Pro: marking, a timer and results. See the quizzes page for how it works.",
+        a: "Yes, on {plan:quiz}: marking, a timer and results. See the quizzes page for how it works.",
       },
       {
         q: "Are there response limits?",
@@ -301,7 +301,7 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Can I get the answers into Excel?",
-        a: "Yes. Every plan exports CSV, which Excel opens, as well as JSON and PDF. Pro adds a native Excel export.",
+        a: "Yes. Every plan exports CSV, which Excel opens, as well as JSON and PDF. {plan:exports.xlsx} adds a native Excel export.",
       },
     ],
   },
@@ -333,11 +333,11 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "How do the prices compare?",
-        a: "SurveyMonkey's team plans start at $30 a user a month, billed yearly, with a minimum of three users. Livoform Pro is $6 a month for the whole company, however many members it has.",
+        a: "SurveyMonkey's team plans start at $30 a user a month, billed yearly, with a minimum of three users. Livoform {plan:core} is {price:core} a month for the whole company, however many members it has.",
       },
       {
         q: "Can AI read the responses for me?",
-        a: "Yes, on Pro. Turn on Read every response with AI, or AI replies, and Livoform sums up what people said and what they want. See the AI insights page.",
+        a: "Yes, on {plan:ai.insights}. Turn on Read every response with AI, or AI replies, and Livoform sums up what people said and what they want. See the AI insights page.",
       },
     ],
   },
@@ -348,18 +348,18 @@ export const RIVALS: Rival[] = [
     line: "A form builder that works like a page editor, with rich layouts, payments and bookings, aimed at small businesses.",
     meta: "Livoform compared with Paperform on the free plan: submission limits, logic, users and building with AI.",
     when: "the form is really a landing page with products or bookings on it and you have a paid plan in the budget.",
-    ourWhen: "you need more than 30 answers a month for free, or a paid plan from $6 a month for the whole company.",
+    ourWhen: "you need more than 30 answers a month for free, or a paid plan from {price:core} a month for the whole company.",
     rows: [
       { label: "Submissions", them: p("30 a month"), us: y("Unlimited") },
       { label: "Conditional logic", them: y("Included"), us: y("Skip, show, hide") },
       { label: "People working on a form", them: y("Unlimited users"), us: y("Unlimited members, 3 guests per form") },
       { label: "Build a form with AI", them: y("AI form creation"), us: y("3 builds and 10 edits a month") },
-      { label: "Price of the first paid plan", them: p("Pro, $49 a month billed yearly"), us: y("Pro, $6 a month") },
+      { label: "Price of the first paid plan", them: p("Pro, $49 a month billed yearly"), us: y("{plan:core}, {price:core} a month") },
     ],
     faqs: [
       {
         q: "Which one is better for selling things?",
-        a: "Paperform has more for products, bookings and page-style layouts. Livoform takes payments through your own Stripe account on Pro, which covers deposits, fees and simple orders.",
+        a: "Paperform has more for products, bookings and page-style layouts. Livoform takes payments through your own Stripe account on {plan:payments}, which covers deposits, fees and simple orders.",
       },
       {
         q: "How many answers can I collect for free?",
@@ -367,11 +367,11 @@ export const RIVALS: Rival[] = [
       },
       {
         q: "Do both build forms with AI?",
-        a: "Yes. On Livoform you describe the form and it writes the questions. The free plan includes 3 AI builds and 10 AI edits a month, and Pro can also build from a brief or a document.",
+        a: "Yes. On Livoform you describe the form and it writes the questions. The free plan includes 3 AI builds and 10 AI edits a month, and {plan:ai.brief} can also build from a brief or a document.",
       },
       {
         q: "Can I remove the badge?",
-        a: "Neither free plan removes it. On Livoform, Pro removes “Powered by Livoform” from $6 a month.",
+        a: "Neither free plan removes it. On Livoform, {plan:brand.badge} removes “Powered by Livoform”, from {price:brand.badge} a month.",
       },
     ],
   },
@@ -448,7 +448,7 @@ export type Roundup = {
 };
 
 const LIVOFORM_FREE = "Unlimited forms and responses";
-const LIVOFORM_PAID = "Pro, $6 a month for the whole company";
+const LIVOFORM_PAID = "{plan:core}, {price:core} a month for the whole company";
 
 export const ROUNDUPS: Roundup[] = [
   {
@@ -529,7 +529,7 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Is there a cheaper alternative to Typeform for teams?",
-        a: "Livoform Pro is $6 a month for the whole company, however many members it has, and the free plan already allows unlimited members.",
+        a: "Livoform {plan:core} is {price:core} a month for the whole company, however many members it has, and the free plan already allows unlimited members.",
       },
     ],
   },
@@ -551,7 +551,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "livoform",
         bestFor: "A free Google Forms alternative that carries your brand",
-        why: "Livoform is free with no cap on forms or responses, like Google Forms, and adds a full theme editor, publishing at livoform.com/your-name, skip, show and hide logic, partial responses and drop-off by question. Paste a Google Forms link and it imports as a draft. Responses export as CSV, and on Pro they flow into a Google Sheet as they arrive.",
+        why: "Livoform is free with no cap on forms or responses, like Google Forms, and adds a full theme editor, publishing at livoform.com/your-name, skip, show and hide logic, partial responses and drop-off by question. Paste a Google Forms link and it imports as a draft. Responses export as CSV, and on {plan:connect.sheets} they flow into a Google Sheet as they arrive.",
         free: LIVOFORM_FREE,
         paid: LIVOFORM_PAID,
       },
@@ -606,7 +606,7 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Which alternative still sends answers to Google Sheets?",
-        a: "Tally does on its free plan. Livoform exports CSV on every plan, which Sheets opens directly, and on Pro new responses flow into a Google Sheet as they arrive.",
+        a: "Tally does on its free plan. Livoform exports CSV on every plan, which Sheets opens directly, and on {plan:connect.sheets} new responses flow into a Google Sheet as they arrive.",
       },
       {
         q: "Should I switch for internal forms?",
@@ -620,7 +620,7 @@ export const ROUNDUPS: Roundup[] = [
     seo: "Best Tally alternatives in 2026",
     meta: "The best Tally alternatives in 2026: Livoform, Fillout, Typeform, Jotform, Google Forms and more, compared on teamwork, partial responses, analytics and price.",
     intro:
-      "Tally is one of the most generous free form builders, and its document-style editor is a pleasure to use. People look elsewhere when more than one person works on the forms, or when they need partial responses, drop-off by question or version history, which Tally keeps for Pro. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Tally is one of the most generous free form builders, and its document-style editor is a pleasure to use. People look elsewhere when more than one person works on the forms, or when they need partial responses, drop-off by question or version history, which need Tally Pro. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Free with no response cap, like Tally",
       "Several people working on the same forms",
@@ -632,7 +632,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "livoform",
         bestFor: "Teams who want Tally's free plan and more",
-        why: "Livoform is free with no cap on forms or responses, and its free plan includes things Tally keeps for Pro: partial responses, drop-off by question, 30 days of version history, unlimited members and three guests per form. Pro is $6 a month for the whole company. Paste a Tally link and it imports as a draft.",
+        why: "Livoform is free with no cap on forms or responses, and its free plan includes things that need Tally Pro: partial responses, drop-off by question, 30 days of version history, unlimited members and three guests per form. {plan:core} is {price:core} a month for the whole company. Paste a Tally link and it imports as a draft.",
         free: LIVOFORM_FREE,
         paid: LIVOFORM_PAID,
       },
@@ -676,11 +676,11 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Which has more integrations for free, Tally or Livoform?",
-        a: "Tally. It connects to Google Sheets, Notion, Airtable and webhooks on its free plan. On Livoform those are on Pro, at $6 a month for the whole company.",
+        a: "Tally. It connects to Google Sheets, Notion, Airtable and webhooks on its free plan. On Livoform those are on {plan:connect.sheets}, at {price:connect.sheets} a month for the whole company.",
       },
       {
         q: "Is there a cheaper alternative to Tally Pro?",
-        a: "Livoform Pro is $6 a month for the whole company, however many members it has. Tally Pro is $24 a month.",
+        a: "Livoform {plan:core} is {price:core} a month for the whole company, however many members it has. Tally Pro is $24 a month.",
       },
       {
         q: "Can I move my Tally forms?",
@@ -706,7 +706,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "livoform",
         bestFor: "Unlimited forms and responses without paying",
-        why: "Livoform's free plan has no cap on forms or responses, unlimited members and three guests per form, AI that builds a form from a sentence (3 builds and 10 edits a month), and publishing at livoform.com/your-name. Pro is $6 a month for the whole company. Paste a Jotform link and it imports as a draft.",
+        why: "Livoform's free plan has no cap on forms or responses, unlimited members and three guests per form, AI that builds a form from a sentence (3 builds and 10 edits a month), and publishing at livoform.com/your-name. {plan:core} is {price:core} a month for the whole company. Paste a Jotform link and it imports as a draft.",
         free: LIVOFORM_FREE,
         paid: LIVOFORM_PAID,
       },
@@ -758,7 +758,7 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Which alternative takes payments for free?",
-        a: "Jotform lets you take a small number of payments on its free plan. On Livoform, payments through your own Stripe account are on Pro, from $6 a month.",
+        a: "Jotform lets you take a small number of payments on its free plan. On Livoform, payments through your own Stripe account are on {plan:payments}, from {price:payments} a month.",
       },
     ],
   },
@@ -779,15 +779,15 @@ export const ROUNDUPS: Roundup[] = [
     picks: [
       {
         slug: "livoform",
-        bestFor: "Unlimited responses and a custom domain from $6",
-        why: "Livoform's free plan has no cap on responses and keeps partial responses. It publishes at livoform.com/your-name for free, and a domain like forms.acme.com is on Pro at $6 a month for the whole company. On Pro, responses also go to Notion, Airtable, HubSpot, Google Sheets and Slack.",
+        bestFor: "Unlimited responses and a custom domain from {price:domains}",
+        why: "Livoform's free plan has no cap on responses and keeps partial responses. It publishes at livoform.com/your-name for free, and a domain like forms.acme.com is on {plan:domains} at {price:domains} a month for the whole company. On {plan:connect.apps}, responses also go to Notion, Airtable, HubSpot, Google Sheets and Slack.",
         free: LIVOFORM_FREE,
         paid: LIVOFORM_PAID,
       },
       {
         slug: "tally",
         bestFor: "Free integrations, with no response cap",
-        why: "Tally is free with unlimited responses within fair use, and connects to Google Sheets, Notion, Airtable and webhooks on its free plan. Partial responses and collaborators are on Pro.",
+        why: "Tally is free with unlimited responses within fair use, and connects to Google Sheets, Notion, Airtable and webhooks on its free plan. Partial responses and collaborators are on Tally Pro.",
         free: "Unlimited, within fair use",
         paid: "Pro, $24 a month",
       },
@@ -821,15 +821,15 @@ export const ROUNDUPS: Roundup[] = [
     faqs: [
       {
         q: "What is the best Fillout alternative with no response limit?",
-        a: "Livoform and Tally both have no response cap on the free plan. Livoform also keeps partial responses for free; Tally keeps them for Pro.",
+        a: "Livoform and Tally both have no response cap on the free plan. Livoform also keeps partial responses for free; on Tally they need Tally Pro.",
       },
       {
         q: "Which alternative works with Airtable and Notion?",
-        a: "Tally connects to both on its free plan. Livoform connects to Notion, Airtable, HubSpot, Google Sheets and Slack on Pro, and to anything else through signed webhooks.",
+        a: "Tally connects to both on its free plan. Livoform connects to Notion, Airtable, HubSpot, Google Sheets and Slack on {plan:connect.apps}, and to anything else through signed webhooks.",
       },
       {
         q: "Where can I get a custom domain for less?",
-        a: "Livoform Pro includes a custom domain like forms.acme.com for $6 a month for the whole company. On Fillout, custom domains are on the Business plan.",
+        a: "Livoform {plan:domains} includes a custom domain like forms.acme.com, for {price:domains} a month for the whole company. On Fillout, custom domains are on the Business plan.",
       },
       {
         q: "Does Livoform do one question at a time?",
@@ -855,7 +855,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "livoform",
         bestFor: "Free surveys with every response, logic and export",
-        why: "Livoform's free plan has no limit on questions or responses, shows every answer, includes skip, show and hide logic, and exports CSV, JSON and PDF. There are templates for NPS, satisfaction, event and course feedback. On Pro, at $6 a month for the whole company, AI reads every response and sums up what people said.",
+        why: "Livoform's free plan has no limit on questions or responses, shows every answer, includes skip, show and hide logic, and exports CSV, JSON and PDF. There are templates for NPS, satisfaction, event and course feedback. On {plan:ai.insights}, at {price:ai.insights} a month for the whole company, AI reads every response and sums up what people said.",
         free: LIVOFORM_FREE,
         paid: LIVOFORM_PAID,
       },
@@ -874,7 +874,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "tally",
         bestFor: "Free surveys with many integrations",
-        why: "Tally allows unlimited responses within fair use, with logic and calculations, and connects to Google Sheets, Notion and Airtable on its free plan. Drop-off by question is on Pro.",
+        why: "Tally allows unlimited responses within fair use, with logic and calculations, and connects to Google Sheets, Notion and Airtable on its free plan. Drop-off by question is on Tally Pro.",
         free: "Unlimited, within fair use",
         paid: "Pro, $24 a month",
       },
@@ -907,7 +907,7 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Can AI summarise survey responses?",
-        a: "On Livoform Pro, yes. AI reads each response and sums up how people feel and what they want.",
+        a: "On Livoform {plan:ai.insights}, yes. AI reads each response and sums up how people feel and what they want.",
       },
     ],
   },
@@ -929,7 +929,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "livoform",
         bestFor: "Branded forms for people outside your organisation",
-        why: "Livoform's free plan has no cap on responses, a full theme editor for colours, type and logo, and publishing at livoform.com/your-name. Logic can jump back as well as forward, with loop protection. Every plan exports CSV, which Excel opens, and Pro adds a native Excel export.",
+        why: "Livoform's free plan has no cap on responses, a full theme editor for colours, type and logo, and publishing at livoform.com/your-name. Logic can jump back as well as forward, with loop protection. Every plan exports CSV, which Excel opens, and {plan:exports.xlsx} adds a native Excel export.",
         free: LIVOFORM_FREE,
         paid: LIVOFORM_PAID,
       },
@@ -974,11 +974,11 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Can I still get answers into Excel?",
-        a: "Yes. Livoform exports CSV on every plan, which Excel opens, and Pro adds a native Excel export.",
+        a: "Yes. Livoform exports CSV on every plan, which Excel opens, and {plan:exports.xlsx} adds a native Excel export.",
       },
       {
         q: "Does Livoform do quizzes like Microsoft Forms?",
-        a: "Yes, on Pro: marking, a timer and results.",
+        a: "Yes, on {plan:quiz}: marking, a timer and results.",
       },
       {
         q: "Should I switch for internal forms?",
@@ -1062,7 +1062,7 @@ export function factsOf(slug: string): Partial<Record<FactKey, Cell>> {
       if (key) out[key] = row.cells[2];
     }
     out.people = y("Unlimited members, 3 guests per form");
-    out.paid = y("Pro, $6 a month for the whole company");
+    out.paid = y("{plan:core}, {price:core} a month for the whole company");
     return out;
   }
   const r = rivalBySlug(slug);
@@ -1133,11 +1133,11 @@ export const PAIRS: Pair[] = [
     faqs: [
       {
         q: "Is Tally a good Typeform alternative?",
-        a: "Yes, especially for free. Tally allows unlimited responses within fair use, where Typeform's free plan caps them each month. Typeform keeps partial responses; Tally keeps them for Pro.",
+        a: "Yes, especially for free. Tally allows unlimited responses within fair use, where Typeform's free plan caps them each month. Typeform keeps partial responses; Tally keeps them for Tally Pro.",
       },
       {
         q: "Which is cheaper, Tally or Typeform?",
-        a: "Tally Pro is $24 a month. Livoform Pro is $6 a month for the whole company, however many members it has.",
+        a: "Tally Pro is $24 a month. Livoform {plan:core} is {price:core} a month for the whole company, however many members it has.",
       },
       {
         q: "Do both work in Claude and ChatGPT?",
@@ -1162,7 +1162,7 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which takes payments for free?",
-        a: "Jotform lets you take 10 payments a month on its free plan. On Livoform, payments through your own Stripe account are on Pro, from $6 a month.",
+        a: "Jotform lets you take 10 payments a month on its free plan. On Livoform, payments through your own Stripe account are on {plan:payments}, from {price:payments} a month.",
       },
       {
         q: "Which is better for teams?",
@@ -1179,11 +1179,11 @@ export const PAIRS: Pair[] = [
     intro:
       "Typeform and Jotform take different routes to a good form. Typeform is conversational and polished, one question at a time. Jotform is a huge catalogue of templates, widgets and integrations. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Typeform when the respondent's experience is the point. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Livoform does that, with Pro at $6 a month for the whole company.",
+      "Pick Typeform when the respondent's experience is the point. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Livoform does that, with {plan:core} at {price:core} a month for the whole company.",
     faqs: [
       {
         q: "Which is more expensive, Typeform or Jotform?",
-        a: "Jotform's first paid plan, Bronze, is $39 a month. Livoform Pro is $6 a month for the whole company.",
+        a: "Jotform's first paid plan, Bronze, is $39 a month. Livoform {plan:core} is {price:core} a month for the whole company.",
       },
       {
         q: "Which has more responses for free?",
@@ -1216,7 +1216,7 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which keeps partial responses?",
-        a: "Neither does on the free plan: Tally keeps them for Pro, and Google Forms keeps submitted responses only. Livoform keeps them on every plan.",
+        a: "Neither does on the free plan: Tally keeps them for Tally Pro, and Google Forms keeps submitted responses only. Livoform keeps them on every plan.",
       },
     ],
   },
@@ -1229,7 +1229,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Fillout and Typeform both make polished forms. Fillout leans on databases like Airtable and Notion, with unlimited seats for free. Typeform leans on a conversational, one-question-at-a-time feel. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when the conversational format is the point. If you want no response cap, partial responses for free and a custom domain for $6 a month, Livoform does that.",
+      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when the conversational format is the point. If you want no response cap, partial responses for free and a custom domain for {price:domains} a month, Livoform does that.",
     faqs: [
       {
         q: "Is Fillout a good Typeform alternative?",
@@ -1262,7 +1262,7 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "Which is better for quizzes?",
-        a: "Microsoft Forms is built for simple forms and quizzes. Livoform does quizzes on Pro, with marking, a timer and results.",
+        a: "Microsoft Forms is built for simple forms and quizzes. Livoform does quizzes on {plan:quiz}, with marking, a timer and results.",
       },
       {
         q: "Can I brand either one?",
@@ -1291,7 +1291,7 @@ export const PAIRS: Pair[] = [
       },
       {
         q: "How much does SurveyMonkey cost for a team?",
-        a: "Team plans start at $30 a user a month, billed yearly, with three users minimum. Livoform Pro is $6 a month for the whole company.",
+        a: "Team plans start at $30 a user a month, billed yearly, with three users minimum. Livoform {plan:core} is {price:core} a month for the whole company.",
       },
     ],
   },

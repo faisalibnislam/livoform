@@ -13,11 +13,13 @@ type FeatureKey = keyof typeof FEATURES;
 
 export type PlanLadder = {
   free: string[];
+  /** Only while Core is on sale, and only when it has something here. */
+  core: string[] | null;
   pro: string[];
   business: string[];
 };
 
-const { free, pro, business } = PLANS;
+const { free, core, pro, business } = PLANS;
 const label = (k: FeatureKey) => FEATURES[k].label;
 const seat = "a seat each month";
 /** Pro's allowance is the company's, whatever its size. */
@@ -26,7 +28,13 @@ const month = "each month";
 const mails = (p: keyof typeof PER_ACCOUNT) => `${PER_ACCOUNT[p].max.toLocaleString("en-GB")} emails to respondents a day`;
 const oneAddress = `At most ${PER_RECIPIENT.max} a day to any one address`;
 
-const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; business: (FeatureKey | string)[] }> = {
+/**
+ * Each feature's rows by plan. A feature key goes under the plan the app
+ * gives it, whichever list it is written in; written rows go where they are
+ * put: under core what Core has (no AI), under pro what needs Pro.
+ */
+type Rows = (FeatureKey | string)[];
+const LADDERS: Record<string, { free: string[]; core?: Rows; pro: Rows; business: Rows }> = {
   "ai-form-builder": {
     free: [`${free.ai.builds} AI-built forms and ${free.ai.edits} AI edits a month`, "Build from a sentence", "Change anything by asking"],
     pro: [`${pro.ai.builds} builds and ${pro.ai.edits} edits, ${month}`, "ai.brief", "forms.helper"],
@@ -54,27 +62,32 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
   },
   payments: {
     free: [],
-    pro: ["payments", "Pay what you want, quantities, promotion codes and Stripe Tax", "logic.calc", "forms.redirect"],
+    core: ["payments", "Pay what you want, quantities, promotion codes and Stripe Tax", "logic.calc", "forms.redirect"],
+    pro: [],
     business: [],
   },
   integrations: {
     free: ["CSV, JSON and PDF export", `The API, ${API_RATE.free.max} requests a minute`, "AI assistants: Claude, ChatGPT and Cursor"],
-    pro: ["connect.webhooks", "connect.slack", "connect.sheets", "connect.apps", "exports.xlsx", "exports.copy", "Summaries and AI insights through the API", `${API_RATE.paid.max} API requests a minute`],
+    core: ["connect.webhooks", "connect.slack", "connect.sheets", "connect.apps", "exports.xlsx", "exports.copy", `${API_RATE.paid.max} API requests a minute`],
+    pro: ["Summaries and AI insights through the API"],
     business: [],
   },
   "ai-assistants": {
     free: ["Claude, ChatGPT and Cursor, through the API", "Forms and responses shown in the chat", "Forms AI agents can fill in", `${API_RATE.free.max} API requests a minute`],
-    pro: ["Summaries and AI insights through the API", `${API_RATE.paid.max} API requests a minute`],
+    core: [`${API_RATE.paid.max} API requests a minute`],
+    pro: ["Summaries and AI insights through the API"],
     business: [],
   },
   builder: {
     free: ["Every question type, voice recording included", "Pages and page breaks", "Drag, duplicate, undo and redo", `${free.uploadMb} MB uploads`, `${free.collaborators} guests on each form`],
-    pro: [`${pro.uploadMb} MB uploads`, "collaborators"],
+    core: [`${core.uploadMb} MB uploads`, "collaborators"],
+    pro: [],
     business: [`${business.uploadMb} MB uploads`, "templates.shared", "approvals"],
   },
   versions: {
     free: [`${free.historyDays} days of version history`, "Restore any version", "CSV, JSON and PDF export"],
-    pro: ["A year of version history", "exports.xlsx", "exports.copy"],
+    core: ["A year of version history", "exports.xlsx", "exports.copy"],
+    pro: [],
     business: ["All of your version history"],
   },
   "custom-domains": {
@@ -109,7 +122,8 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
   },
   notifications: {
     free: ["An email for every response", "Routing by answer", "Push notifications", "Confirmations to respondents", mails("free"), oneAddress],
-    pro: [mails("pro"), "email.domain", "exports.copy", "forms.reminders"],
+    core: [mails("core"), "email.domain", "exports.copy", "forms.reminders"],
+    pro: [mails("pro")],
     business: [mails("business")],
   },
   inbox: {
@@ -144,26 +158,48 @@ const LADDERS: Record<string, { free: string[]; pro: (FeatureKey | string)[]; bu
   },
   security: {
     free: ["Spam check and rate limits", "Passwords on forms", "Safe uploads and webhooks", mails("free"), `${API_RATE.free.max} API requests a minute`],
-    pro: [mails("pro"), `${API_RATE.paid.max} API requests a minute`],
+    core: [mails("core"), `${API_RATE.paid.max} API requests a minute`],
+    pro: [mails("pro")],
     business: [mails("business"), "audit", "retention", "sso"],
   },
   "file-uploads": {
     free: [`${free.uploadMb} MB a file`, "Signatures and voice recordings"],
-    pro: [`${pro.uploadMb} MB a file`, "ai.transcribe"],
+    core: [`${core.uploadMb} MB a file`],
+    pro: ["ai.transcribe"],
     business: [`${business.uploadMb} MB a file`, "retention"],
   },
 };
 
 const text = (x: FeatureKey | string) => (x in FEATURES ? label(x as FeatureKey) : x);
 
-export function planLadder(slug: string): PlanLadder | null {
+/** Where a row goes: a feature under its own plan, a written row where it was written. */
+function sortRows(l: (typeof LADDERS)[string]) {
+  const out = { core: [] as string[], pro: [] as string[], business: [] as string[] };
+  const place = (x: string, written: "core" | "pro" | "business") => {
+    const plan = x in FEATURES ? FEATURES[x as FeatureKey].plan : written;
+    out[plan].push(text(x));
+  };
+  (l.core ?? []).forEach((x) => place(x, "core"));
+  l.pro.forEach((x) => place(x, "pro"));
+  l.business.forEach((x) => place(x, "business"));
+  return out;
+}
+
+/**
+ * One feature's plans. While Core is not on sale its rows are Pro's, which
+ * has everything Core has; on sale, Core gets a column when it has anything.
+ */
+export function planLadder(slug: string, coreOnSale: boolean): PlanLadder | null {
   const l = LADDERS[slug];
   if (!l) return null;
-  return { free: l.free, pro: l.pro.map(text), business: l.business.map(text) };
+  const rows = sortRows(l);
+  if (!coreOnSale) return { free: l.free, core: null, pro: [...rows.core, ...rows.pro], business: rows.business };
+  return { free: l.free, core: rows.core.length ? rows.core : null, pro: rows.pro, business: rows.business };
 }
 
 export const LADDER_PRICES = {
   free: { name: free.name, price: "$0" },
+  core: { name: core.name, price: `$${core.price.month}` },
   pro: { name: pro.name, price: `$${pro.price.month}` },
   business: { name: business.name, price: `$${business.price.month}` },
 };

@@ -11,6 +11,7 @@ import { RivalCard } from "@/components/compare/RivalCard";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
 import { COMPARE_ASOF, PAIRS, RIVALS, ROUNDUPS, pairSlug, rivalBySlug } from "@/content/compare";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
 
 const TITLE = "Compare form builders";
 const DESCRIPTION =
@@ -29,7 +30,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ComparePage() {
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
+
+export default async function ComparePage() {
+  const core = await coreOnSale();
   return (
     <>
       <JsonLd
@@ -108,7 +113,7 @@ export default function ComparePage() {
                 Based on each product&rsquo;s published free tier, {COMPARE_ASOF}. A dash
                 means the feature exists but is narrower, never that it is missing.
               </p>
-              <CompareTable />
+              <CompareTable core={core} />
             </section>
 
             <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-beyond">
@@ -120,7 +125,7 @@ export default function ComparePage() {
                 A tick says a feature exists. These show how it works in Livoform. Click
                 around; nothing here needs an account.
               </p>
-              <Beyond />
+              <Beyond core={core} />
             </section>
 
             <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-each">
@@ -133,7 +138,7 @@ export default function ComparePage() {
               </p>
               <div className="lf-rc-grid">
                 {RIVALS.map((r) => (
-                  <RivalCard key={r.slug} r={r} />
+                  <RivalCard key={r.slug} r={r} core={core} />
                 ))}
               </div>
             </section>

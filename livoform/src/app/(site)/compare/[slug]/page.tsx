@@ -14,6 +14,11 @@ import { RivalCard } from "@/components/compare/RivalCard";
 import { SwitchBox } from "@/components/compare/SwitchBox";
 import { Logo } from "@/components/brand/Logo";
 import { SITE_URL } from "@/lib/site";
+import { coreOnSale } from "@/lib/onSale";
+import { withPlans } from "@/lib/planCopy";
+
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return [...RIVALS.map((r) => ({ slug: r.slug })), ...PAIRS.map((p) => ({ slug: pairSlug(p) }))];
@@ -23,7 +28,8 @@ export async function generateMetadata(
   props: PageProps<"/compare/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const pair = pairBySlug(slug);
+  const core = await coreOnSale();
+  const pair = withPlans(pairBySlug(slug), core);
   if (pair) {
     const url = `${SITE_URL}/compare/${slug}`;
     return {
@@ -34,7 +40,7 @@ export async function generateMetadata(
       twitter: { card: "summary_large_image", title: pair.seo, description: pair.meta },
     };
   }
-  const r = rivalBySlug(slug);
+  const r = withPlans(rivalBySlug(slug), core);
   if (!r) return {};
   // People search "typeform alternative"; " | Livoform" is added after it.
   const title = `${r.name} alternative: Livoform vs ${r.name}`.length <= 50 ? `${r.name} alternative: Livoform vs ${r.name}` : `${r.name} alternative: Livoform compared`;
@@ -56,13 +62,15 @@ export async function generateMetadata(
 export default async function CompareDetailPage(props: PageProps<"/compare/[slug]">) {
   const { slug } = await props.params;
   // "<a>-vs-<b>": two other products head to head.
+  const core = await coreOnSale();
   const pair = pairBySlug(slug);
-  if (pair) return <PairPage pair={pair} />;
-  const r = rivalBySlug(slug);
-  if (!r) notFound();
+  if (pair) return <PairPage pair={pair} core={core} />;
+  const raw = rivalBySlug(slug);
+  if (!raw) notFound();
+  const r = withPlans(raw, core);
 
-  const i = RIVALS.indexOf(r);
-  const more = [1, 2, 3].map((k) => RIVALS[(i + k) % RIVALS.length]!);
+  const i = RIVALS.indexOf(raw);
+  const more = withPlans([1, 2, 3].map((k) => RIVALS[(i + k) % RIVALS.length]!), core);
   const rowCount = r.rows?.length ?? COMPARE_ROWS.length;
   const roundup = roundupBySlug(r.slug);
   const pairs = PAIRS.filter((p) => p.a === r.slug || p.b === r.slug);
@@ -179,7 +187,7 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
                 the free plan unless a row says otherwise. A dash means the feature exists
                 but is narrower. Plans change, so check theirs before you decide.
               </p>
-              <CompareTable rival={r} />
+              <CompareTable rival={r} core={core} />
             </section>
 
             <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-beyond">
@@ -190,7 +198,7 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
               <p className="lf-cmp-lede">
                 A tick says a feature exists. These show how it works in Livoform.
               </p>
-              <Beyond />
+              <Beyond core={core} />
             </section>
 
             <section className="lf-cmp-sec" data-rise aria-labelledby="cmp-faq">
@@ -226,7 +234,7 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
               </h2>
               <div className="lf-rc-grid">
                 {more.map((x) => (
-                  <RivalCard key={x.slug} r={x} />
+                  <RivalCard key={x.slug} r={x} core={core} />
                 ))}
               </div>
               {pairs.length > 0 && (

@@ -1,4 +1,5 @@
 import { SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
+import { PLANS } from "../../../convex/model/plans";
 
 /**
  * Structured data. Emitted as a plain script tag rather than through the
@@ -71,8 +72,11 @@ export function website(siteUrl: string) {
   };
 }
 
-/** Livoform as an app, with its plans: Free, Pro for the whole company, and Business per seat. */
-export function softwareApp(siteUrl: string) {
+/**
+ * Livoform as an app, with its plans and prices from the plan list: Free, Core
+ * (while it is on sale) and Pro for the whole company, and Business per seat.
+ */
+export function softwareApp(siteUrl: string, core: boolean) {
   const perCompany = (name: string, monthly: number) => ({
     "@type": "Offer",
     name,
@@ -111,8 +115,9 @@ export function softwareApp(siteUrl: string) {
       "Online form builder: build forms with AI, conditional and AI logic, quizzes, payments, AI replies to every response, analytics and exports. Free to start.",
     offers: [
       { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD", url: `${siteUrl}/pricing` },
-      perCompany("Pro", 6),
-      perSeat("Business", 19),
+      ...(core ? [perCompany(PLANS.core.name, PLANS.core.price.month)] : []),
+      perCompany(PLANS.pro.name, PLANS.pro.price.month),
+      perSeat(PLANS.business.name, PLANS.business.price.month),
     ],
     featureList: [
       "AI form builder",

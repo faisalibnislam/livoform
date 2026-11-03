@@ -14,10 +14,11 @@ import type { HelpArticle, HelpCategory } from "@/content/help";
  * page: most visitors to the help center never search.
  */
 type Indexed = HelpArticle & { category: HelpCategory };
-let corpus: Promise<Indexed[]> | null = null;
-function loadCorpus() {
-  corpus ??= import("@/content/help").then((m) => m.HELP_ARTICLES);
-  return corpus;
+const corpus = new Map<boolean, Promise<Indexed[]>>();
+/** The articles, with their plan names worked out for whether Core is on sale. */
+function loadCorpus(core: boolean) {
+  if (!corpus.has(core)) corpus.set(core, import("@/content/help").then((m) => m.helpFor(core).articles));
+  return corpus.get(core)!;
 }
 
 function snippet(body: string, term: string) {
@@ -28,7 +29,8 @@ function snippet(body: string, term: string) {
   return `${from > 0 ? "…" : ""}${body.slice(from, to).replace(/\n/g, " ")}${to < body.length ? "…" : ""}`;
 }
 
-export function HelpSearch() {
+/** `core` is whether Core is on sale, so results name the right plans. */
+export function HelpSearch({ core }: { core: boolean }) {
   const [term, setTerm] = useState("");
   const [articles, setArticles] = useState<Indexed[] | null>(null);
   const query = term.trim().toLowerCase();
@@ -58,10 +60,10 @@ export function HelpSearch() {
 
   // Fetch the corpus as soon as there is something to search for (a ?q= link
   // included); focusing the box starts it a moment earlier.
-  const prepare = () => void loadCorpus().then(setArticles);
+  const prepare = () => void loadCorpus(core).then(setArticles);
   useEffect(() => {
-    if (query.length >= 2) void loadCorpus().then(setArticles);
-  }, [query]);
+    if (query.length >= 2) void loadCorpus(core).then(setArticles);
+  }, [query, core]);
 
   const results = useMemo(() => {
     if (query.length < 2 || !articles) return [];

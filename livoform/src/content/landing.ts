@@ -37,11 +37,11 @@ export const FLOATIES = [
 export const LANDING_FAQS = [
   {
     q: "Is Livoform free?",
-    a: "Yes. Unlimited forms, responses and members, free for as long as you like, with AI for 3 new forms and 10 edits a month. Pro is $6 a month for the whole company, and Business $19 a seat a month, paid for each company on its own.",
+    a: "Yes. Unlimited forms, responses and members, free for as long as you like, with AI for 3 new forms and 10 edits a month. {core:{plan:core} is {price:core} and {plan:pro}, with AI, {price:pro} a month for the whole company|{plan:pro} is {price:pro} a month for the whole company}, and Business {price:business} a seat a month, paid for each company on its own.",
   },
   {
     q: "What can the AI do?",
-    a: "Livoform AI sits in the corner of every screen. It builds a form from a sentence (or, on Pro, a brief or a document), edits questions, logic and themes when you ask, answers about the page you have open and acts on it once you confirm, in any language. On Pro it also decides where someone goes next from what they wrote, writes a personal reply to every response, reports on what your responses say, and can answer people's questions on your live forms.",
+    a: "Livoform AI sits in the corner of every screen. It builds a form from a sentence (or, on {plan:ai.brief}, a brief or a document), edits questions, logic and themes when you ask, answers about the page you have open and acts on it once you confirm, in any language. On {plan:logic.ai} it also decides where someone goes next from what they wrote, writes a personal reply to every response, reports on what your responses say, and can answer people's questions on your live forms.",
   },
   {
     q: "What happens when the AI allowance runs out?",
@@ -49,11 +49,11 @@ export const LANDING_FAQS = [
   },
   {
     q: "Does it do conditional logic?",
-    a: "Rules read like sentences: when someone answers this way, jump ahead or back, finish the form, or show or hide a question. Pro adds calculations, several endings and AI logic that reads what people wrote.",
+    a: "Rules read like sentences: when someone answers this way, jump ahead or back, finish the form, or show or hide a question. {plan:logic.calc} adds calculations and several endings{core:, and {plan:logic.ai} AI logic that reads what people wrote|, and AI logic that reads what people wrote}.",
   },
   {
     q: "Can I take payments?",
-    a: "On Pro, through your own Stripe account: a fixed amount, the total your form works out, or what people choose to pay, with quantities, promotion codes and Stripe Tax. Answers arrive once they are paid for, the money goes straight to you, and Livoform takes no cut.",
+    a: "On {plan:payments}, through your own Stripe account: a fixed amount, the total your form works out, or what people choose to pay, with quantities, promotion codes and Stripe Tax. Answers arrive once they are paid for, the money goes straight to you, and Livoform takes no cut.",
   },
   {
     q: "Does it work with Claude or ChatGPT?",
@@ -61,7 +61,7 @@ export const LANDING_FAQS = [
   },
   {
     q: "Can my team work on forms together?",
-    a: "Each company has members who work on every form, as Admin, Editor or Viewer. Members are free on Free and Pro; on Business each is a seat. Guests invited to one form are always free.",
+    a: "Each company has members who work on every form, as Admin, Editor or Viewer. Members are free on {core:Free, {plan:core} and {plan:pro}|Free and {plan:pro}}; on Business each is a seat. Guests invited to one form are always free.",
   },
   {
     q: "What about people who do not finish?",

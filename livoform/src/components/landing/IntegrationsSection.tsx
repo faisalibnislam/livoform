@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, Code } from "lucide-react";
 import { BrandLogo, StripeWordmark } from "@/components/brand/BrandLogo";
+import { planText } from "@/lib/planCopy";
 
 /**
  * The landing page's integrations: the tools a response can go to, each with
@@ -45,7 +46,8 @@ function Row({ copy }: { copy?: boolean }) {
   );
 }
 
-export function IntegrationsSection() {
+/** `core` is whether Core is on sale, for the plan connections are on. */
+export function IntegrationsSection({ core }: { core: boolean }) {
   return (
     <section id="integrations" className="lf-ig" aria-labelledby="ig-title">
       <div className="lf-ig-head">
@@ -55,7 +57,7 @@ export function IntegrationsSection() {
         </h2>
         <p className="lf-lp-lede">
           Each response reaches your sheet, your CRM or your team&rsquo;s channel the moment it is sent. Connections
-          are on Pro; the API and AI assistants are on every plan.
+          are on {planText("{plan:connect.sheets}", core)}; the API and AI assistants are on every plan.
         </p>
       </div>
 

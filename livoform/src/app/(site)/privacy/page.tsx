@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   },
 };
 
+/** Plan names in the document follow whether Core is on sale; rebuilt every few minutes to notice. */
+export const revalidate = 300;
+
 export default function PrivacyPage() {
   return (
     <>

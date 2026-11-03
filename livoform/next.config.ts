@@ -15,6 +15,7 @@ const previewAliases = {
   "@convex-dev/auth/nextjs": "./scripts/preview/auth-nextjs.tsx",
   "@convex-dev/auth/nextjs/server": "./scripts/preview/auth-nextjs-server.tsx",
   "@/lib/seedServer": "./scripts/preview/seed-server.ts",
+  "@/lib/onSale": "./scripts/preview/on-sale.ts",
 };
 
 /**

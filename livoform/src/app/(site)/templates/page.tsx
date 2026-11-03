@@ -4,6 +4,8 @@ import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
 import { TEMPLATES, TEMPLATE_CATEGORIES } from "@/content/templates";
+import { coreOnSale } from "@/lib/onSale";
+import { withPlans } from "@/lib/planCopy";
 import { templateCard } from "@/content/templateCards";
 import { TemplateBrowser, type BrowserTemplate } from "@/components/templates/TemplateBrowser";
 import { SITE_URL } from "@/lib/site";
@@ -44,9 +46,12 @@ const HOW = [
 
 const CATEGORIES = TEMPLATE_CATEGORIES.filter((c) => TEMPLATES.some((t) => t.category === c));
 
-const BROWSER: BrowserTemplate[] = TEMPLATES.map(templateCard);
 
-export default function TemplatesPage() {
+/** Plan names in the copy follow whether Core is on sale; the page is rebuilt every few minutes to notice. */
+export const revalidate = 300;
+
+export default async function TemplatesPage() {
+  const browser: BrowserTemplate[] = withPlans(TEMPLATES, await coreOnSale()).map(templateCard);
   return (
     <>
       <JsonLd
@@ -124,7 +129,7 @@ export default function TemplatesPage() {
           }}
         >
           <div className="lf-measure">
-            <TemplateBrowser templates={BROWSER} categories={CATEGORIES} />
+            <TemplateBrowser templates={browser} categories={CATEGORIES} />
 
             <h2
               style={{

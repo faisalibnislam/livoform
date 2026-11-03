@@ -22,6 +22,7 @@ import { GUIDE_PAGES } from "@/content/guides";
 import { templateBySlug } from "@/content/templates";
 import { helpArticle } from "@/content/help";
 import { SITE_URL } from "@/lib/site";
+import { withPlans } from "@/lib/planCopy";
 
 /** Feature pairs that share their row equally rather than one wide, one narrow. */
 const HALF = new Set([
@@ -61,13 +62,15 @@ function findStory(slug: string, prefer: StoryBase): { story: Story; base: Story
  * between them are most of the point: they are how visitors, and search
  * engines, move from a feature to a template to the help that explains it.
  */
-export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBase; crumb: string }) {
+export function StoryPage({ story: raw, base, crumb, core }: { story: Story; base: StoryBase; crumb: string; core: boolean }) {
+  // Plan names in the copy are worked out for whether Core is on sale (src/lib/planCopy.ts).
+  const story = withPlans(raw, core);
   const url = `${SITE_URL}/${base}/${story.slug}`;
-  const templates = story.templates.map(templateBySlug).filter((t) => t !== null);
-  const help = story.help.map(helpArticle).filter((a) => a !== null);
+  const templates = withPlans(story.templates.map(templateBySlug).filter((t) => t !== null), core);
+  const help = withPlans(story.help.map(helpArticle).filter((a) => a !== null), core);
   const bench = base === "use-cases" ? templates.map(benchTemplate).filter((b) => b !== null) : [];
-  const ladder = base === "features" ? planLadder(story.slug) : null;
-  const related = story.related.map((s) => findStory(s, base)).filter((r) => r !== null);
+  const ladder = base === "features" ? planLadder(story.slug, core) : null;
+  const related = withPlans(story.related.map((s) => findStory(s, base)).filter((r) => r !== null), core);
 
   return (
     <>
@@ -243,7 +246,7 @@ export function StoryPage({ story, base, crumb }: { story: Story; base: StoryBas
                   Other teams
                 </h2>
                 <div className="lf-teams">
-                  {USE_CASES.filter((u) => u.slug !== story.slug).map((u) => (
+                  {withPlans(USE_CASES, core).filter((u) => u.slug !== story.slug).map((u) => (
                     <Link key={u.slug} href={`/use-cases/${u.slug}`} className="lf-team">
                       <span className="lf-tpl-tile">
                         <Glyph name={u.icon} size={20} />
@@ -287,7 +290,8 @@ function FinalCta() {
  * every page as a card with its scene playing.
  */
 export function StoryIndex({
-  stories,
+  stories: raw,
+  core,
   base,
   title,
   lead,
@@ -297,6 +301,8 @@ export function StoryIndex({
   children,
 }: {
   stories: Story[];
+  /** Whether Core is on sale, for the plan names in the cards. */
+  core: boolean;
   base: StoryBase;
   title: string;
   lead: string;
@@ -306,6 +312,7 @@ export function StoryIndex({
   gridTitle?: string;
   children?: ReactNode;
 }) {
+  const stories = withPlans(raw, core);
   return (
     <PublicPage current="features">
       <section className="lf-hero lf-story-hero lf-story-hero-index">

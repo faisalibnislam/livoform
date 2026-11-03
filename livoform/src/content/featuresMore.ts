@@ -15,11 +15,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Calculations and scoring",
     title: "Answers that add up to a price, a score or a total.",
     seo: "Form calculator: add calculations to forms",
-    meta: "Add calculations to Livoform forms: give options points, write a formula, show the total on the thank-you screen or charge it with Stripe. On Pro.",
+    meta: "Add calculations to Livoform forms: give options points, write a formula, show the total on the thank-you screen or charge it with Stripe. On {plan:logic.calc}.",
     kicker: "Calculations",
     lead: "Give each option points, or use number, rating and scale answers as they are. Write a small formula and Livoform works out a price, a score or a total for every response, then shows it, saves it, or charges it.",
     icon: "calculator",
-    plan: "Pro",
+    plan: "{plan:logic.calc}",
     sections: [
       {
         title: "Numbers from any answer",
@@ -52,7 +52,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       { q: "Can the total set the payment amount?", a: "Yes. In Settings → Payments, choose the result of a calculation as the amount, and people pay what their answers came to." },
       { q: "Can logic use a calculation?", a: "Yes. A condition can read a calculation's result, so a high score can finish on one ending and a low score on another." },
       { q: "Can people see the total?", a: "Quote it on the thank-you screen with {{total}}, using the calculation's name." },
-      { q: "Is it on the free plan?", a: "No. Calculations and scoring are part of Pro." },
+      { q: "Is it on the free plan?", a: "No. Calculations and scoring are part of {plan:logic.calc}." },
     ],
     updated: "2026-10-17",
   },
@@ -61,18 +61,18 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Forms in other languages",
     title: "One form, in the language each person reads.",
     seo: "Multilingual forms in many languages",
-    meta: "Make multilingual forms in Livoform: write in any of 12 languages on every plan, and on Pro offer more, translated by AI and checked by you.",
+    meta: "Make multilingual forms in Livoform: write in any of 12 languages on every plan, and on {plan:forms.languages} offer more{core:, written by you or, on {plan:ai.reply}, translated by AI|, translated by AI and checked by you}.",
     kicker: "Languages",
-    lead: "Every form is written in a language, and its buttons, messages and errors follow it, on every plan. On Pro, offer the same form in more languages: the AI translates your questions, and each person gets the one their browser asks for.",
+    lead: "Every form is written in a language, and its buttons, messages and errors follow it, on every plan. On {plan:forms.languages}, offer the same form in more languages{core:, translated by you or, on {plan:ai.reply}, by the AI|: the AI translates your questions}, and each person gets the one their browser asks for.",
     icon: "languages",
-    plan: "Every plan · more languages on Pro",
+    plan: "Every plan · more languages on {plan:forms.languages}",
     sections: [
       {
         title: "Twelve languages",
         body: "English, Spanish, French, German, Portuguese, Italian, Dutch, Arabic, Hindi, Bengali, Japanese and Chinese. Arabic reads right to left.",
       },
       {
-        title: "Translated by AI, checked by you (Pro)",
+        title: "Translated by AI, checked by you ({plan:ai.reply})",
         body: "Add a language and Livoform translates your questions, options and screens with one AI edit. Edit shows the translation beside your own words, so you can change anything. A language not translated yet shows your own words.",
       },
       {
@@ -87,7 +87,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     steps: [
       "Open Settings → General → Languages",
       "Set Written in to the form's own language",
-      "On Pro, add a language and select Translate with AI",
+      "On {plan:forms.languages}, add a language{core:, and on {plan:ai.reply} select Translate with AI| and select Translate with AI}",
       "Read it over with Edit, then publish",
     ],
     templates: ["contact-form", "customer-satisfaction-survey", "event-registration"],
@@ -95,7 +95,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     related: ["builder", "ai-form-builder", "branding"],
     faqs: [
       { q: "Which languages can a form be in?", a: "Twelve: English, Spanish, French, German, Portuguese, Italian, Dutch, Arabic, Hindi, Bengali, Japanese and Chinese." },
-      { q: "Is it free?", a: "Setting the form's own language is on every plan. Offering it in more than one language is part of Pro." },
+      { q: "Is it free?", a: "Setting the form's own language is on every plan. Offering it in more than one language is part of {plan:forms.languages}." },
       { q: "What does translating cost?", a: "Translating a form into a language uses one AI edit from your monthly allowance. You can also write the translation yourself." },
       { q: "How do I link to one language?", a: "Add ?lang= and the language code to the form's link, like ?lang=es for Spanish." },
     ],
@@ -106,11 +106,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Partial responses and drop-off",
     title: "See who stopped, where, and bring them back.",
     seo: "Partial form submissions and drop-off",
-    meta: "Livoform keeps partial form submissions and shows drop-off by question on every plan, with resume links and, on Pro, a reminder email.",
+    meta: "Livoform keeps partial form submissions and shows drop-off by question on every plan, with resume links and, on {plan:forms.reminders}, a reminder email.",
     kicker: "Partial responses",
     lead: "When someone answers a question and leaves without sending, Livoform keeps what they wrote. You see how far they got, which question people leave on, and you can send them a link back to finish.",
     icon: "chart-line",
-    plan: "Every plan · reminders on Pro",
+    plan: "Every plan · reminders on {plan:forms.reminders}",
     sections: [
       {
         title: "Nothing they typed is lost",
@@ -125,7 +125,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
         body: "Each partial has a resume link in its drawer. Send it and the person picks up where they stopped, with their answers still there. People can also choose Save and finish later and email the link to themselves.",
       },
       {
-        title: "One reminder (Pro)",
+        title: "One reminder ({plan:forms.reminders})",
         body: "Turn on Remind people who stop partway and anyone who gave an email address and did not finish gets one email with their link back, after the wait you pick: from 3 hours to 3 days. Never more than one.",
       },
     ],
@@ -139,7 +139,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["partials", "read-responses", "export-responses"],
     related: ["builder", "insights", "versions"],
     faqs: [
-      { q: "Are partial responses on the free plan?", a: "Yes. Partials, resume links and drop-off by question are on every plan. The reminder email is part of Pro." },
+      { q: "Are partial responses on the free plan?", a: "Yes. Partials, resume links and drop-off by question are on every plan. The reminder email is part of {plan:forms.reminders}." },
       { q: "Do partials go to my connections?", a: "No. Webhooks, Slack, Google Sheets and the other connections only get responses people sent." },
       { q: "Will people get lots of reminder emails?", a: "No. One email, after the wait you set, and only to people who gave an address. Say on your form that you may remind people." },
       { q: "Can I get drop-off by email?", a: "Yes. Turn on the weekly report in Settings → Notifications for completion rate and drop-off every Monday." },
@@ -151,7 +151,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "File uploads",
     title: "Collect documents, photos and recordings with the answers.",
     seo: "File upload form builder",
-    meta: "Add file uploads to Livoform forms on every plan: up to 20 MB a file on Free, 150 MB on Pro and 250 MB on Business, with signatures and voice answers too.",
+    meta: "Add file uploads to Livoform forms on every plan: up to 20 MB a file on Free, 150 MB on {core:{plan:core} or }{plan:pro} and 250 MB on Business, with signatures and voice answers too.",
     kicker: "File uploads",
     lead: "Add a File upload question and people drag a file onto it or browse for one. It is attached to their response, ready to open in the inbox, and every export and connection carries a link to it.",
     icon: "paperclip",
@@ -159,7 +159,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Sizes by plan",
-        body: "Each file can be up to 20 MB on Free, 150 MB on Pro and 250 MB on Business. The form's company plan decides, and the limit is shown under the drop zone so nobody waits on a file that will be refused.",
+        body: "Each file can be up to 20 MB on Free, 150 MB on {core:{plan:core} or }{plan:pro} and 250 MB on Business. The form's company plan decides, and the limit is shown under the drop zone so nobody waits on a file that will be refused.",
       },
       {
         title: "Only the types you want",
@@ -167,7 +167,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Signatures and voice answers",
-        body: "The Upload group also has a signature, drawn with a finger, mouse or pen beside a typed full name, and a voice recording people make in the browser, from 15 seconds to 5 minutes. On Pro, voice answers are written out, searchable and in exports.",
+        body: "The Upload group also has a signature, drawn with a finger, mouse or pen beside a typed full name, and a voice recording people make in the browser, from 15 seconds to 5 minutes. On {plan:ai.transcribe}, voice answers are written out, searchable and in exports.",
       },
       {
         title: "Where files go",
@@ -184,7 +184,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["file-uploads", "voice-recording", "field-types", "data"],
     related: ["builder", "versions", "integrations"],
     faqs: [
-      { q: "How big can an uploaded file be?", a: "20 MB on Free, 150 MB on Pro and 250 MB on Business, for each file." },
+      { q: "How big can an uploaded file be?", a: "20 MB on Free, 150 MB on {core:{plan:core} or }{plan:pro} and 250 MB on Business, for each file." },
       { q: "Can I limit uploads to PDFs?", a: "Yes. List .pdf as the accepted type and the picker only offers PDFs." },
       { q: "Are files in my exports?", a: "As links, one in each file question's column. Open a response to download the file itself." },
       { q: "Can uploads be deleted automatically?", a: "On Business, data retention rules erase responses and the files uploaded with them once they reach an age you choose." },
@@ -200,7 +200,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     kicker: "Livoform AI",
     lead: "Livoform AI sits in the corner of every screen in the app. Ask about the page you have open, like these responses or this form's settings, and it answers. Ask it to do something and it does it, waiting for you to confirm anything that changes your data.",
     icon: "bot",
-    plan: "Every plan · on live forms with Pro",
+    plan: "Every plan · on live forms with {plan:forms.helper}",
     sections: [
       {
         title: "It reads what you have open",
@@ -225,7 +225,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
         body: "Write in your own language and it answers in it. It remembers the last 20 messages, can quote plan prices and credit packs, and can answer a question across up to 10 of your forms from their counts and samples, with nothing personal read.",
       },
       {
-        title: "On your live forms (Pro)",
+        title: "On your live forms ({plan:forms.helper})",
         body: "Switch on Settings → AI → Let people ask Livoform AI and a button appears on the live form. People can ask what a question means or what happens after they send it. It answers from the form's own words, never answers the questions for them, and points them to you for anything else. It is off until you switch it on.",
         points: ["Each answered question uses one of your responses AI works on", "At most 300 questions an hour per form, and 20 from one device"],
       },
@@ -234,7 +234,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       "Select Livoform AI in the corner of any screen",
       "Ask about what is on the page, or ask it to do something",
       "Press Confirm on anything that changes your data",
-      "On Pro, switch it on for a live form in Settings → AI",
+      "On {plan:forms.helper}, switch it on for a live form in Settings → AI",
     ],
     templates: ["client-onboarding", "customer-satisfaction-survey", "quiz"],
     help: ["ai-what", "ai-credits", "ai-access"],
@@ -243,7 +243,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       { q: "What does it cost?", a: "Plain chat is free, and so is reading the page you have open. An action it proposes uses an AI edit, and so does a question across your forms. Building a form uses an AI build." },
       { q: "Can it change things without asking?", a: "No. Views, filters, exports and moving between pages happen at once, but anything that changes your data waits for you to press Confirm." },
       { q: "What does it send to Google?", a: "Livoform AI uses Google's Gemini models. It sends your prompt, the form and what is on the page you have open, which can include respondents' names, email addresses, phone numbers and answers." },
-      { q: "Is it on the free plan?", a: "Yes, with the Free plan's AI allowance. Letting people ask it questions on your live forms is part of Pro, and off by default." },
+      { q: "Is it on the free plan?", a: "Yes, with the Free plan's AI allowance. Letting people ask it questions on your live forms is part of {plan:forms.helper}, and off by default." },
     ],
     updated: "2026-10-26",
   },
@@ -252,11 +252,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Google Sheets",
     title: "A Google Sheet that keeps itself up to date.",
     seo: "Form builder with Google Sheets sync",
-    meta: "Connect a Livoform form to Google Sheets: Livoform makes a spreadsheet in your Drive and adds a row for each response, or your sheet reads a private link. On Pro.",
+    meta: "Connect a Livoform form to Google Sheets: Livoform makes a spreadsheet in your Drive and adds a row for each response, or your sheet reads a private link. On {plan:connect.sheets}.",
     kicker: "Google Sheets",
     lead: "Connect your Google account and Livoform makes a spreadsheet in your Drive, with a column for each question and a row for each response as it arrives. Or skip the sign-in and let a sheet read a private link.",
     icon: "sheet",
-    plan: "Pro",
+    plan: "{plan:connect.sheets}",
     sections: [
       {
         title: "A spreadsheet made for the form",
@@ -287,7 +287,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     faqs: [
       { q: "Can Livoform see my other files?", a: "No. It can only open the spreadsheets it makes." },
       { q: "Do partial responses go to the sheet?", a: "No. Only responses people sent are added." },
-      { q: "Is it on the free plan?", a: "Google Sheets is part of Pro. CSV, JSON and PDF exports are on every plan." },
+      { q: "Is it on the free plan?", a: "Google Sheets is part of {plan:connect.sheets}. CSV, JSON and PDF exports are on every plan." },
     ],
     updated: "2026-10-26",
   },
@@ -296,11 +296,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Notion, Airtable and HubSpot",
     title: "Responses straight into Notion, Airtable or HubSpot.",
     seo: "Send form responses to Notion, Airtable, HubSpot",
-    meta: "Send Livoform responses to a Notion database, an Airtable table or HubSpot contacts. Livoform sets them up, and edited responses update what they made. On Pro.",
+    meta: "Send Livoform responses to a Notion database, an Airtable table or HubSpot contacts. Livoform sets them up, and edited responses update what they made. On {plan:connect.apps}.",
     kicker: "Notion, Airtable and HubSpot",
     lead: "Sign in once and pick where responses go. Livoform makes a Notion database or an Airtable table for the form, with a column for each question, or adds each person to HubSpot as a contact with a note of their answers.",
     icon: "database",
-    plan: "Pro",
+    plan: "{plan:connect.apps}",
     sections: [
       {
         title: "Notion and Airtable",
@@ -331,7 +331,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     faqs: [
       { q: "Do partial responses go too?", a: "No. Only responses people sent are delivered." },
       { q: "Does Airtable's free plan work?", a: "Yes, within Airtable's own limit of 1,000 API calls a month per workspace, about one per response. Past it, Airtable pauses deliveries until the month resets." },
-      { q: "Which plan do I need?", a: "Pro or Business." },
+      { q: "Which plan do I need?", a: "Any paid plan: {plans:connect.apps}." },
     ],
     updated: "2026-10-26",
   },
@@ -340,11 +340,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Slack, Discord and Teams",
     title: "New responses, posted to your team's channel.",
     seo: "Post form responses to Slack, Discord or Teams",
-    meta: "Post each new Livoform response to a Slack, Discord or Microsoft Teams channel, with three steps to set up and a line of its own for each payment. On Pro.",
+    meta: "Post each new Livoform response to a Slack, Discord or Microsoft Teams channel, with three steps to set up and a line of its own for each payment. On {plan:connect.slack}.",
     kicker: "Slack, Discord and Teams",
     lead: "Paste a channel's webhook address and every new response posts a short message there, so the people who act on it see it first.",
     icon: "hash",
-    plan: "Pro",
+    plan: "{plan:connect.slack}",
     sections: [
       {
         title: "Three steps",
@@ -370,7 +370,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     related: ["slack", "discord", "microsoft-teams"],
     faqs: [
       { q: "Can I post to more than one channel?", a: "Yes. Add a connection for each channel." },
-      { q: "Which plan do I need?", a: "Pro or Business." },
+      { q: "Which plan do I need?", a: "Any paid plan: {plans:connect.slack}." },
     ],
     updated: "2026-10-26",
   },
@@ -399,14 +399,14 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "A summary, daily or weekly",
-        body: "A daily summary at 8am, and a weekly report every Monday with completion rate and drop-off. On Pro with AI on, the weekly report also says what people said.",
+        body: "A daily summary at 8am, and a weekly report every Monday with completion rate and drop-off. On {plan:ai.insights} with AI on, the weekly report also says what people said.",
       },
       {
         title: "A confirmation for the person who answered",
         body: "Email the person who answered, at the address they typed into the form's email question, with a receipt they can keep. Everything Livoform sends is in the form's email log.",
         points: [
           "At most 5 emails a day to any one address, from all of Livoform",
-          "200 a day for an account's forms on Free, 2,000 on Pro, 10,000 on Business",
+          "{mails:free} a day for an account's forms on Free, {core:{mails:core} on {plan:core}, }{mails:pro} on {plan:pro}, {mails:business} on Business",
           "Past a limit the email is skipped and logged, and the response is still saved",
         ],
       },
@@ -421,8 +421,8 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["notify-self", "notify-routing", "push-notifications", "notify-respondent"],
     related: ["integrations", "partial-responses", "inbox"],
     faqs: [
-      { q: "Is there a limit on confirmation emails?", a: "Yes. 5 a day to any one address, and 200 a day for an account's forms on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and logged; the response is kept." },
-      { q: "Can confirmations come from my own address?", a: "On Pro, send emails from your own domain." },
+      { q: "Is there a limit on confirmation emails?", a: "Yes. 5 a day to any one address, and {mails:free} a day for an account's forms on Free, {core:{mails:core} on {plan:core}, }{mails:pro} on {plan:pro} and {mails:business} on Business. Past a limit the email is skipped and logged; the response is kept." },
+      { q: "Can confirmations come from my own address?", a: "On {plan:email.domain}, send emails from your own domain." },
       { q: "Do push notifications work on iPhone?", a: "Yes. Add Livoform to your Home Screen, open it from there, then switch push on." },
     ],
     updated: "2026-10-26",
@@ -432,11 +432,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Responses inbox",
     title: "Every response in one inbox your team can work through.",
     seo: "Form responses inbox for teams",
-    meta: "Livoform's responses inbox: statuses, tags, assigning, comments with @mentions, saved views, bulk actions and, on Pro, search by meaning.",
+    meta: "Livoform's responses inbox: statuses, tags, assigning, comments with @mentions, saved views, bulk actions and, on {plan:ai.insights}, search by meaning.",
     kicker: "Responses",
     lead: "Every response lands in the form's inbox, newest first. Open one beside the list, give it a status or to a teammate, talk it over underneath, and filter for what is left.",
     icon: "inbox",
-    plan: "Every plan · search by meaning on Pro",
+    plan: "Every plan · search by meaning on {plan:ai.insights}",
     sections: [
       {
         title: "Statuses your way",
@@ -448,7 +448,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Find it again",
-        body: "Search across answers, filter by complete or partial, and save the filters you use as a view. On Pro, search by meaning: describe what you are after, like “wants a refund”, and the responses that mean it come first.",
+        body: "Search across answers, filter by complete or partial, and save the filters you use as a view. On {plan:ai.insights}, search by meaning: describe what you are after, like “wants a refund”, and the responses that mean it come first.",
       },
       {
         title: "Act on many at once",
@@ -465,7 +465,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     related: ["insights", "teams", "versions"],
     faqs: [
       { q: "Can I add my own statuses?", a: "Yes. Owners and admins can add, rename and colour statuses for the company." },
-      { q: "Is search by meaning private?", a: "Contact details are never sent to be indexed. It is part of Pro, and you switch it on per form." },
+      { q: "Is search by meaning private?", a: "Contact details are never sent to be indexed. It is part of {plan:ai.insights}, and you switch it on per form." },
     ],
     updated: "2026-10-26",
   },
@@ -474,11 +474,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     name: "Analytics",
     title: "How many came, how many finished, and what they said.",
     seo: "Form analytics: views, completions and drop-off",
-    meta: "Form analytics on every plan: views, starts, completions, drop-off by question and answer summaries. On Pro, see traffic sources and devices too.",
+    meta: "Form analytics on every plan: views, starts, completions, drop-off by question and answer summaries. On {plan:analytics.full}, see traffic sources and devices too.",
     kicker: "Analytics",
     lead: "Each form's Analytics tab shows how many people opened it, started and finished, which question they leave on, and each question's answers summed up.",
     icon: "chart-pie",
-    plan: "Every plan · sources and devices on Pro",
+    plan: "Every plan · sources and devices on {plan:analytics.full}",
     sections: [
       {
         title: "Views to completions",
@@ -493,8 +493,8 @@ export const MORE_FEATURE_PAGES: Story[] = [
         body: "Choices counted, ratings averaged and NPS worked out, question by question.",
       },
       {
-        title: "Where they come from (Pro)",
-        body: "On Pro, see where people came from and the devices they used.",
+        title: "Where they come from ({plan:analytics.full})",
+        body: "On {plan:analytics.full}, see where people came from and the devices they used.",
       },
     ],
     steps: ["Publish and share your form", "Open its Analytics tab", "Pick a date range", "Check drop-off for the question people leave on"],
@@ -502,7 +502,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["partials", "read-responses"],
     related: ["partial-responses", "insights", "inbox"],
     faqs: [
-      { q: "Is it on the free plan?", a: "Yes. Views, starts, completions, drop-off and question summaries are on every plan. Sources and devices are on Pro." },
+      { q: "Is it on the free plan?", a: "Yes. Views, starts, completions, drop-off and question summaries are on every plan. Sources and devices are on {plan:analytics.full}." },
       { q: "Can I get it by email?", a: "Turn on the weekly report in Settings → Notifications for completion rate and drop-off every Monday." },
     ],
     updated: "2026-10-26",
@@ -520,7 +520,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Members and guests",
-        body: "Members belong to the company and see every form, as Admin, Editor or Viewer. Guests are invited to one form as Editor, Commenter or Viewer. Members are free on Free and Pro; on Business each is a seat. Guests are never a seat: three on each form on Free, as many as you like on Pro.",
+        body: "Members belong to the company and see every form, as Admin, Editor or Viewer. Guests are invited to one form as Editor, Commenter or Viewer. Members are free on {core:Free, {plan:core} and {plan:pro}|Free and {plan:pro}}; on Business each is a seat. Guests are never a seat: three on each form on Free, as many as you like on {plan:collaborators}.",
       },
       {
         title: "Talk it over",
@@ -540,7 +540,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     help: ["members-guests", "roles", "comments-activity", "approvals", "audit-retention", "sso"],
     related: ["inbox", "branding", "passkeys-two-factor"],
     faqs: [
-      { q: "How are seats counted?", a: "Only Business has seats: every member of a Business company is one seat, you included. Pro is one price for the whole company, however many members. Guests invited to one form never count." },
+      { q: "How are seats counted?", a: "Only Business has seats: every member of a Business company is one seat, you included. {core:{plan:core} and {plan:pro} are|{plan:pro} is} one price for the whole company, however many members. Guests invited to one form never count." },
       { q: "Can clients see each other's forms?", a: "No. Each company is separate, with its own members and forms." },
     ],
     updated: "2026-10-26",
@@ -592,11 +592,11 @@ export const MORE_FEATURE_PAGES: Story[] = [
     kicker: "Sharing",
     lead: "Every live form has a link of its own, a snippet for your site and a QR code. Open it on a date, close it on another or after a number of answers.",
     icon: "share-2",
-    plan: "Every plan · your domain on Pro",
+    plan: "Every plan · your domain on {plan:domains}",
     sections: [
       {
         title: "Your own link",
-        body: "livoform.com/your-name, or a name for each company. On Pro, put forms on your own domain.",
+        body: "livoform.com/your-name, or a name for each company. On {plan:domains}, put forms on your own domain.",
       },
       {
         title: "On your site",
@@ -685,7 +685,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Limits on floods",
-        body: "A form's rate limit allows one submission a minute from each browser. Every form also limits how many submissions, uploads and password guesses come from any one internet address. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on Pro and Business.",
+        body: "A form's rate limit allows one submission a minute from each browser. Every form also limits how many submissions, uploads and password guesses come from any one internet address. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on every paid plan.",
       },
       {
         title: "Passwords on forms",
@@ -697,7 +697,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Email only where it was asked for",
-        body: "Emails to people who answer go only to the address they typed into the form's email question, with daily limits: 5 to any one address, and 200, 2,000 or 10,000 for an account's forms on Free, Pro and Business.",
+        body: "Emails to people who answer go only to the address they typed into the form's email question, with daily limits: 5 to any one address, and {mails:free}, {core:{mails:core}, }{mails:pro} or {mails:business} for an account's forms on Free, {core:{plan:core}, }{plan:pro} and Business.",
       },
       {
         title: "Where your data is",

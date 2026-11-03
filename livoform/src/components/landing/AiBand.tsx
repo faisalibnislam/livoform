@@ -7,6 +7,7 @@ import { StarField } from "./StarField";
 import { LivoformAiMark } from "@/components/brand/LivoformAiMark";
 import dynamic from "next/dynamic";
 import { NearView } from "@/components/site/NearView";
+import { withPlans } from "@/lib/planCopy";
 
 // Each row's scene is fetched when the row comes near (NearView), not with the page.
 const AiBuildScene = dynamic(() => import("@/components/site/scenes/AiBuildScene").then((m) => m.AiBuildScene), {
@@ -21,7 +22,8 @@ const ActScene = dynamic(() => import("./ActScene").then((m) => m.ActScene), { s
  * row is a scene people can play with. Rows rise in as they are reached.
  */
 
-const ROWS = [
+/** The three, with plan tokens (src/lib/planCopy.ts) worked out in AiBand. */
+const RAW_ROWS = [
   {
     id: "ai-build",
     n: "01",
@@ -29,8 +31,8 @@ const ROWS = [
     title: "Describe it. Livoform builds it.",
     body: "Say what you need in a sentence. Livoform AI drafts the questions, pages and logic, then changes anything you ask.",
     points: [
-      "3 AI-built forms a month on Free, 50 on Pro",
-      "On Pro, build from a brief, a document or an old form",
+      "{ai:free.builds} AI-built forms a month on Free, {ai:pro.builds} on {plan:pro}",
+      "On {plan:ai.brief}, build from a brief, a document or an old form",
       "It drafts, you decide: nothing goes live until you publish",
     ],
     href: "/features/ai-form-builder",
@@ -41,11 +43,11 @@ const ROWS = [
     n: "02",
     kicker: "Forms that think",
     title: "Every person gets the form that fits them.",
-    body: "On Pro, the AI reads each answer, picks where the person goes next, and keeps facts like a budget for later.",
+    body: "On {plan:logic.ai}, the AI reads each answer, picks where the person goes next, and keeps facts like a budget for later.",
     points: [
       "Skip, show and hide on every plan",
       "AI decides: “is this a good fit?” picks the path",
-      "Calculations, several endings and quizzes on Pro",
+      "Calculations, several endings and quizzes on {plan:logic.calc}",
     ],
     href: "/features/logic",
     link: "How logic works",
@@ -57,7 +59,7 @@ const ROWS = [
     title: "Every response, answered. Every answer, understood.",
     body: "Each person gets a reply written from your own facts. You get how they feel, what they want and a lead score.",
     points: [
-      "A personal reply to every response, on Pro",
+      "A personal reply to every response, on {plan:ai.reply}",
       "Sentiment, intent, topics and a lead score on each one",
       "Then on to Slack, Sheets, HubSpot, Notion or your webhook",
     ],
@@ -69,7 +71,9 @@ const ROWS = [
 /** Wide enough, and tall enough, to pin the three and slide between them. */
 const PIN_QUERY = "(min-width: 961px) and (min-height: 640px)";
 
-export function AiBand() {
+/** `core` is whether Core is on sale, for the plan names in the points. */
+export function AiBand({ core }: { core: boolean }) {
+  const ROWS = withPlans(RAW_ROWS, core);
   const root = useRef<HTMLElement | null>(null);
   const rail = useRef<HTMLDivElement | null>(null);
   const [slide, setSlide] = useState(0);
@@ -90,7 +94,7 @@ export function AiBand() {
       const r = el.getBoundingClientRect();
       const travel = Math.max(1, r.height - window.innerHeight);
       const p = Math.min(0.9999, Math.max(0, -r.top / travel));
-      setSlide(Math.floor(p * ROWS.length));
+      setSlide(Math.floor(p * RAW_ROWS.length));
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -114,7 +118,7 @@ export function AiBand() {
     const top = el.getBoundingClientRect().top + window.scrollY;
     const travel = Math.max(1, el.offsetHeight - window.innerHeight);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: top + ((i + 0.2) / ROWS.length) * travel, behavior: reduced ? "auto" : "smooth" });
+    window.scrollTo({ top: top + ((i + 0.2) / RAW_ROWS.length) * travel, behavior: reduced ? "auto" : "smooth" });
   };
 
   useEffect(() => {

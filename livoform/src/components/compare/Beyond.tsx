@@ -11,6 +11,7 @@ import { SCENES } from "@/components/site/scenes";
 import { SceneFrame } from "@/components/site/scenes/shared";
 
 import { AiIcon } from "@/components/brand/AiIcon";
+import { withPlans } from "@/lib/planCopy";
 /**
  * What a row of ticks can't show: four things Livoform does, live, to click
  * through. The first three are the feature pages' own scenes; the drop-off
@@ -22,7 +23,7 @@ const TABS = [
     id: "brand",
     icon: Palette,
     label: "Your link, your look",
-    body: "Your theme, your type and your logo, at livoform.com/your-name on every plan. Your own domain is on Pro.",
+    body: "Your theme, your type and your logo, at livoform.com/your-name on every plan. Your own domain is on {plan:domains}.",
     scene: "branding",
     hint: "Try a theme, a font and your own domain",
   },
@@ -52,9 +53,11 @@ const TABS = [
   },
 ] as const;
 
-export function Beyond() {
+/** `core` is whether Core is on sale, for the plan names in the tabs. */
+export function Beyond({ core }: { core: boolean }) {
+  const tabs = withPlans(TABS, core);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("brand");
-  const t = TABS.find((x) => x.id === tab)!;
+  const t = tabs.find((x) => x.id === tab)!;
   const entry = t.scene ? SCENES[t.scene] : null;
 
   return (
@@ -64,7 +67,7 @@ export function Beyond() {
         role="tablist"
         aria-label="What a table can't show"
       >
-        {TABS.map((x) => (
+        {tabs.map((x) => (
           <button
             key={x.id}
             type="button"

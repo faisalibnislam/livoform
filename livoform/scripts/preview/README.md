@@ -15,3 +15,7 @@ representative account in it. Nothing here is imported by a normal build:
 `npm run shots` drives a browser over those routes and writes
 `preview-shots/` - the pass that catches a layout that does not match the
 reference renders in `project/shots/`.
+
+The marketing pages name plans by whether Core is on sale, which the preview
+can't ask Convex about: it is off, and `LF_PREVIEW_CORE=1 npm run preview`
+draws them with Core on sale.

@@ -98,7 +98,7 @@ export const PRIVACY: LegalSection[] = [
     title: "Emails to the people who answer",
     paras: [
       "A form can send the person who answered a confirmation, an AI-written reply or their quiz results. These go only to the address typed into the form's own email question, never to an address taken from anywhere else. An address left for “save and finish later” is used only for that link and one reminder.",
-      "To stop forms being used to send mail to strangers, there are daily limits: no address receives more than 5 of these emails a day from all of Livoform, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Past a limit the email is skipped and noted in the form's email log; the response itself is always kept.",
+      "To stop forms being used to send mail to strangers, there are daily limits: no address receives more than 5 of these emails a day from all of Livoform, and an account's forms together send at most {mails:free} a day on Free, {core:{mails:core} on {plan:core}, }{mails:pro} on {plan:pro} and {mails:business} on Business. Past a limit the email is skipped and noted in the form's email log; the response itself is always kept.",
     ],
   },
   {
@@ -118,7 +118,7 @@ export const PRIVACY: LegalSection[] = [
     title: "Cookies",
     paras: [
       "Inside the app, Livoform sets a few cookies of its own: two keep you signed in, one remembers your time zone so dates show in your local time, and signing in with Google sets a short-lived one for that step.",
-      "Your published forms set no cookies. To stop duplicate and automated submissions, a form keeps a random device code in the respondent's browser storage. It identifies a browser, not a person, and it is never shared or used for advertising. On Pro, a form also records where each response came from (the link, a QR code or the referring site) and what kind of device sent it, for the form's own analytics.",
+      "Your published forms set no cookies. To stop duplicate and automated submissions, a form keeps a random device code in the respondent's browser storage. It identifies a browser, not a person, and it is never shared or used for advertising. On {plan:analytics.full}, a form also records where each response came from (the link, a QR code or the referring site) and what kind of device sent it, for the form's own analytics.",
       "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising. When Turnstile cannot run (it is blocked, or the browser is old), the respondent's browser solves a small puzzle from Livoform instead, which takes about a second and sends nothing about them anywhere.",
       "On our public pages (the homepage, templates, help and the rest of livoform.com outside the app), we use Google Analytics to count visits and see which pages people find useful, but only if you say yes. Until you do, it is not loaded at all: no script, no cookie, nothing sent to Google. If you accept, it sets a few cookies whose names begin with _ga, which last up to two years. Google's advertising features are switched off.",
       "Your answer is remembered in your browser, not in a cookie. To change it, use Cookie settings at the foot of any public page; withdrawing removes the Google Analytics cookies.",
@@ -156,7 +156,7 @@ export const TERMS: LegalSection[] = [
     id: "the-agreement",
     title: "The short version",
     paras: [
-      "Use Livoform to build and share forms. Do not use it to hurt people. The Free plan costs nothing; Pro and Business are paid by subscription through Polar, and you can cancel any time. We will do our best to keep it running, and we do not promise perfection.",
+      "Use Livoform to build and share forms. Do not use it to hurt people. The Free plan costs nothing; {core:{plan:core}, }{plan:pro} and Business are paid by subscription through Polar, and you can cancel any time. We will do our best to keep it running, and we do not promise perfection.",
       "The rest of this page is the same thing said carefully. Using Livoform means you accept it.",
     ],
   },
@@ -217,7 +217,7 @@ export const TERMS: LegalSection[] = [
     id: "plans",
     title: "Plans and payment",
     paras: [
-      "Livoform has three plans. Free costs nothing and has no time limit. Pro and Business are subscriptions, monthly or yearly, at the prices on the pricing page.",
+      "Livoform has {core:four|three} plans. Free costs nothing and has no time limit. {core:{plan:core}, }{plan:pro} and Business are subscriptions, monthly or yearly, at the prices on the pricing page.",
       "Paid plans are sold by Polar (polar.sh), who act as the merchant of record: they take the payment, charge any sales tax or VAT, and send the receipt, and their checkout terms apply to the purchase. A subscription renews automatically at the end of each period until you cancel it.",
       "You can cancel, or move between plans, any time from Settings → Plan. A cancelled plan stays on until the end of the period you have paid for and is not charged again. We do not refund part-used periods, except where the law requires us to.",
       "If a payment fails, Polar tries again; the plan stays on until the end of the period while it does. Moving to a lower plan never deletes anything: features that are not in the new plan stop, and everything you built or collected stays yours and exportable.",
@@ -408,7 +408,7 @@ export const SECURITY: LegalSection[] = [
     id: "email",
     title: "Email to the people who answer",
     paras: [
-      "A form's confirmations, AI replies and quiz results go only to the address typed into the form's own email question, so a form can't be used to send mail to strangers. No address receives more than 5 such emails a day from all of Livoform, and an account's forms together send at most 200 a day on Free, 2,000 on Pro and 10,000 on Business. Every email sent, and every one skipped, is in the form's email log.",
+      "A form's confirmations, AI replies and quiz results go only to the address typed into the form's own email question, so a form can't be used to send mail to strangers. No address receives more than 5 such emails a day from all of Livoform, and an account's forms together send at most {mails:free} a day on Free, {core:{mails:core} on {plan:core}, }{mails:pro} on {plan:pro} and {mails:business} on Business. Every email sent, and every one skipped, is in the form's email log.",
     ],
   },
   {

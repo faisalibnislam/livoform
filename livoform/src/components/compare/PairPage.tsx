@@ -7,19 +7,22 @@ import { JsonLd, article, breadcrumb, faqPage } from "@/components/site/JsonLd";
 import { Reveal } from "@/components/site/Reveal";
 import { COMPARE_ASOF, PAIRS, pairRows, pairSlug, rivalBySlug, roundupBySlug, type Pair } from "@/content/compare";
 import { SITE_URL } from "@/lib/site";
+import { withPlans } from "@/lib/planCopy";
 
 /**
  * "<A> vs <B>": two other products head to head, at /compare/<a>-vs-<b>.
  * Each says when to pick either one, and offers Livoform as the third option
  * rather than pretending to be neutral.
  */
-export function PairPage({ pair }: { pair: Pair }) {
-  const a = rivalBySlug(pair.a)!;
-  const b = rivalBySlug(pair.b)!;
+export function PairPage({ pair: raw, core }: { pair: Pair; core: boolean }) {
+  // Livoform's plan names follow whether Core is on sale (src/lib/planCopy.ts).
+  const pair = withPlans(raw, core);
+  const a = withPlans(rivalBySlug(pair.a)!, core);
+  const b = withPlans(rivalBySlug(pair.b)!, core);
   const slug = pairSlug(pair);
   const url = `${SITE_URL}/compare/${slug}`;
-  const rows = pairRows(pair);
-  const others = PAIRS.filter((p) => p !== pair && (p.a === pair.a || p.b === pair.a || p.a === pair.b || p.b === pair.b));
+  const rows = withPlans(pairRows(raw), core);
+  const others = PAIRS.filter((p) => p !== raw && (p.a === pair.a || p.b === pair.a || p.a === pair.b || p.b === pair.b));
   const roundups = [pair.a, pair.b].flatMap((s) => {
     const r = roundupBySlug(s);
     return r ? [{ slug: r.slug, name: rivalBySlug(r.slug)!.name }] : [];
@@ -119,7 +122,7 @@ export function PairPage({ pair }: { pair: Pair }) {
                 free plan unless a row says otherwise. Only what we could check for both is shown, with Livoform alongside.
                 Plans change, so check theirs before you decide.
               </p>
-              <CompareTable matrix={{ names: [a.name, b.name, "Livoform"], rows }} />
+              <CompareTable matrix={{ names: [a.name, b.name, "Livoform"], rows }} core={core} />
             </section>
 
             <section className="lf-cmp-sec" data-rise aria-labelledby="pair-faq">
