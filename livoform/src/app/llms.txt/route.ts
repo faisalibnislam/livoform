@@ -9,6 +9,7 @@ import { coreOnSale } from "@/lib/onSale";
 import { planText } from "@/lib/planCopy";
 import { PLANS } from "../../../convex/model/plans";
 import { API_RATE } from "../../../convex/model/apiAuth";
+import { KIT_NAME, KIT_PATH } from "@/content/onboardingKit";
 import { PER_ACCOUNT, PER_RECIPIENT } from "../../../convex/model/mailCaps";
 
 /**
@@ -54,6 +55,7 @@ export async function GET() {
     "",
     "## Templates",
     link(`All ${TEMPLATES.length} templates`, "/templates"),
+    link(KIT_NAME, KIT_PATH, "free templates for each stage of a client project, from inquiry to a signed handover, with when to send each and what to do with the answers"),
     ...TEMPLATES.map((t) => link(t.name, `/templates/${t.slug}`, t.meta)),
     "",
     "## Comparisons",

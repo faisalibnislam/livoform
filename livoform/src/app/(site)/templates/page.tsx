@@ -8,6 +8,7 @@ import { coreOnSale } from "@/lib/onSale";
 import { withPlans } from "@/lib/planCopy";
 import { templateCard } from "@/content/templateCards";
 import { TemplateBrowser, type BrowserTemplate } from "@/components/templates/TemplateBrowser";
+import { KitCallout } from "@/components/templates/KitCallout";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Free form templates";
@@ -130,6 +131,8 @@ export default async function TemplatesPage() {
         >
           <div className="lf-measure">
             <TemplateBrowser templates={browser} categories={CATEGORIES} />
+
+            <KitCallout />
 
             <h2
               style={{

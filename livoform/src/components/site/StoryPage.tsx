@@ -179,6 +179,20 @@ export function StoryPage({ story: raw, base, crumb, core }: { story: Story; bas
               </section>
             )}
 
+            {story.resource && (
+              <aside className="lf-kit-callout" data-rise aria-label={story.resource.label}>
+                <div>
+                  <span className="lf-more-kicker">Free resource</span>
+                  <p>
+                    <b>{story.resource.label}.</b> {story.resource.body}
+                  </p>
+                </div>
+                <Link href={story.resource.href} className="lf-pill lf-pill-dark lf-pill-md">
+                  {story.resource.cta} <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
+                </Link>
+              </aside>
+            )}
+
             {base !== "use-cases" && templates.length > 0 && (
               <section className="lf-story-block" data-rise>
                 <div className="lf-story-blockhead">

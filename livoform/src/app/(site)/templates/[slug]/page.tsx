@@ -15,6 +15,9 @@ import { TemplateCard } from "@/components/templates/TemplateBrowser";
 import { templateCard } from "@/content/templateCards";
 import { SceneCard } from "@/components/site/SceneCard";
 import { Reveal } from "@/components/site/Reveal";
+import { templateAdvice } from "@/content/templateAdvice";
+import { TemplateAdviceSection } from "@/components/templates/TemplateAdvice";
+import { KitCallout } from "@/components/templates/KitCallout";
 import { SITE_URL } from "@/lib/site";
 import { coreOnSale } from "@/lib/onSale";
 import { planText, withPlans } from "@/lib/planCopy";
@@ -61,6 +64,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
   ].slice(0, 8), core);
   const features = withPlans((t.features ?? []).map(featureBySlug).filter((f) => f !== null), core);
   const preview = templatePreview(t.slug);
+  const advice = templateAdvice(t.slug);
 
   return (
     <>
@@ -238,6 +242,12 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                 <TemplateFlow t={t} preview={preview} />
               </section>
             )}
+
+            {advice.map((a, i) => (
+              <TemplateAdviceSection key={a.title} advice={a} id={`tpd-advice-${i}`} />
+            ))}
+
+            <KitCallout slug={t.slug} />
 
             {preview && (
               <section className="lf-tpd-sec lf-tpd-back" data-rise aria-labelledby="tpd-back">

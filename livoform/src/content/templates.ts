@@ -55,6 +55,7 @@ const q = (title: string, type: string, icon: string): TemplateQuestion => ({
 export const TEMPLATES: FormTemplate[] = [
   {
     slug: "client-onboarding",
+    updated: "2026-11-03",
     category: "Agency",
     features: ["logic", "branding", "ai-replies"],
     name: "Client onboarding",
@@ -100,6 +101,7 @@ export const TEMPLATES: FormTemplate[] = [
   },
   {
     slug: "website-questionnaire",
+    updated: "2026-11-03",
     category: "Agency",
     features: ["logic", "branding"],
     name: "Website questionnaire",

@@ -5,6 +5,7 @@ import { PAIRS, RIVALS, ROUNDUPS, pairSlug } from "@/content/compare";
 import { FEATURE_PAGES, USE_CASES } from "@/content/features";
 import { INTEGRATION_PAGES } from "@/content/integrations";
 import { GUIDE_PAGES } from "@/content/guides";
+import { KIT_PATH, KIT_UPDATED } from "@/content/onboardingKit";
 import { SITE_URL } from "@/lib/site";
 import { SITE_DATES, lastMod } from "@/lib/dates";
 
@@ -19,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/`, lastModified: at(SITE_DATES.home), priority: 1, changeFrequency: "weekly" },
     { url: `${SITE_URL}/pricing`, lastModified: at(SITE_DATES.pricing), priority: 0.9, changeFrequency: "monthly" },
     { url: `${SITE_URL}/templates`, lastModified: at(SITE_DATES.templates), priority: 0.9, changeFrequency: "weekly" },
+    { url: `${SITE_URL}${KIT_PATH}`, lastModified: at(KIT_UPDATED), priority: 0.8, changeFrequency: "monthly" },
     { url: `${SITE_URL}/features`, lastModified: at(SITE_DATES.features), priority: 0.9, changeFrequency: "monthly" },
     { url: `${SITE_URL}/use-cases`, lastModified: at(SITE_DATES.useCases), priority: 0.7, changeFrequency: "monthly" },
     { url: `${SITE_URL}/integrations`, lastModified: at(SITE_DATES.integrations), priority: 0.8, changeFrequency: "monthly" },
