@@ -2,13 +2,30 @@
 
 import { useViewer } from "@/lib/seed";
 import { useCallback } from "react";
+import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { FEATURES, type Feature, type PlanId, type PlanSummary } from "../../../convex/model/plans";
+import { api } from "../../../convex/_generated/api";
+import { PLANS, planFor, shownPlan, type Feature, type PlanId, type PlanSummary } from "../../../convex/model/plans";
 
 /** The signed-in account's plan, or undefined while it loads. */
 export function usePlan(): PlanSummary | undefined {
   const viewer = useViewer();
   return (viewer?.plan ?? undefined) as PlanSummary | undefined;
+}
+
+/**
+ * Whether Core is on sale (billing.onSale). A company already on Core knows
+ * it, so it counts as on sale for that company. False while it loads.
+ */
+export function useCoreOnSale(): boolean {
+  const sale = useQuery(api.billing.onSale, {});
+  const plan = usePlan();
+  return !!sale?.core || plan?.id === "core";
+}
+
+/** A plan as it is named here: Core is Pro while Core is not on sale. */
+export function useShownPlan(plan: PlanId): PlanId {
+  return shownPlan(plan, useCoreOnSale());
 }
 
 const OPEN = "fk:upgrade";
@@ -51,7 +68,9 @@ export function useGate(feature: Feature, features?: Record<string, boolean> | n
   const set = features ?? plan?.features;
   // Until the plan has loaded nothing is shown as locked, so nothing flickers.
   const locked = set ? !set[feature] : false;
-  const needs = FEATURES[feature].plan;
+  // The cheapest plan on sale with it, and its name: Pro while Core is not on sale.
+  const needs = planFor(feature, useCoreOnSale());
+  const name = PLANS[needs].name;
   const guard = useCallback(
     <A extends unknown[]>(fn: (...args: A) => unknown) =>
       (...args: A) => {
@@ -63,5 +82,5 @@ export function useGate(feature: Feature, features?: Record<string, boolean> | n
       },
     [locked, feature],
   );
-  return { locked, needs, guard };
+  return { locked, needs, name, guard };
 }

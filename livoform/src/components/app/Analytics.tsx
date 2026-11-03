@@ -193,7 +193,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
         confirm: false,
         run: async (a) => {
           if (a.format !== "csv" && a.format !== "xlsx") return "I can export CSV or Excel.";
-          if (a.format === "xlsx" && excelGate.locked) return "Excel export is part of Pro.";
+          if (a.format === "xlsx" && excelGate.locked) return `Excel export is part of ${excelGate.name}.`;
           await exportAnalytics(a.format);
           return `Exported as ${a.format.toUpperCase()}.`;
         },
@@ -267,7 +267,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
             iconLeft={<BrandLogo brand="excel" size={18} />}
           >
             Export Excel
-            {excelGate.locked && <ProChip />}
+            {excelGate.locked && <ProChip feature="exports.xlsx" />}
           </Button>
         )}
         <Button

@@ -66,7 +66,7 @@ export function CompanySection() {
               hint={
                 <>
                   A small credit at the bottom of the form and its confirmation email.{" "}
-                  {badgeGate.locked && <ProChip onClick={() => openUpgrade({ feature: "brand.badge" })} />}
+                  {badgeGate.locked && <ProChip feature="brand.badge" onClick={() => openUpgrade({ feature: "brand.badge" })} />}
                 </>
               }
             >
@@ -426,7 +426,7 @@ function CompanyEditor({ company }: { company: Company }) {
           hint={
             <>
               A small credit at the bottom of this company&rsquo;s forms and confirmation emails.{" "}
-              {badgeGate.locked && <ProChip onClick={() => openUpgrade({ feature: "brand.badge" })} />}
+              {badgeGate.locked && <ProChip feature="brand.badge" onClick={() => openUpgrade({ feature: "brand.badge" })} />}
             </>
           }
         >

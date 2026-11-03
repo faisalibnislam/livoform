@@ -360,7 +360,7 @@ function FormRunnerInner({
   const [chosen, setChosen] = useState(() => String(data.payment?.choose?.suggested ?? data.payment?.choose?.minimum ?? ""));
   const [toStripe, setToStripe] = useState(false);
   const rounds = useRef<Record<string, number>>({});
-  const [answers, setAnswers] = useState<Record<string, Answer>>(() => resume?.answers ?? prefilled(blocks, data.smart?.hidden === true));
+  const [answers, setAnswers] = useState<Record<string, Answer>>(() => resume?.answers ?? prefilled(blocks));
   // Hidden fields are sent with the answers but never shown.
   const hiddenFields = blocks.filter((b) => b.type === "hidden");
   const [problem, setProblem] = useState<string | null>(null);
@@ -2058,12 +2058,12 @@ function describeDevice() {
 
 
 /**
- * Answers a link carries (Pro): ?budget=5000 fills the question keyed
+ * Answers a link carries (every plan): ?budget=5000 fills the question keyed
  * "budget", and a hidden field takes its value from the link or its default.
  * A choice only takes a value that is one of its options.
  */
-function prefilled(blocks: Block[], allowed: boolean): Record<string, Answer> {
-  if (!allowed || typeof window === "undefined") return {};
+function prefilled(blocks: Block[]): Record<string, Answer> {
+  if (typeof window === "undefined") return {};
   const params = new URLSearchParams(window.location.search);
   const out: Record<string, Answer> = {};
   for (const b of blocks) {

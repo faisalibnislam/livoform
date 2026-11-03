@@ -105,7 +105,7 @@ function ExportPanel() {
             onClick={excelGate.guard(() => void exportRows({ what: "responses", format: "xlsx", formId, from, includePartial: partials }))}
           >
             Download Excel
-            {excelGate.locked && <ProChip />}
+            {excelGate.locked && <ProChip feature="exports.xlsx" />}
           </Button>
         )}
         <Button
@@ -201,7 +201,7 @@ function EmailCopy() {
     <Panel
       title="Email a copy"
       lede="Send every new response straight to an inbox as it arrives, with every answer and not just a notice."
-      aside={gate.locked ? <ProChip /> : null}
+      aside={gate.locked ? <ProChip feature="exports.copy" /> : null}
     >
       <Row label="Email each response">
         <Switch

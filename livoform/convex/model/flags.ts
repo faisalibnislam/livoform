@@ -159,3 +159,17 @@ export async function flagsFor(ctx: QueryCtx | MutationCtx, userId: Id<"users"> 
   for (const f of FLAGS) out[f.key] = await flagOn(ctx, f.key, userId);
   return out;
 }
+
+/**
+ * Whether Core is on sale: its flag is on and both its Polar products exist.
+ * The one check behind billing.onSale, the site and plan names in errors.
+ */
+export async function coreOnSale(ctx: QueryCtx | MutationCtx) {
+  const row = await ctx.db
+    .query("platform")
+    .withIndex("by_key", (q) => q.eq("key", "polarProducts"))
+    .unique();
+  const products = (row?.value ?? {}) as Record<string, unknown>;
+  const ready = !!products.core_month_seat && !!products.core_year_seat;
+  return ready && (await flagOn(ctx, "plan.core", null));
+}

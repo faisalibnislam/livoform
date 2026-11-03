@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { Search } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
+import { PLANS } from "../../../../convex/model/plans";
 import { Badge, Button, EmptyState, Field, Input, PillTabs, ProgressBar } from "@/components/ui";
 import { NumberField } from "@/components/ui/NumberField";
 import { StatCard } from "@/components/app/ds";
@@ -31,7 +32,7 @@ export function AdminAi() {
   const setAiAccess = useMutation(api.admin.setAiAccess);
   const setAiPlatform = useMutation(api.admin.setAiPlatform);
 
-  const def = stats?.aiDefault ?? 5;
+  const def = stats?.aiDefault ?? PLANS.free.ai.builds;
   const typed = draftDefault ?? String(def);
 
   return (

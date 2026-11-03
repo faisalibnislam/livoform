@@ -1,8 +1,10 @@
 import { ConvexError, v } from "convex/values";
-import { internalMutation, mutation, query } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
 import { requireRecentAuth, requireUser } from "./model/identity";
-import { hasFeature, requireFeature } from "./model/plans";
+import { hasFeature, requireFeature, type SpaceRef } from "./model/plans";
+import { personalSpace, spaceForms } from "./model/spaces";
 import { audit, auditAlways, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
 import { LEGACY_SCOPES, SCOPES, scopesOf } from "./model/apiAuth";
@@ -94,46 +96,82 @@ export const setRetention = mutation({
   },
 });
 
+/** Accounts read per run of the retention job, and responses erased per run. */
+export const RETENTION_PAGE = 50;
+export const RETENTION_BUDGET = 400;
+
+/** The companies an account owns that are on a plan with data retention: Business. */
+async function retainedSpaces(ctx: MutationCtx, owner: Doc<"users">): Promise<SpaceRef[]> {
+  const companies = await ctx.db
+    .query("companies")
+    .withIndex("by_owner", (q) => q.eq("ownerId", owner._id))
+    .collect();
+  const spaces: SpaceRef[] = [personalSpace(owner._id), ...companies.map((c) => ({ ownerId: owner._id, brand: c._id }))];
+  const out: SpaceRef[] = [];
+  for (const space of spaces) if (await hasFeature(ctx, space, "retention")) out.push(space);
+  return out;
+}
+
+/** Erases one response, its files, comments and embeddings, and takes it off the form's totals. */
+async function eraseResponse(ctx: MutationCtx, r: Doc<"responses">) {
+  for (const a of r.answers) {
+    await dropFile(ctx, a.fileId, formFiles(r.formId), "response");
+  }
+  await ctx.db.delete(r._id);
+  for (const c of await ctx.db.query("comments").withIndex("by_response", (q) => q.eq("responseId", r._id)).take(200)) {
+    await ctx.db.delete(c._id);
+  }
+  for (const e of await ctx.db.query("responseEmbeddings").withIndex("by_response", (q) => q.eq("responseId", r._id)).take(5)) {
+    await ctx.db.delete(e._id);
+  }
+  // The form's totals drop by this one response; no recount of the rest.
+  await countChange(ctx, r.formId, r, null);
+}
+
 /**
- * Hourly: erase responses older than each Business account's retention
- * period, uploaded files with them. A few hundred at a time, so a big account
- * is worked through over a few runs rather than in one heavy one.
+ * Hourly: erase responses older than the owner's retention period, uploaded
+ * files with them, in the forms of the owner's companies that are on Business
+ * (each company's own plan; another company the same person owns on a lower
+ * plan is never touched).
+ *
+ * Every account with a period is worked through, a page at a time: each run
+ * erases at most RETENTION_BUDGET responses and then schedules the next, on
+ * the same page while it ran out partway and on the next page once that one
+ * is done, until every page has been read.
  */
 export const applyRetention = internalMutation({
-  args: {},
+  args: { cursor: v.optional(v.union(v.string(), v.null())) },
   returns: v.null(),
-  handler: async (ctx) => {
-    const owners = await ctx.db
+  handler: async (ctx, { cursor }) => {
+    const page = await ctx.db
       .query("users")
       .withIndex("by_retention", (q) => q.gt("retentionDays", 0))
-      .take(200);
-    let budget = 400;
-    for (const owner of owners) {
-      if (budget <= 0) break;
-      if (!owner.retentionDays || !(await hasFeature(ctx, owner, "retention"))) continue;
+      .paginate({ cursor: cursor ?? null, numItems: RETENTION_PAGE });
+    let budget = RETENTION_BUDGET;
+    for (const owner of page.page) {
+      if (!owner.retentionDays) continue;
       const cutoff = Date.now() - owner.retentionDays * 86_400_000;
-      const old = await ctx.db
-        .query("responses")
-        .withIndex("by_owner_submitted", (q) => q.eq("ownerId", owner._id).lt("submittedAt", cutoff))
-        .take(budget);
-      if (!old.length) continue;
-      for (const r of old) {
-        for (const a of r.answers) {
-          await dropFile(ctx, a.fileId, formFiles(r.formId), "response");
+      let erased = 0;
+      for (const space of await retainedSpaces(ctx, owner)) {
+        for (const f of await spaceForms(ctx, space)) {
+          if (budget <= 0) break;
+          const old = await ctx.db
+            .query("responses")
+            .withIndex("by_form_submitted", (q) => q.eq("formId", f._id).lt("submittedAt", cutoff))
+            .take(budget);
+          for (const r of old) await eraseResponse(ctx, r);
+          budget -= old.length;
+          erased += old.length;
         }
-        await ctx.db.delete(r._id);
-        for (const c of await ctx.db.query("comments").withIndex("by_response", (q) => q.eq("responseId", r._id)).take(200)) {
-          await ctx.db.delete(c._id);
-        }
-        for (const e of await ctx.db.query("responseEmbeddings").withIndex("by_response", (q) => q.eq("responseId", r._id)).take(5)) {
-          await ctx.db.delete(e._id);
-        }
-        // The form's totals drop by this one response; no recount of the rest.
-        await countChange(ctx, r.formId, r, null);
       }
-      budget -= old.length;
-      await audit(ctx, owner._id, null, `Erased ${old.length} response${old.length === 1 ? "" : "s"} past the retention period`);
+      if (erased) await audit(ctx, owner._id, null, `Erased ${erased} response${erased === 1 ? "" : "s"} past the retention period`);
+      if (budget <= 0) {
+        // Out of budget partway through this page: the next run picks it up again.
+        await ctx.scheduler.runAfter(0, internal.controls.applyRetention, { cursor: cursor ?? null });
+        return null;
+      }
     }
+    if (!page.isDone) await ctx.scheduler.runAfter(0, internal.controls.applyRetention, { cursor: page.continueCursor });
     return null;
   },
 });

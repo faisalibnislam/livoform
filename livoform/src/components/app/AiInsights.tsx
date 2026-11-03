@@ -379,7 +379,7 @@ function SearchByMeaning({ formId }: { formId: Id<"forms"> }) {
           }
         />
       ) : (
-        <ProChip />
+        <ProChip feature="ai.insights" />
       )}
     </div>
   );
@@ -415,7 +415,7 @@ function ReadEvery({ formId, compact = false }: { formId: Id<"forms">; compact?:
           }
         />
       ) : (
-        <ProChip />
+        <ProChip feature="ai.insights" />
       )}
     </div>
     <SearchByMeaning formId={formId} />

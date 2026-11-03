@@ -7,7 +7,7 @@ import { requireUser } from "./model/identity";
 import { hasFeature, requireFeature } from "./model/plans";
 
 /**
- * Pro: the confirmation a respondent gets comes from the owner's own domain -
+ * Core and up (FEATURES["email.domain"]): the confirmation a respondent gets comes from the owner's own domain -
  * "Studio Nine <hello@studionine.co>" - instead of Livoform's. The domain is
  * added to Resend, which gives the DNS records that prove it is theirs, and
  * checked until Resend reports it verified.

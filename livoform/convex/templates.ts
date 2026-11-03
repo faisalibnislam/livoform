@@ -1,5 +1,5 @@
 import { toPortable } from "./model/logicCopy";
-import { audit, teamTemplate, teamsOf } from "./model/team";
+import { audit, sharedTemplateOwners, teamTemplate } from "./model/team";
 import { requireFeature } from "./model/plans";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
@@ -43,9 +43,9 @@ export const list = query({
       team: null as string | null,
     }));
 
-    // Business: templates a team's owner has shared with everyone on it.
+    // Business: templates a team's owner has shared with everyone on it, while that company still has Business.
     const fromTeams = [];
-    for (const { owner } of await teamsOf(ctx, user._id)) {
+    for (const owner of await sharedTemplateOwners(ctx, user._id)) {
       const rows = await ctx.db
         .query("templates")
         .withIndex("by_owner", (q) => q.eq("ownerId", owner._id))

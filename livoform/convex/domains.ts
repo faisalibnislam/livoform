@@ -8,7 +8,7 @@ import { hasFeature, requireFeature, type SpaceRef } from "./model/plans";
 import { canManage, currentSpace, roleIn } from "./model/spaces";
 
 /**
- * Custom domains (Pro): forms.acme.com for one identity - the person, or one
+ * Custom domains (Core and up, FEATURES.domains): forms.acme.com for one identity - the person, or one
  * of their companies. The domain is added to the Vercel project that serves
  * Livoform, and checked until its DNS points here. From then on
  * forms.acme.com/<slug> is that identity's form at <slug>, and its share

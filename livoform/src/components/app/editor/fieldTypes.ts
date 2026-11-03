@@ -5,6 +5,8 @@
  * without adding it there will not save. Labels and groups follow the design
  * system's FIELD_TYPES.
  */
+import type { Feature } from "../../../../convex/model/plans";
+
 export type FieldType = {
   type: string;
   label: string;
@@ -102,8 +104,11 @@ export const FIELD_TYPES: FieldType[] = [
   { type: "video", label: "Video", group: "Content", icon: "video", preview: "video" },
 ];
 
-/** Field types that are part of a paid plan, and the feature that covers them. */
-export const PAID_TYPES: Record<string, "logic.hidden"> = { hidden: "logic.hidden" };
+/**
+ * Field types that are part of a paid plan, and the feature that covers them.
+ * None today: hidden fields are on every plan.
+ */
+export const PAID_TYPES: Partial<Record<string, Feature>> = {};
 
 export const FIELD_GROUPS = Array.from(new Set(FIELD_TYPES.map((t) => t.group)));
 

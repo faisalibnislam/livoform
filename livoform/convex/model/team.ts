@@ -1,7 +1,7 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { currentUser } from "./identity";
-import { hasFeature } from "./plans";
+import { hasFeature, type SpaceRef } from "./plans";
 import { canManage, membershipIn, roleIn, spaceOfForm } from "./spaces";
 
 /**
@@ -98,12 +98,31 @@ export async function audit(
 }
 
 /**
- * Business approvals: with them on, anyone but the owner and the team's
- * admins asks before a form goes live.
+ * Whether a company has approvals switched on. A per-company setting: the
+ * personal company's lives on the owner's account, any other company's on its
+ * row. A company that never set its own follows the owner's old account-wide
+ * switch, so nothing changes for it until someone flips it there.
+ */
+export async function approvalsOn(ctx: QueryCtx, space: SpaceRef) {
+  const owner = await ctx.db.get(space.ownerId);
+  if (space.brand === "me") return !!owner?.approvals;
+  const company = await ctx.db.get(space.brand);
+  if (!company || company.ownerId !== space.ownerId) return false;
+  return company.approvals ?? !!owner?.approvals;
+}
+
+/** Switches approvals for one company, wherever approvalsOn reads it. */
+export async function setApprovalsOn(ctx: MutationCtx, space: SpaceRef, on: boolean) {
+  if (space.brand === "me") await ctx.db.patch(space.ownerId, { approvals: on });
+  else await ctx.db.patch(space.brand, { approvals: on });
+}
+
+/**
+ * Business approvals: with them on in the form's company, anyone but that
+ * company's owner and admins asks before a form goes live.
  */
 export async function needsApproval(ctx: QueryCtx, form: Doc<"forms">, userId: Id<"users">) {
-  const owner = await ctx.db.get(form.ownerId);
-  if (!owner?.approvals || !(await hasFeature(ctx, form, "approvals"))) return false;
+  if (!(await approvalsOn(ctx, spaceOfForm(form))) || !(await hasFeature(ctx, form, "approvals"))) return false;
   return !(await managesSpaceOf(ctx, form, userId));
 }
 
@@ -145,8 +164,25 @@ export async function teamTemplate(ctx: QueryCtx, slug: string, userId: Id<"user
     .query("templates")
     .withIndex("by_slug", (q) => q.eq("slug", slug))
     .collect();
+  const owners = await sharedTemplateOwners(ctx, userId);
   for (const t of rows) {
-    if (t.shared && t.ownerId && (await teamsOf(ctx, userId)).some(({ row }) => row.ownerId === t.ownerId)) return t;
+    if (t.shared && t.ownerId && owners.some((o) => o._id === t.ownerId)) return t;
   }
   return null;
+}
+
+/**
+ * The accounts whose shared templates this person sees: each one they are a
+ * member of in a company whose plan still has shared templates (Business).
+ * After a downgrade the templates stay shared but nobody else sees them, and
+ * they come back with the plan. Each account once, however many of its
+ * companies the person is in.
+ */
+export async function sharedTemplateOwners(ctx: QueryCtx, userId: Id<"users">) {
+  const out: Doc<"users">[] = [];
+  for (const { row, owner } of await teamsOf(ctx, userId)) {
+    if (out.some((o) => o._id === owner._id)) continue;
+    if (await hasFeature(ctx, { ownerId: row.ownerId, brand: row.companyId ?? "me" }, "templates.shared")) out.push(owner);
+  }
+  return out;
 }

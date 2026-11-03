@@ -1,4 +1,4 @@
-import { FEATURES, PLANS, PLAN_ORDER, isFeature, type AiKind, type Feature, type PlanId } from "../../convex/model/plans";
+import { PLANS, PLAN_ORDER, isFeature, isFreeFeature, planFor, shownPlan, type AiKind, type Feature, type PlanId } from "../../convex/model/plans";
 import { PER_ACCOUNT } from "../../convex/model/mailCaps";
 
 /**
@@ -11,6 +11,7 @@ import { PER_ACCOUNT } from "../../convex/model/mailCaps";
  * up while Core is not on sale (src/lib/onSale.ts). The tokens:
  *
  *   {plan:connect.sheets}   the cheapest plan with a feature: "Core", or "Pro"
+ *                           ("every plan" for one in FREE_FEATURES)
  *   {plan:core}             a plan by name, Core falling back to Pro
  *   {plans:ai.reply}        every plan with a feature: "Pro and Business"
  *   {price:core}            a plan's monthly price: "$2"; {price:pro/year} is "$60"
@@ -23,15 +24,7 @@ import { PER_ACCOUNT } from "../../convex/model/mailCaps";
  * both ways, so a typo fails the tests rather than reaching the site.
  */
 
-/** The plan as the site names it: Core is Pro while Core is not on sale. */
-export function shownPlan(plan: PlanId, core: boolean): PlanId {
-  return plan === "core" && !core ? "pro" : plan;
-}
-
-/** The cheapest plan the site can sell that includes a feature. */
-export function planFor(feature: Feature, core: boolean): PlanId {
-  return shownPlan(FEATURES[feature].plan, core);
-}
+export { planFor, shownPlan };
 
 /** Every plan on sale that includes a feature, cheapest first. */
 export function plansWith(feature: Feature, core: boolean): PlanId[] {
@@ -60,8 +53,11 @@ function planOfKey(key: string, core: boolean): PlanId {
 function token(kind: string, arg: string, core: boolean): string {
   switch (kind) {
     case "plan":
+      // A feature that is now on every plan (FREE_FEATURES).
+      if (isFreeFeature(arg)) return "every plan";
       return PLANS[planOfKey(arg, core)].name;
     case "plans": {
+      if (isFreeFeature(arg)) return "every plan";
       if (isFeature(arg)) return listPlans(plansWith(arg, core));
       throw new Error(`Unknown feature in copy: "${arg}"`);
     }
