@@ -256,7 +256,7 @@ export const emailJob = internalQuery({
       brand,
       ownerId: form.ownerId,
       formId: form._id,
-      from: owner ? await senderFor(ctx, owner._id, brand.name) : null,
+      from: owner ? await senderFor(ctx, owner._id, brand.name, form) : null,
       replyTo: owner ? notifyDefaults(form.notify, owner.email ?? "", owner.emailPrefs).replyTo || undefined : undefined,
     };
   },
