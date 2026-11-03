@@ -22,7 +22,8 @@ export type DraftAllowed = { hidden: boolean; advanced: boolean; calc: boolean; 
 
 export async function draftAllowed(ctx: MutationCtx, space: SpaceRef): Promise<DraftAllowed> {
   return {
-    hidden: await hasFeature(ctx, space, "logic.hidden"),
+    // Hidden fields are on every plan.
+    hidden: true,
     advanced: await hasFeature(ctx, space, "logic.advanced"),
     calc: await hasFeature(ctx, space, "logic.calc"),
     quiz: await hasFeature(ctx, space, "quiz"),

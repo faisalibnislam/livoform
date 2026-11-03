@@ -191,8 +191,9 @@ export function AiFormGenerator() {
             </div>
             <div className="lf-gen-next">
               <p>
-                <b>That&rsquo;s a first draft.</b> Sign up free and Livoform AI builds it for real: every question
-                editable, with logic, your colours and your own link. Nothing goes live until you publish.
+                <b>That&rsquo;s a first draft.</b> Sign up free and your description comes with you: Livoform AI
+                builds it again in your account, using one of your free monthly builds, with every question editable,
+                logic, your colours and your own link. Nothing goes live until you publish.
               </p>
               <Link
                 href={buildHref}

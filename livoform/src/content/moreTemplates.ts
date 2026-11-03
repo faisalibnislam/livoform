@@ -71,7 +71,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Anyone with a website. Embed it on your contact page, or share the link from your email signature and social profiles."],
     faqs: [
       { q: "Can messages go to different people?", a: "Yes. Routing rules send each message to the right inbox by the topic someone picks." },
-      { q: "Will I get spam?", a: "Every form has a Cloudflare Turnstile check, usually unseen, with no tick box: when Turnstile can’t run, the browser solves a small puzzle by itself. There are limits on floods too, on every plan." },
+      { q: "Will I get spam?", a: "Every form has a Cloudflare Turnstile check, usually unseen, with no tick box: when Turnstile can’t run, the browser solves a puzzle by itself. Each device can send a limited number of responses an hour too, on every plan." },
     ],
     features: ["branding"],
   }),
@@ -475,7 +475,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Support teams measuring satisfaction (CSAT) after each conversation, from a link in the closing email."],
     faqs: [
       { q: "Can I see the average rating?", a: "Yes. Analytics show the average and how it changes over 7, 30 or 90 days, on every plan." },
-      { q: "Can I tie an answer to a ticket?", a: "On {plan:logic.hidden}, hidden fields take a ticket number from the link and save it with the response." },
+      { q: "Can I tie an answer to a ticket?", a: "Yes. A hidden field takes a ticket number from the link and saves it with the response, on every plan." },
     ],
     features: ["analytics", "insights", "logic"],
   }),
@@ -486,7 +486,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     who: ["Product designers and researchers recruiting for interviews and usability tests."],
     faqs: [
       { q: "Can I screen people out?", a: "It already does: a rule on every plan ends the form for rare users. Change the answer it looks at, or add more. On {plan:logic.advanced}, several endings can send each group to a different message." },
-      { q: "Can I tie answers to a user?", a: "On {plan:logic.hidden}, hidden fields take a user id from the link and save it with the response without showing it." },
+      { q: "Can I tie answers to a user?", a: "Yes. A hidden field takes a user id from the link and saves it with the response without showing it, on every plan." },
     ],
     features: ["logic", "insights"],
   }),

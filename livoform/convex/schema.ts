@@ -165,7 +165,10 @@ export default defineSchema({
     aiRuleCount: v.optional(v.number()),
     aiCheckPeriod: v.optional(v.string()),
     aiCheckUsed: v.optional(v.number()),
-    /** Business: team members' forms wait for an admin's approval before going live. */
+    /**
+     * Business: approvals in the personal company (model/team.ts approvalsOn).
+     * Other companies keep theirs on the company row.
+     */
     approvals: v.optional(v.boolean()),
     /** Business: responses older than this many days are erased. */
     retentionDays: v.optional(v.number()),
@@ -283,6 +286,9 @@ export default defineSchema({
     .index("by_comp_ends", ["compEndsAt"])
     // The digest job: whoever it is 8am for, a time zone at a time.
     .index("by_timezone", ["timezone"])
+    // The console's AI: which accounts are on Core, to keep their data from the model (adminAsk.ts).
+    .index("by_plan", ["plan"])
+    .index("by_plan_comp", ["planComp"])
     .searchIndex("search_name", { searchField: "name" }),
 
   companies: defineTable({
@@ -304,6 +310,12 @@ export default defineSchema({
     markId: v.optional(v.id("_storage")),
     useBranding: v.optional(v.boolean()),
     badge: v.optional(v.boolean()),
+    /**
+     * Business: members' forms wait for an admin's approval before going live.
+     * Absent follows the owner's account-wide switch from before approvals
+     * were per company (users.approvals, which is the personal company's).
+     */
+    approvals: v.optional(v.boolean()),
 
     // The company's own plan, billed per seat (see model/spaces.ts).
     plan: v.optional(v.union(v.literal("free"), v.literal("core"), v.literal("pro"), v.literal("business"))),
@@ -331,6 +343,9 @@ export default defineSchema({
     // Admin → Companies: by name, and a name search.
     .index("by_name", ["name"])
     .index("by_comp_ends", ["compEndsAt"])
+    // The console's AI: which companies are on Core (adminAsk.ts).
+    .index("by_plan", ["plan"])
+    .index("by_plan_comp", ["planComp"])
     .searchIndex("search_name", { searchField: "name" }),
 
   /**

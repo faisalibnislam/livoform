@@ -2,8 +2,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { servedForm } from "./served";
 import { conditionsOf } from "./logicEval";
-import { platformValue } from "./identity";
-import { CREDIT_COST, CREDIT_LIFE_MS, PLANS, perSeat, planHasAi, planOfSpace, type AiKind, type SpaceRef } from "./plans";
+import { aiAllowed, platformValue } from "./identity";
+import { CREDIT_COST, CREDIT_LIFE_MS, PLANS, hasFeature, perSeat, planHasAi, planOfSpace, type AiKind, type SpaceRef } from "./plans";
 import { seatsOf, spaceKey, spaceOfForm } from "./spaces";
 
 /**
@@ -182,8 +182,16 @@ export async function refundResponse(ctx: MutationCtx, form: Doc<"forms">, respo
   await ctx.db.patch(responseId, { aiCharge: undefined });
 }
 
-/** Whether a form reads answers with AI: an AI condition in a rule, or a fact pulled from an answer. As published. */
+/**
+ * Whether a form reads answers with AI: an AI condition in a rule, or a fact
+ * pulled from an answer, as published. Only while that AI actually runs: the
+ * company's plan has AI logic and AI is not switched off for the owner or
+ * for everyone. Rules left behind after a downgrade do nothing, so they cost
+ * nothing either.
+ */
 export async function usesAiLogic(ctx: QueryCtx | MutationCtx, form: Doc<"forms">) {
+  if (!(await hasFeature(ctx, form, "logic.ai"))) return false;
+  if (!(await aiAllowed(ctx, form.ownerId))) return false;
   const { rules, blocks } = await servedForm(ctx, form);
   if (rules.some((r) => r.enabled && conditionsOf(r).some((c) => c.source === "ai"))) return true;
   return blocks.some((b) => (b.type === "hidden" && !!b.extract?.what.trim()) || !!b.followUp?.on);

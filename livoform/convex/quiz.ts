@@ -11,7 +11,7 @@ import { notifyDefaults, sendToRespondent } from "./notifications";
 import { button, facts, paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 
 /**
- * Business: quizzes and exams.
+ * Core and up (FEATURES.quiz): quizzes and exams.
  *
  * Questions carry an answer key and marks; a response is marked as it
  * arrives (see model/quiz.ts), and anything without a key - a written answer
@@ -102,6 +102,7 @@ export const grade = mutation({
     const r = await ctx.db.get(responseId);
     if (!r?.quiz) throw new ConvexError("That response has no mark.");
     const form = await formFor(ctx, r.formId);
+    await requireFeature(ctx, form, "quiz");
     const marks = r.quiz.marks.map((m) =>
       m.blockId === blockId ? { blockId: m.blockId, max: m.max, got: Math.max(0, Math.min(m.max, Math.round(got * 10) / 10)) } : m,
     );
@@ -255,7 +256,7 @@ export const emailJob = internalQuery({
       brand,
       ownerId: form.ownerId,
       formId: form._id,
-      from: owner ? await senderFor(ctx, owner._id, brand.name) : null,
+      from: owner ? await senderFor(ctx, owner._id, brand.name, form) : null,
       replyTo: owner ? notifyDefaults(form.notify, owner.email ?? "", owner.emailPrefs).replyTo || undefined : undefined,
     };
   },

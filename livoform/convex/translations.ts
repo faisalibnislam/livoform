@@ -90,7 +90,12 @@ export const setLanguage = mutation({
   },
 });
 
-/** Pro: the other languages a form is offered in. */
+/**
+ * Pro: the other languages a form is offered in. Each new one starts as an
+ * empty translation the owner can type into by hand; on Core, which has no
+ * AI, that is the only way it is ever filled in. Until a word is typed,
+ * people see the form's own words.
+ */
 export const setLanguages = mutation({
   args: { formId: v.id("forms"), languages: v.array(v.string()) },
   returns: v.null(),
@@ -100,6 +105,13 @@ export const setLanguages = mutation({
     const picked = [...new Set(languages.filter(isLang))].filter((l) => l !== base);
     if (picked.length) await requireFeature(ctx, form, "forms.languages");
     await ctx.db.patch(formId, { languages: picked.length ? picked : undefined, updatedAt: Date.now() });
+    for (const lang of picked) {
+      const had = await ctx.db
+        .query("formTranslations")
+        .withIndex("by_form_lang", (q) => q.eq("formId", formId).eq("lang", lang))
+        .first();
+      if (!had) await ctx.db.insert("formTranslations", { formId, lang, blocks: [], screens: {}, updatedAt: Date.now() });
+    }
     return null;
   },
 });

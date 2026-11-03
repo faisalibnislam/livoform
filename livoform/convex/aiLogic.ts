@@ -6,7 +6,7 @@ import type { Id } from "./_generated/dataModel";
 import { aiAllowed, requireUser } from "./model/identity";
 import { servedForm } from "./model/served";
 import { formFor } from "./model/forms";
-import { hasFeature } from "./model/plans";
+import { hasFeature, spaceHasAi } from "./model/plans";
 import { canSpend } from "./model/aiMeter";
 import { RULES, allow, allowForm } from "./model/rateLimit";
 import { spaceOfForm } from "./model/spaces";
@@ -26,7 +26,7 @@ import { reportError } from "./model/sentry";
  * hourly cap. Whenever the AI can't answer, the form goes on with the
  * owner's fallback; nobody is ever stuck on a page waiting for it.
  *
- * "Describe a rule" (every plan): plain words in, proposed rules out, each
+ * "Describe a rule" (every plan with AI, so never Core): plain words in, proposed rules out, each
  * checked against the form's own questions before the owner sees it. Nothing
  * is saved until the owner adds it.
  */
@@ -296,6 +296,10 @@ export const describeContext = internalQuery({
     return {
       userId: user._id,
       allowed: await aiAllowed(ctx, user._id),
+      // The form's company plan decides, whoever is asking and whichever
+      // company they are working in: Core has no AI, so its questions never
+      // go to the model.
+      hasAi: await spaceHasAi(ctx, spaceOfForm(form)),
       usedToday: user.aiRuleDay === today() ? (user.aiRuleCount ?? 0) : 0,
       advanced: await hasFeature(ctx, form, "logic.advanced"),
       ai: await hasFeature(ctx, form, "logic.ai"),
@@ -330,6 +334,8 @@ export const countDescribe = internalMutation({
 export type DescribeContext = {
   userId: Id<"users">;
   allowed: boolean;
+  /** The form's company plan has AI: false on Core. */
+  hasAi: boolean;
   usedToday: number;
   advanced: boolean;
   ai: boolean;
@@ -385,6 +391,7 @@ export const describe = action({
   returns: v.object({ rules: v.array(proposal), note: v.optional(v.string()) }),
   handler: async (ctx, { formId, text }): Promise<{ rules: Proposal[]; note?: string }> => {
     const c: DescribeContext = await ctx.runQuery(internal.aiLogic.describeContext, { formId });
+    if (!c.hasAi) throw new Error("This form's company is on Core, which has no AI. Add the rule by hand instead.");
     if (!c.allowed) throw new Error("AI is switched off for this account.");
     if (c.usedToday >= DAILY_DESCRIBE) throw new Error("That’s today’s allowance of rules from a description. Try again tomorrow.");
     const words = text.trim().slice(0, 1200);
@@ -416,6 +423,8 @@ export async function writeRules(
   c: DescribeContext,
   words: string,
 ): Promise<{ rules: Proposal[]; note?: string }> {
+  // Every writer of rules goes through here: nothing of a Core company's reaches the model.
+  if (!c.hasAi) throw new Error("This form's company is on Core, which has no AI.");
   const ref = (i: number) => `q${i + 1}`;
   const byRef = new Map(c.questions.map((q, i) => [ref(i), q]));
   const actions = ["show", "hide", "require", "jump", ...(c.advanced ? ["hide-options"] : []), ...(c.advanced && c.endings.length ? ["ending"] : [])];

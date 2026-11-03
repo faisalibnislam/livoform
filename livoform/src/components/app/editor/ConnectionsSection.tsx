@@ -375,7 +375,7 @@ export function ConnectionsSection({
             <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
               <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
                 {k.label}
-                {gates[k.kind].locked && <ProChip />}
+                {gates[k.kind].locked && <ProChip feature={k.feature} />}
               </span>
               <span className="lf-proprow-hint">{k.hint}</span>
             </span>
@@ -395,7 +395,7 @@ export function ConnectionsSection({
                 <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
                     {p.label}
-                    {locked && <ProChip />}
+                    {locked && <ProChip feature={k === "gsheets" ? "connect.sheets" : "connect.apps"} />}
                   </span>
                   <span className="lf-proprow-hint">
                     {APP_HINT[k]} {account ? `Connected as ${account.label}.` : "You sign in to it once."}
@@ -867,7 +867,7 @@ export function PaymentsSection({
     <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ margin: "0 0 6px", flex: 1 }}>Take a payment</h3>
-        {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "payments" })} />}
+        {gate.locked && <ProChip feature="payments" onClick={() => openUpgrade({ feature: "payments" })} />}
         <span style={{ marginBottom: 6 }}>
           <StripeWordmark height={26} />
         </span>

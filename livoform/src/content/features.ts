@@ -174,7 +174,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     help: ["logic-basics", "logic-skip", "logic-jumps", "logic-show-hide", "logic-map", "logic-ai", "calculations"],
     related: ["quizzes", "ai-form-builder"],
     faqs: [
-      { q: "Is logic on the free plan?", a: "Yes. Skip, show and hide rules, groups and the logic map are on every plan. {core:Calculations, several endings, hidden fields and piping are on {plan:logic.calc}, and AI logic on {plan:logic.ai}.|Calculations, several endings, hidden fields, piping and AI logic are on {plan:pro}.}" },
+      { q: "Is logic on the free plan?", a: "Yes. Skip, show and hide rules, groups and the logic map are on every plan. Hidden fields are on every plan too. {core:Calculations, several endings and piping are on {plan:logic.calc}, and AI logic on {plan:logic.ai}.|Calculations, several endings, piping and AI logic are on {plan:pro}.}" },
       { q: "How is AI logic counted?", a: "Each response that goes through AI logic counts once towards your company's monthly responses, however many checks it needs." },
     ],
     updated: "2026-09-30",
@@ -337,7 +337,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "The API and AI assistants",
-        body: "On every plan: build, publish and read forms from your own code, or ask Claude, ChatGPT or Cursor to do it for you. Nothing can be deleted that way, and drafts stay drafts until you say.",
+        body: "On every plan: build, publish and read forms from your own code, or ask Claude, ChatGPT or Cursor to do it for you. Forms and responses can't be deleted that way, and drafts stay drafts until you say.",
       },
       {
         title: "Set up in a minute",
@@ -348,7 +348,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     help: ["webhooks", "slack", "google-sheets", "notion-airtable-hubspot", "api"],
     related: ["google-sheets", "notion", "hubspot", "ai-assistants"],
     faqs: [
-      { q: "Can I test a connection?", a: "Yes. Send a test delivery before real answers arrive." },
+      { q: "Can I test a connection?", a: "Yes, for webhooks, Slack, Discord and Microsoft Teams: send a test delivery before real answers arrive. Google Sheets, Notion, Airtable and HubSpot have no test; they update when the first real response comes in." },
       { q: "What if my endpoint is down?", a: "Livoform tries again after a minute, then after ten, and shows the status code your end returned." },
     ],
     updated: "2026-10-26",
@@ -366,7 +366,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Livoform in Claude, ChatGPT and Cursor",
-        body: "Add Livoform as a connector and your assistant can make forms from a description, change drafts, publish when you say, and read, search and tag responses. You choose what it may do, and nothing can be deleted that way.",
+        body: "Add Livoform as a connector and your assistant can make forms from a description, change drafts, publish when you say, and read, search and tag responses. You choose what it may do. It can't delete forms or responses; it can remove questions from a draft.",
       },
       {
         title: "See it in the chat",
@@ -430,7 +430,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     name: "Branding and custom domains",
     title: "Forms that look like you, on your own domain.",
     seo: "Branded forms with your colours, logo and fonts",
-    meta: "Brand your Livoform forms with your colours, fonts, logo and CSS, publish at livoform.com/you, and on {plan:domains} at forms.yourcompany.com without the Livoform badge.",
+    meta: "Brand your Livoform forms with your colours, fonts, logo and CSS, publish at livoform.com/you/your-form, and on {plan:domains} at forms.yourcompany.com without the Livoform badge.",
     kicker: "Branding",
     lead: "Ten ready-made looks, then your own colours, type and logo, at your own livoform.com link. On {plan:domains}, put forms on your own domain, send emails from your address and remove the Livoform badge.",
     icon: "palette",
@@ -438,7 +438,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "On every plan",
-        body: "Themes, your colours and logo, two logos side by side for client work, and a link of your own: livoform.com/your-name or a name for each company.",
+        body: "Themes, your colours and logo, two logos side by side for client work, and a link of your own: livoform.com/your-name/your-form or a name for each company.",
       },
       {
         title: "On {plan:domains}",
@@ -482,7 +482,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       {
         title: "Exports that match what you are looking at",
         body: "Export from above the responses table. You get one row per response and one column per question, in the order of the form. Filter first and the file only has those rows; select rows and you can export just those.",
-        points: ["CSV, JSON and PDFs on every plan", "Excel on {plan:exports.xlsx}", "PDFs in any language, Arabic, Hindi and Japanese included", "A copy of every response by email on {plan:exports.copy}", "Calculation and payment columns included"],
+        points: ["CSV, JSON and PDFs on every plan", "Excel on {plan:exports.xlsx}", "PDFs in any language, Arabic, Hindi and Japanese included (non-Latin scripts as page images)", "A copy of every response by email on {plan:exports.copy}", "Calculation and payment columns included"],
       },
     ],
     steps: ["Publish your form", "Open Version history from the form's menu", "Restore any version, then publish it", "Export responses to CSV, Excel, JSON or PDF"],
@@ -493,7 +493,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       { q: "Does restoring a version lose my latest changes?", a: "No. Your current questions are saved as a version first, so you can go back to them." },
       { q: "Do I lose responses when I restore?", a: "No. Versions are about the questions. Every response you have collected stays where it is." },
       { q: "What is in an export?", a: "One row per response, one column per question, plus when it was sent and whether it was finished. Uploaded files appear as links." },
-      { q: "Can I get the responses as PDFs?", a: "Yes, on every plan: one PDF each in a zip, or all of them in one document, up to 500 at a time. Answers in any language come out right." },
+      { q: "Can I get the responses as PDFs?", a: "Yes, on every plan: one PDF each in a zip, or all of them in one document, up to 500 at a time, in any language. Answers in scripts like Arabic, Hindi or Japanese are drawn in the right shape and direction, with the pages saved as images, so that text can't be selected or searched in the PDF." },
     ],
     updated: "2026-10-01",
   },
@@ -688,17 +688,17 @@ export const USE_CASES: Story[] = [
     plan: "Free to start · AI insights on {plan:ai.insights}",
     sections: [
       { title: "Screeners that qualify", body: "Logic skips or ends the form for people who don't fit, and on {plan:logic.advanced}, several endings send each group to the right next step." },
-      { title: "Context that comes along", body: "On {plan:logic.hidden}, hidden fields carry a user id or plan from your link into each response, so feedback is tied to who sent it." },
+      { title: "Context that comes along", body: "Hidden fields carry a user id or plan from your link into each response, on every plan, so feedback is tied to who sent it." },
       { title: "Themes, not spreadsheets", body: "On {plan:ai.insights}, AI insights read every written answer and report topics, sentiment and what to look at first." },
     ],
-    steps: ["Start from the product research or NPS template", "Add logic to screen out who doesn't fit", "Pass a user id in the link with hidden fields on {plan:logic.hidden}", "Read the AI insights report on {plan:ai.insights}"],
+    steps: ["Start from the product research or NPS template", "Add logic to screen out who doesn't fit", "Pass a user id in the link with a hidden field", "Read the AI insights report on {plan:ai.insights}"],
     templates: ["user-interview-screener", "beta-tester-application", "product-research", "nps-survey", "customer-feedback", "waitlist", "bug-report"],
     help: ["logic-basics", "hidden-fields", "ai-insights"],
     related: ["insights", "logic", "analytics"],
     faqs: [
       { q: "Can I screen out people who don't fit?", a: "Yes, on every plan. Logic can skip questions or end the form; on {plan:logic.advanced}, several endings send each group somewhere different." },
       { q: "Does Livoform train AI on our research?", a: "No. Livoform doesn't train AI on your responses. AI features send Google's Gemini models only what each request needs." },
-      { q: "Can I tie feedback to a user?", a: "On {plan:logic.hidden}, hidden fields take values like a user id from the link, and they're saved with each response but never shown." },
+      { q: "Can I tie feedback to a user?", a: "Yes, on every plan. Hidden fields take values like a user id from the link, and they're saved with each response but never shown." },
     ],
     updated: "2026-10-26",
   },

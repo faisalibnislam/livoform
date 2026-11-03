@@ -150,12 +150,13 @@ test("what a plan does not include is left out of the saved form", async () => {
     }));
 
   const onFree = await read(await free.as.mutation(api.ai.commit, { draft }));
-  expect(onFree.blocks.some((b) => b.type === "hidden")).toBe(false);
+  // Hidden fields are on every plan.
+  expect(onFree.blocks.find((b) => b.type === "hidden")).toMatchObject({ key: "where_they_came" });
   expect(onFree.blocks.some((b) => b.scores)).toBe(false);
   expect(onFree.form.endings).toBeUndefined();
   expect(onFree.form.calc).toBeUndefined();
   expect(onFree.form.quiz).toBeUndefined();
-  // The jump still lands on the right question though a hidden one was left out.
+  // The jump still lands on the right question though other things were left out.
   const jump = onFree.rules.find((r) => r.formId === onFree.form._id && r.action === "jump")!;
   expect(onFree.blocks.find((b) => b._id === jump.targetId)?.title).toBe("Anything else?");
   expect(onFree.blocks.find((b) => b.type === "scale")).toMatchObject({ nps: true, scaleMin: 0, scaleMax: 10 });

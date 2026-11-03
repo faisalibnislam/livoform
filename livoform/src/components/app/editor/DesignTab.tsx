@@ -366,7 +366,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
               }
             >
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                {fontGate.locked && <ProChip onClick={() => openUpgrade({ feature: "design.fonts" })} />}
+                {fontGate.locked && <ProChip feature="design.fonts" onClick={() => openUpgrade({ feature: "design.fonts" })} />}
                 {theme.customFont ? (
                   <Button variant="ghost" size="sm" onClick={() => set({ customFont: null })}>
                     Remove
@@ -427,7 +427,7 @@ export function DesignTab({ formId }: { formId: Id<"forms"> }) {
             </p>
             {cssGate.locked && (
               <span>
-                <ProChip onClick={() => openUpgrade({ feature: "design.css" })} />
+                <ProChip feature="design.css" onClick={() => openUpgrade({ feature: "design.css" })} />
               </span>
             )}
             <Textarea

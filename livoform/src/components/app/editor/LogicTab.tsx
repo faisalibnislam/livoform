@@ -152,7 +152,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
     // Or straight to the end: the form is sent there and then.
     out.push({ value: "ending:default", label: "Thank-you screen", group: "Finish now" });
     for (const e of endings) {
-      out.push({ value: `ending:${e.id}`, label: short(e.name), group: "Finish now", ...(advanced.locked ? { note: "Pro" } : {}) });
+      out.push({ value: `ending:${e.id}`, label: short(e.name), group: "Finish now", ...(advanced.locked ? { note: advanced.name } : {}) });
     }
     return out;
   })();
@@ -334,7 +334,7 @@ function RuleCard({ rule, index, form }: { rule: Rule; index: number; form: Form
             options={ACTIONS.map((a) => ({
               value: a.value,
               label: a.label,
-              note: ADVANCED.has(a.value) && advanced.locked ? "Pro" : undefined,
+              note: ADVANCED.has(a.value) && advanced.locked ? advanced.name : undefined,
             }))}
             onChange={(v) => {
               if (ADVANCED.has(v) && advanced.locked) return openUpgrade({ feature: "logic.advanced" });
@@ -459,7 +459,6 @@ type Proposal = FunctionReturnType<typeof api.aiLogic.describe>["rules"][number]
  */
 function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
   const toast = useToast();
-  const viewer = useSeededQuery(api.users.viewer, {});
   const describe = useAction(api.aiLogic.describe);
   const add = useMutation(api.logic.add);
   const [text, setText] = useState("");
@@ -467,7 +466,8 @@ function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
   const [found, setFound] = useState<{ rules: Proposal[]; note?: string } | null>(null);
   const [added, setAdded] = useState<Set<number>>(new Set());
 
-  if (!viewer?.ai.allowed) return null;
+  // The form's company decides, not the company being worked in: Core has no AI.
+  if (!form.aiOn) return null;
 
   async function go() {
     setBusy(true);
@@ -686,7 +686,7 @@ function ConditionRow({
         value={source}
         options={SOURCES.filter((s) => s.value !== "calc" || calc.length > 0).map((s) => ({
           ...s,
-          note: s.value === "ai" && ai.locked ? "Pro" : undefined,
+          note: s.value === "ai" && ai.locked ? ai.name : undefined,
         }))}
         onChange={(v) => {
           if (v === source) return;
@@ -965,7 +965,7 @@ function Endings({ formId, form, rules }: { formId: Id<"forms">; form: Form; rul
     <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Endings</h3>
-        {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.advanced" })} />}
+        {gate.locked && <ProChip feature="logic.advanced" onClick={() => openUpgrade({ feature: "logic.advanced" })} />}
       </div>
       <p className="lf-panel-lede">
         A different last screen for different people, say one for those who qualify and one for those who don’t.
@@ -1090,7 +1090,7 @@ function Calculations({
     <section className="lf-panel">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Calculations</h3>
-        {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.calc" })} />}
+        {gate.locked && <ProChip feature="logic.calc" onClick={() => openUpgrade({ feature: "logic.calc" })} />}
       </div>
       <p className="lf-panel-lede">
         Add up points, price a quote or score a quiz. Use question keys and earlier results, with + − × ÷, brackets,

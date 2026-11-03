@@ -6,7 +6,7 @@ import {
 import { NextResponse, type NextRequest } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "../convex/_generated/api";
-import { isOwnHost } from "@/lib/site";
+import { isOwnHost, lapsedDomainPath } from "@/lib/site";
 import { STRICT_PATHS, strictCsp } from "@/lib/csp";
 
 /**
@@ -40,8 +40,9 @@ const VIEWS: Record<string, string> = {
    A request to a host that is not Livoform's own is a customer's domain.
    forms.acme.com/<slug> shows that identity's form at <slug>; the root
    lists its open forms; resume links work as they are; anything else goes
-   to livoform.com. When the owner's plan no longer has custom domains, every
-   request is sent on to their livoform.com link so nothing shared breaks. */
+   to livoform.com. When the owner's plan no longer has custom domains, each
+   request is sent to the same form on livoform.com (lapsedDomainPath), or to
+   livoform.com's home page when no form can be told from it. */
 
 const MAIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://livoform.com";
 
@@ -76,7 +77,7 @@ async function customDomain(request: NextRequest) {
   const found = await resolveHost(host);
   if (!found) return NextResponse.redirect(new URL(MAIN));
   if (!found.live) {
-    return NextResponse.redirect(new URL(`/${found.handle}${path === "/" ? "" : path}`, MAIN));
+    return NextResponse.redirect(new URL(lapsedDomainPath(found.handle, path, request.nextUrl.search), MAIN));
   }
   if (path === "/") return NextResponse.rewrite(new URL(`/domain/${host}`, request.url));
   if (path.startsWith("/r/") || path.startsWith("/q/")) return NextResponse.next();

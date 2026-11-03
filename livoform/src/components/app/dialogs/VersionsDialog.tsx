@@ -10,7 +10,8 @@ import { useContextMenu } from "@/components/ui/ContextMenu";
 import { fullTime } from "../bits";
 import { tracked } from "../editor/saveStatus";
 import { ProChip } from "@/components/plan/UpgradeSheet";
-import { openUpgrade } from "@/components/plan/usePlan";
+import { openUpgrade, useShownPlan } from "@/components/plan/usePlan";
+import { PLANS } from "../../../../convex/model/plans";
 
 /**
  * Version history, in a drawer. Every publish freezes the questions, so
@@ -25,6 +26,9 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
   const toast = useToast();
   const published = form?.status === "published";
   const menu = useContextMenu();
+  // A year of history starts at Core (Pro while Core is not on sale); all of it at Business.
+  const yearPlan = useShownPlan("core");
+  const nextPlan = form?.ownerPlan?.id === "free" ? yearPlan : "business";
 
   type Version = NonNullable<typeof versions>[number];
 
@@ -54,10 +58,12 @@ export function VersionsDialog({ formId, onClose }: { formId: Id<"forms">; onClo
         {form?.ownerPlan?.limits.historyDays != null && (
           <p className="lf-proprow-hint" style={{ margin: 0, fontSize: 13.5 }}>
             Showing the last {form.ownerPlan.limits.historyDays} days of versions. Older ones are kept
-            {form.ownerPlan.id === "free" ? ". A year of history comes with Pro" : ". All of it comes with Business"}.{" "}
+            {form.ownerPlan.id === "free"
+              ? `. A year of history comes with ${PLANS[yearPlan].name}`
+              : ". All of it comes with Business"}.{" "}
             <ProChip
-              plan={form.ownerPlan.id === "free" ? "pro" : "business"}
-              onClick={() => openUpgrade({ plan: form.ownerPlan!.id === "free" ? "pro" : "business" })}
+              plan={nextPlan === "free" ? "pro" : nextPlan}
+              onClick={() => openUpgrade({ plan: nextPlan })}
             />
           </p>
         )}

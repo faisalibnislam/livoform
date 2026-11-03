@@ -144,7 +144,7 @@ export const overview = query({
       aiCapacity: snap?.aiCapacity ?? 0,
       aiOutOfCredits: snap?.aiOutOfCredits ?? 0,
       aiPaused: (await platformValue<boolean>(ctx, "aiPaused")) ?? false,
-      aiDefault: (await platformValue<number>(ctx, "aiDefault")) ?? 5,
+      aiDefault: (await platformValue<number>(ctx, "aiDefault")) ?? PLANS.free.ai.builds,
       aiDefaultPrevious: await platformValue<number>(ctx, "aiDefaultPrevious"),
       /** Whether the deployment has a model key; never the key itself. */
       aiModelReady: modelConfigured(),
@@ -557,7 +557,7 @@ export const setAiPlatform = mutation({
       await setPlatformValue(ctx, "aiPaused", paused);
       await writeAudit(ctx, staff, paused ? "Paused Livoform AI everywhere" : "Resumed Livoform AI");
     }
-    const current = (await platformValue<number>(ctx, "aiDefault")) ?? 5;
+    const current = (await platformValue<number>(ctx, "aiDefault")) ?? PLANS.free.ai.builds;
     const next = revert ? await platformValue<number>(ctx, "aiDefaultPrevious") : defaultLimit;
     if (next !== undefined && next !== null && next !== current) {
       const limit = Math.max(0, Math.min(1000, Math.round(next)));

@@ -3,7 +3,8 @@ import { remember } from "./model/history";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { formFor } from "./model/forms";
-import { requireFeature } from "./model/plans";
+import { requireFeature, type SpaceRef } from "./model/plans";
+import { spaceOfForm } from "./model/spaces";
 import { conditionsOf } from "./model/logicEval";
 
 /**
@@ -38,19 +39,20 @@ const action = v.union(
 );
 
 /**
- * What a rule may use on the owner's plan: several endings and hidden options
- * are Pro, and so are AI conditions. Refused with the upgrade sheet's error.
+ * What a rule may use on the form's company plan (never the owner's best plan
+ * across companies): several endings and hidden options need a paid plan, and
+ * AI conditions need Pro. Refused with the upgrade sheet's error.
  */
 async function checkPlan(
   ctx: Parameters<typeof requireFeature>[0],
-  ownerId: Parameters<typeof requireFeature>[1],
+  space: SpaceRef,
   r: { action?: string; conditions?: { source?: string }[]; groups?: { conditions: { source?: string }[] }[]; jumpEnding?: string | null },
 ) {
-  if (r.action === "hide-options" || r.action === "ending") await requireFeature(ctx, ownerId, "logic.advanced");
+  if (r.action === "hide-options" || r.action === "ending") await requireFeature(ctx, space, "logic.advanced");
   // Jumping straight to the usual thank-you screen is on every plan; to one of several endings is Pro.
-  if (r.jumpEnding && r.jumpEnding !== "default") await requireFeature(ctx, ownerId, "logic.advanced");
+  if (r.jumpEnding && r.jumpEnding !== "default") await requireFeature(ctx, space, "logic.advanced");
   const all = [...(r.conditions ?? []), ...(r.groups ?? []).flatMap((g) => g.conditions)];
-  if (all.some((c) => c.source === "ai")) await requireFeature(ctx, ownerId, "logic.ai");
+  if (all.some((c) => c.source === "ai")) await requireFeature(ctx, space, "logic.ai");
 }
 
 /**
@@ -102,7 +104,7 @@ export const add = mutation({
   returns: v.id("logicRules"),
   handler: async (ctx, { formId, name, join, action, targetId, conditions, groups, options, endingId }) => {
     const form = await formFor(ctx, formId);
-    await checkPlan(ctx, form.ownerId, { action, conditions, groups, jumpEnding: action === "jump" ? endingId : undefined });
+    await checkPlan(ctx, spaceOfForm(form), { action, conditions, groups, jumpEnding: action === "jump" ? endingId : undefined });
     await checkTarget(ctx, formId, action, targetId);
     await remember(ctx, formId, "Add a rule");
     const existing = await ctx.db
@@ -150,7 +152,7 @@ export const update = mutation({
     const rule = await ctx.db.get(ruleId);
     if (!rule) throw new Error("That rule no longer exists.");
     const form = await formFor(ctx, rule.formId);
-    await checkPlan(ctx, form.ownerId, {
+    await checkPlan(ctx, spaceOfForm(form), {
       action: patch.action,
       conditions: patch.conditions,
       groups: patch.groups ?? undefined,

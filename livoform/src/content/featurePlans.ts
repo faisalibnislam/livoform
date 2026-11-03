@@ -1,4 +1,4 @@
-import { FEATURES, PLANS } from "../../convex/model/plans";
+import { FEATURES, FREE_FEATURES, PLANS } from "../../convex/model/plans";
 import { API_RATE } from "../../convex/model/apiAuth";
 import { PER_ACCOUNT, PER_RECIPIENT } from "../../convex/model/mailCaps";
 
@@ -41,8 +41,8 @@ const LADDERS: Record<string, { free: string[]; core?: Rows; pro: Rows; business
     business: [`${business.ai.builds} builds and ${business.ai.edits} edits, ${seat}`, "templates.shared"],
   },
   logic: {
-    free: ["Skip, show and hide", "Groups of conditions", "The logic map and tester", "Describe a rule in words"],
-    pro: ["logic.calc", "logic.advanced", "logic.hidden", "logic.piping", "logic.ai", `${pro.ai.responses} responses AI works on, ${month}`],
+    free: ["Skip, show and hide", "Groups of conditions", "The logic map and tester", "Describe a rule in words", FREE_FEATURES["logic.hidden"].label],
+    pro: ["logic.calc", "logic.advanced", "logic.piping", "logic.ai", `${pro.ai.responses} responses AI works on, ${month}`],
     business: [`${business.ai.responses} responses AI works on, ${seat}`],
   },
   quizzes: {
@@ -96,7 +96,7 @@ const LADDERS: Record<string, { free: string[]; core?: Rows; pro: Rows; business
     business: [],
   },
   branding: {
-    free: ["Ten ready-made themes", "Your colours and logo", "livoform.com/your-name, or a link per company", "Embed on any site"],
+    free: ["Ten ready-made themes", "Your colours and logo", "livoform.com/your-name/your-form, or a link per company", "Embed on any site"],
     pro: ["domains", "brand.badge", "design.fonts", "design.css", "email.domain"],
     business: ["templates.shared"],
   },
@@ -147,7 +147,7 @@ const LADDERS: Record<string, { free: string[]; core?: Rows; pro: Rows; business
     business: [],
   },
   "share-and-embed": {
-    free: ["livoform.com/your-name", "Embed on any site", "QR codes", "Open and close on a date"],
+    free: ["livoform.com/your-name/your-form", "Embed on any site", "QR codes", "Open and close on a date"],
     pro: ["domains", "brand.badge"],
     business: [],
   },

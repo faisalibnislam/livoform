@@ -30,9 +30,15 @@ export const RULES = {
   /** Upload addresses handed out. */
   uploadsPerForm: { max: 500, windowMs: HOUR },
   uploadsPerDevice: { max: 40, windowMs: HOUR },
-  /** Spam-check puzzles handed out (publicForm.puzzle). */
-  puzzlesPerForm: { max: 600, windowMs: MINUTE },
-  puzzlesPerDevice: { max: 30, windowMs: HOUR },
+  /**
+   * Spam-check puzzles handed out (publicForm.puzzle): one per response sent
+   * or form reported, so no more than the response allowance.
+   */
+  puzzlesPerForm: { max: 300, windowMs: MINUTE },
+  puzzlesPerDevice: { max: 20, windowMs: HOUR },
+  /** Turnstile tokens checked with Cloudflare (publicForm.verifyHuman), the same. */
+  verifyPerForm: { max: 300, windowMs: MINUTE },
+  verifyPerDevice: { max: 20, windowMs: HOUR },
   /** "Save and finish later" links emailed, per form. */
   resumeMailsPerForm: { max: 100, windowMs: HOUR },
   /** Password guesses on a protected form (publicForm.unlock). */
@@ -75,7 +81,8 @@ export const ADDRESS_RULES: Record<string, Rule> = {
   view: { max: 300, windowMs: HOUR },
   upload: { max: 400, windowMs: HOUR },
   quiz: { max: 100, windowMs: HOUR },
-  puzzle: { max: 400, windowMs: HOUR },
+  puzzle: { max: 200, windowMs: HOUR },
+  verify: { max: 200, windowMs: HOUR },
   report: { max: 10, windowMs: HOUR },
   aiLogic: { max: 300, windowMs: HOUR },
   helper: { max: 100, windowMs: HOUR },

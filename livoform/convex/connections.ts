@@ -14,7 +14,7 @@ import { APP_KINDS } from "./model/providers";
 import { forgetRefs, pushToApp } from "./integrations";
 
 /**
- * Connections (Pro): where a form's new responses go.
+ * Connections (Core and up): where a form's new responses go.
  *
  * - Webhook: every complete response is POSTed as JSON to the owner's URL,
  *   signed with a secret (Livoform-Signature: t=<unix>,v1=<hex HMAC-SHA256 of
@@ -171,7 +171,9 @@ export const setEnabled = mutation({
   handler: async (ctx, { connectionId, enabled }) => {
     const c = await ctx.db.get(connectionId);
     if (!c) return null;
-    await formFor(ctx, c.formId);
+    const form = await formFor(ctx, c.formId);
+    // Switching one back on needs the plan still; switching off never does.
+    if (enabled) await requireFeature(ctx, form, FEATURE[c.kind]);
     await ctx.db.patch(connectionId, { enabled });
     return null;
   },
@@ -295,12 +297,14 @@ export const test = action({
   },
 });
 
+/** A connection the signed-in person can work on, while the form's plan still has it. */
 export const ownConnection = internalQuery({
   args: { connectionId: v.id("connections") },
   handler: async (ctx, { connectionId }) => {
     const c = await ctx.db.get(connectionId);
     if (!c) return null;
-    await formFor(ctx, c.formId);
+    const form = await formFor(ctx, c.formId);
+    await requireFeature(ctx, form, FEATURE[c.kind]);
     return c;
   },
 });

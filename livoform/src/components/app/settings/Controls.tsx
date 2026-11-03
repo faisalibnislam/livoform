@@ -17,7 +17,7 @@ import { Panel, Row, errorText } from "./bits";
 type Feature = "audit" | "retention" | "sso";
 
 function chip(feature: Feature) {
-  return <ProChip plan="business" onClick={() => openUpgrade({ feature })} />;
+  return <ProChip feature={feature} onClick={() => openUpgrade({ feature })} />;
 }
 
 function AuditPanel() {
@@ -78,7 +78,7 @@ function RetentionPanel() {
   return (
     <Panel
       title="Data retention"
-      lede="Erase responses, and the files uploaded with them, once they reach a certain age. Useful when you should not keep personal data longer than you need it."
+      lede="Erase responses, and the files uploaded with them, once they reach a certain age, in your companies on Business. Useful when you should not keep personal data longer than you need it."
       aside={gate.locked ? chip("retention") : null}
     >
       <Row
@@ -243,7 +243,7 @@ function PaperworkPanel() {
     <Panel
       title="Paperwork and support"
       lede="The data processing agreement covers how Livoform handles the personal data in your responses on your behalf."
-      aside={gate.locked ? <ProChip plan="business" onClick={() => openUpgrade({ feature: "support.priority" })} /> : null}
+      aside={gate.locked ? <ProChip feature="support.priority" onClick={() => openUpgrade({ feature: "support.priority" })} /> : null}
     >
       <Row label="Data processing agreement" hint="Included with Business. Read it, print it, or ask for a countersigned copy.">
         <Link href="/dpa" target="_blank" className="lf-pill">

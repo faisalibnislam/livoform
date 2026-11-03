@@ -27,7 +27,7 @@ import { useContextMenu } from "@/components/ui/ContextMenu";
 import { copyWithToast } from "@/lib/clipboard";
 import { relativeTime } from "../bits";
 import { ProChip } from "@/components/plan/UpgradeSheet";
-import { openUpgrade, upgradeOnPlanError } from "@/components/plan/usePlan";
+import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 
 /**
  * Collaborators owns people, and only people: who can edit, comment or read
@@ -75,6 +75,7 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
   const data = useQuery(api.collaborators.list, { formId });
   const form = useQuery(api.forms.get, { formId });
   const cap = form?.ownerPlan?.limits.collaborators ?? null;
+  const guests = useGate("collaborators", form?.ownerPlan?.features);
   const activity = useQuery(api.collaborators.activity, { formId });
   const invite = useMutation(api.collaborators.invite);
   const resend = useMutation(api.collaborators.resend);
@@ -210,11 +211,11 @@ export function CollaboratorsDialog({ formId, onClose }: { formId: Id<"forms">; 
                 Invite someone to this form
                 {cap !== null && (
                   <span className="lf-proprow-hint" style={{ fontWeight: 400 }}>
-                    {active.length + pending.length} of {cap} people. Unlimited on Pro
+                    {active.length + pending.length} of {cap} people. Unlimited on {guests.name}
                   </span>
                 )}
                 {cap !== null && active.length + pending.length >= cap && (
-                  <ProChip onClick={() => openUpgrade({ feature: "collaborators" })} />
+                  <ProChip feature="collaborators" onClick={() => openUpgrade({ feature: "collaborators" })} />
                 )}
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

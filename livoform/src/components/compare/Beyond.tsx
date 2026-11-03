@@ -23,7 +23,7 @@ const TABS = [
     id: "brand",
     icon: Palette,
     label: "Your link, your look",
-    body: "Your theme, your type and your logo, at livoform.com/your-name on every plan. Your own domain is on {plan:domains}.",
+    body: "Your theme, your type and your logo, at livoform.com/your-name/your-form on every plan. Your own domain is on {plan:domains}.",
     scene: "branding",
     hint: "Try a theme, a font and your own domain",
   },

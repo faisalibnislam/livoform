@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { coreOnSale } from "./flags";
 
 /**
  * Free, Core, Pro and Business: what each includes, and the one place that
@@ -129,7 +130,6 @@ export const FEATURES = {
   "ai.brief": { plan: "pro", label: "Livoform AI from a brief, document or form", group: "Responses" },
   // Core - smarter forms
   "logic.calc": { plan: "core", label: "Calculations and scoring", group: "Smarter forms" },
-  "logic.hidden": { plan: "core", label: "Hidden fields and pre-filled answers", group: "Smarter forms" },
   "logic.piping": { plan: "core", label: "Earlier answers in later questions", group: "Smarter forms" },
   "forms.redirect": { plan: "core", label: "Send people to your page after", group: "Smarter forms" },
   "forms.languages": { plan: "core", label: "Forms in several languages", group: "Smarter forms" },
@@ -156,14 +156,40 @@ export const FEATURES = {
   approvals: { plan: "business", label: "Approval before publishing", group: "Teams" },
   audit: { plan: "business", label: "Audit log", group: "Control" },
   retention: { plan: "business", label: "Data retention rules", group: "Control" },
-  sso: { plan: "business", label: "Sign-in with your company’s Google Workspace", group: "Control" },
+  sso: { plan: "business", label: "Require Google sign-in for your email domain", group: "Control" },
   "support.priority": { plan: "business", label: "Priority support", group: "Control" },
 } as const satisfies Record<string, { plan: Exclude<PlanId, "free">; label: string; group: string }>;
 
 export type Feature = keyof typeof FEATURES;
 
+/**
+ * Features that were once paid and are now on every plan. They are kept by
+ * name so a check or a line of copy that still names one answers "yes" and
+ * "every plan" rather than failing. Never gated, never on the pricing table's
+ * paid rows.
+ */
+export const FREE_FEATURES = {
+  "logic.hidden": { label: "Hidden fields and pre-filled answers", group: "Smarter forms" },
+} as const satisfies Record<string, { label: string; group: string }>;
+
+export type FreeFeature = keyof typeof FREE_FEATURES;
+
+export function isFreeFeature(key: string): key is FreeFeature {
+  return key in FREE_FEATURES;
+}
+
 export function isFeature(key: string): key is Feature {
   return key in FEATURES;
+}
+
+/** The plan as it is named to people: Core is Pro while Core is not on sale. */
+export function shownPlan(plan: PlanId, core: boolean): PlanId {
+  return plan === "core" && !core ? "pro" : plan;
+}
+
+/** The cheapest plan on sale that includes a feature. */
+export function planFor(feature: Feature, core: boolean): PlanId {
+  return shownPlan(FEATURES[feature].plan, core);
 }
 
 /** Whether a plan includes a feature: a higher plan includes everything below it. */
@@ -278,7 +304,8 @@ export function limitsOf(plan: PlanId) {
   return PLANS[plan];
 }
 
-export async function hasFeature(ctx: QueryCtx | MutationCtx, who: PlanSubject, feature: Feature) {
+export async function hasFeature(ctx: QueryCtx | MutationCtx, who: PlanSubject, feature: Feature | FreeFeature) {
+  if (isFreeFeature(feature)) return true;
   return planIncludes(await planOfSubject(ctx, who), feature);
 }
 
@@ -293,8 +320,8 @@ export async function requireFeature(ctx: QueryCtx | MutationCtx, who: PlanSubje
     code: "plan",
     feature,
     plan: needs,
-    // Named as Pro, which has it too, so a Core that is not on sale yet stays unnamed.
-    message: `${FEATURES[feature].label} is part of ${PLANS[needs === "core" ? "pro" : needs].name}.`,
+    // The cheapest plan on sale: Pro, which has it too, while Core is not on sale.
+    message: `${FEATURES[feature].label} is part of ${PLANS[planFor(feature, await coreOnSale(ctx))].name}.`,
   });
 }
 

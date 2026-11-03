@@ -5,7 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { platformValue, requireStaff, requireUser, setPlatformValue, writeAudit } from "./model/identity";
 import { giveComp, endComp } from "./model/grants";
 import { CREDIT_PACKS, PLANS, compOf, perSeat, planHasAi, planOf, type CreditPackKey, type Interval, type PlanId } from "./model/plans";
-import { flagOn } from "./model/flags";
+import { coreOnSale, flagOn } from "./model/flags";
 import { addCredits } from "./model/aiMeter";
 import { readReport, type BillingReport } from "./adminReports";
 import { canManage, currentSpace, personalSpace, resolveSpace, roleIn, seatsOf, spaceKey, spacePlanId } from "./model/spaces";
@@ -307,11 +307,7 @@ export const checkout = action({
 export const onSale = query({
   args: {},
   returns: v.object({ core: v.boolean() }),
-  handler: async (ctx) => {
-    const products = (await platformValue<Products>(ctx, "polarProducts")) ?? {};
-    const ready = !!products.core_month_seat && !!products.core_year_seat;
-    return { core: ready && (await flagOn(ctx, "plan.core", null)) };
-  },
+  handler: async (ctx) => ({ core: await coreOnSale(ctx) }),
 });
 
 /** Cancels at the end of the period paid for; nothing is charged again. */

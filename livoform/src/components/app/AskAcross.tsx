@@ -33,7 +33,7 @@ export function AskAcross({ forms }: { forms: { _id: Id<"forms">; title: string 
     <section className="lf-panel" style={{ marginTop: 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <h3 style={{ margin: 0, flex: 1 }}>Ask across your forms</h3>
-        {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "ai.insights" })} />}
+        {gate.locked && <ProChip feature="ai.insights" onClick={() => openUpgrade({ feature: "ai.insights" })} />}
       </div>
       <p className="lf-panel-lede">
         One question about what people said, answered from the AI’s notes on every response to the forms you pick. Uses one

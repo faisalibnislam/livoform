@@ -5,9 +5,10 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import { requireUser } from "./model/identity";
 import { hasFeature, requireFeature } from "./model/plans";
+import { spaceOfForm } from "./model/spaces";
 
 /**
- * Pro: the confirmation a respondent gets comes from the owner's own domain -
+ * Core and up (FEATURES["email.domain"]): the confirmation a respondent gets comes from the owner's own domain -
  * "Studio Nine <hello@studionine.co>" - instead of Livoform's. The domain is
  * added to Resend, which gives the DNS records that prove it is theirs, and
  * checked until Resend reports it verified.
@@ -260,14 +261,21 @@ export const recheckPending = internalAction({
 /**
  * The From line for mail sent on an owner's behalf, when they have a verified
  * domain and a plan that includes it; null means Livoform's own address.
+ * Mail about a form passes the form, so the plan checked is the form's
+ * company's, not the owner's best plan across their companies.
  */
-export async function senderFor(ctx: QueryCtx, ownerId: Id<"users">, fallbackName: string) {
+export async function senderFor(
+  ctx: QueryCtx,
+  ownerId: Id<"users">,
+  fallbackName: string,
+  form?: Pick<Doc<"forms">, "ownerId" | "brand">,
+) {
   const row = await ctx.db
     .query("emailDomains")
     .withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
     .first();
   if (!row || row.status !== "verified") return null;
-  if (!(await hasFeature(ctx, ownerId, "email.domain"))) return null;
+  if (!(await hasFeature(ctx, form ? spaceOfForm(form) : ownerId, "email.domain"))) return null;
   const name = (row.fromName ?? fallbackName).replace(/["<>]/g, "").trim();
   return `${name} <${row.fromLocal}@${row.domain}>`;
 }

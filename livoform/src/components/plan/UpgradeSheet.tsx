@@ -8,17 +8,31 @@ import { Button, Modal, Segmented } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { errorText } from "@/components/app/settings/bits";
 import { PlanCards, bestSavingPercent } from "./PlanCards";
-import { onUpgradeRequest, openUpgrade, usePlan, type UpgradeAsk } from "./usePlan";
+import { onUpgradeRequest, openUpgrade, usePlan, useShownPlan, type UpgradeAsk } from "./usePlan";
 
-/** A small label beside a paid feature: "Pro" or "Business". */
-export function ProChip({ plan = "pro", onClick }: { plan?: Exclude<PlanId, "free">; onClick?: () => void }) {
-  const label = PLANS[plan].name;
+/**
+ * A small label beside a paid feature: the cheapest plan on sale that has it
+ * ("Core", "Pro" or "Business"), read from the feature list. Without a
+ * feature or a plan it names Core, where every paid feature that is not AI
+ * starts; Core is named Pro while it is not on sale.
+ */
+export function ProChip({
+  feature,
+  plan,
+  onClick,
+}: {
+  feature?: Feature;
+  plan?: Exclude<PlanId, "free">;
+  onClick?: () => void;
+}) {
+  const shown = useShownPlan(plan ?? (feature ? FEATURES[feature].plan : "core"));
+  const label = PLANS[shown].name;
   return onClick ? (
-    <button type="button" className="lf-prochip" data-plan={plan} onClick={onClick} title={`Part of ${label}`}>
+    <button type="button" className="lf-prochip" data-plan={shown} onClick={onClick} title={`Part of ${label}`}>
       {label}
     </button>
   ) : (
-    <span className="lf-prochip" data-plan={plan} title={`Part of ${label}`}>
+    <span className="lf-prochip" data-plan={shown} title={`Part of ${label}`}>
       {label}
     </span>
   );
@@ -146,10 +160,10 @@ export function UpgradeSheet() {
  * what it shows, and a way to get it. Not a blurred teaser of fake data.
  */
 export function LockedNote({ feature, children }: { feature: Feature; children: React.ReactNode }) {
-  const needs = FEATURES[feature].plan;
+  const needs = useShownPlan(FEATURES[feature].plan);
   return (
     <div className="lf-locked">
-      <ProChip plan={needs} />
+      <ProChip feature={feature} />
       <p>{children}</p>
       <Button size="sm" variant="secondary" onClick={() => openUpgrade({ feature })}>
         See {PLANS[needs].name}

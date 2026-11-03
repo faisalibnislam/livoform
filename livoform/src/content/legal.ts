@@ -17,9 +17,9 @@ export type LegalSection = {
 
 export const LEGAL_UPDATED = "26 October 2026";
 /** The privacy policy moved on with the security work: spam check, email limits, retention, where data lives. */
-export const PRIVACY_UPDATED = "26 October 2026";
+export const PRIVACY_UPDATED = "3 November 2026";
 /** The data processing agreement moved on with the security measures and where data lives. */
-export const DPA_UPDATED = "26 October 2026";
+export const DPA_UPDATED = "3 November 2026";
 
 export const PRIVACY: LegalSection[] = [
   {
@@ -75,7 +75,7 @@ export const PRIVACY: LegalSection[] = [
     id: "how-long",
     title: "How long we keep it",
     bullets: [
-      "Responses stay until you delete them. Deleting a form moves it to Deleted, where it sits for 60 days before it goes for good.",
+      "Responses stay until you delete them. A deleted response waits in Recently deleted for 30 days, where it can be restored, then is erased. Deleting a form moves it to Deleted, where it sits for 60 days before it goes for good.",
       "Close your account and everything (forms, responses, uploads) is removed within 30 days.",
       "A file uploaded to a form, profile or theme that never ends up attached to anything (a form left before it was sent, a picture picked and then cancelled) can be removed after 7 days.",
       "Opening a password-protected form lasts 12 hours in that browser, and ends as soon as the owner changes the password.",
@@ -119,7 +119,7 @@ export const PRIVACY: LegalSection[] = [
     paras: [
       "Inside the app, Livoform sets a few cookies of its own: two keep you signed in, one remembers your time zone so dates show in your local time, and signing in with Google sets a short-lived one for that step.",
       "Your published forms set no cookies. To stop duplicate and automated submissions, a form keeps a random device code in the respondent's browser storage. It identifies a browser, not a person, and it is never shared or used for advertising. On {plan:analytics.full}, a form also records where each response came from (the link, a QR code or the referring site) and what kind of device sent it, for the form's own analytics.",
-      "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising. When Turnstile cannot run (it is blocked, or the browser is old), the respondent's browser solves a small puzzle from Livoform instead, which takes about a second and sends nothing about them anywhere.",
+      "When a form's spam protection is on, Cloudflare Turnstile checks that a person, not a script, is sending it. Cloudflare sees the respondent's browser and connection for that check only, and does not use it for advertising. When Turnstile cannot run (it is blocked, or the browser is old), the respondent's browser solves a puzzle from Livoform instead, which takes a second or two and sends nothing about them anywhere.",
       "On our public pages (the homepage, templates, help and the rest of livoform.com outside the app), we use Google Analytics to count visits and see which pages people find useful, but only if you say yes. Until you do, it is not loaded at all: no script, no cookie, nothing sent to Google. If you accept, it sets a few cookies whose names begin with _ga, which last up to two years. Google's advertising features are switched off.",
       "Your answer is remembered in your browser, not in a cookie. To change it, use Cookie settings at the foot of any public page; withdrawing removes the Google Analytics cookies.",
     ],
@@ -302,7 +302,7 @@ export const DPA: LegalSection[] = [
       "Outgoing requests to addresses you give (webhooks and similar) go only to the public internet, checked by a DNS lookup before each one, and what the other server replies is not stored.",
       "Emails to respondents go only to the form's own email question, under daily limits per address and per account.",
       "Uploads that are web pages or scripts are refused; errors are reported with tokens and email addresses removed; dependencies are checked for known vulnerabilities and the code for committed secrets on every change.",
-      "Business accounts get an audit log of who did what, automatic deletion after a period you choose, and sign-in with your company’s Google Workspace.",
+      "Business accounts get an audit log of who did what, automatic deletion after a period you choose, and Google sign-in required for everyone at their email domain.",
     ],
   },
   {
@@ -370,7 +370,7 @@ export const DPA_FOOT =
   "Where this agreement and the terms of service disagree about personal data, this agreement wins. Questions go to hello@livoform.com.";
 
 /** /security: how Livoform protects accounts, forms and responses, for anyone deciding whether to trust it. */
-export const SECURITY_UPDATED = "26 October 2026";
+export const SECURITY_UPDATED = "3 November 2026";
 
 export const SECURITY: LegalSection[] = [
   {
@@ -389,7 +389,7 @@ export const SECURITY: LegalSection[] = [
       "Wrong two-factor codes lock the code step for 5 minutes, then longer each time, up to a day. It counts across all your browsers, and you are told the first time it happens.",
       "Passwords are never stored in readable form, and the secret behind your authenticator app is encrypted.",
       "You get an email and an in-app notice when your account is signed in from a browser it hasn't used before, and you can sign out every other session from Settings.",
-      "On Business, require sign-in with your company's Google Workspace for everyone at your domain.",
+      "On Business, require everyone with an address at your email domain to sign in with Google.",
     ],
   },
   {
@@ -397,8 +397,8 @@ export const SECURITY: LegalSection[] = [
     title: "Your forms",
     bullets: [
       "Every form is served over HTTPS, and browsers are told to use nothing else.",
-      "A spam check on every form (on by default) stops automated submissions: Cloudflare Turnstile, usually unseen, or a small puzzle the browser solves by itself when Turnstile can't run. Nobody is asked to tick a box.",
-      "Forms, uploads and submissions are rate-limited per form and per internet address, and a firewall limits how fast any one address can send requests.",
+      "A spam check on every form (on by default) stops automated submissions: Cloudflare Turnstile, usually unseen, or a puzzle the browser solves by itself in a second or two when Turnstile can't run. Nobody is asked to tick a box.",
+      "Submissions, uploads and password guesses are limited per form and per device, and a firewall limits how fast any one address can send requests.",
       "A form can have a password. It is stored with a deliberately slow hash, wrong guesses are limited, and changing it closes the form to everyone who opened it before.",
       "People answering can't upload web pages or scripts, whatever the question accepts.",
       "Your own CSS stays inside your form and can load only your own files and Google Fonts.",
@@ -420,7 +420,7 @@ export const SECURITY: LegalSection[] = [
       "Webhooks are signed so you can check they came from Livoform, and they go only to public addresses, checked before every delivery.",
       "Data is stored in the United States, with Convex and Vercel. The full list of companies that help run Livoform is in the data processing agreement.",
       "Livoform doesn't sell data, show advertising, or train AI on your responses. Livoform AI sends Google's Gemini models only what a request needs, as the privacy policy describes.",
-      "Delete a response, a form or your account whenever you like. On Business, set responses to delete themselves after a period you choose.",
+      "Delete a response, a form or your account whenever you like. Deleted responses can be restored for 30 days, then are erased. On Business, set responses to delete themselves after a period you choose.",
     ],
   },
   {
