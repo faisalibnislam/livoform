@@ -4,6 +4,7 @@ import { internalAction, internalQuery, mutation, query, type MutationCtx, type 
 import { internal } from "./_generated/api";
 import { requireUser } from "./model/identity";
 import { hasFeature } from "./model/plans";
+import { teamsOf } from "./model/team";
 import { allow } from "./model/rateLimit";
 import { send } from "./notifications";
 import { renderSupportAnswer, renderSupportReceived } from "./emails/support";
@@ -40,6 +41,19 @@ const shown = (t: Doc<"tickets">) => ({
   messages: t.messages,
 });
 
+/**
+ * Whether this person's tickets are priority: a company of theirs is on
+ * Business, or they are a member of one that is. A company's plan covers
+ * everyone in it, not only its owner.
+ */
+async function priorityFor(ctx: QueryCtx, me: Doc<"users">) {
+  if (await hasFeature(ctx, me, "support.priority")) return true;
+  for (const { row } of await teamsOf(ctx, me._id)) {
+    if (await hasFeature(ctx, { ownerId: row.ownerId, brand: row.companyId ?? "me" }, "support.priority")) return true;
+  }
+  return false;
+}
+
 export const mine = query({
   args: {},
   handler: async (ctx) => {
@@ -50,7 +64,7 @@ export const mine = query({
       .order("desc")
       .take(10);
     return {
-      priority: await hasFeature(ctx, me, "support.priority"),
+      priority: await priorityFor(ctx, me),
       tickets: rows.map(shown),
     };
   },
@@ -75,7 +89,7 @@ export const open = mutation({
       state: "open",
       messages: [{ who: me.name ?? me.email ?? "Customer", body: b, at: Date.now() }],
       openedAt: Date.now(),
-      priority: (await hasFeature(ctx, me, "support.priority")) || undefined,
+      priority: (await priorityFor(ctx, me)) || undefined,
       token: newToken(),
     });
   },

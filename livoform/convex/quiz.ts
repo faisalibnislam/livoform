@@ -11,7 +11,7 @@ import { notifyDefaults, sendToRespondent } from "./notifications";
 import { button, facts, paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 
 /**
- * Business: quizzes and exams.
+ * Core and up (FEATURES.quiz): quizzes and exams.
  *
  * Questions carry an answer key and marks; a response is marked as it
  * arrives (see model/quiz.ts), and anything without a key - a written answer

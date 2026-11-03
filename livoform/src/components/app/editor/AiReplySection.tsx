@@ -9,6 +9,7 @@ import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, Field, Segmented, Switch } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { ProChip } from "@/components/plan/UpgradeSheet";
+import { PLANS } from "../../../../convex/model/plans";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { errorText } from "../settings/bits";
 import { DraftArea, DraftPill } from "./Draft";
@@ -81,7 +82,7 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <AiIcon size={17} strokeWidth={1.8} aria-hidden style={{ display: "inline-block" }} />
           <h3 style={{ flex: 1, margin: 0 }}>AI replies</h3>
-          {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "ai.reply" })} />}
+          {gate.locked && <ProChip feature="ai.reply" onClick={() => openUpgrade({ feature: "ai.reply" })} />}
         </div>
         <p className="lf-panel-lede">
           Everyone who answers gets a reply written for them, from your instructions and what they told you. Without it,
@@ -94,7 +95,7 @@ export function AiReplySection({ formId, form }: { formId: Id<"forms">; form: Fo
             <div className="lf-proprow-hint">
               {usage && usage.pool.responses > 0
                 ? `${Math.min(usage.used.responses, usage.pool.responses)} of ${usage.pool.responses} AI responses used this month${usage.credits ? ` · ${usage.credits} credits` : ""}. Out of both, people get your usual confirmation.`
-                : "Pro includes 20 AI responses a month for each seat, then AI credits."}
+                : `Pro includes ${PLANS.pro.ai.responses} AI responses a month for the company, then AI credits.`}
             </div>
           </div>
           <Switch

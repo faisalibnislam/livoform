@@ -125,7 +125,7 @@ export function DomainsPanel({
       title="Custom domains"
       spot="company.domains"
       lede="Put your forms on a domain of your own: forms.acme.com/intake instead of livoform.com/acme/intake. The livoform.com link keeps working too."
-      aside={gate.locked ? <ProChip onClick={() => openUpgrade({ feature: "domains" })} /> : null}
+      aside={gate.locked ? <ProChip feature="domains" onClick={() => openUpgrade({ feature: "domains" })} /> : null}
     >
       {(data?.domains ?? []).map((d) => (
         <div key={d._id} className="lf-domainrow">
@@ -282,7 +282,7 @@ export function EmailDomainPanel() {
     <Panel
       title="Send from your own domain"
       lede="Confirmation emails to the people who answer come from your address, like Studio Nine <hello@studionine.co>, instead of Livoform's."
-      aside={gate.locked ? <ProChip onClick={() => openUpgrade({ feature: "email.domain" })} /> : null}
+      aside={gate.locked ? <ProChip feature="email.domain" onClick={() => openUpgrade({ feature: "email.domain" })} /> : null}
     >
       {row ? (
         <div className="lf-domainrow">

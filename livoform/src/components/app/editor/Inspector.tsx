@@ -39,7 +39,7 @@ import {
 } from "./fieldTypes";
 import { VALUELESS, firstValue, opLabel } from "./operators";
 import { tracked } from "./saveStatus";
-import { openUpgrade, upgradeOnPlanError, useGate, usePlan } from "@/components/plan/usePlan";
+import { openUpgrade, upgradeOnPlanError, useCoreOnSale, useGate, usePlan } from "@/components/plan/usePlan";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { ImageUpload } from "../ImageUpload";
 import { suggestKey } from "../../../../convex/model/calc";
@@ -173,11 +173,8 @@ export function FieldSettings({
 
   const meta = fieldType(block.type);
   const calcGate = useGate("logic.calc");
-  const pipingGate = useGate("logic.piping");
-  const hiddenGate = useGate("logic.hidden");
+  const coreOn = useCoreOnSale();
   const placesGate = useGate("logic.advanced");
-  // A key is useful with any of the three; it is locked only when all are.
-  const keyLocked = pipingGate.locked && hiddenGate.locked && calcGate.locked;
   const title = (id?: Id<"blocks">) =>
     fields.find((f) => f._id === id)?.title || (id ? "Untitled question" : "…");
 
@@ -279,7 +276,6 @@ export function FieldSettings({
       <div className="lf-proprow" data-stack="true">
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, marginBottom: 7 }}>
           Key
-          {keyLocked && <ProChip onClick={() => openUpgrade({ feature: "logic.piping" })} />}
         </div>
         <DraftPill
           value={block.key ?? ""}
@@ -333,7 +329,7 @@ export function FieldSettings({
         <div className="lf-proprow" data-stack="true">
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, marginBottom: 7 }}>
             Points
-            {calcGate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.calc" })} />}
+            {calcGate.locked && <ProChip feature="logic.calc" onClick={() => openUpgrade({ feature: "logic.calc" })} />}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {(block.type === "yes-no" ? ["Yes", "No"] : options).map((o, i) => (
@@ -380,7 +376,13 @@ export function FieldSettings({
         <>
           <PropertyRow
             label="Maximum size"
-            hint={plan?.id === "business" ? "Set by your plan" : "Set by your plan. Larger on Pro and Business"}
+            hint={
+              plan?.id === "business"
+                ? "Set by your plan"
+                : plan?.id === "core" || plan?.id === "pro"
+                  ? "Set by your plan. Larger on Business"
+                  : `Set by your plan. Larger on ${coreOn ? "Core, Pro" : "Pro"} and Business`
+            }
           >
             <span className="lf-static-pill">{plan?.limits.uploadMb ?? 10} MB</span>
           </PropertyRow>
@@ -567,7 +569,7 @@ export function FieldSettings({
                   : "For workshop seats, time slots or tickets."}
               </span>
             </span>
-            {placesGate.locked && <ProChip onClick={() => openUpgrade({ feature: "logic.advanced" })} />}
+            {placesGate.locked && <ProChip feature="logic.advanced" onClick={() => openUpgrade({ feature: "logic.advanced" })} />}
             <Switch
               checked={placesOn}
               label="Limit places"
@@ -762,7 +764,7 @@ function FillWithAi({ block, fields }: { block: Block; fields: Block[] }) {
             Pulls one fact out of an earlier answer when that page is finished.
           </span>
         </span>
-        {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "logic.ai" })} />}
+        {gate.locked && <ProChip feature="logic.ai" onClick={() => openUpgrade({ feature: "logic.ai" })} />}
         <Switch
           checked={on}
           label="Fill it in with AI"
@@ -1054,7 +1056,7 @@ function TranscribeSetting({
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
           Write out recordings with AI
-          {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "ai.transcribe" })} />}
+          {gate.locked && <ProChip feature="ai.transcribe" onClick={() => openUpgrade({ feature: "ai.transcribe" })} />}
         </div>
         <div className="lf-proprow-hint">
           Each recording is written out after it is sent. You can search it, export it, and AI replies read it.
@@ -1088,7 +1090,7 @@ function FollowUpSetting({
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
             AI follow-up question
-            {gate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "logic.ai" })} />}
+            {gate.locked && <ProChip feature="logic.ai" onClick={() => openUpgrade({ feature: "logic.ai" })} />}
           </div>
           <div className="lf-proprow-hint">
             When an answer is vague, the AI asks one short question about it before they move on. They can skip it.

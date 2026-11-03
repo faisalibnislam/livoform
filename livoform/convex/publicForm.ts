@@ -46,7 +46,8 @@ import { formFiles, keepFiles, publicTheme } from "./model/keptFiles";
 /** The smarter-form features the form's company plan includes. */
 async function smartOf(ctx: QueryCtx, form: Doc<"forms">) {
   return {
-    hidden: await hasFeature(ctx, form, "logic.hidden"),
+    /** Hidden fields and pre-filled answers: on every plan. */
+    hidden: true,
     piping: await hasFeature(ctx, form, "logic.piping"),
     calc: await hasFeature(ctx, form, "logic.calc"),
     redirect: await hasFeature(ctx, form, "forms.redirect"),
@@ -235,8 +236,7 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
       /** Unfinished answers are kept, with a link back - a flag on the owner's account. */
       partials: await partialsOn(ctx, form.ownerId),
     },
-    // A hidden field without the plan is left out entirely.
-    blocks: await Promise.all(blocks.filter((b) => b.type !== "hidden" || smart.hidden).map(async (b) => ({
+    blocks: await Promise.all(blocks.map(async (b) => ({
       _id: b._id,
       kind: b.kind,
       type: b.type ?? null,

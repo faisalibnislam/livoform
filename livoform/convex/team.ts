@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireUser } from "./model/identity";
 import { nameOf, notify } from "./model/inbox";
-import { audit, teamsOf } from "./model/team";
+import { approvalsOn, audit, teamsOf } from "./model/team";
 import {
   canManage,
   currentSpace,
@@ -73,7 +73,7 @@ export const overview = query({
       plan,
       seats: await seatsOf(ctx, space),
       pricePerSeat: PLANS[plan].price,
-      approvals: !!owner?.approvals,
+      approvals: await approvalsOn(ctx, space),
       // Other companies this person is a member of, for the account page.
       elsewhere: (await teamsOf(ctx, me._id)).length,
     };

@@ -93,7 +93,7 @@ export function FieldPicker({
                           <FieldIcon name={t.icon} />
                         </span>
                         <span className="lf-fieldtile-label">{t.label}</span>
-                        {PAID_TYPES[t.type] && plan && !plan.features[PAID_TYPES[t.type]!] && <ProChip />}
+                        {PAID_TYPES[t.type] && plan && !plan.features[PAID_TYPES[t.type]!] && <ProChip feature={PAID_TYPES[t.type]} />}
                       </button>
                     ))}
                   </div>

@@ -13,6 +13,7 @@ import { copyWithToast } from "@/lib/clipboard";
 import { ProChip } from "@/components/plan/UpgradeSheet";
 import { openUpgrade, upgradeOnPlanError, useGate } from "@/components/plan/usePlan";
 import { relativeTime } from "../bits";
+import { perSeat } from "../../../../convex/model/plans";
 import { Panel, Row, errorText } from "./bits";
 
 const ROLES = [
@@ -38,7 +39,7 @@ export function TeamSection() {
   const [busy, setBusy] = useState(false);
   const menu = useContextMenu();
 
-  const chip = (feature: "approvals") => <ProChip plan="business" onClick={() => openUpgrade({ feature })} />;
+  const chip = (feature: "approvals") => <ProChip feature={feature} onClick={() => openUpgrade({ feature })} />;
   const paid = data && data.plan !== "free";
   const seatPrice = data ? data.pricePerSeat.month : 0;
 
@@ -83,9 +84,11 @@ export function TeamSection() {
       >
         {data && (
           <p className="lf-seatnote" data-paid={paid ? "true" : undefined}>
-            {paid
+            {paid && perSeat(data.plan)
               ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"} on ${PLAN_WORD[data.plan]}, at $${seatPrice} a seat a month. Each member is a seat: the bill follows as people join and leave, prorated.`
-              : `Free has no limit on members. On Pro or Business, each member is a seat.`}
+              : paid
+                ? `${PLAN_WORD[data.plan]} is one price for the company, however many members it has.`
+                : `Free has no limit on members. Business is per seat, every member one; the other plans are one price for the company.`}
           </p>
         )}
         {data?.canManage && (
@@ -199,13 +202,14 @@ export function TeamSection() {
 
       <Panel
         title="Approvals before publishing"
-        lede="Anyone who is not the owner or an Admin asks before a form goes live. The owner and Admins hear about it, and approving publishes it."
+        lede="For this company: anyone who is not the owner or an Admin asks before a form goes live. The owner and Admins hear about it, and approving publishes it."
         aside={approvals.locked ? chip("approvals") : null}
       >
         <Row label="Require approval" hint={data?.approvals ? "On. Editors see “Ask for approval” instead of Publish." : "Off"}>
           <Switch
             checked={!!data?.approvals}
             label="Require approval"
+            disabled={!data?.canManage}
             onChange={approvals.guard(async (enabled: boolean) => {
               try {
                 await setApprovals({ enabled });

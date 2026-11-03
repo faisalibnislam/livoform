@@ -154,8 +154,9 @@ function ago(ms: number) {
 }
 
 /**
- * Two people besides the owner on Free and Pro; unlimited on Business. The
- * owner's plan decides, whoever is doing the inviting.
+ * Guests on a form: PLANS.free.collaborators on Free, unlimited from Core up
+ * (FEATURES.collaborators). The form's company plan decides, whoever is doing
+ * the inviting.
  */
 async function roomForAnother(ctx: MutationCtx, form: Doc<"forms">) {
   const cap = PLANS[await planOfId(ctx, form)].collaborators;

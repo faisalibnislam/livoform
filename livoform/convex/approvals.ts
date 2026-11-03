@@ -4,7 +4,8 @@ import { requireUser } from "./model/identity";
 import { formFor } from "./model/forms";
 import { nameOf, notify } from "./model/inbox";
 import { requireFeature } from "./model/plans";
-import { accountManagers, audit, managesAccount, managesSpaceOf, needsApproval } from "./model/team";
+import { accountManagers, audit, managesAccount, managesSpaceOf, needsApproval, setApprovalsOn } from "./model/team";
+import { canManage, currentSpace, roleIn } from "./model/spaces";
 import { publishNow } from "./forms";
 
 /**
@@ -13,14 +14,22 @@ import { publishNow } from "./forms";
  * and approve - which publishes - or send it back with a note.
  */
 
+/**
+ * Switches approvals for the company being worked in. A company setting: only
+ * its owner and admins can change it, and it needs the company's own plan.
+ */
 export const setEnabled = mutation({
   args: { enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { enabled }) => {
     const me = await requireUser(ctx);
-    if (enabled) await requireFeature(ctx, me._id, "approvals");
-    await ctx.db.patch(me._id, { approvals: enabled });
-    await audit(ctx, me._id, me, enabled ? "Turned on approvals before publishing" : "Turned off approvals");
+    const space = await currentSpace(ctx, me);
+    if (!canManage(await roleIn(ctx, space, me._id))) {
+      throw new ConvexError("Only the company’s owner and admins can change approvals.");
+    }
+    if (enabled) await requireFeature(ctx, space, "approvals");
+    await setApprovalsOn(ctx, space, enabled);
+    await audit(ctx, space.ownerId, me, enabled ? "Turned on approvals before publishing" : "Turned off approvals");
     return null;
   },
 });

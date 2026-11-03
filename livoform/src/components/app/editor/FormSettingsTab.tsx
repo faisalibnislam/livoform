@@ -429,7 +429,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
               hint="One email with their link back, to anyone who gave an address and did not finish. Say on the form that you may."
             >
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                {remindGate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "forms.reminders" })} />}
+                {remindGate.locked && <ProChip feature="forms.reminders" onClick={() => openUpgrade({ feature: "forms.reminders" })} />}
                 <Select
                   size="sm"
                   ariaLabel="Remind people who stop partway"
@@ -878,7 +878,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
               label="Message"
               help={
                 pipeGate.locked
-                  ? "Quoting an answer with {{key}}, as in “Thanks {{name}}”, is part of Pro."
+                  ? `Quoting an answer with {{key}}, as in “Thanks {{name}}”, is part of ${pipeGate.name}.`
                   : "Quote an answer or a calculation by its key: “Thanks {{name}}, your total is {{total}}.”"
               }
             >
@@ -921,7 +921,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
                     redirect && redirectGate.locked ? openUpgrade({ feature: "forms.redirect" }) : patchThanks({ redirect })
                   }
                 />
-                {redirectGate.locked && <ProChip onClick={() => openUpgrade({ feature: "forms.redirect" })} />}
+                {redirectGate.locked && <ProChip feature="forms.redirect" onClick={() => openUpgrade({ feature: "forms.redirect" })} />}
               </span>
             </Field>
           </div>
@@ -935,7 +935,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
         >
           <Row label="Let people ask Livoform AI" hint="A button on the live form, in the corner.">
             <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              {helperGate.locked && <ProChip plan="pro" onClick={() => openUpgrade({ feature: "forms.helper" })} />}
+              {helperGate.locked && <ProChip feature="forms.helper" onClick={() => openUpgrade({ feature: "forms.helper" })} />}
               <Switch
                 checked={!!form.helper}
                 label="Let people ask Livoform AI"

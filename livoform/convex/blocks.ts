@@ -80,7 +80,6 @@ export const add = mutation({
   returns: v.id("blocks"),
   handler: async (ctx, { formId, kind, at, ...fields }) => {
     const form = await formFor(ctx, formId);
-    if (fields.type === "hidden") await requireFeature(ctx, form, "logic.hidden");
     await remember(ctx, formId, kind === "pagebreak" ? "Add a page" : kind === "content" ? "Add a block" : "Add a question");
 
     const blocks = (
@@ -148,7 +147,6 @@ export const update = mutation({
     const block = await ctx.db.get(blockId);
     if (!block) throw new Error("That question no longer exists.");
     const form = await formFor(ctx, block.formId);
-    if (patch.type === "hidden" && block.type !== "hidden") await requireFeature(ctx, form, "logic.hidden");
     if (patch.scores?.some((n) => n !== 0)) await requireFeature(ctx, form, "logic.calc");
     if (patch.limits?.some((n) => n > 0)) await requireFeature(ctx, form, "logic.advanced");
     if (patch.answerKey?.length || patch.marks !== undefined) {
