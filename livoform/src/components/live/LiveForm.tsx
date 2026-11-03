@@ -1,6 +1,6 @@
 "use client";
 
-import { Turnstile, TURNSTILE_SITE_KEY } from "./Turnstile";
+import { FORM_TURNSTILE_ACTION, Turnstile, TURNSTILE_SITE_KEY } from "./Turnstile";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { Clock, Lock } from "lucide-react";
@@ -85,7 +85,7 @@ export function LiveForm({
   const passFor = useCallback(async (): Promise<Id<"humanPasses"> | undefined> => {
     if (!spam || !open) return undefined;
     if (checking && captcha.current) {
-      const pass = await verifyHuman({ formId: open.formId, token: captcha.current }).catch(() => null);
+      const pass = await verifyHuman({ formId: open.formId, token: captcha.current, ...who() }).catch(() => null);
       resetCaptcha.current();
       if (pass) return pass;
     }
@@ -354,7 +354,7 @@ export function LiveForm({
         onStart={() => void recordView({ formId: data.formId, started: true, source: sourceLabel(), ...who() })}
         upload={upload}
       />
-      {checking && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} />}
+      {checking && <Turnstile tokenRef={captcha} resetRef={resetCaptcha} action={FORM_TURNSTILE_ACTION} />}
       <ReportForm formId={(data as OpenForm).formId} lang={langOf((data as OpenForm).language)} />
     </>
   );

@@ -96,7 +96,7 @@ const LADDERS: Record<string, { free: string[]; core?: Rows; pro: Rows; business
     business: [],
   },
   branding: {
-    free: ["Ten ready-made themes", "Your colours and logo", "livoform.com/your-name, or a link per company", "Embed on any site"],
+    free: ["Ten ready-made themes", "Your colours and logo", "livoform.com/your-name/your-form, or a link per company", "Embed on any site"],
     pro: ["domains", "brand.badge", "design.fonts", "design.css", "email.domain"],
     business: ["templates.shared"],
   },
@@ -147,7 +147,7 @@ const LADDERS: Record<string, { free: string[]; core?: Rows; pro: Rows; business
     business: [],
   },
   "share-and-embed": {
-    free: ["livoform.com/your-name", "Embed on any site", "QR codes", "Open and close on a date"],
+    free: ["livoform.com/your-name/your-form", "Embed on any site", "QR codes", "Open and close on a date"],
     pro: ["domains", "brand.badge"],
     business: [],
   },

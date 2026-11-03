@@ -102,6 +102,7 @@ export const grade = mutation({
     const r = await ctx.db.get(responseId);
     if (!r?.quiz) throw new ConvexError("That response has no mark.");
     const form = await formFor(ctx, r.formId);
+    await requireFeature(ctx, form, "quiz");
     const marks = r.quiz.marks.map((m) =>
       m.blockId === blockId ? { blockId: m.blockId, max: m.max, got: Math.max(0, Math.min(m.max, Math.round(got * 10) / 10)) } : m,
     );

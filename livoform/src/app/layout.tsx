@@ -33,6 +33,11 @@ export const metadata: Metadata = {
     siteName: "Livoform",
   },
   twitter: { card: "summary_large_image", site: "@livoform", images: [SHARE_IMAGE] },
+  // Added to an iPhone's Home Screen, Livoform opens as its own app, the only
+  // way iOS lets a website send push notifications (app/manifest.ts).
+  // The Home Screen icon is app/apple-icon.png and the tab's app/icon.png
+  // (Next's file conventions write those tags, and win over an `icons` entry).
+  appleWebApp: { capable: true, title: "Livoform", statusBarStyle: "default" },
 };
 
 /**

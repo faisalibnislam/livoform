@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const STEPS = [
   { title: "Describe the form", body: "Say who fills it in and what you need to know, in a sentence and in any language." },
   { title: "See the draft", body: "Livoform AI writes up to ten questions with the right field types and choices." },
-  { title: "Build it for real", body: "Sign up free and Livoform AI builds the form in your workspace, ready to change, brand and publish." },
+  { title: "Build it for real", body: "Sign up free and your description comes with you: Livoform AI builds the form again in your own account, using one of your free monthly builds, ready to change, brand and publish." },
 ];
 
 /** Popular starting points, for people who would rather begin from a written form. */

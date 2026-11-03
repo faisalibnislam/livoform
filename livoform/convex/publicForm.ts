@@ -144,6 +144,25 @@ async function resolve(
 const LATE_GRACE_MS = 60_000;
 
 /**
+ * Whether a timed quiz arrived late. The clock is the server's attempt
+ * (startQuiz), so a send without a valid one cannot prove it kept to the
+ * limit: it is marked late rather than trusted. Changing a response already
+ * sent keeps the mark it had; the builder's preview is never late.
+ */
+export function quizLate(
+  timeLimit: number | undefined,
+  attempt: { startedAt: number } | null,
+  existing: Pick<Doc<"responses">, "partial" | "quiz"> | null,
+  preview: boolean,
+  now = Date.now(),
+) {
+  if (!timeLimit || preview) return false;
+  if (attempt) return now > attempt.startedAt + timeLimit * 60_000 + LATE_GRACE_MS;
+  if (existing && !existing.partial && existing.quiz) return !!existing.quiz.late;
+  return true;
+}
+
+/**
  * Whether this person has already sent a complete answer to the form, matched
  * by device or by email. Read through the indexes, so the check costs the
  * same on a form with ten answers as on one with ten thousand.
@@ -740,18 +759,18 @@ export async function store(
   const withPay = payment ? { ...withCalc, payment } : withCalc;
   // Business: a quiz is marked as it arrives; written answers wait for the owner.
   const quizOn = !args.partial ? await quizOf(ctx, form) : null;
-  const attempt = quizOn && args.attemptId ? await ctx.db.get(args.attemptId) : null;
+  const found = quizOn && args.attemptId ? await ctx.db.get(args.attemptId) : null;
+  // Only this form's attempt, and one not already spent on another response.
+  const attempt =
+    found && found.formId === form._id && (!found.responseId || found.responseId === existing?._id) ? found : null;
   const full = quizOn
     ? {
         ...withPay,
         quiz: {
           ...markAll(blocks, answers, quizOn.passMark),
-          ...(attempt && attempt.formId === form._id ? { startedAt: attempt.startedAt } : {}),
+          ...(attempt ? { startedAt: attempt.startedAt } : {}),
           timedOut: args.timedOut || undefined,
-          late:
-            attempt && quizOn.timeLimit && Date.now() > attempt.startedAt + quizOn.timeLimit * 60_000 + LATE_GRACE_MS
-              ? true
-              : undefined,
+          late: quizLate(quizOn.timeLimit, attempt, existing, preview) || undefined,
         },
       }
     : withPay;
@@ -800,6 +819,8 @@ export async function store(
     if (saved && after) await notifyResponse(ctx, after, saved);
     // AI logic read this response while it was filled in: it counts once
     // against the company's AI, whether or not a reply is written too.
+    // usesAiLogic checks the plan and AI switches too: rules left over from a
+    // plan with AI, which no longer run, cost nothing.
     if (await usesAiLogic(ctx, form)) await chargeResponse(ctx, form, responseId);
     // Pro: voice answers are written out first, so the AI reply and reading
     // that follow can use what was said. They wait for it.
@@ -896,17 +917,69 @@ async function spendPass(ctx: MutationCtx, id: Id<"humanPasses">, formId: Id<"fo
   return true;
 }
 
+/** The `action` the live form's Turnstile widget is rendered with (components/live/Turnstile.tsx). */
+export const TURNSTILE_ACTION = "livoform-form";
+
+/** Livoform's own hosts, where a form's Turnstile widget may run. */
+function ownHosts() {
+  const hosts = new Set(["livoform.com", "www.livoform.com"]);
+  for (const raw of [process.env.SITE_URL, process.env.NEXT_PUBLIC_SITE_URL]) {
+    if (!raw) continue;
+    try {
+      hosts.add(new URL(raw).hostname.toLowerCase());
+    } catch {
+      // Not a URL: ignored.
+    }
+  }
+  return hosts;
+}
+
+/**
+ * Before Cloudflare is asked: the form must exist and be published, and the
+ * call counts against limits per form and per visitor. Hands back the hosts
+ * a token for this form may come from: Livoform's own, and the form's
+ * verified custom domain while the plan still has custom domains.
+ */
+export const admitVerify = internalMutation({
+  args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
+  returns: v.union(v.array(v.string()), v.null()),
+  handler: async (ctx, { formId, deviceId, ticket }) => {
+    const form = await ctx.db.get(formId);
+    if (!form || form.deletedAt || form.status !== "published") return null;
+    if (!(await allowForm(ctx, "verify", formId, deviceId, RULES.verifyPerForm, RULES.verifyPerDevice, ticket))) return null;
+    const hosts = ownHosts();
+    const domain = await liveDomainOf(ctx, form.ownerId, form.brand);
+    if (domain) hosts.add(domain.toLowerCase());
+    return [...hosts];
+  },
+});
+
+/** Cloudflare's verdict: passed, on one of the form's own hosts, from the live form's widget. */
+export function turnstilePassed(out: { success?: boolean; hostname?: string; action?: string }, hosts: string[]) {
+  if (out.success !== true) return false;
+  const host = (out.hostname ?? "").toLowerCase().replace(/\.$/, "");
+  if (!host || !hosts.includes(host)) return false;
+  // The live form renders its widget with this action, so a token from
+  // another Livoform widget (sign-in, the site assistant) is not one.
+  // A page loaded before the action was set falls back to the puzzle.
+  return out.action === TURNSTILE_ACTION;
+}
+
 /**
  * Checks a Cloudflare Turnstile token and, when it passes, hands back a
- * one-time pass the submission spends. Null when Turnstile is not set up
- * or the check failed; the form then solves a puzzle instead.
+ * one-time pass the submission spends. Null when Turnstile is not set up,
+ * the form is not open, the caller has asked too often, or the check failed
+ * (not passed, another site's token, another widget's); the form then solves
+ * a puzzle instead.
  */
 export const verifyHuman = action({
-  args: { formId: v.id("forms"), token: v.string() },
+  args: { formId: v.id("forms"), token: v.string(), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
   returns: v.union(v.id("humanPasses"), v.null()),
-  handler: async (ctx, { formId, token }): Promise<Id<"humanPasses"> | null> => {
+  handler: async (ctx, { formId, token, deviceId, ticket }): Promise<Id<"humanPasses"> | null> => {
     const secret = process.env.TURNSTILE_SECRET_KEY;
     if (!secret || !token) return null;
+    const hosts = await ctx.runMutation(internal.publicForm.admitVerify, { formId, deviceId, ticket });
+    if (!hosts) return null;
     try {
       const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
         method: "POST",
@@ -914,8 +987,8 @@ export const verifyHuman = action({
         body: new URLSearchParams({ secret, response: token.slice(0, 2048) }).toString(),
         signal: AbortSignal.timeout(8000),
       });
-      const out = (await res.json()) as { success?: boolean };
-      if (!out.success) return null;
+      const out = (await res.json()) as { success?: boolean; hostname?: string; action?: string };
+      if (!turnstilePassed(out, hosts)) return null;
     } catch {
       return null;
     }
@@ -923,15 +996,24 @@ export const verifyHuman = action({
   },
 });
 
-/** Leading zero bits a puzzle's answer needs: about 65,000 tries, a second or so in a browser. */
-export const PUZZLE_BITS = 16;
+/**
+ * Leading zero bits a puzzle's answer needs: about a million tries, a second
+ * or two on a phone with the solver in components/live/puzzle.ts, and the
+ * same again for every response a script wants to send.
+ */
+export const PUZZLE_BITS = 20;
+
+/** PUZZLE_BITS, or fewer where tests ask (LIVOFORM_PUZZLE_BITS), so solving one stays quick on a slow machine. */
+export function puzzleBits() {
+  return Math.min(PUZZLE_BITS, Number(process.env.LIVOFORM_PUZZLE_BITS) || PUZZLE_BITS);
+}
 
 /**
- * The fallback when Turnstile cannot run: a small proof-of-work. The server
- * hands out a random challenge; the browser finds a number whose SHA-256
- * with it starts with PUZZLE_BITS zero bits (solvePuzzle checks it). Cheap
+ * The fallback when Turnstile cannot run: a proof-of-work. The server hands
+ * out a random challenge; the browser finds a number whose SHA-256 with it
+ * starts with PUZZLE_BITS zero bits (solvePuzzle checks it). A second or two
  * for one person, costly for a script sending thousands, and limited per
- * form and device besides.
+ * form and per visitor besides.
  */
 export const puzzle = mutation({
   args: { formId: v.id("forms"), deviceId: v.optional(v.string()), ticket: v.optional(v.string()) },
@@ -945,8 +1027,7 @@ export const puzzle = mutation({
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     const challenge = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    // Tests make it easier (LIVOFORM_PUZZLE_BITS), so solving one stays quick on a slow machine.
-    const bits = Math.min(PUZZLE_BITS, Number(process.env.LIVOFORM_PUZZLE_BITS) || PUZZLE_BITS);
+    const bits = puzzleBits();
     const id = await ctx.db.insert("humanPasses", { formId, at: Date.now(), puzzle: challenge, bits });
     return { id, challenge, bits };
   },
