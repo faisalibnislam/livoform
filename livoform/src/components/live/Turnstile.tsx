@@ -7,8 +7,8 @@ import { useEffect, useRef } from "react";
  * when Cloudflare wants an interaction ("interaction-only"); otherwise it
  * runs unseen and hands back a token, which the form trades for a one-time
  * pass just before sending (publicForm.verifyHuman). If the script cannot
- * load (blocked, offline), nothing breaks: the form falls back to asking the
- * person to tick a box.
+ * load (blocked, offline), nothing breaks: the form falls back to a puzzle the
+ * browser solves (components/live/puzzle.ts).
  */
 
 type TurnstileApi = {
@@ -40,6 +40,9 @@ function load(): Promise<TurnstileApi | null> {
 
 export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
+/** The live form's widget action; the server accepts only tokens with it (publicForm.TURNSTILE_ACTION). */
+export const FORM_TURNSTILE_ACTION = "livoform-form";
+
 /**
  * Renders the widget and keeps `tokenRef` holding the latest token (null
  * while there is none). `resetRef` gets a function that asks for a fresh one,
@@ -48,9 +51,12 @@ export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? 
 export function Turnstile({
   tokenRef,
   resetRef,
+  action,
 }: {
   tokenRef: { current: string | null };
   resetRef: { current: () => void };
+  /** Cloudflare's label for this widget, which the server checks (publicForm.verifyHuman). */
+  action?: string;
 }) {
   const box = useRef<HTMLDivElement | null>(null);
 
@@ -65,6 +71,7 @@ export function Turnstile({
       id = t.render(box.current, {
         sitekey: TURNSTILE_SITE_KEY,
         appearance: "interaction-only",
+        ...(action ? { action } : {}),
         callback: (token: string) => {
           tokenRef.current = token;
         },
@@ -84,7 +91,7 @@ export function Turnstile({
       live = false;
       if (api && id) api.remove(id);
     };
-  }, [tokenRef, resetRef]);
+  }, [tokenRef, resetRef, action]);
 
   return <div ref={box} className="lf-live-turnstile" />;
 }

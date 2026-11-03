@@ -417,7 +417,7 @@ export const INTEGRATION_PAGES: Story[] = [
     seo: "Build forms in ChatGPT and Claude with MCP",
     meta: "Add Livoform to ChatGPT or Claude with MCP: build forms from a description, publish when you say, and see responses in the chat. On every plan.",
     kicker: "ChatGPT and Claude",
-    lead: "Add Livoform as a connector and your assistant can build forms from a description, change drafts, publish when you say, and read, search and tag responses. You choose what it may do, and nothing can be deleted that way.",
+    lead: "Add Livoform as a connector and your assistant can build forms from a description, change drafts, publish when you say, and read, search and tag responses. You choose what it may do. It can't delete forms or responses; it can remove questions from a draft.",
     icon: "bot",
     plan: "Every plan",
     sections: [
@@ -428,7 +428,7 @@ export const INTEGRATION_PAGES: Story[] = [
       {
         title: "What it can do",
         body: "List and read forms, make new ones from a description, change drafts, publish, close and reopen them, and read, search, mark and tag responses. On {plan:ai.insights}, per-question summaries and AI insight reports too.",
-        points: ["Edits stay in the draft until it is published", "Nothing can be deleted through it", "Disconnect it from Settings → Developers at any time"],
+        points: ["Edits stay in the draft until it is published", "Forms and responses can't be deleted through it", "Disconnect it from Settings → Developers at any time"],
       },
       {
         title: "See it in the chat",
@@ -450,7 +450,7 @@ export const INTEGRATION_PAGES: Story[] = [
     related: ["webhooks", "notion"],
     faqs: [
       { q: "Is it on the free plan?", a: "Yes. The connector, the in-chat views and forms agents can fill in are on every plan. Summaries and AI insights through it are on {plan:ai.insights}." },
-      { q: "Can it delete my forms or responses?", a: "No. Nothing can be deleted through the connector or the API, and changes stay in the draft until the form is published." },
+      { q: "Can it delete my forms or responses?", a: "No. Forms and responses can't be deleted through the connector or the API. The connector can remove a question from a draft, and the API can also remove a webhook it set up; changes stay in the draft until the form is published." },
       { q: "Which assistants work?", a: "Any that connect to MCP servers: Claude, ChatGPT and Cursor among them. Claude Code and other tools can use an API key." },
       { q: "Is there a rate limit?", a: "60 requests a minute on Free, 600 on every paid plan." },
     ],

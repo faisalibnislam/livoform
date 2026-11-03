@@ -10,7 +10,7 @@ export const API_DOCS: LegalSection[] = [
     title: "Overview",
     paras: [
       "The Livoform API builds forms, edits their drafts, publishes them, and reads and tags their responses. It is on every plan and answers in JSON. Summaries and AI insight reports are on {plans:ai.insights}.",
-      "Everything lives under https://livoform.com/api/v2. Times are ISO 8601 in UTC. Nothing can be deleted through the API: edits change a form's draft, which goes live only when it is published, and team approvals still apply.",
+      "Everything lives under https://livoform.com/api/v2. Times are ISO 8601 in UTC. Forms and responses can't be deleted through the API. A webhook subscription can be removed, and a draft's questions can be removed; edits change a form's draft, which goes live only when it is published, and team approvals still apply.",
     ],
   },
   {

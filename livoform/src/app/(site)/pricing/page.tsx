@@ -78,14 +78,14 @@ const EVERYONE: { icon: typeof Check; title: string; line: string; soon?: boolea
   { icon: GitBranch, title: "Pages and conditional logic", line: "Every question type, voice included; skip, show, hide and jump back." },
   { icon: Undo2, title: "Undo and redo", line: "The last 40 changes to questions, pages and logic." },
   { icon: Palette, title: "Themes and your logo", line: "Colours, type and layout that look like you." },
-  { icon: Link2, title: "Your own link", line: "livoform.com/you, embeds and QR codes." },
+  { icon: Link2, title: "Your own link", line: "livoform.com/you/your-form, embeds and QR codes." },
   { icon: Bot, title: "AI assistants and agents", line: "Livoform in Claude and ChatGPT; forms agents can fill in." },
   { icon: Bell, title: "Notifications and routing", line: "The right answers to the right inbox." },
   { icon: BarChart3, title: "Analytics and drop-off", line: "Views, completions and where people stop." },
   { icon: FileDown, title: "Partial responses and exports", line: "Half-finished answers kept; CSV, JSON and PDFs any time." },
   { icon: KeyRound, title: "Passkeys and two-factor", line: "Sign in with Face ID or a fingerprint." },
-  { icon: ShieldCheck, title: "Spam protection", line: "A Turnstile check with no tick box, plus limits on floods." },
-  { icon: Smartphone, title: "Push notifications", line: "New responses, mentions and approvals on your phone." },
+  { icon: ShieldCheck, title: "Spam protection", line: "Cloudflare Turnstile, or a puzzle the browser solves, plus per-device limits." },
+  { icon: Smartphone, title: "Push notifications", line: "New responses and mentions on your phone." },
 ];
 
 /** Built and switching on soon: shown, and labelled so. */
@@ -222,7 +222,7 @@ const FAQS = [
   },
   {
     q: "Who is Business for?",
-    a: "Teams and agencies. It has everything in Pro with bigger AI allowances, plus approval before publishing, templates shared across the company, an audit log, retention rules and sign-in with your company’s Google Workspace.",
+    a: "Teams and agencies. It has everything in Pro with bigger AI allowances, plus approval before publishing, templates shared across the company, an audit log, retention rules and Google sign-in required for everyone at your email domain.",
   },
   {
     q: "How do the AI allowances work?",
@@ -519,7 +519,7 @@ export default async function PricingPage() {
                     <ScrollText size={16} strokeWidth={1.8} aria-hidden /> Audit log and data retention
                   </li>
                   <li>
-                    <KeyRound size={16} strokeWidth={1.8} aria-hidden /> Sign-in with your company’s Google Workspace
+                    <KeyRound size={16} strokeWidth={1.8} aria-hidden /> Google sign-in required for your email domain
                   </li>
                 </ul>
                 <Link href="/app/settings?tab=plan&upgrade=business&interval=year" className="lf-pill lf-pill-lg lf-pill-light">

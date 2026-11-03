@@ -81,7 +81,7 @@ export const TRUST_POINTS: { icon: string; title: string; body: string; href?: s
   {
     icon: "shield",
     title: "Security built in",
-    body: "A spam check with no tick box and limits on floods on every form, two-factor and passkeys for your account, and data stored in the United States.",
+    body: "A spam check with no tick box and per-device limits on every form, two-factor and passkeys for your account, and data stored in the United States.",
     href: "/security",
   },
 ];

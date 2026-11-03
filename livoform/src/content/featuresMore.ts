@@ -81,7 +81,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Results in one language",
-        body: "Whatever language someone answers in, a choice is saved as your own option, so results, logic, exports and connections stay in one language. Written answers stay in the words people typed, and PDF exports get answers in any language right.",
+        body: "Whatever language someone answers in, a choice is saved as your own option, so results, logic, exports and connections stay in one language. Written answers stay in the words people typed, and PDF exports show answers in any language; scripts like Arabic or Japanese go in as page images, so that text can't be selected.",
       },
     ],
     steps: [
@@ -395,7 +395,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Push notifications",
-        body: "Switch on push on each phone and computer you use, for new responses, mentions and approvals. On iPhone and iPad, add Livoform to your Home Screen first. The bell in Livoform gets everything too.",
+        body: "Switch on push on each phone and computer you use, for new responses and mentions, and approvals on Business. On iPhone and iPad, add Livoform to your Home Screen first. The bell in Livoform gets everything too.",
       },
       {
         title: "A summary, daily or weekly",
@@ -532,7 +532,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Controls (Business)",
-        body: "Approval before publishing, templates shared with the team, an audit log kept for a year, data retention rules, and sign-in with your company's Google Workspace.",
+        body: "Approval before publishing, templates shared with the team, an audit log kept for a year, data retention rules, and Google sign-in required for everyone at your email domain.",
       },
     ],
     steps: ["Open Settings → Members and invite your team", "Invite a guest to one form from its actions menu", "Leave comments on questions as you review", "On Business, turn on approvals"],
@@ -596,7 +596,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "Your own link",
-        body: "livoform.com/your-name, or a name for each company. On {plan:domains}, put forms on your own domain.",
+        body: "livoform.com/your-name/your-form, or a name for each company. On {plan:domains}, put forms on your own domain.",
       },
       {
         title: "On your site",
@@ -654,8 +654,8 @@ export const MORE_FEATURE_PAGES: Story[] = [
         body: "See each session and sign out everywhere. A New sign-in alert, in the app and by email, comes only from a browser your account hasn't used before; signing a browser out forgets it.",
       },
       {
-        title: "Your company's Google Workspace (Business)",
-        body: "Verify your email domain and require everyone at it to sign in with Google. Someone removed from your Workspace can no longer get in.",
+        title: "Google sign-in for your email domain (Business)",
+        body: "Verify your email domain and require everyone with an address at it to sign in with Google instead of a password.",
       },
     ],
     steps: ["Open Settings → Account", "Add a passkey on this device", "Turn on two-factor and keep the recovery codes", "Check your sessions now and then"],
@@ -681,15 +681,15 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "A spam check with no tick box",
-        body: "Every finished submission on a form with spam protection on needs a one-time pass from Cloudflare Turnstile, usually unseen. When Turnstile can't run, the browser solves a small puzzle by itself in about a second. Finishing a saved partial is checked too. Spam protection is on by default.",
+        body: "Every finished submission on a form with spam protection on needs a one-time pass from Cloudflare Turnstile, usually unseen. When Turnstile can't run, for example because it is blocked, the browser solves a puzzle by itself instead, which takes a second or two and makes sending in bulk slow and costly for a script. Nobody ticks a box. Finishing a saved partial is checked too. Spam protection is on by default.",
       },
       {
         title: "Limits on floods",
-        body: "A form's rate limit allows one submission a minute from each browser. Every form also limits how many submissions, uploads and password guesses come from any one internet address. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on every paid plan.",
+        body: "A form's rate limit allows one submission a minute from each device. Every form also allows each device 20 new responses and 40 uploads an hour, and takes at most 300 new responses a minute in all. Firewall limits cover sign-in, the API and form pages, and the API takes 60 requests a minute on Free and 600 on every paid plan.",
       },
       {
         title: "Passwords on forms",
-        body: "Stored with a slow hash. Guesses are limited to 30 every 15 minutes from any one internet address, and 200 per form an hour. Opening a protected form lasts 12 hours in that browser, and ends when you change the password.",
+        body: "Stored with a slow hash. Guesses are limited to 10 every 15 minutes from each device, and 200 per form an hour. Opening a protected form lasts 12 hours in that browser, and ends when you change the password.",
       },
       {
         title: "Safe uploads and webhooks",

@@ -93,7 +93,7 @@ export function ReplyScene({ compact }: SceneProps) {
           <span data-tone="green">Positive</span>
           <span>New website</span>
           <span data-tone="blue">Lead score 82</span>
-          <span data-tone="yellow">Soon</span>
+          <span data-tone="yellow">Urgent</span>
         </div>
 
         {!compact && (

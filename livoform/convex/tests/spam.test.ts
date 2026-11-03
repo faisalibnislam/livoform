@@ -17,8 +17,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function cloudflareSays(success: boolean) {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ success }), { status: 200 })));
+function cloudflareSays(success: boolean, extra: Record<string, unknown> = {}) {
+  const said = { success, hostname: "livoform.com", action: "livoform-form", ...extra };
+  const fetch = vi.fn(async () => new Response(JSON.stringify(said), { status: 200 }));
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
 }
 
 async function setup(security: Record<string, unknown> = {}) {
@@ -33,10 +36,10 @@ async function setup(security: Record<string, unknown> = {}) {
 }
 
 describe("spam check", () => {
-  test("a real puzzle is sixteen bits; tests solve easier ones", async () => {
+  test("a real puzzle is twenty bits; tests solve easier ones", async () => {
     vi.unstubAllEnvs();
     const { t, formId } = await setup();
-    expect((await t.mutation(api.publicForm.puzzle, { formId })).bits).toBe(16);
+    expect((await t.mutation(api.publicForm.puzzle, { formId })).bits).toBe(20);
   });
 
   test("a submission with no pass is turned away, whatever it claims", async () => {
@@ -109,5 +112,88 @@ describe("Turnstile", () => {
     const { t, formId, send } = await setup();
     expect(await t.action(api.publicForm.verifyHuman, { formId, token: "bad" })).toBeNull();
     await expect(send({ pass: await solvedPass(t, formId) })).resolves.toBeTruthy();
+  });
+});
+
+describe("Turnstile: whose token, and how often", () => {
+  test("a token from another site, or another widget, gives no pass", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const { t, formId } = await setup();
+    cloudflareSays(true, { hostname: "evil.example" });
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeNull();
+    cloudflareSays(true, { hostname: undefined });
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeNull();
+    // The sign-in page's widget has no action; the form's has its own.
+    cloudflareSays(true, { action: undefined });
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeNull();
+    cloudflareSays(true, { action: "signin" });
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeNull();
+  });
+
+  test("the form's verified custom domain counts, while the plan has custom domains", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const { t, formId } = await setup();
+    const ownerId = await t.run(async (ctx) => (await ctx.db.get(formId))!.ownerId);
+    await t.run((ctx) =>
+      ctx.db.insert("domains", { ownerId, owner: "me", host: "forms.acme.com", status: "active", addedAt: Date.now() }),
+    );
+    cloudflareSays(true, { hostname: "forms.acme.com" });
+    // Free: no custom domains, so not one of the form's hosts.
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeNull();
+    await t.run((ctx) => ctx.db.patch(ownerId, { plan: "business", planStatus: "active" } as never));
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeTruthy();
+  });
+
+  test("a form that is not published is refused before Cloudflare is asked", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const { t, formId } = await setup();
+    const asked = cloudflareSays(true);
+    await t.run((ctx) => ctx.db.patch(formId, { status: "closed" } as never));
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok" })).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  test("one device can only ask so often", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret");
+    const { t, formId } = await setup();
+    const asked = cloudflareSays(true);
+    const { RULES } = await import("../model/rateLimit");
+    for (let i = 0; i < RULES.verifyPerDevice.max; i++) {
+      expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok", deviceId: "d1" })).toBeTruthy();
+    }
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok", deviceId: "d1" })).toBeNull();
+    expect(asked).toHaveBeenCalledTimes(RULES.verifyPerDevice.max);
+    // Another device is not held up by it.
+    expect(await t.action(api.publicForm.verifyHuman, { formId, token: "tok", deviceId: "d2" })).toBeTruthy();
+  });
+
+  test("puzzles are limited per device too", async () => {
+    const { t, formId } = await setup();
+    const { RULES } = await import("../model/rateLimit");
+    for (let i = 0; i < RULES.puzzlesPerDevice.max; i++) await t.mutation(api.publicForm.puzzle, { formId, deviceId: "d1" });
+    await expect(t.mutation(api.publicForm.puzzle, { formId, deviceId: "d1" })).rejects.toThrow(/a lot of answers/);
+  });
+});
+
+describe("the browser's solver", () => {
+  test("hashes exactly as Web Crypto does", async () => {
+    const { sha256 } = await import("../../src/components/live/puzzle");
+    for (const text of ["", "abc", "x".repeat(55), "x".repeat(56), "x".repeat(64), "y".repeat(130), "héllo"]) {
+      const want = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+      expect(sha256(text)).toEqual(want);
+    }
+  });
+
+  test("its answers pass the server's check", async () => {
+    const { puzzleSolved } = await import("../publicForm");
+    for (const challenge of ["00112233445566778899aabbccddeeff", "deadbeefdeadbeefdeadbeefdeadbeef"]) {
+      expect(await puzzleSolved(challenge, await solve(challenge, 12), 12)).toBe(true);
+    }
+  });
+
+  test("the live form's widget action matches the one the server checks", async () => {
+    const { TURNSTILE_ACTION } = await import("../publicForm");
+    const { FORM_TURNSTILE_ACTION } = await import("../../src/components/live/Turnstile");
+    expect(FORM_TURNSTILE_ACTION).toBe(TURNSTILE_ACTION);
   });
 });
