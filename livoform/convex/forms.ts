@@ -4,11 +4,11 @@ import { fromPortable, type PortableRule } from "./model/logicCopy";
 import { ConvexError, v } from "convex/values";
 import { action, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { Doc, Id } from "./_generated/dataModel";
-import { requireRecentAuth, requireUser } from "./model/identity";
+import { aiAllowed, requireRecentAuth, requireUser } from "./model/identity";
 import { SECURITY_KEYS, cleanThanks, webUrl } from "./model/safeInput";
 import { accessOf } from "./model/access";
 import { approvalView, audit, needsApproval, teamTemplate } from "./model/team";
-import { PLANS, planOfId, requireFeature } from "./model/plans";
+import { PLANS, planHasAi, planOfId, requireFeature } from "./model/plans";
 import { currentSpace, personalSpace, resolveSpace, roleIn, spaceForms, spaceOfForm, spacePlan } from "./model/spaces";
 import { validKey } from "./model/calc";
 import { applyToDraft, isSnapshotted, servedForm, snapshotOf } from "./model/served";
@@ -283,6 +283,12 @@ export const get = query({
       quiz: form.quiz ?? null,
       /** The owner's plan: what this form can do, whoever is editing it. */
       ownerPlan: await ownerPlanOf(ctx, form),
+      /**
+       * Whether AI may be used on this form: its company's plan has AI (never
+       * Core) and AI is not switched off for the person looking. Not the
+       * company they happen to be working in.
+       */
+      aiOn: planHasAi(await planOfId(ctx, spaceOfForm(form))) && (await aiAllowed(ctx, (await requireUser(ctx))._id)),
       /** Business approvals: whether this person must ask, and what is waiting. */
       approval: await approvalView(ctx, form),
       notify: form.notify ?? null,
@@ -418,7 +424,8 @@ export const update = mutation({
         if (company?.ownerId !== form.ownerId) throw new ConvexError("You can only publish under your own companies.");
       }
     }
-    if (patch.theme) await themeAllowed(ctx, form.ownerId, patch.theme, form.theme);
+    // Checked against the company the form ends up in.
+    if (patch.theme) await themeAllowed(ctx, { ...form, brand: patch.brand ?? form.brand }, patch.theme, form.theme);
     if (patch.thanks) patch = { ...patch, thanks: cleanThanks(patch.thanks) };
     await ctx.db.patch(formId, { ...patch, updatedAt: Date.now() });
     return null;
@@ -426,11 +433,13 @@ export const update = mutation({
 });
 
 /**
- * A brand font file and custom CSS are Pro, on the owner's plan. Only a change
- * to them is checked, so a form that kept them after a downgrade can still
- * have its colours changed.
+ * A brand font file and custom CSS are paid features, on the form's company
+ * plan (not the owner's best plan across companies). Only a change to them is
+ * checked, so a form that kept them after a downgrade can still have its
+ * colours changed.
  */
-async function themeAllowed(ctx: MutationCtx, ownerId: Id<"users">, next: unknown, prev: unknown) {
+async function themeAllowed(ctx: MutationCtx, form: Doc<"forms">, next: unknown, prev: unknown) {
+  const ownerId = form.ownerId;
   // Files already in the theme stay; only ones added now must be the owner's own.
   const before = new Set(themeFiles(prev));
   const files = themeFiles(next);
@@ -439,9 +448,9 @@ async function themeAllowed(ctx: MutationCtx, ownerId: Id<"users">, next: unknow
   const n = (next ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   const p = (prev ?? {}) as { customFont?: { storageId?: string } | null; css?: string };
   if ("customFont" in n && n.customFont && n.customFont.storageId !== p.customFont?.storageId) {
-    await requireFeature(ctx, ownerId, "design.fonts");
+    await requireFeature(ctx, spaceOfForm(form), "design.fonts");
   }
-  if ("css" in n && n.css?.trim() && n.css !== p.css) await requireFeature(ctx, ownerId, "design.css");
+  if ("css" in n && n.css?.trim() && n.css !== p.css) await requireFeature(ctx, spaceOfForm(form), "design.css");
 }
 
 /**
@@ -471,7 +480,7 @@ export const patchSettings = mutation({
       patch = Object.fromEntries(SECURITY_KEYS.filter((k) => typeof p[k] === "boolean").map((k) => [k, p[k]]));
     }
     if (key === "thanks") patch = cleanThanks(patch);
-    if (key === "theme") await themeAllowed(ctx, form.ownerId, patch, form.theme);
+    if (key === "theme") await themeAllowed(ctx, form, patch, form.theme);
     const current = ((form as Record<string, unknown>)[key] ?? {}) as Record<string, unknown>;
     await ctx.db.patch(formId, {
       [key]: { ...current, ...(patch as Record<string, unknown>) },

@@ -405,7 +405,7 @@ export function FormSettingsTab({ formId }: { formId: Id<"forms"> }) {
         </Card>
       )}
 
-      {section === "general" && <LanguagesSection formId={formId} features={form.ownerPlan?.features} />}
+      {section === "general" && <LanguagesSection formId={formId} features={form.ownerPlan?.features} ai={form.aiOn} />}
 
       {section === "responses" && (
         <>

@@ -459,7 +459,6 @@ type Proposal = FunctionReturnType<typeof api.aiLogic.describe>["rules"][number]
  */
 function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
   const toast = useToast();
-  const viewer = useSeededQuery(api.users.viewer, {});
   const describe = useAction(api.aiLogic.describe);
   const add = useMutation(api.logic.add);
   const [text, setText] = useState("");
@@ -467,7 +466,8 @@ function DescribeRule({ formId, form }: { formId: Id<"forms">; form: Form }) {
   const [found, setFound] = useState<{ rules: Proposal[]; note?: string } | null>(null);
   const [added, setAdded] = useState<Set<number>>(new Set());
 
-  if (!viewer?.ai.allowed) return null;
+  // The form's company decides, not the company being worked in: Core has no AI.
+  if (!form.aiOn) return null;
 
   async function go() {
     setBusy(true);

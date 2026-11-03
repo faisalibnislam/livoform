@@ -283,6 +283,9 @@ export default defineSchema({
     .index("by_comp_ends", ["compEndsAt"])
     // The digest job: whoever it is 8am for, a time zone at a time.
     .index("by_timezone", ["timezone"])
+    // The console's AI: which accounts are on Core, to keep their data from the model (adminAsk.ts).
+    .index("by_plan", ["plan"])
+    .index("by_plan_comp", ["planComp"])
     .searchIndex("search_name", { searchField: "name" }),
 
   companies: defineTable({
@@ -331,6 +334,9 @@ export default defineSchema({
     // Admin → Companies: by name, and a name search.
     .index("by_name", ["name"])
     .index("by_comp_ends", ["compEndsAt"])
+    // The console's AI: which companies are on Core (adminAsk.ts).
+    .index("by_plan", ["plan"])
+    .index("by_plan_comp", ["planComp"])
     .searchIndex("search_name", { searchField: "name" }),
 
   /**

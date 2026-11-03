@@ -318,10 +318,14 @@ function Responses({
   }, [formId]);
 
   // Search by meaning: the AI finds the nearest responses; the rows are those, best first.
-  const [meaning, setMeaning] = useState(false);
+  const [meaningPicked, setMeaning] = useState(false);
   const searchMeaning = useAction(api.semantic.search);
   const [meaningIds, setMeaningIds] = useState<Id<"responses">[] | null>(null);
   const meaningForm = formId ?? (pickedForm !== "all" ? (pickedForm as Id<"forms">) : undefined);
+  // Offered only where the form's company (or, across forms, the company being
+  // worked in) has it: never on Free or Core.
+  const meaningOk = useQuery(api.semantic.available, meaningForm ? { formId: meaningForm } : {}) ?? false;
+  const meaning = meaningPicked && meaningOk;
   useEffect(() => {
     // Off, or nothing typed: the usual rows show, and the last results wait unused.
     if (!meaning || !search) return;
@@ -632,18 +636,20 @@ function Responses({
           icon={<Search size={17} strokeWidth={1.8} aria-hidden />}
           wrapStyle={{ width: 260, maxWidth: "100%" }}
         />
-        <button
-          type="button"
-          className="lf-filter"
-          aria-pressed={meaning}
-          title="Find responses that mean the same, in other words. Pro, for forms with it on."
-          onClick={() => {
-            setMeaning((m) => !m);
-            refilter();
-          }}
-        >
-          By meaning
-        </button>
+        {meaningOk && (
+          <button
+            type="button"
+            className="lf-filter"
+            aria-pressed={meaning}
+            title="Find responses that mean the same, in other words. Pro, for forms with it on."
+            onClick={() => {
+              setMeaning((m) => !m);
+              refilter();
+            }}
+          >
+            By meaning
+          </button>
+        )}
         {multi && (
           <Select
             size="sm"

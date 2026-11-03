@@ -18,14 +18,25 @@ import { errorText } from "../settings/bits";
 import { AiIcon } from "@/components/brand/AiIcon";
 /**
  * Settings → General → Languages. The form's own language (every plan): its
- * buttons and messages follow it. On Pro, more languages, each translated by
- * AI and then the owner's to change; people get theirs from their browser,
- * a switcher, or a link ending ?lang=.
+ * buttons and messages follow it. On a paid plan, more languages, each one
+ * the owner's to write; where the form's company has AI it can draft them
+ * first. On Core, which has no AI, adding a language opens an empty
+ * translation to type into. People get theirs from their browser, a
+ * switcher, or a link ending ?lang=.
  */
 
 type Data = NonNullable<ReturnType<typeof useQuery<typeof api.translations.forForm>>>;
 
-export function LanguagesSection({ formId, features }: { formId: Id<"forms">; features?: Record<string, boolean> | null }) {
+export function LanguagesSection({
+  formId,
+  features,
+  ai,
+}: {
+  formId: Id<"forms">;
+  features?: Record<string, boolean> | null;
+  /** Whether the form's company has AI (never on Core). */
+  ai: boolean;
+}) {
   const toast = useToast();
   const data = useQuery(api.translations.forForm, { formId });
   const setLanguage = useMutation(api.translations.setLanguage);
@@ -58,8 +69,8 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
         {gate.locked && <ProChip onClick={() => openUpgrade({ feature: "forms.languages" })} />}
       </div>
       <p className="lf-panel-lede">
-        The form’s buttons and messages follow its language. On Pro it can be offered in more: people get their browser’s
-        language when the form has it, can switch, and a link ending ?lang=es opens it in Spanish.
+        The form’s buttons and messages follow its language. On a paid plan it can be offered in more: people get their
+        browser’s language when the form has it, can switch, and a link ending ?lang=es opens it in Spanish.
       </p>
       <div className="lf-proprow">
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -79,23 +90,24 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
 
       {data.languages.map((l) => {
         const t = data.translations.find((x) => x.lang === l);
+        const written = !!t && (t.blocks.some((b) => b.title || b.help || b.options?.length) || Object.values(t.screens ?? {}).some(Boolean));
         return (
           <div key={l} className="lf-domainrow">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <Languages size={16} strokeWidth={1.8} aria-hidden />
               <strong style={{ fontWeight: 500 }}>{LANG_NAMES[l]}</strong>
               <span className="lf-proprow-hint" style={{ margin: 0 }}>
-                {t ? "Translated" : "Not translated yet, so people see your own words"}
+                {written ? "Translated" : "Not translated yet, so people see your own words"}
               </span>
               <span style={{ flex: 1 }} />
-              <Button variant="ghost" size="sm" disabled={busy === l} iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />} onClick={() => void run(l)}>
-                {busy === l ? "Translating…" : t ? "Translate again" : "Translate with AI"}
-              </Button>
-              {t && (
-                <Button variant="ghost" size="sm" onClick={() => setOpen(open === l ? null : l)}>
-                  {open === l ? "Close" : "Edit"}
+              {ai && (
+                <Button variant="ghost" size="sm" disabled={busy === l} iconLeft={<AiIcon size={15} strokeWidth={1.8} aria-hidden />} onClick={() => void run(l)}>
+                  {busy === l ? "Translating…" : written ? "Translate again" : "Translate with AI"}
                 </Button>
               )}
+              <Button variant="ghost" size="sm" onClick={() => setOpen(open === l ? null : l)}>
+                {open === l ? "Close" : "Edit"}
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -104,7 +116,7 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
                 Remove
               </Button>
             </div>
-            {open === l && t && <Editor formId={formId} lang={l} data={data} />}
+            {open === l && <Editor formId={formId} lang={l} data={data} />}
           </div>
         );
       })}
@@ -113,7 +125,9 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
         <div className="lf-proprow">
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14 }}>Offer it in another language</div>
-            <div className="lf-proprow-hint">Translating uses one AI edit. You can change every word after.</div>
+            <div className="lf-proprow-hint">
+              {ai ? "Translating uses one AI edit. You can change every word after." : "You write the translation yourself, word for word."}
+            </div>
           </div>
           <div style={{ width: 200 }}>
             <Select
@@ -125,7 +139,9 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
                 if (!l) return;
                 try {
                   await setLanguages({ formId, languages: [...data.languages, l] });
-                  await run(l as Lang);
+                  // Without AI (Core), the new language opens empty, ready to type into.
+                  if (ai) await run(l as Lang);
+                  else setOpen(l as Lang);
                 } catch (e) {
                   if (!upgradeOnPlanError(e)) toast(errorText(e, "That language was not added."));
                 }
@@ -141,7 +157,8 @@ export function LanguagesSection({ formId, features }: { formId: Id<"forms">; fe
 /** The translation beside your own words, to change any of it. */
 function Editor({ formId, lang, data }: { formId: Id<"forms">; lang: Lang; data: Data }) {
   const setText = useMutation(api.translations.setText);
-  const t = data.translations.find((x) => x.lang === lang)!;
+  // Before anything is written there may be no translation yet: every box starts empty.
+  const t = data.translations.find((x) => x.lang === lang) ?? { blocks: [], screens: {} };
   const byId = new Map(t.blocks.map((b) => [b.blockId as string, b]));
   const save = (blockId: Id<"blocks"> | undefined, field: string, value: string | string[]) =>
     tracked(setText({ formId, lang, blockId, field, value }));
