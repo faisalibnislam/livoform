@@ -1,5 +1,5 @@
 import { ConvexError, v } from "convex/values";
-import { action, internalAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { action, internalAction, internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { formFor } from "./model/forms";
@@ -7,7 +7,7 @@ import { aiAllowed, requireUser } from "./model/identity";
 import { hasFeature, requireFeature } from "./model/plans";
 import { embed, ModelError } from "./model/gemini";
 import { rowsOf, withheldBlocks } from "./aiReply";
-import { currentSpace } from "./model/spaces";
+import { currentSpace, spaceOfForm } from "./model/spaces";
 import { flagOn } from "./model/flags";
 
 /**
@@ -36,7 +36,9 @@ async function indexing(ctx: Parameters<typeof aiAllowed>[0], form: Doc<"forms">
     !form.deletedAt &&
     !!form.semantic &&
     (await flagOn(ctx, "ai.search", form.ownerId)) &&
-    (await hasFeature(ctx, form, "ai.insights")) &&
+    // The form's company plan, checked on every response: a form downgraded
+    // from Pro, or moved into a Core company, stops sending its answers.
+    (await hasFeature(ctx, spaceOfForm(form), "ai.insights")) &&
     (await aiAllowed(ctx, form.ownerId))
   );
 }
@@ -157,41 +159,77 @@ export const setSemantic = mutation({
   },
 });
 
-export const scope = internalQuery({
-  args: { formId: v.optional(v.id("forms")) },
-  handler: async (ctx, { formId }) => {
-    const user = await requireUser(ctx);
-    if (formId) {
-      const form = await formFor(ctx, formId, "responses");
-      return {
-        userId: user._id,
-        ownerId: form.ownerId,
-        formId,
-        on: !!form.semantic,
-        allowed: (await aiAllowed(ctx, form.ownerId)) && (await flagOn(ctx, "ai.search", form.ownerId)),
-      };
-    }
-    const space = await currentSpace(ctx, user);
+/**
+ * Whether search by meaning may run, and over what: one form, or every form of
+ * the company being worked in. It follows the plan of the form's company, or
+ * of that company: Pro and up (ai.insights), so never Free and never Core,
+ * whose words never go to an AI model, the search's own words included. A
+ * form downgraded from Pro stops here even though its switch is still on.
+ */
+async function searchScope(ctx: QueryCtx, user: Doc<"users">, formId: Id<"forms"> | undefined) {
+  if (formId) {
+    const form = await formFor(ctx, formId, "responses");
+    const space = spaceOfForm(form);
     return {
       userId: user._id,
-      ownerId: space.ownerId,
-      formId: undefined,
-      on: true,
-      allowed: (await aiAllowed(ctx, space.ownerId)) && (await flagOn(ctx, "ai.search", space.ownerId)),
+      ownerId: form.ownerId,
+      space,
+      formId,
+      on: !!form.semantic,
+      plan: await hasFeature(ctx, space, "ai.insights"),
+      allowed: (await aiAllowed(ctx, form.ownerId)) && (await flagOn(ctx, "ai.search", form.ownerId)),
     };
+  }
+  const space = await currentSpace(ctx, user);
+  return {
+    userId: user._id,
+    ownerId: space.ownerId,
+    space,
+    formId: undefined,
+    on: true,
+    plan: await hasFeature(ctx, space, "ai.insights"),
+    allowed: (await aiAllowed(ctx, space.ownerId)) && (await flagOn(ctx, "ai.search", space.ownerId)),
+  };
+}
+
+export const scope = internalQuery({
+  args: { formId: v.optional(v.id("forms")) },
+  handler: async (ctx, { formId }) => searchScope(ctx, await requireUser(ctx), formId),
+});
+
+/** Whether the inbox offers "By meaning" here: hidden where the plan or AI does not allow it. */
+export const available = query({
+  args: { formId: v.optional(v.id("forms")) },
+  returns: v.boolean(),
+  handler: async (ctx, { formId }) => {
+    const user = await requireUser(ctx);
+    try {
+      const s = await searchScope(ctx, user, formId);
+      return s.allowed && s.plan;
+    } catch {
+      return false;
+    }
   },
 });
 
+/**
+ * The responses the person may read, in the company searched, whose form's
+ * company has search by meaning on its plan: an index left from before a
+ * downgrade, or another company's, is never shown.
+ */
 export const keepReadable = internalQuery({
-  args: { ids: v.array(v.id("responses")) },
-  handler: async (ctx, { ids }) => {
+  args: { ids: v.array(v.id("responses")), ownerId: v.id("users"), brand: v.union(v.literal("me"), v.id("companies")) },
+  handler: async (ctx, { ids, ownerId, brand }) => {
     const out: Id<"responses">[] = [];
+    const planOk = new Map<string, boolean>();
     for (const id of ids) {
       const r = await ctx.db.get(id);
       if (!r || r.preview) continue;
       try {
-        await formFor(ctx, r.formId, "responses");
-        out.push(id);
+        const form = await formFor(ctx, r.formId, "responses");
+        if (form.ownerId !== ownerId || form.brand !== brand) continue;
+        if (!planOk.has(form._id)) planOk.set(form._id, !!form.semantic && (await hasFeature(ctx, spaceOfForm(form), "ai.insights")));
+        if (planOk.get(form._id)) out.push(id);
       } catch {
         /* not theirs to read */
       }
@@ -211,6 +249,8 @@ export const search = action({
     if (words.length < 2) return { ids: [] };
     const s = await ctx.runQuery(internal.semantic.scope, { formId });
     if (!s.allowed) throw new ConvexError("AI is off for this account, so search by meaning is too.");
+    // Refused before the search's words go anywhere.
+    if (!s.plan) throw new ConvexError("Search by meaning is part of Pro. Core has no AI, so nothing is sent to an AI model.");
     if (formId && !s.on) throw new ConvexError("Search by meaning is off for this form. Turn it on under AI insights.");
     let vector: number[];
     try {
@@ -226,7 +266,7 @@ export const search = action({
     });
     const close = found.filter((f) => f._score > 0.5);
     const rows: Id<"responses">[] = await ctx.runQuery(internal.semantic.responsesOf, { ids: close.map((f) => f._id) });
-    return { ids: await ctx.runQuery(internal.semantic.keepReadable, { ids: rows }) };
+    return { ids: await ctx.runQuery(internal.semantic.keepReadable, { ids: rows, ownerId: s.space.ownerId, brand: s.space.brand }) };
   },
 });
 

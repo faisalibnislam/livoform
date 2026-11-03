@@ -226,7 +226,7 @@ export const context = internalQuery({
       brand,
       ownerId: owner._id,
       formId: form._id,
-      from: await senderFor(ctx, owner._id, brand.name),
+      from: await senderFor(ctx, owner._id, brand.name, form),
       replyTo: notify.replyTo || owner.email || undefined,
       email: response.respondentEmail ?? null,
       name: response.respondentName ?? null,

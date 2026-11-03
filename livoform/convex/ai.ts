@@ -207,7 +207,11 @@ export const context = internalQuery({
     const allowed = (await aiAllowed(ctx, user._id)) && (await spaceHasAi(ctx, space));
     const status = await aiStatus(ctx, space);
     const form = doc ? await snapshot(ctx, doc) : null;
-    const riff = riffId ? await snapshot(ctx, await formFor(ctx, riffId, "read")) : null;
+    // Another form attached to work from goes to the model too, so its own
+    // company must have AI: a Core company's form is never sent.
+    const riffDoc = riffId ? await formFor(ctx, riffId, "read") : null;
+    const riffCore = !!riffDoc && !(await spaceHasAi(ctx, spaceOfForm(riffDoc)));
+    const riff = riffDoc && !riffCore ? await snapshot(ctx, riffDoc) : null;
     return {
       userId: user._id,
       firstName: (user.name ?? "").split(/\s+/)[0] ?? "",
@@ -222,6 +226,7 @@ export const context = internalQuery({
       canEdit: status.left.edits > 0 || status.credits >= CREDIT_COST.edits,
       form,
       riff,
+      riffCore,
       live: await flagOn(ctx, "ai.live", user._id),
       // Core is only named once it is on sale.
       coreOn: await flagOn(ctx, "plan.core", null),
@@ -264,13 +269,17 @@ export const account = internalQuery({
       }),
     );
     const role = (await roleIn(ctx, here, user._id)) ?? "viewer";
-    const forms = (await spaceForms(ctx, here))
+    // This goes to the model with the question. When the company being worked
+    // in is on Core (the person is asking about a form in another company),
+    // none of its forms or members are named.
+    const hereHasAi = await spaceHasAi(ctx, here);
+    const forms = (hereHasAi ? await spaceForms(ctx, here) : [])
       .filter((f) => !f.deletedAt)
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, 40)
       .map((f) => ({ id: f._id as string, title: f.title, status: f.status, responses: f.responsesCount }));
     // Who works here, for "remove someone" or "change a role"; only for those who run the company.
-    const members = canManage(role)
+    const members = canManage(role) && hereHasAi
       ? await Promise.all(
           (await membersOf(ctx, here)).slice(0, 30).map(async (r) => ({
             name: (r.userId ? (await ctx.db.get(r.userId))?.name?.trim() : "") || r.email,
@@ -292,6 +301,8 @@ export const responsesFor = internalQuery({
   args: { formId: v.id("forms") },
   handler: async (ctx, { formId }) => {
     const form = await formFor(ctx, formId, "responses");
+    // What this returns goes to the model: never a Core company's responses.
+    if (!(await spaceHasAi(ctx, spaceOfForm(form)))) throw new Error("This form's company is on Core, which has no AI.");
     const blocks = await ctx.db
       .query("blocks")
       .withIndex("by_form_order", (q) => q.eq("formId", formId))
@@ -362,16 +373,27 @@ export const responsesFor = internalQuery({
   },
 });
 
-/** The company's forms with responses, newest first: what "across my forms" reads. */
+/**
+ * The company's forms with responses, newest first: what "across my forms"
+ * reads. It reads the company being worked in, which may not be the one the
+ * open form belongs to, so that company must have AI itself: on Core this is
+ * refused, and each form is checked again by its own company's plan.
+ */
 export const acrossForms = internalQuery({
   args: {},
   handler: async (ctx) => {
     const user = await requireUser(ctx);
-    const forms = (await spaceForms(ctx, await currentSpace(ctx, user)))
+    const space = await currentSpace(ctx, user);
+    if (!(await spaceHasAi(ctx, space))) return { core: true, forms: [] as { id: Id<"forms">; title: string }[] };
+    const forms: { id: Id<"forms">; title: string }[] = [];
+    const candidates = (await spaceForms(ctx, space))
       .filter((f) => !f.deletedAt && f.responsesCount > 0)
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .slice(0, ACROSS_MAX);
-    return forms.map((f) => ({ id: f._id, title: f.title }));
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    for (const f of candidates) {
+      if (forms.length >= ACROSS_MAX) break;
+      if (await spaceHasAi(ctx, spaceOfForm(f))) forms.push({ id: f._id, title: f.title });
+    }
+    return { core: false, forms };
   },
 });
 
@@ -713,7 +735,14 @@ ${context.hasForm ? "A form is open." : "No form is open: append, logic, theme, 
  * and samples a single form's reading uses. Nothing personal is sent.
  */
 async function across(ctx: ActionCtx, m: Asker, text: string): Promise<AskResult> {
-  const forms = await ctx.runQuery(internal.ai.acrossForms, {});
+  const { core, forms } = await ctx.runQuery(internal.ai.acrossForms, {});
+  if (core) {
+    return {
+      kind: "say",
+      text: "The company you are working in is on Core, which has no AI, so its forms are not read. Nothing was sent.",
+      note: "Nothing spent",
+    };
+  }
   if (forms.length < 2) {
     return { kind: "say", text: "Reading across forms needs at least two forms with responses. Pick one form above and I will read it." };
   }
@@ -806,6 +835,7 @@ export const run = action({
     if (asked?.storageId && !seat.fileOk) throw new Error("That document can’t be read. Attach it again.");
     const attach = asked;
     if (!seat.allowed) throw new Error("Livoform AI is not on for this account.");
+    if (seat.riffCore) throw new Error("That form's company is on Core, which has no AI, so it can't be attached. Nothing was sent.");
     // Talking to it is free, so each person gets a steady pace of requests.
     if (!(await ctx.runMutation(internal.ai.admitRun, {}))) {
       return { kind: "say", text: "That's a lot of requests in a few minutes. Wait a moment, then ask again.", note: "Nothing spent" };

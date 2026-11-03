@@ -16,6 +16,7 @@ import { brandOf, formFor } from "./model/forms";
 import { emailsReply } from "./model/aiReply";
 import { senderFor } from "./emailDomains";
 import { hasFeature, planOfId } from "./model/plans";
+import { currentSpace, spaceOfForm } from "./model/spaces";
 import { stripLinks } from "./model/phishing";
 import { securityOf } from "./model/security";
 import { CAPPED, takeMail as takeMailCap } from "./model/mailCaps";
@@ -147,7 +148,7 @@ export const forResponse = internalQuery({
 
     const brand = await brandOf(ctx, form);
     const brandName = brand.name;
-    const confirmationFrom = await senderFor(ctx, owner._id, brandName);
+    const confirmationFrom = await senderFor(ctx, owner._id, brandName, form);
     // Free accounts' confirmations go from Livoform's own address to any address
     // a respondent typed: their links are taken out (model/phishing.ts).
     const plain = !confirmationFrom && (await planOfId(ctx, form)) === "free" ? stripLinks : (t: string) => t;
@@ -171,7 +172,7 @@ export const forResponse = internalQuery({
       },
       // Settings → Exports → Email a copy: the whole response, to one inbox.
       copy:
-        owner.emailCopy?.on && addresses(owner.emailCopy.to).length && (await hasFeature(ctx, owner, "exports.copy"))
+        owner.emailCopy?.on && addresses(owner.emailCopy.to).length && (await hasFeature(ctx, form, "exports.copy"))
           ? {
               to: addresses(owner.emailCopy.to),
               subject: `${form.title}: ${vars.name}`,
@@ -459,7 +460,7 @@ export const testFor = internalQuery({
       userId: user._id,
       to,
       replyTo: which === "confirmation" ? settings.replyTo : undefined,
-      from: which === "confirmation" ? await senderFor(ctx, form.ownerId, brand.name) : null,
+      from: which === "confirmation" ? await senderFor(ctx, form.ownerId, brand.name, form) : null,
       subject: fill(
         which === "notification" ? settings.subject : settings.confirmSubject,
         vars,
@@ -483,13 +484,16 @@ export const testFor = internalQuery({
   },
 });
 
-/** Excel export follows the form owner's plan, or the viewer's for all forms. */
+/**
+ * Excel export follows the form's company plan, or, for all forms, the plan of
+ * the company being worked in: never the owner's best plan across companies.
+ */
 export const excelAllowed = internalQuery({
   args: { formId: v.optional(v.id("forms")) },
   handler: async (ctx, { formId }) => {
     const user = await requireUser(ctx);
     const form = formId ? await ctx.db.get(formId) : null;
-    return await hasFeature(ctx, form?.ownerId ?? user._id, "exports.xlsx");
+    return await hasFeature(ctx, form ? spaceOfForm(form) : await currentSpace(ctx, user), "exports.xlsx");
   },
 });
 
