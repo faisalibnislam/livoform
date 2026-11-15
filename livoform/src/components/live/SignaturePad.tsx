@@ -34,6 +34,8 @@ export function SignaturePad({
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const last = useRef<{ x: number; y: number } | null>(null);
+  const revision = useRef(0);
+  const pixelRatio = useRef(1);
   const [inked, setInked] = useState(false);
   const tx = useT();
 
@@ -42,6 +44,7 @@ export function SignaturePad({
     const c = canvas.current;
     if (!c) return;
     const ratio = Math.max(1, window.devicePixelRatio || 1);
+    pixelRatio.current = ratio;
     const { width, height } = c.getBoundingClientRect();
     c.width = Math.round(width * ratio);
     c.height = Math.round(height * ratio);
@@ -52,23 +55,32 @@ export function SignaturePad({
     g.lineJoin = "round";
     g.lineWidth = 2.4;
     g.strokeStyle = "#21282E";
+    const pendingRevision = revision;
+    return () => { pendingRevision.current++; };
   }, []);
 
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    // CSS can resize the pad (e.g. phone rotation) after its bitmap was
+    // initialized. Map the pointer back into that bitmap's logical size.
+    const ratio = pixelRatio.current;
+    return { x: (e.clientX - r.left) * e.currentTarget.width / (r.width * ratio), y: (e.clientY - r.top) * e.currentTarget.height / (r.height * ratio) };
   };
 
   function finish() {
     if (!drawing.current) return;
     drawing.current = false;
     last.current = null;
+    const version = ++revision.current;
     canvas.current?.toBlob((blob) => {
-      if (blob) onDrawing(new File([blob], "signature.png", { type: "image/png" }));
+      if (blob && version === revision.current) onDrawing(new File([blob], "signature.png", { type: "image/png" }));
     }, "image/png");
   }
 
   function clear() {
+    revision.current++;
+    drawing.current = false;
+    last.current = null;
     const c = canvas.current;
     c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
     setInked(false);
@@ -84,6 +96,8 @@ export function SignaturePad({
           aria-label={`Sign here with a finger, mouse or pen, for ${label}`}
           style={{ touchAction: "none" }}
           onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            revision.current++;
             e.currentTarget.setPointerCapture(e.pointerId);
             drawing.current = true;
             last.current = point(e);

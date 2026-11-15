@@ -123,7 +123,12 @@ export function RankingControl({
             className="lf-live-rank-item"
             draggable
             style={{ borderRadius: radius }}
-            onDragStart={() => (dragging.current = i)}
+            onDragStart={(e) => {
+              dragging.current = i;
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", o);
+            }}
+            onDragEnd={() => { dragging.current = null; }}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
