@@ -21,11 +21,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
   } catch {
     token = null;
   }
-  const res = await fetch(`${CONVEX}/integrations/callback?${url.searchParams}`, {
-    redirect: "manual",
-    cache: "no-store",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${CONVEX}/integrations/callback?${url.searchParams}`, {
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    // The one-time code may already have been consumed. Start a new connect
+    // flow rather than automatically retrying the callback.
+    return new Response("That did not work. Close this tab and try again from Livoform.", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   const to = res.headers.get("location");
   return to ? Response.redirect(to, 302) : new Response("That did not work. Close this tab and try again from Livoform.", { status: 400 });
 }
