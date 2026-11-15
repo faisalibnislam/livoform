@@ -61,7 +61,7 @@ const SCREENS = [
 ];
 
 // Playwright's bundled revision is not always the one this image ships.
-const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const executablePath = process.env.LF_CHROMIUM || chromium.executablePath();
 
 mkdirSync(out, { recursive: true });
 

@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 
 const base = process.env.LF_BASE || "http://localhost:3001";
 const form = process.env.LF_FORM || "f1";
-const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const executablePath = process.env.LF_CHROMIUM || chromium.executablePath();
 
 /** The fixture's blocks, in the order `scripts/preview/fixtures.ts` lists them. */
 const START = ["b1", "b2", "b3", "b4", "b5", "b6"];

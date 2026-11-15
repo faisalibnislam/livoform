@@ -487,6 +487,7 @@ const TEMPLATES = [
   mine: false,
   _id: null,
   keeps: null,
+  sets: [] as string[],
   createdAt: null,
 }));
 TEMPLATES.push({
@@ -502,6 +503,7 @@ TEMPLATES.push({
   mine: true,
   _id: "t-mine" as never,
   keeps: ["Questions & pages", "Theme", "Welcome & thanks"] as never,
+  sets: [],
   createdAt: now - 3 * DAY as never,
 });
 
@@ -607,6 +609,8 @@ const RUNNER = {
 
 /** Every query the application reads, by its Convex function name. */
 export const QUERIES: Record<string, unknown> = {
+  "security:activity": [],
+  "publicForm:linkState": { live: true, home: null, title: "Client Onboarding", name: "Studio Nine", icon: null },
   "admin:supportView": {
     who: "Jonas Sand",
     email: "jonas@fieldnote.app",
@@ -921,6 +925,25 @@ export const QUERIES: Record<string, unknown> = {
   },
   /** ?lf_css=1 shows the published form with sample custom CSS; ?lf_smart=1 turns on keys and piping. */
   get "publicForm:bySlug"() {
+    if (flag("lf_reliability")) {
+      const field = (b: Record<string, unknown>) => ({ ...RUNNER.blocks[0]!, help: null, required: false, options: null, ...b });
+      return {
+        ...RUNNER,
+        welcome: null,
+        thanks: { title: "Answers received", message: "Thank you." },
+        rules: { ...RUNNER.rules, spam: false, partials: false },
+        theme: { flow: flag("lf_conversation") ? "conversational" : "classic" },
+        blocks: flag("lf_recording")
+          ? [field({ _id: "voice", type: "voice", title: "Your recording", maxSeconds: 15 })]
+          : flag("lf_conversation")
+          ? [field({ _id: "name", type: "short-text", title: "Your name" })]
+          : [
+              field({ _id: "file", type: "file", title: "Attachment" }),
+              field({ _id: "signature", type: "signature", title: "Signature" }),
+              field({ _id: "rank", type: "ranking", title: "Priorities", options: ["Speed", "Quality", "Price"] }),
+            ],
+      };
+    }
     if (flag("lf_smart")) {
       return {
         ...RUNNER,

@@ -13,7 +13,7 @@
 import { chromium } from "playwright";
 
 const base = process.env.LF_BASE || "http://localhost:3001";
-const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const executablePath = process.env.LF_CHROMIUM || chromium.executablePath();
 
 const browser = await chromium.launch({
   executablePath,
