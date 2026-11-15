@@ -38,11 +38,14 @@ const DELETED_WINDOW_DAYS = 60;
 
 /** Version numbers only ever go up, whatever restoring has inserted. */
 async function nextVersion(ctx: MutationCtx, formId: Id<"forms">) {
-  const rows = await ctx.db
+  // The index is (formId, number): read the largest number without loading
+  // every historical copy of the form's blocks, rules and content.
+  const latest = await ctx.db
     .query("versions")
     .withIndex("by_form", (q) => q.eq("formId", formId))
-    .collect();
-  return rows.reduce((n, r) => Math.max(n, r.number), 0) + 1;
+    .order("desc")
+    .first();
+  return Math.max(0, latest?.number ?? 0) + 1;
 }
 
 async function decorate(ctx: Parameters<typeof formUrl>[0], form: Doc<"forms">) {

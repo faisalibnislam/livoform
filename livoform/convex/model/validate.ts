@@ -28,7 +28,7 @@ type AnswerIn = { blockId: string; value?: string; values?: string[]; fileId?: u
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const URL_RE = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
+const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
 const PHONE = /^[+()\-.\s\d]{5,32}$/;
 
 const filled = (a?: AnswerIn) => !!(a?.value?.trim() || a?.values?.length || a?.fileId);
@@ -138,7 +138,9 @@ export function validateAnswers(
         if (v && !Number.isFinite(Number(v.replace(/,/g, "")))) bad("number", "that is not a number.");
         break;
       case "date":
-        if (v && (!DATE.test(v) || Number.isNaN(Date.parse(v)))) bad("date", "that is not a date.");
+        // Date.parse normalizes e.g. February 31 to March; it is not a
+        // calendar validator. Compare the normalized day with what was sent.
+        if (v && (!DATE.test(v) || v.startsWith("0000-") || Number.isNaN(Date.parse(v)) || new Date(v).toISOString().slice(0, 10) !== v)) bad("date", "that is not a date.");
         break;
       case "time":
         if (v && !TIME.test(v)) bad("time", "that is not a time.");
@@ -179,7 +181,6 @@ export function validateAnswers(
         const perRow = new Map<string, number>();
         for (const c of cells) perRow.set(c!.row, (perRow.get(c!.row) ?? 0) + 1);
         if (!b.matrixMulti && [...perRow.values()].some((n) => n > 1)) bad("option", "pick one answer in each row.");
-        if (!opts.partial && b.required && cells.length && perRow.size < rows.length) bad("rows", "answer every row.");
         break;
       }
       case "ranking": {
@@ -243,6 +244,14 @@ export function validateAnswers(
     if (!(b.required || outcome.forced.has(b._id))) continue;
     if (!filled(given.get(b._id))) {
       problems.push({ blockId: b._id, code: "required", message: `${label(b)} needs an answer.` });
+    } else if (b.type === "matrix") {
+      // Completeness is a requirement, so honor hide/require/jump logic just
+      // as for an empty answer, instead of checking the stored flag alone.
+      const rows = b.rows ?? [];
+      const answered = new Set((given.get(b._id)?.values ?? []).map((v) => cellOf(v, rows, b.options ?? [])?.row));
+      if (rows.some((row) => !answered.has(row))) {
+        problems.push({ blockId: b._id, code: "rows", message: `${label(b)}: answer every row.` });
+      }
     }
   }
   return problems;

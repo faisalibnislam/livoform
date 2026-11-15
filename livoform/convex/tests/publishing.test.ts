@@ -21,6 +21,16 @@ async function setup() {
 const live = (t: ReturnType<typeof backend>) => t.query(api.publicForm.bySlug, { slug: "sign-up" });
 
 describe("publishing freezes what respondents see", () => {
+  test("publishing follows the highest version number, not the latest insertion", async () => {
+    const { t, owner, formId } = await setup();
+    await t.run(async (ctx) => {
+      await ctx.db.insert("versions", { formId, number: 87, label: "Latest version", blocks: [], publishedAt: 1 });
+      await ctx.db.insert("versions", { formId, number: 2, label: "Older imported version", blocks: [], publishedAt: 0 });
+    });
+    await owner.as.mutation(api.forms.publish, { formId });
+    expect(await t.run(async (ctx) => (await ctx.db.get(formId))?.liveVersion)).toBe(88);
+  });
+
   test("an edit after publishing waits for Publish", async () => {
     const { t, owner, formId, q1 } = await setup();
     expect(titles(await live(t))).toEqual(["Your name"]);
