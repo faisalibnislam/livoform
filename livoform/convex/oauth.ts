@@ -60,7 +60,8 @@ export function redirectAllowed(registered: string[], uri: string) {
   return registered.some((r) => {
     try {
       const x = new URL(r);
-      return x.protocol === "http:" && x.hostname === u.hostname && x.pathname === u.pathname;
+      return x.protocol === "http:" && x.hostname === u.hostname && x.pathname === u.pathname &&
+        x.search === u.search && x.hash === u.hash && x.username === u.username && x.password === u.password;
     } catch {
       return false;
     }
@@ -477,6 +478,9 @@ export const registerClient = httpAction(async (ctx, req) => {
   let body: Record<string, unknown> = {};
   try {
     body = JSON.parse((await req.text()).slice(0, 20_000)) as Record<string, unknown>;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reply({ error: "invalid_client_metadata", error_description: "Send the app's details as a JSON object." }, 400);
+    }
   } catch {
     return reply({ error: "invalid_client_metadata", error_description: "Send the app's details as JSON." }, 400);
   }

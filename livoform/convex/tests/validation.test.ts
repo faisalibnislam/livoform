@@ -11,6 +11,36 @@ const block = (type: string, extra: Partial<Doc<"blocks">> = {}) =>
 const codes = (p: { code: string }[]) => p.map((x) => x.code);
 
 describe("validateAnswers", () => {
+  test.each(["2026-02-29", "2026-02-31", "2026-04-31", "2026-13-01", "0000-01-01"])("rejects the impossible date %s", (value) => {
+    const q = block("date");
+    expect(codes(validateAnswers({}, [q], [], [{ blockId: q._id, value }], { partial: false }))).toEqual(["date"]);
+  });
+
+  test.each(["24:00", "12:60", "12:00:60", "99:99"])("rejects the impossible time %s", (value) => {
+    const q = block("time");
+    expect(codes(validateAnswers({}, [q], [], [{ blockId: q._id, value }], { partial: false }))).toEqual(["time"]);
+  });
+
+  test.each(["2024-02-29", "2000-02-29", "2026-04-30", "0099-01-01"])("accepts the calendar date %s", (value) => {
+    const q = block("date");
+    expect(validateAnswers({}, [q], [], [{ blockId: q._id, value }], { partial: false })).toEqual([]);
+  });
+
+  test.each(["00:00", "23:59", "12:00:59"])("accepts the clock time %s", (value) => {
+    const q = block("time");
+    expect(validateAnswers({}, [q], [], [{ blockId: q._id, value }], { partial: false })).toEqual([]);
+  });
+
+  test("matrix completeness follows conditional requirements and visibility", () => {
+    const toggle = block("yes-no");
+    const matrix = block("matrix", { rows: ["Speed", "Price"], options: ["Good", "Poor"] });
+    const answers = [{ blockId: toggle._id, value: "Yes" }, { blockId: matrix._id, values: ["Speed: Good"] }];
+    const rule = { _id: "r", action: "require", targetId: matrix._id, conditions: [{ blockId: toggle._id, operator: "is", value: "Yes" }] } as unknown as Rule;
+    expect(codes(validateAnswers({}, [toggle, matrix], [rule], answers, { partial: false }))).toEqual(["rows"]);
+    expect(validateAnswers({}, [toggle, matrix], [rule], answers, { partial: true })).toEqual([]);
+    expect(validateAnswers({}, [toggle, { ...matrix, required: true }], [{ ...rule, action: "hide" }], answers, { partial: false })).toEqual([]);
+  });
+
   test("formats, options and ranges", () => {
     const email = block("email");
     const choice = block("single-choice", { options: ["Red", "Blue"] });

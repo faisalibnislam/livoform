@@ -50,6 +50,9 @@ export function useMutation(reference: unknown) {
   const name = nameOf(reference);
   return (async (args: unknown) => {
     console.info("[preview] mutation", name, args);
+    if (name === "publicForm:submit" && new URLSearchParams(window.location.search).has("lf_reliability")) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
     // The upload flow posts to whatever this returns, so it has to be a URL.
     if (name === "users:generateUploadUrl" || name === "publicForm:uploadUrl") return "/__preview_upload";
     const canned = fixtureFor(`mutation:${name}`);

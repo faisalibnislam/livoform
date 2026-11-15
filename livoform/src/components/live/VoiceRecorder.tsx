@@ -67,6 +67,8 @@ export function VoiceRecorder({
   const startedAt = useRef(0);
   const chunks = useRef<Blob[]>([]);
   const fallback = useRef<HTMLInputElement | null>(null);
+  const mounted = useRef(false);
+  const starting = useRef(false);
 
   function release() {
     if (timer.current) window.clearInterval(timer.current);
@@ -80,13 +82,22 @@ export function VoiceRecorder({
   }
 
   // Let go of the microphone and the preview if the question goes away mid-recording.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      // Stopping on unmount must release the device without saving an
+      // answer to a question the person has already left.
+      const rec = recorder.current;
+      if (rec) {
+        rec.onstop = null;
+        rec.ondataavailable = null;
+        rec.onerror = null;
+        if (rec.state !== "inactive") rec.stop();
+      }
       release();
-      if (recorder.current?.state === "recording") recorder.current.stop();
-    },
-    [],
-  );
+    };
+  }, []);
   useEffect(() => () => (preview ? URL.revokeObjectURL(preview.url) : undefined), [preview]);
 
   function stop() {
@@ -94,6 +105,7 @@ export function VoiceRecorder({
   }
 
   async function start() {
+    if (starting.current || recorder.current?.state === "recording") return;
     setProblem(null);
     const type = pickType();
     if (type === null || !navigator.mediaDevices?.getUserMedia) {
@@ -101,11 +113,14 @@ export function VoiceRecorder({
       setProblem("This browser cannot record here. You can upload a recording instead.");
       return;
     }
+    starting.current = true;
     setStatus("asking");
     let media: MediaStream;
     try {
       media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (e) {
+      starting.current = false;
+      if (!mounted.current) return;
       setStatus("error");
       setProblem(
         (e as DOMException)?.name === "NotAllowedError"
@@ -114,63 +129,87 @@ export function VoiceRecorder({
       );
       return;
     }
+    starting.current = false;
+    // The permission prompt can outlive the question or the whole form.
+    if (!mounted.current) {
+      media.getTracks().forEach((track) => track.stop());
+      return;
+    }
     stream.current = media;
 
-    // A live level meter, so it is obvious the microphone is hearing you.
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    let analyser: AnalyserNode | null = null;
-    if (Ctx) {
-      audio.current = new Ctx();
-      // Created after the permission prompt, so it can start suspended.
-      void audio.current.resume().catch(() => undefined);
-      analyser = audio.current.createAnalyser();
-      analyser.fftSize = 512;
-      source.current = audio.current.createMediaStreamSource(media);
-      source.current.connect(analyser);
-    }
-    const samples = new Uint8Array(analyser?.fftSize ?? 0);
+    try {
+      // A live level meter, so it is obvious the microphone is hearing you.
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      let analyser: AnalyserNode | null = null;
+      if (Ctx) {
+        audio.current = new Ctx();
+        // Created after the permission prompt, so it can start suspended.
+        void audio.current.resume().catch(() => undefined);
+        analyser = audio.current.createAnalyser();
+        analyser.fftSize = 512;
+        source.current = audio.current.createMediaStreamSource(media);
+        source.current.connect(analyser);
+      }
+      const samples = new Uint8Array(analyser?.fftSize ?? 0);
 
-    const rec = new MediaRecorder(media, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 64_000 });
-    recorder.current = rec;
-    chunks.current = [];
-    rec.ondataavailable = (e) => {
-      if (e.data.size) chunks.current.push(e.data);
-    };
-    rec.onstop = () => {
-      const seconds = Math.min(maxSeconds, Math.round((performance.now() - startedAt.current) / 1000));
+      const rec = new MediaRecorder(media, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 64_000 });
+      recorder.current = rec;
+      chunks.current = [];
+      rec.ondataavailable = (e) => {
+        if (e.data.size) chunks.current.push(e.data);
+      };
+      rec.onstop = () => {
+        const seconds = Math.min(maxSeconds, Math.round((performance.now() - startedAt.current) / 1000));
+        release();
+        const mime = rec.mimeType || type || "audio/webm";
+        const blob = new Blob(chunks.current, { type: mime });
+        if (!blob.size || seconds < 1) {
+          setStatus("idle");
+          setProblem("That was too short to keep. Try again.");
+          return;
+        }
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        const file = new File([blob], `voice-recording-${m}m${String(s).padStart(2, "0")}s.${extension(mime)}`, { type: mime });
+        setPreview({ url: URL.createObjectURL(blob), seconds });
+        setStatus("saving");
+        onFile(file);
+      };
+      rec.onerror = () => {
+        rec.onstop = null;
+        if (rec.state !== "inactive") rec.stop();
+        release();
+        setStatus("error");
+        setProblem("The recording stopped unexpectedly. Try again, or upload a recording instead.");
+      };
+
+      startedAt.current = performance.now();
+      setElapsed(0);
+      setLevels(Array(BARS).fill(0));
+      rec.start(1000);
+      setStatus("recording");
+      timer.current = window.setInterval(() => {
+        const secs = (performance.now() - startedAt.current) / 1000;
+        setElapsed(secs);
+        if (analyser) {
+          analyser.getByteTimeDomainData(samples);
+          let sum = 0;
+          for (const v of samples) sum += ((v - 128) / 128) ** 2;
+          const level = Math.min(1, Math.sqrt(sum / samples.length) * 4);
+          setLevels((l) => [...l.slice(1), level]);
+        }
+        if (secs >= maxSeconds) stop();
+      }, 100);
+    } catch {
+      const rec = recorder.current;
+      if (rec) {
+        rec.onstop = null;
+        if (rec.state !== "inactive") rec.stop();
+      }
       release();
-      const mime = rec.mimeType || type || "audio/webm";
-      const blob = new Blob(chunks.current, { type: mime });
-      if (!blob.size || seconds < 1) {
-        setStatus("idle");
-        setProblem("That was too short to keep. Try again.");
-        return;
-      }
-      const m = Math.floor(seconds / 60);
-      const s = seconds % 60;
-      const file = new File([blob], `voice-recording-${m}m${String(s).padStart(2, "0")}s.${extension(mime)}`, { type: mime });
-      setPreview({ url: URL.createObjectURL(blob), seconds });
-      setStatus("saving");
-      onFile(file);
-    };
-
-    startedAt.current = performance.now();
-    setElapsed(0);
-    setLevels(Array(BARS).fill(0));
-    rec.start(1000);
-    setStatus("recording");
-    timer.current = window.setInterval(() => {
-      const secs = (performance.now() - startedAt.current) / 1000;
-      setElapsed(secs);
-      if (analyser) {
-        analyser.getByteTimeDomainData(samples);
-        let sum = 0;
-        for (const v of samples) sum += ((v - 128) / 128) ** 2;
-        const level = Math.min(1, Math.sqrt(sum / samples.length) * 4);
-        setLevels((l) => [...l.slice(1), level]);
-      }
-      if (secs >= maxSeconds) stop();
-    }, 100);
+      setStatus("error");
+      setProblem("This browser could not start recording. Try again, or upload a recording instead.");
+    }
   }
 
   function again() {
@@ -258,6 +297,7 @@ export function VoiceRecorder({
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file) return;
           setProblem(null);
           setStatus("saving");

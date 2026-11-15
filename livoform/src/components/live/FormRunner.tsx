@@ -374,9 +374,16 @@ function FormRunnerInner({
   const hiddenFields = blocks.filter((b) => b.type === "hidden");
   const [problem, setProblem] = useState<string | null>(null);
   const [fileProblem, setFileProblem] = useState<Record<string, string>>({});
+  // Only the latest upload for a question may update its answer. A cleared
+  // signature or a replacement file invalidates all earlier completions.
+  const uploads = useRef(new Map<string, symbol>());
+  const [uploading, setUploading] = useState<ReadonlySet<string>>(() => new Set());
   const [done, setDone] = useState<{ token: string; responseId?: Id<"responses">; paying?: boolean; ending?: string | null } | null>(null);
   const [payProblem, setPayProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const submissionInFlight = useRef(false);
+  const advancing = useRef(false);
+  const savingLater = useRef(false);
   const [failed, setFailed] = useState<string | null>(null);
   // "Save and finish later": the panel, the address, and how sending it went.
   const [later, setLater] = useState<{ open: boolean; email: string; state: "idle" | "sending" | "sent"; error?: string }>({
@@ -584,6 +591,7 @@ function FormRunnerInner({
   }, [done, mode, redirectTo]);
 
   async function send(over?: { answers?: Record<string, Answer>; ending?: string | null; timedOut?: boolean }) {
+    if (submissionInFlight.current || savingLater.current || done) return;
     countStart();
     const sending = over?.answers ?? kept;
     const ending = over && "ending" in over ? over.ending : outcome.ending;
@@ -592,6 +600,8 @@ function FormRunnerInner({
       setFailed(tx("atLeast", { amount: money(choose.minimum, data.payment!.currency) }));
       return;
     }
+    submissionInFlight.current = true;
+    let completed = false;
     setBusy(true);
     setFailed(null);
     try {
@@ -606,6 +616,7 @@ function FormRunnerInner({
                 /* Coming back to try again just will not be offered. */
               }
               setToStripe(true);
+              completed = true;
               window.location.assign(r.url);
               throw new Error("leaving");
             }
@@ -625,6 +636,7 @@ function FormRunnerInner({
           .map(([blockId, a]) => ({ blockId: blockId as Id<"blocks">, ...a })),
       });
       const paying = !!(r.pay && r.responseId && onPay && mode === "live");
+      completed = true;
       setDone({ token: r.resumeToken, responseId: r.responseId, paying, ending });
       toTop();
       if (paying) void goPay(r.responseId!, r.resumeToken);
@@ -647,6 +659,9 @@ function FormRunnerInner({
         setFailed(msg || tx("notSent"));
       }
     } finally {
+      // Keep successful sends locked even for an older async navigation
+      // callback whose render has not observed `done` yet (e.g. a quiz timer).
+      submissionInFlight.current = completed;
       setBusy(false);
     }
   }
@@ -760,6 +775,7 @@ function FormRunnerInner({
   }
   /** Back retraces the pages actually visited, jumps and all. */
   function goBack() {
+    if (advancing.current || submissionInFlight.current || savingLater.current) return;
     const prev = trail.length ? trail[trail.length - 1]! : (conversational ? step : page) - 1;
     setTrail((t) => t.slice(0, -1));
     if (conversational) {
@@ -769,6 +785,19 @@ function FormRunnerInner({
     else {
       setPage(Math.max(0, prev));
       toTop();
+    }
+  }
+
+  // Disabling the button alone does not block Enter, programmatic submits,
+  // or a second event before React has painted the disabled state.
+  async function advance() {
+    if (advancing.current || submissionInFlight.current || savingLater.current || uploads.current.size || done) return;
+    advancing.current = true;
+    try {
+      if (conversational) await nextStep();
+      else await nextPage();
+    } finally {
+      advancing.current = false;
     }
   }
 
@@ -785,14 +814,14 @@ function FormRunnerInner({
     if (await askFollowUp(current?.fields ?? [])) return;
     const now = await think(current?.fields ?? []);
     const move = nextMove(pagesFor(now.outcome.hidden), page, now.outcome.jumps);
-    if (move.finish !== undefined) return void send({ answers: now.answers, ending: endingOf(move.finish) ?? null });
+    if (move.finish !== undefined) return send({ answers: now.answers, ending: endingOf(move.finish) ?? null });
     if (!lastPage || move.back) {
       setTrail((t) => [...t, page]);
       setPage(move.to);
       toTop();
       return;
     }
-    void send({ answers: now.answers, ending: now.outcome.ending });
+    await send({ answers: now.answers, ending: now.outcome.ending });
   }
 
   async function nextStep() {
@@ -807,7 +836,7 @@ function FormRunnerInner({
     if (await askFollowUp([cur])) return;
     const now = await think([cur]);
     const move = nextMove(stepsOf(pagesFor(now.outcome.hidden)), step, now.outcome.jumps);
-    if (move.finish !== undefined) return void send({ answers: now.answers, ending: endingOf(move.finish) ?? null });
+    if (move.finish !== undefined) return send({ answers: now.answers, ending: endingOf(move.finish) ?? null });
     if (!lastStep || move.back) {
       setTrail((t) => [...t, step]);
       setStep(move.to);
@@ -825,15 +854,26 @@ function FormRunnerInner({
       setStep(fields.indexOf(broken));
       return;
     }
-    void send({ answers: now.answers, ending: now.outcome.ending });
+    await send({ answers: now.answers, ending: now.outcome.ending });
+  }
+
+  function clearUpload(id: string) {
+    uploads.current.delete(id);
+    setUploading(new Set(uploads.current.keys()));
+    setFileProblem((p) => {
+      const next = { ...p };
+      delete next[id];
+      return next;
+    });
   }
 
   async function attach(block: Block, file: File) {
+    clearUpload(block._id);
     if (file.size > data.uploadCapMb * 1024 * 1024) {
       setFileProblem((p) => ({ ...p, [block._id]: tx("fileOver", { mb: data.uploadCapMb }) }));
       return;
     }
-    const allowed = block.accept ?? [];
+    const allowed = (block.accept ?? []).map((ext) => ext.toLowerCase());
     const ext = `.${file.name.split(".").pop()?.toLowerCase() ?? ""}`;
     if (allowed.length && !allowed.includes(ext)) {
       setFileProblem((p) => ({
@@ -842,20 +882,25 @@ function FormRunnerInner({
       }));
       return;
     }
-    setFileProblem((p) => {
-      const next = { ...p };
-      delete next[block._id];
-      return next;
-    });
+    const request = Symbol();
+    uploads.current.set(block._id, request);
+    setUploading(new Set(uploads.current.keys()));
     try {
       const fileId = await upload(file);
+      if (uploads.current.get(block._id) !== request) return;
+      countStart();
       // A signature keeps the name typed beside it.
       setAnswers((a) => ({
         ...a,
         [block._id]: { ...(block.type === "signature" ? { value: a[block._id]?.value } : {}), fileId, fileName: file.name },
       }));
     } catch {
-      setFileProblem((p) => ({ ...p, [block._id]: tx("uploadFailed") }));
+      if (uploads.current.get(block._id) === request) setFileProblem((p) => ({ ...p, [block._id]: tx("uploadFailed") }));
+    } finally {
+      if (uploads.current.get(block._id) === request) {
+        uploads.current.delete(block._id);
+        setUploading(new Set(uploads.current.keys()));
+      }
     }
   }
 
@@ -1063,7 +1108,8 @@ function FormRunnerInner({
 
   /* ---------- save and finish later ---------- */
   async function saveForLater() {
-    if (!onSaveForLater) return;
+    if (!onSaveForLater || savingLater.current || advancing.current || submissionInFlight.current || uploads.current.size || done) return;
+    savingLater.current = true;
     setLater((l) => ({ ...l, state: "sending", error: undefined }));
     try {
       const r = await onSubmit({
@@ -1079,6 +1125,8 @@ function FormRunnerInner({
     } catch (e) {
       const d = (e as { data?: unknown }).data;
       setLater((l) => ({ ...l, state: "idle", error: typeof d === "string" ? d : tx("notSent") }));
+    } finally {
+      savingLater.current = false;
     }
   }
   const emailAnswer = fields.find((b) => b.type === "email" && kept[b._id]?.value)?._id;
@@ -1113,7 +1161,7 @@ function FormRunnerInner({
                 value={later.email}
                 onChange={(e) => setLater((l) => ({ ...l, email: e.target.value }))}
               />
-              <button type="submit" style={button(false)} disabled={later.state === "sending"}>
+              <button type="submit" style={button(false)} disabled={later.state === "sending" || busy || thinking || uploading.size > 0}>
                 {later.state === "sending" ? tx("sending") : tx("emailMe")}
               </button>
             </div>
@@ -1194,12 +1242,17 @@ function FormRunnerInner({
             if (ruleErrors[b._id]) setRuleErrors({});
           }}
           onFile={(file) => attach(b, file)}
+          onClearFile={() => {
+            clearUpload(b._id);
+            setAnswers((prev) => ({ ...prev, [b._id]: b.type === "signature" ? { value: prev[b._id]?.value } : {} }));
+          }}
           capMb={data.uploadCapMb}
           fileFailed={!!fileProblem[b._id]}
           hiddenOptions={hiddenOptions.get(b._id)}
           shuffle={quiz?.shuffleOptions ? seed : undefined}
         />
       </div>
+      {uploading.has(b._id) && <p role="status" className="lf-live-note">{tx("sending")}</p>}
       {err && (
         <div className="lf-live-err" id={`q-${b._id}-err`} role="alert">
           {err}
@@ -1274,12 +1327,14 @@ function FormRunnerInner({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            nextStep();
+            void advance();
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLButtonElement)) {
+            // Safari reports the Enter that commits an IME candidate with
+            // isComposing false but keyCode 229.
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229 && !e.defaultPrevented && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLButtonElement)) {
               e.preventDefault();
-              nextStep();
+              void advance();
             }
           }}
         >
@@ -1297,7 +1352,7 @@ function FormRunnerInner({
                 <ArrowLeft size={17} strokeWidth={1.9} aria-hidden /> {tx("back")}
               </button>
             )}
-            <button type="submit" style={button(true)} disabled={busy || thinking}>
+            <button type="submit" style={button(true)} disabled={busy || thinking || uploading.size > 0 || later.state === "sending"}>
               {thinking ? tx("oneMoment") : busy ? tx("sending") : lastStep ? (payFirst ? tx("payAndSend") : tx("submit")) : tx("ok")}
             </button>
             {!lastStep && (
@@ -1332,7 +1387,7 @@ function FormRunnerInner({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          nextPage();
+          void advance();
         }}
       >
         {trapField}
@@ -1346,7 +1401,7 @@ function FormRunnerInner({
               {tx("back")}
             </button>
           )}
-          <button type="submit" style={button(true)} disabled={busy || thinking || !fields.length}>
+          <button type="submit" style={button(true)} disabled={busy || thinking || uploading.size > 0 || later.state === "sending" || !fields.length}>
             {thinking ? tx("oneMoment") : busy ? tx("sending") : lastPage ? (resume?.editing ? tx("saveChanges") : payFirst ? tx("payAndSend") : tx("submit")) : tx("next")}
           </button>
           <span style={{ fontSize: 13.5, opacity: 0.75 }}>
@@ -1431,6 +1486,7 @@ function Control({
   value,
   onChange,
   onFile,
+  onClearFile,
   capMb = 10,
   fileFailed,
   hiddenOptions,
@@ -1443,6 +1499,7 @@ function Control({
   value?: Answer;
   onChange: (a: Answer) => void;
   onFile: (file: File) => void;
+  onClearFile: () => void;
   capMb?: number;
   /** The last upload for this question was refused or did not finish. */
   fileFailed?: boolean;
@@ -1918,6 +1975,8 @@ function Control({
             accept={block.accept?.length ? block.accept.join(",") : undefined}
             onChange={(e) => {
               const file = e.target.files?.[0];
+              // Picking the same file again must retry after a failed upload.
+              e.target.value = "";
               if (file) onFile(file);
             }}
           />
@@ -1934,7 +1993,7 @@ function Control({
           failed={fileFailed}
           label={block.title ?? "this question"}
           onFile={onFile}
-          onClear={() => onChange({})}
+          onClear={onClearFile}
         />
       );
 
@@ -1950,7 +2009,7 @@ function Control({
           inputProps={{ ...native, style: { ...box, marginTop: 10 } }}
           onName={(name) => onChange({ ...value, value: name })}
           onDrawing={onFile}
-          onClear={() => onChange({ value: value?.value })}
+          onClear={onClearFile}
         />
       );
 

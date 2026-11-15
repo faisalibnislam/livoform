@@ -11,6 +11,7 @@ const preview = process.env.LF_PREVIEW === "1";
 
 const previewAliases = {
   "convex/react": "./scripts/preview/convex-react.tsx",
+  "convex/nextjs": "./scripts/preview/convex-nextjs.ts",
   "@convex-dev/auth/react": "./scripts/preview/auth-react.tsx",
   "@convex-dev/auth/nextjs": "./scripts/preview/auth-nextjs.tsx",
   "@convex-dev/auth/nextjs/server": "./scripts/preview/auth-nextjs-server.tsx",

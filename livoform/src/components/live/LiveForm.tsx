@@ -209,8 +209,12 @@ export function LiveForm({
     async (file: File) => {
       const url = await uploadUrl({ formId: open!.formId, ...who() });
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
-      return storageId;
+      if (!res.ok) throw new Error("Upload failed");
+      const result: unknown = await res.json();
+      if (!result || typeof result !== "object" || !("storageId" in result) || typeof result.storageId !== "string" || !result.storageId) {
+        throw new Error("Upload did not return a storage ID");
+      }
+      return result.storageId as Id<"_storage">;
     },
     [open, uploadUrl],
   );

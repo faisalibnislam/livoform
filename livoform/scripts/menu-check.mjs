@@ -13,7 +13,7 @@
 import { chromium } from "playwright";
 
 const base = process.env.LF_BASE || "http://localhost:3001";
-const executablePath = process.env.LF_CHROMIUM || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const executablePath = process.env.LF_CHROMIUM || chromium.executablePath();
 
 /** Each case opens one overlay and names the element it should end up inside. */
 const CASES = [
@@ -57,7 +57,7 @@ const CASES = [
     open: async (p) => {
       await p.getByRole("tab", { name: "Type" }).click();
       await p.waitForTimeout(300);
-      await p.getByRole("button", { name: "Heading font" }).click();
+      await p.getByRole("combobox", { name: "Heading font" }).click();
     },
     menu: ".ui-select-menu",
   },

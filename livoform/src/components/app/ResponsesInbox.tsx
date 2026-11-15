@@ -3,7 +3,7 @@
 import { AiReplyPanel } from "./AiReplyPanel";
 import { QuizMarks } from "./QuizMarks";
 import { useSeededQuery } from "@/lib/seed";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useFirstLoad, useLastDefined } from "./useFirstLoad";
 import { INBOX_PAGE } from "@/lib/inbox";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -75,6 +75,7 @@ import { formOptions, ownerOptions, ownersFrom, OwnerLine, type Owner } from "./
 
 /** Local dev only: made-up respondents get a demo face to test with. */
 const DEV_FACES = process.env.NODE_ENV === "development";
+const noSubscription = () => () => {};
 
 /**
  * The response inbox, for one form or for everything, and - across every
@@ -200,6 +201,10 @@ function Responses({
   const toast = useToast();
   const menu = useContextMenu();
   const narrow = useNarrow();
+  // The first render must match the server regardless of the browser's
+  // timezone or a relative-time boundary crossed while HTML was in transit.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
+  const responseTime = (at: number) => hydrated ? relativeTime(at) : new Date(at).toISOString().slice(0, 10);
   const exportRows = useExporter();
   const excel = useFlag("exports.xlsx");
   const excelGate = useGate("exports.xlsx");
@@ -920,7 +925,7 @@ function Responses({
                         {r.answeredCount} of {r.totalCount} answered
                       </span>
                     )}
-                    <span style={{ marginLeft: "auto" }}>{relativeTime(r.submittedAt)}</span>
+                    <span style={{ marginLeft: "auto" }}>{responseTime(r.submittedAt)}</span>
                   </span>
                 </button>
               ))}
@@ -1018,8 +1023,8 @@ function Responses({
                             </span>
                           )}
                         </td>
-                        <td className="lf-table-quiet" title={fullTime(r.submittedAt)}>
-                          {relativeTime(r.submittedAt)}
+                        <td className="lf-table-quiet" title={hydrated ? fullTime(r.submittedAt) : new Date(r.submittedAt).toISOString()}>
+                          <time dateTime={new Date(r.submittedAt).toISOString()}>{responseTime(r.submittedAt)}</time>
                         </td>
                         <td style={{ textAlign: "right" }}>{badgeFor(r)}</td>
                       </tr>

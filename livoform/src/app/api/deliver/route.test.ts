@@ -38,3 +38,9 @@ test("without the secret set, the route isn't there", async () => {
   vi.stubEnv("LIVOFORM_PROXY_SECRET", "");
   expect((await call(job)).status).toBe(404);
 });
+
+test.each(["null", "[]", "true", "123", '"text"', '{"url":"https://hooks.example.com/x","body":"{}","headers":[]}'])("malformed signed payload %s is refused without forwarding", async (body) => {
+  const res = await call(body);
+  expect(res.status).toBe(400);
+  expect(pinnedPost).not.toHaveBeenCalled();
+});

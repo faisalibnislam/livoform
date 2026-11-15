@@ -8,6 +8,7 @@ import { fetchQuery } from "convex/nextjs";
 import { api } from "../convex/_generated/api";
 import { isOwnHost, lapsedDomainPath } from "@/lib/site";
 import { STRICT_PATHS, strictCsp } from "@/lib/csp";
+import { HostCache } from "@/lib/hostCache";
 
 /**
  * Route protection.
@@ -47,7 +48,7 @@ const VIEWS: Record<string, string> = {
 const MAIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://livoform.com";
 
 type Resolved = { handle: string; live: boolean } | null;
-const seen = new Map<string, { at: number; value: Resolved }>();
+const seen = new HostCache<{ at: number; value: Resolved }>();
 const TTL = 60_000;
 
 async function resolveHost(host: string): Promise<Resolved> {

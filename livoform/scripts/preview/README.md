@@ -19,3 +19,10 @@ reference renders in `project/shots/`.
 The marketing pages name plans by whether Core is on sale, which the preview
 can't ask Convex about: it is off, and `LF_PREVIEW_CORE=1 npm run preview`
 draws them with Core on sale.
+
+Server-side Convex reads (including published-form metadata and link guards)
+also use fixtures. A preview does not need a reachable Convex deployment.
+
+Browser tests start their own preview. If port 3001 is occupied, run
+`LF_E2E_PORT=3215 npm run e2e`. To deliberately use a preview you already
+started, add `LF_E2E_REUSE=1`; tests otherwise refuse to reuse an unknown server.

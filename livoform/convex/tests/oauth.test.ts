@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { backend, person } from "./fixtures.helpers";
+import { redirectAllowed } from "../oauth";
 
 async function challenge(verifier: string) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
@@ -103,4 +104,29 @@ test("registration takes public clients with safe redirects only", async () => {
   expect((await post({ client_name: "X", redirect_uris: ["http://example.com/cb"] })).status).toBe(400);
   expect((await post({ client_name: "X", redirect_uris: ["https://ok.example/cb"], token_endpoint_auth_method: "client_secret_basic" })).status).toBe(400);
   expect((await post({ client_name: "Desktop", redirect_uris: ["http://127.0.0.1:3334/cb"] })).status).toBe(201);
+});
+
+test.each([null, [], true, 123, "text"].map((body) => ({ body })))("registration rejects non-object metadata: $body", async ({ body }) => {
+  const t = backend();
+  const res = await t.fetch("/oauth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  expect(res.status).toBe(400);
+  expect(await res.json()).toMatchObject({ error: "invalid_client_metadata" });
+});
+
+test("loopback redirects may change their port but no other component", () => {
+  const registered = ["http://127.0.0.1:3334/cb?app=desktop"];
+  expect(redirectAllowed(registered, "http://127.0.0.1:9876/cb?app=desktop")).toBe(true);
+  for (const uri of [
+    "http://127.0.0.1:9876/cb?app=other",
+    "http://127.0.0.1:9876/cb",
+    "http://127.0.0.1:9876/cb?app=desktop#other",
+    "http://user@127.0.0.1:9876/cb?app=desktop",
+    "http://127.0.0.1:9876/elsewhere?app=desktop",
+  ]) expect(redirectAllowed(registered, uri)).toBe(false);
+  expect(redirectAllowed(["http://[::1]:3334/cb"], "http://[::1]:9876/cb")).toBe(true);
+  expect(redirectAllowed(["https://example.com:3334/cb"], "https://example.com:9876/cb")).toBe(false);
 });

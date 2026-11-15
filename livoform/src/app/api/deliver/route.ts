@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "bad" }, { status: 400 });
   }
-  if (typeof job.url !== "string" || typeof job.body !== "string" || !job.headers || typeof job.headers !== "object") {
+  if (!job || typeof job !== "object" || Array.isArray(job) || typeof job.url !== "string" || typeof job.body !== "string" || !job.headers || typeof job.headers !== "object" || Array.isArray(job.headers)) {
     return Response.json({ error: "bad" }, { status: 400 });
   }
   const headers = Object.fromEntries(Object.entries(job.headers as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<string, string>;

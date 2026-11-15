@@ -25,7 +25,9 @@ export default defineConfig({
   webServer: {
     command: port === 3001 ? "npm run preview" : `LF_PREVIEW=1 npx next dev --port ${port}`,
     url: `http://localhost:${port}`,
-    reuseExistingServer: !process.env.CI,
+    // Another project can already own this port. Reusing it silently tests
+    // the wrong app; require an explicit opt-in for a manually started preview.
+    reuseExistingServer: !process.env.CI && process.env.LF_E2E_REUSE === "1",
     timeout: 180_000,
   },
 });
