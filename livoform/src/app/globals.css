@@ -44,6 +44,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Even heading lines and no one-word last lines in prose. :where() keeps these
+   as defaults: any component rule that sets its own text-wrap still wins. */
+:where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+:where(p, li, dd, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+
 /* A link signals itself with colour, weight or a pill - never a line. */
 a {
   color: var(--blue-700);

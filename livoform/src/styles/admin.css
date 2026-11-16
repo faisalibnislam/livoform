@@ -711,4 +711,5 @@
 .lf-admin-table th:not(:first-child),
 .lf-admin-table td:not(:first-child) {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
