@@ -22,7 +22,7 @@
   transition: var(--transition-control);
 }
 .ui-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 .ui-btn:disabled {
   background: var(--color-action-disabled);

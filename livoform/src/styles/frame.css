@@ -79,7 +79,7 @@
   transition: var(--transition-control);
 }
 .lf-pill:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .lf-pill-dark {

@@ -499,3 +499,21 @@
   white-space: nowrap;
   vertical-align: 0.15em;
 }
+
+/* A hairline on photos so a pale picture keeps its edge on a pale surface.
+   Pure black or white at 10% - a tinted neutral would read as dirt. */
+.lf-avatar img,
+.lf-face img {
+  border-radius: inherit;
+}
+.lf-avatar img,
+.lf-face img,
+img.lf-face {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+html[data-app-theme="dark"] .lf-avatar img,
+html[data-app-theme="dark"] .lf-face img,
+html[data-app-theme="dark"] img.lf-face {
+  outline-color: oklch(1 0 0 / 0.1);
+}
