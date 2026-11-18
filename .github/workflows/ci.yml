@@ -30,8 +30,9 @@ jobs:
           cache: npm
           cache-dependency-path: livoform/package-lock.json
       - run: npm ci
-      # Known vulnerabilities in what ships (not dev tools) fail the build.
-      - run: npm audit --omit=dev --audit-level=high
+      # Known vulnerabilities in what ships (not dev tools) fail the build,
+      # apart from the few with no fix yet that scripts/audit.mjs lists.
+      - run: node scripts/audit.mjs
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
