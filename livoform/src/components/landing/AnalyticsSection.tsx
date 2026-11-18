@@ -132,7 +132,7 @@ export function AnalyticsSection() {
       <div className="lf-an-head">
         <span className="lf-more-kicker">Analytics</span>
         <h2 id="an-title" className="lf-lp-h2">
-          See where people give up, not just who finished.
+          See who finished, and where everyone else gave up.
         </h2>
         <p className="lf-lp-lede">
           How many looked, how many started, how many finished, how long it took, and the

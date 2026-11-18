@@ -158,8 +158,8 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
                 <h2>Pick Livoform when</h2>
                 <p>{r.ourWhen}</p>
                 <p className="lf-vs-line">
-                  A complete workspace for designing the form, shaping the journey, and
-                  using what comes back. Free to start.
+                  One place to design the form, set the path through it and work with the
+                  answers. Free to start.
                 </p>
               </div>
             </div>
@@ -220,8 +220,8 @@ export default async function CompareDetailPage(props: PageProps<"/compare/[slug
 
             <div className="lf-cmp-close" data-rise>
               <p>
-                Choose the tool that fits the job. Choose Livoform when the form is part of
-                how people see you.
+                Use whichever tool fits the job. Livoform is for forms that are part of how
+                people see you.
               </p>
               <Link href="/signup" className="lf-pill lf-pill-dark lf-pill-md">
                 Build a form <ArrowRight size={16} strokeWidth={1.8} aria-hidden />

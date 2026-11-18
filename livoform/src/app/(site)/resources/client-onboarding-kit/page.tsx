@@ -47,7 +47,7 @@ const PRINCIPLES = [
   },
   {
     title: "Send each form when it is needed",
-    body: "Not a pack of five on day one. Each stage asks only what you need to make the next decision, which keeps every form short enough to finish.",
+    body: "Skip the pack of five on day one. Each stage asks only what you need for the next decision, which keeps every form short enough to finish.",
   },
   {
     title: "Give every answer a job",
@@ -113,7 +113,7 @@ export default function ClientOnboardingKitPage() {
             <h1 className="lf-kit-title">The client onboarding kit</h1>
             <p className="lf-kit-lead">
               Free form templates for every stage of a client project, from the first inquiry to a
-              signed handover. With when to send each one, and what to do with the answers when
+              signed handover, with when to send each one and what to do with the answers when
               they come back.
             </p>
             <div className="lf-kit-ctas">
@@ -143,7 +143,7 @@ export default function ClientOnboardingKitPage() {
                 <p className="lf-tpd-lead">
                   Most project trouble starts before the work does: a scope agreed on a call, a
                   sign-off name nobody wrote down, brand files that arrive in week three. This kit
-                  puts each of those questions in writing at the moment it matters.
+                  puts each of those questions in writing at the point you need the answer.
                 </p>
                 <div className="lf-tpd-who">
                   <span className="lf-more-kicker">Who it&rsquo;s for</span>

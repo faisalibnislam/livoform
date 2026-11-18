@@ -74,7 +74,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** What every plan has, Free included. */
 const EVERYONE: { icon: typeof Check; title: string; line: string; soon?: boolean }[] = [
-  { icon: Inbox, title: "Unlimited forms and responses", line: "No caps, no counting, no surprise upgrade." },
+  { icon: Inbox, title: "Unlimited forms and responses", line: "No caps and no counting, so no surprise upgrade." },
   { icon: GitBranch, title: "Pages and conditional logic", line: "Every question type, voice included; skip, show, hide and jump back." },
   { icon: Undo2, title: "Undo and redo", line: "The last 40 changes to questions, pages and logic." },
   { icon: Palette, title: "Themes and your logo", line: "Colours, type and layout that look like you." },
@@ -242,7 +242,7 @@ const FAQS = [
   },
   {
     q: "What happens to my forms if I downgrade?",
-    a: "Nothing is deleted. Features outside your new plan simply stop. A custom domain goes back to your livoform.com link, and everything you built or collected stays yours and exportable.",
+    a: "Nothing is deleted. Features outside your new plan stop working. A custom domain goes back to your livoform.com link, and everything you built or collected stays yours and exportable.",
   },
   {
     q: "Who handles the payment?",
@@ -314,7 +314,7 @@ export default async function PricingPage() {
             <p className="lf-price-sub">
               Unlimited forms, responses and members on Free, for as long as you like.{" "}
               {core ? "Core adds your own brand and tools, AI-free; Pro adds Livoform AI on top. " : "Pro puts your own brand, tools and AI on it. "}
-              Business adds the controls a team needs, per seat. Every plan is company by company.
+              Business adds the controls a team needs, per seat. Each company has its own plan.
             </p>
             <ul className="lf-price-trust">
               <li>
@@ -377,7 +377,7 @@ export default async function PricingPage() {
               <div className="lf-price-section-head">
                 <span className="lf-price-kicker">On every plan</span>
                 <h2 className="lf-price-h2">The whole form builder, free.</h2>
-                <p className="lf-price-lede">Nothing below is a trial. It is what Free is.</p>
+                <p className="lf-price-lede">None of this is a trial. It is all part of Free.</p>
               </div>
               <div className="lf-price-tiles">
                 {EVERYONE.map((t, i) => (
@@ -404,7 +404,7 @@ export default async function PricingPage() {
                 </span>
                 <h2 className="lf-price-h2">Free builds with AI. Pro puts it to work on every answer.</h2>
                 <p className="lf-price-lede">
-                  No add-on to buy and nothing to set up. The allowance comes with the plan, grows with every Business
+                  There is no add-on to buy and nothing to set up. The allowance comes with the plan, grows with every Business
                   seat, and credits cover the busy months.{core ? " Core is AI-free by design." : ""}
                 </p>
               </div>
@@ -463,7 +463,7 @@ export default async function PricingPage() {
             <section className="lf-price-section" data-rise>
               <div className="lf-price-section-head">
                 <span className="lf-price-kicker">{core ? "Core and Pro" : "Pro"}</span>
-                <h2 className="lf-price-h2">Look like you, and plug into everything.</h2>
+                <h2 className="lf-price-h2">Use your own brand, and connect your tools.</h2>
               </div>
               <div className="lf-price-spots">
                 <Link href="/features/branding" className="lf-price-spot">

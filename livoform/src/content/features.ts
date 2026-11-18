@@ -71,7 +71,7 @@ const CORE_FEATURE_PAGES: Story[] = [
         points: ["Filter, search and tag responses in the inbox", "Change a form's settings, like closing it or its notifications", "Set the date range on analytics, or export", "Answer questions across up to 10 of your forms", "Chat in any language"],
       },
       {
-        title: "It drafts, you decide",
+        title: "You decide what goes live",
         body: "Everything the AI makes is an ordinary draft. Nothing is published until you publish it, and every question can be edited by hand like any other.",
       },
     ],
@@ -94,7 +94,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     seo: "Drag-and-drop form builder with voice answers",
     meta: "Livoform's form builder: drag fields onto the canvas, reorder them by their grip, split long forms into pages, and take voice answers. Free on every plan.",
     kicker: "Form builder",
-    lead: "Every question type in a library on the left, your form on the canvas in the middle. Drag a field in and a blue line shows where it lands. Drag a card by its grip to move it. That is most of it.",
+    lead: "Every question type in a library on the left, your form on the canvas in the middle. Drag a field in and a blue line shows where it lands. Drag a card by its grip to move it.",
     icon: "layout-template",
     plan: "Every plan",
     sections: [
@@ -196,7 +196,7 @@ const CORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "Fair attempts",
-        body: "A countdown kept by Livoform, not the person's browser. Questions and options shuffled into each person's own order. One attempt per device and email address.",
+        body: "Livoform keeps the countdown, not the person's browser. Each person gets the questions and options in their own shuffled order, and one attempt per device and email address.",
         points: ["Timer that submits at zero", "Shuffled questions and options", "One attempt each", "A pass mark"],
       },
       {
@@ -233,7 +233,7 @@ const CORE_FEATURE_PAGES: Story[] = [
         body: "On the thank-you screen as soon as it is written, by email from your own address in place of the usual confirmation, or both. Plain text or your branded template.",
       },
       {
-        title: "You stay in charge",
+        title: "Check it first",
         body: "Try it on your latest response before turning it on. Every reply is kept with the response, and you can edit it, send it again or write it again.",
       },
     ],
@@ -250,11 +250,11 @@ const CORE_FEATURE_PAGES: Story[] = [
   {
     slug: "insights",
     name: "AI insights",
-    title: "Know what your responses are telling you.",
+    title: "See what your responses are saying.",
     seo: "AI insights and analytics for form responses",
     meta: "AI insights read every response for sentiment, intent, topics, a lead score and urgency, and write a report of what stands out. Included with {plan:ai.insights}.",
     kicker: "AI insights",
-    lead: "Stop reading every answer to find the three that matter. The AI reads each response for how the person feels, what they want and how promising they are, then writes a report across all of them.",
+    lead: "You don't have to read every answer to find the few that matter. The AI reads each response for how the person feels, what they want and how promising they are, then writes a report across all of them.",
     icon: "scan-search",
     plan: "{plan:ai.insights}",
     sections: [
@@ -293,7 +293,7 @@ const CORE_FEATURE_PAGES: Story[] = [
     plan: "{plan:payments}",
     sections: [
       {
-        title: "Your Stripe, your money",
+        title: "The money goes to your Stripe",
         body: "Livoform never holds the payment. A restricted Stripe key lets Livoform open a checkout and nothing else, and refunds happen in Stripe as usual.",
       },
       {
@@ -635,7 +635,7 @@ export const USE_CASES: Story[] = [
     icon: "heart",
     plan: "Free to start · donations on {plan:payments}",
     sections: [
-      { title: "Volunteers who show up", body: "A volunteer sign-up asks for availability and skills, a confirmation email goes out at once, and a reminder can follow anyone who stopped partway ({plan:forms.reminders})." },
+      { title: "Volunteer sign-ups", body: "A volunteer sign-up asks for availability and skills, a confirmation email goes out at once, and a reminder can follow anyone who stopped partway ({plan:forms.reminders})." },
       { title: "Donations, the amount they choose", body: "On {plan:payments}, take payments through your own Stripe account: a fixed gift, pay what you want above a minimum, or a quantity of tickets. The response is kept once it's paid for." },
       { title: "Events that don't overfill", body: "RSVPs and registrations open and close on a schedule you set, and on {plan:logic.advanced} a choice can have limited places that close when they're gone." },
     ],
@@ -679,7 +679,7 @@ export const USE_CASES: Story[] = [
   {
     slug: "product-research",
     name: "Product and UX research",
-    title: "Find the right people, and hear what they really think.",
+    title: "Find the right people, and hear what they think.",
     seo: "Product research and user feedback forms",
     meta: "Livoform for product and UX research: screeners that qualify participants, feature requests, NPS, and AI insights that read every written answer.",
     kicker: "For product teams",
@@ -689,7 +689,7 @@ export const USE_CASES: Story[] = [
     sections: [
       { title: "Screeners that qualify", body: "Logic skips or ends the form for people who don't fit, and on {plan:logic.advanced}, several endings send each group to the right next step." },
       { title: "Context that comes along", body: "Hidden fields carry a user id or plan from your link into each response, on every plan, so feedback is tied to who sent it." },
-      { title: "Themes, not spreadsheets", body: "On {plan:ai.insights}, AI insights read every written answer and report topics, sentiment and what to look at first." },
+      { title: "Themes from every answer", body: "On {plan:ai.insights}, AI insights read every written answer and report topics, sentiment and what to look at first." },
     ],
     steps: ["Start from the product research or NPS template", "Add logic to screen out who doesn't fit", "Pass a user id in the link with a hidden field", "Read the AI insights report on {plan:ai.insights}"],
     templates: ["user-interview-screener", "beta-tester-application", "product-research", "nps-survey", "customer-feedback", "waitlist", "bug-report"],

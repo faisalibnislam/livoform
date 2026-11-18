@@ -80,7 +80,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     category: "Agency",
     meta: "A free branding questionnaire template: the business, its audience, personality, competitors and references, before a brand project starts.",
     lead: "The questions a brand designer asks in the first meeting, answered before it. Clients pick the words that fit and upload what they have, and a brand-new business skips the questions about what is not working and existing assets. An AI reply that plays their answers back is written and ready; it switches on with {plan:ai.reply}.",
-    who: ["Brand designers and studios who want the discovery conversation to start from answers, not a blank page."],
+    who: ["Brand designers and studios who want to start the discovery conversation with the answers already in."],
     faqs: [
       { q: "Can clients upload moodboards?", a: "Yes, files up to 20 MB on Free, 150 MB on {plan:core} and 250 MB on Business." },
       { q: "What does the AI reply say?", a: "On {plan:ai.reply}, it thanks the client, sums up what the business does, who it is for and the words they chose, and lists what they asked you to deliver. It never comments on budget or promises dates, and you can rewrite its instructions." },
@@ -293,7 +293,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
   fromApp("quote-request", {
     category: "Sales",
     meta: "A free quote request form template: what someone needs, their budget and deadline, with enough detail to price it first time.",
-    lead: "Everything needed to send a price, not book a discovery call. The phone number is only asked for, and then required, when someone would rather talk, and a calculation adds up a starting price for the services picked.",
+    lead: "Everything you need to send a price without booking a discovery call first. The phone number is only asked for, and then required, when someone would rather talk, and a calculation adds up a starting price for the services picked.",
     who: ["Builders, designers, developers and any service business that quotes."],
     faqs: [
       { q: "Can the form work out the price?", a: "Each service carries a starting price, and a calculation adds up the ones picked into a first estimate. Change the prices to yours; calculations work on {plan:logic.calc}." },
@@ -450,7 +450,7 @@ export const MORE_TEMPLATES: FormTemplate[] = [
     category: "Nonprofit",
     meta: "A free supporter survey template for nonprofits: how people support you, how they found you, why your work matters to them and what they want to hear about.",
     lead: "Six questions about why people give their time or money, how they found you and what they'd like to hear about, ending with an optional email for updates. Anyone who picks “Nothing, thanks” isn't asked for an email, and on {plan:ai.insights}, AI insights read the written answers for themes.",
-    who: ["Charities and community groups planning their newsletter, events or next appeal around what supporters actually care about."],
+    who: ["Charities and community groups planning their newsletter, events or next appeal around what supporters care about."],
     faqs: [
       { q: "Can I see the answers summed up?", a: "Yes. Analytics show the totals for each choice on every plan, and on {plan:ai.insights}, AI insights read the written answers for themes." },
       { q: "Can supporters answer anonymously?", a: "Yes. The email question is optional, and you can remove it." },

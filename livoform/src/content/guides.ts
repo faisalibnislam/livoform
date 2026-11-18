@@ -42,7 +42,7 @@ export const GUIDE_PAGES: Story[] = [
       },
       {
         title: "Common mistakes",
-        body: "Most problems with payment forms come from the setup, not the form.",
+        body: "Most problems with payment forms come from the setup.",
         points: [
           "Pasting your Stripe secret key. Livoform refuses it: use a restricted key that can only open checkouts",
           "Going live untested. Paste a test key (rk_test_…) first and try it without real money",

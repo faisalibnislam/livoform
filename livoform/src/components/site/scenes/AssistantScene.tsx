@@ -112,7 +112,7 @@ export function AssistantScene({ compact }: SceneProps) {
               <span>sent by Ada · just now</span>
             </div>
           )}
-          {at >= 3 && <p className="lf-as-note">Off until you switch it on, form by form. Limited and labelled.</p>}
+          {at >= 3 && <p className="lf-as-note">Off until you switch it on for a form. Answers are rate-limited and labelled.</p>}
         </div>
       )}
     </SceneFrame>
