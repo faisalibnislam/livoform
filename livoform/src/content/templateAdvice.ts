@@ -136,14 +136,14 @@ const ADVICE: Record<string, TemplateAdvice[]> = {
         },
         {
           title: "Write down every assumption",
-          body: "Each blank or undecided answer becomes a line in the proposal: \"Copy supplied by you two weeks before launch\", \"Up to ten stock images\". Written assumptions are what let you say yes to changes later without an argument.",
+          body: "Each blank or undecided answer becomes a line in the proposal: \"Copy supplied by you two weeks before launch\", \"Up to ten stock images\". With the assumptions written down, you can say yes to changes later without an argument.",
         },
       ],
     },
     {
       kicker: "Before you quote",
       title: "Answers worth a call first",
-      lede: "None of these means no. Each means the quote needs a conversation before it needs a number.",
+      lede: "None of these rules the job out, but each needs a conversation before you put a number on it.",
       items: [
         {
           title: "A close launch date and undecided copy",
@@ -190,7 +190,7 @@ const ADVICE: Record<string, TemplateAdvice[]> = {
         },
         {
           title: "Find the gap among competitors",
-          body: "\"Who else does this well\" gives you the field. Note how each looks and sounds, and the space none of them owns. That is where the brand should sit.",
+          body: "\"Who else does this well\" gives you the field. Note how each looks and sounds, and find the space none of them owns: that is where the brand should sit.",
         },
         {
           title: "Check scope against budget",
@@ -247,7 +247,7 @@ const ADVICE: Record<string, TemplateAdvice[]> = {
         {
           title: "Files",
           points: [
-            "Final files in the formats they will actually use, named so a stranger could find them",
+            "Final files in the formats they will use, named so a stranger could find them",
             "Editable source files, if the contract says they own them",
             "Font and image licences in the client's name, with the receipts",
             "One shared folder whose access does not depend on your account",

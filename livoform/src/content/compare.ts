@@ -98,7 +98,7 @@ export const RIVALS: Rival[] = [
     importExample: "https://docs.google.com/forms/d/e/…/viewform",
     name: "Google Forms",
     column: 0,
-    line: "Fast, familiar and practical. If you have a Google account you already have it, and for straightforward internal collection that is often the whole argument.",
+    line: "Fast and familiar. If you have a Google account you already have it, and for simple internal forms that is often reason enough.",
     meta: "Livoform compared with Google Forms on the free tier: branding, conditional logic, partial responses, analytics and publishing under your own link.",
     when: "the form is internal, the look does not matter, and you want the answers in a spreadsheet in the next five minutes.",
     ourWhen:
@@ -106,7 +106,7 @@ export const RIVALS: Rival[] = [
     faqs: [
       {
         q: "Is Livoform a replacement for Google Forms?",
-        a: "For client-facing work, yes. For a quick internal poll, Google Forms is genuinely hard to beat on speed. You are already signed in.",
+        a: "For client-facing work, yes. For a quick internal poll, Google Forms is hard to beat on speed, because you are already signed in.",
       },
       {
         q: "Can I move my existing forms across?",
@@ -127,9 +127,9 @@ export const RIVALS: Rival[] = [
     importExample: "https://yourname.typeform.com/to/…",
     name: "Typeform",
     column: 1,
-    line: "Conversation-led forms with a polished respondent experience. It made one-question-at-a-time the default expectation for a considered form.",
+    line: "Conversational forms that are polished to fill in. Typeform made one question at a time what people expect from a carefully made form.",
     meta: "Livoform compared with Typeform on the free tier: response limits, conversational mode, branding, custom links, version history and collaborator cost.",
-    when: "the conversational format is the point and you are happy within the free tier response cap.",
+    when: "you want the conversational format and the free tier response cap is enough for you.",
     ourWhen:
       "you need unlimited responses, your own link, or several people working on the form without paying per seat.",
     faqs: [
@@ -236,7 +236,7 @@ export const RIVALS: Rival[] = [
     slug: "fillout",
     updated: "2026-10-15",
     name: "Fillout",
-    line: "A capable form builder with a generous free response limit and strong ties to Airtable, Notion and other databases.",
+    line: "A capable form builder with a generous free response limit and close links to Airtable, Notion and other databases.",
     meta: "Livoform compared with Fillout on the free plan: response limits, logic, partial responses, collaborators and custom domains.",
     when: "your forms read from or write to Airtable or Notion and a thousand responses a month is enough.",
     ourWhen: "you want unlimited responses, partial responses on the free plan, and a custom domain without the top plan.",
@@ -457,7 +457,7 @@ export const ROUNDUPS: Roundup[] = [
     seo: "Best Typeform alternatives in 2026",
     meta: "The best Typeform alternatives in 2026, free and paid: Livoform, Tally, Fillout, Jotform, Google Forms and more, compared on response limits, logic and price.",
     intro:
-      "Typeform made one question at a time the standard for a considered form, and it is still a polished choice. People look elsewhere mostly for three reasons: the free plan caps responses each month, publishing under your own link needs a paid plan, and every extra person working on a form costs a seat. These are the tools worth trying instead, and what each is best at. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Typeform made one question at a time the standard for a carefully made form, and it is still a polished choice. Most people who look elsewhere do so for one of three reasons: the free plan caps responses each month, publishing under your own link needs a paid plan, and every extra person working on a form costs a seat. These are the tools worth trying instead, and what each is best at. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "How many responses the free plan collects",
       "One question at a time, for the Typeform feel",
@@ -610,7 +610,7 @@ export const ROUNDUPS: Roundup[] = [
       },
       {
         q: "Should I switch for internal forms?",
-        a: "Probably not. For a quick internal poll where the look doesn't matter, Google Forms is genuinely hard to beat. Switch when the form goes to clients or carries your name.",
+        a: "Probably not. For a quick internal poll where the look doesn't matter, Google Forms is hard to beat. Switch when the form goes to clients or carries your name.",
       },
     ],
   },
@@ -620,7 +620,7 @@ export const ROUNDUPS: Roundup[] = [
     seo: "Best Tally alternatives in 2026",
     meta: "The best Tally alternatives in 2026: Livoform, Fillout, Typeform, Jotform, Google Forms and more, compared on teamwork, partial responses, analytics and price.",
     intro:
-      "Tally is one of the most generous free form builders, and its document-style editor is a pleasure to use. People look elsewhere when more than one person works on the forms, or when they need partial responses, drop-off by question or version history, which need Tally Pro. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
+      "Tally is one of the most generous free form builders, and its document-style editor is nice to use. People look elsewhere when more than one person works on the forms, or when they need partial responses, drop-off by question or version history, which need Tally Pro. These are the tools worth trying instead. We make Livoform, so it is listed first; every fact about the others comes from their own pricing pages and help centres, checked October 2026.",
     criteria: [
       "Free with no response cap, like Tally",
       "Several people working on the same forms",
@@ -726,7 +726,7 @@ export const ROUNDUPS: Roundup[] = [
       {
         slug: "typeform",
         bestFor: "A polished, one-question-at-a-time feel",
-        why: "Typeform's conversational format sets the standard for a considered form. Its free plan caps responses each month, and extra people cost a seat.",
+        why: "Typeform's conversational format set the standard for one question at a time. Its free plan caps responses each month, and extra people cost a seat.",
         free: "Capped each month",
       },
       {
@@ -1102,9 +1102,9 @@ export const PAIRS: Pair[] = [
     seo: "Typeform vs Google Forms: which to pick in 2026",
     meta: "Typeform vs Google Forms compared on the free plans: response limits, logic, branding, one question at a time, partial responses and collaborators.",
     intro:
-      "Google Forms and Typeform sit at two ends of the form world. Google Forms is free, fast and already in your Google account. Typeform is polished and conversational, showing one question at a time. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+      "Google Forms and Typeform are very different products. Google Forms is free, fast and already in your Google account. Typeform is polished and conversational, showing one question at a time. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Google Forms for quick internal forms where the look doesn't matter and the answers belong in a spreadsheet. Pick Typeform when the conversational feel is the point and its monthly response cap is enough. If you want both, a branded one-question-at-a-time form with no response cap, Livoform does that on its free plan.",
+      "Pick Google Forms for quick internal forms where the look doesn't matter and the answers belong in a spreadsheet. Pick Typeform when the conversational feel is the point and its monthly response cap is enough. If you want a branded one-question-at-a-time form with no response cap, Livoform does that on its free plan.",
     faqs: [
       {
         q: "Is Typeform better than Google Forms?",
@@ -1127,13 +1127,13 @@ export const PAIRS: Pair[] = [
     seo: "Tally vs Typeform: which to pick in 2026",
     meta: "Tally vs Typeform compared on the free plans: response limits, logic, partial responses, drop-off, collaborators, custom domains and price.",
     intro:
-      "Tally and Typeform are two of the most popular form builders for people who care how a form feels. Tally writes like a document and is generous for free. Typeform is conversational and polished. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+      "Tally and Typeform are two of the most popular form builders for people who care how a form feels. Tally's editor works like a document and is generous for free. Typeform is conversational and polished. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
       "Pick Tally if you work alone and want unlimited responses and free integrations with Sheets, Notion and Airtable. Pick Typeform when the conversational format matters and its monthly response cap is enough. If you want one question at a time, no response cap and a team working together for free, Livoform does that.",
     faqs: [
       {
         q: "Is Tally a good Typeform alternative?",
-        a: "Yes, especially for free. Tally allows unlimited responses within fair use, where Typeform's free plan caps them each month. Typeform keeps partial responses; Tally keeps them for Tally Pro.",
+        a: "Yes, especially if you don't want to pay. Tally allows unlimited responses within fair use, where Typeform's free plan caps them each month. Typeform keeps partial responses; Tally keeps them for Tally Pro.",
       },
       {
         q: "Which is cheaper, Tally or Typeform?",
@@ -1177,9 +1177,9 @@ export const PAIRS: Pair[] = [
     seo: "Typeform vs Jotform: which to pick in 2026",
     meta: "Typeform vs Jotform compared on the free plans: response limits, logic, collaborators, your own link, Claude and ChatGPT, and the first paid plan.",
     intro:
-      "Typeform and Jotform take different routes to a good form. Typeform is conversational and polished, one question at a time. Jotform is a huge catalogue of templates, widgets and integrations. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
+      "Typeform and Jotform work very differently. Typeform is conversational and polished, one question at a time. Jotform is a huge catalogue of templates, widgets and integrations. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Typeform when the respondent's experience is the point. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Livoform does that, with {plan:core} at {price:core} a month for the whole company.",
+      "Pick Typeform when the experience of filling in the form matters most. Pick Jotform when you need a particular widget or integration and modest volumes. If you want a conversational form with no response cap and a team for free, Livoform does that, with {plan:core} at {price:core} a month for the whole company.",
     faqs: [
       {
         q: "Which is more expensive, Typeform or Jotform?",
@@ -1204,7 +1204,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Tally and Google Forms are both free with no response cap, which makes them the two most common choices for people who don't want to pay for a form. Here is how they compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Google Forms for quick internal forms inside Google Workspace. Pick Tally for a nicer-looking form, logic with calculations and free integrations with Notion and Airtable. If several people work on your forms, or you want partial responses and drop-off for free, Livoform does that.",
+      "Pick Google Forms for quick internal forms inside Google Workspace. Pick Tally for a better-looking form, logic with calculations and free integrations with Notion and Airtable. If several people work on your forms, or you want partial responses and drop-off for free, Livoform does that.",
     faqs: [
       {
         q: "Is Tally better than Google Forms?",
@@ -1229,7 +1229,7 @@ export const PAIRS: Pair[] = [
     intro:
       "Fillout and Typeform both make polished forms. Fillout leans on databases like Airtable and Notion, with unlimited seats for free. Typeform leans on a conversational, one-question-at-a-time feel. Here is how their free plans compare, from each product's own pricing page and help centre, checked October 2026.",
     verdict:
-      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when the conversational format is the point. If you want no response cap, partial responses for free and a custom domain for {price:domains} a month, Livoform does that.",
+      "Pick Fillout when your forms read from or write to Airtable or Notion and 1,000 responses a month is enough. Pick Typeform when you want the conversational format. If you want no response cap, partial responses for free and a custom domain for {price:domains} a month, Livoform does that.",
     faqs: [
       {
         q: "Is Fillout a good Typeform alternative?",

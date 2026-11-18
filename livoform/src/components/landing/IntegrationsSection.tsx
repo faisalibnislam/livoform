@@ -53,7 +53,7 @@ export function IntegrationsSection({ core }: { core: boolean }) {
       <div className="lf-ig-head">
         <span className="lf-more-kicker">Integrations</span>
         <h2 id="ig-title" className="lf-lp-h2">
-          Every response, in the tools you already use.
+          Send every response to the tools you already use.
         </h2>
         <p className="lf-lp-lede">
           Each response reaches your sheet, your CRM or your team&rsquo;s channel the moment it is sent. Connections

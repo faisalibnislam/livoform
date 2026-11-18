@@ -110,7 +110,7 @@ export const KIT_STAGES: KitStage[] = [
     when: "A week or two after handover",
     slugs: ["client-feedback"],
     done: "Feedback read, and permission to quote recorded",
-    body: "How the result and the day-to-day work felt, what stood out, what could have been better and whether you may quote them, with how they want to be credited. It closes the loop, and it is where your next testimonial comes from.",
+    body: "How the result and the day-to-day work felt, what stood out, what could have been better and whether you may quote them, with how they want to be credited. It is also where your next testimonial comes from.",
     tips: [
       "Send it once the work has been live long enough to judge.",
       "Read the low scores first. They are the cheapest lessons you will get.",
@@ -132,7 +132,7 @@ export const KIT_FAQS = [
   },
   {
     q: "Should these replace calls with the client?",
-    a: "No. The forms collect facts in writing, so calls can go on judgement: the discovery call, the kickoff and the handover all still happen. They just start from answers instead of a blank page.",
+    a: "No. The forms collect the facts in writing, which leaves the calls free for decisions. The discovery call, the kickoff and the handover all still happen; they start from answers instead of a blank page.",
   },
   {
     q: "Can the forms carry my studio's brand?",

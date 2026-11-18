@@ -45,7 +45,7 @@ export const LANDING_FAQS = [
   },
   {
     q: "What happens when the AI allowance runs out?",
-    a: "The allowance is one monthly pool the company shares, and on Business each seat adds to it. Past it, AI credits keep things going, from $5 for 100, and they last a year. Nothing stops working without you knowing.",
+    a: "The allowance is one monthly pool the company shares, and on Business each seat adds to it. When it runs out you can buy AI credits, from $5 for 100, and they last a year. Nothing stops working without you knowing.",
   },
   {
     q: "Does it do conditional logic?",
@@ -65,11 +65,11 @@ export const LANDING_FAQS = [
   },
   {
     q: "What about people who do not finish?",
-    a: "Half-finished answers are kept and marked, left out of your finish rate, and each one has a link you can send back so they can carry on. That is on every plan.",
+    a: "Livoform keeps half-finished answers and marks them, leaves them out of your finish rate, and gives each one a link you can send back so the person can carry on. This works on every plan.",
   },
   {
     q: "How do I cancel?",
-    a: "Turn off auto-renew in Settings → Plan. One click, no survey, no call. The plan runs to the end of the period you paid for, and nothing is deleted.",
+    a: "Turn off auto-renew in Settings → Plan. It takes one click, with no survey and no call. The plan runs to the end of the period you paid for, and nothing is deleted.",
   },
 ];
 
@@ -77,7 +77,7 @@ export const LANDING_FAQS = [
 export const TRUST_POINTS: { icon: string; title: string; body: string; href?: string }[] = [
   { icon: "receipt", title: "Billing by Polar", body: "Polar is the merchant of record: they take the card, add the tax and send the receipt." },
   { icon: "credit-card", title: "Your money, your Stripe", body: "Payments go straight to your own Stripe account. Livoform never holds them and takes no cut." },
-  { icon: "check", title: "Cancel in one click", body: "Turn off auto-renew and the plan runs to the end of what you paid for. No survey, no call." },
+  { icon: "check", title: "Cancel in one click", body: "Turn off auto-renew and the plan runs to the end of what you paid for. There is no survey and no call." },
   {
     icon: "shield",
     title: "Security built in",

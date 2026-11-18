@@ -76,7 +76,7 @@ export function LandingPage({ core = false }: { core?: boolean }) {
             <CompareTable core={core} />
           </div>
           <p className="lf-lp-close">
-            Pick the tool that fits the job. Pick Livoform when the form is part of how people see
+            Pick whichever fits the job, and Livoform when the form is part of how people see
             you.
           </p>
         </section>

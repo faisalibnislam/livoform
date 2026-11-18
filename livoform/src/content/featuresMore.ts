@@ -126,7 +126,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
       },
       {
         title: "One reminder ({plan:forms.reminders})",
-        body: "Turn on Remind people who stop partway and anyone who gave an email address and did not finish gets one email with their link back, after the wait you pick: from 3 hours to 3 days. Never more than one.",
+        body: "Turn on Remind people who stop partway and anyone who gave an email address and did not finish gets one email with their link back, after the wait you pick, from 3 hours to 3 days. They never get a second one.",
       },
     ],
     steps: [
@@ -271,7 +271,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
         body: "Google Sheets leads the responses export bar. It opens the form's synced sheet, or takes you to Connections to set one up.",
       },
       {
-        title: "Signing in stays simple",
+        title: "Sign in without losing your place",
         body: "The Google sign-in opens in a new tab, which closes itself when it is done, and you stay signed in to Livoform.",
       },
     ],
@@ -311,7 +311,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
         body: "Each response with an email address creates that contact, or updates the one with the same email, and adds a note with every answer.",
       },
       {
-        title: "Edits update, not copy",
+        title: "Edits update in place",
         body: "If someone changes a response they sent, the row, record or note it made is updated rather than duplicated. Remove the connection whenever you like; what was already sent stays.",
       },
       {
@@ -434,7 +434,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     seo: "Form responses inbox for teams",
     meta: "Livoform's responses inbox: statuses, tags, assigning, comments with @mentions, saved views, bulk actions and, on {plan:ai.insights}, search by meaning.",
     kicker: "Responses",
-    lead: "Every response lands in the form's inbox, newest first. Open one beside the list, give it a status or to a teammate, talk it over underneath, and filter for what is left.",
+    lead: "Every response lands in the form's inbox, newest first. Open one beside the list, give it a status or assign it to a teammate, talk it over in the comments underneath, and filter for what is left.",
     icon: "inbox",
     plan: "Every plan · search by meaning on {plan:ai.insights}",
     sections: [
@@ -681,7 +681,7 @@ export const MORE_FEATURE_PAGES: Story[] = [
     sections: [
       {
         title: "A spam check with no tick box",
-        body: "Every finished submission on a form with spam protection on needs a one-time pass from Cloudflare Turnstile, usually unseen. When Turnstile can't run, for example because it is blocked, the browser solves a puzzle by itself instead, which takes a second or two and makes sending in bulk slow and costly for a script. Nobody ticks a box. Finishing a saved partial is checked too. Spam protection is on by default.",
+        body: "Every finished submission on a form with spam protection on needs a one-time pass from Cloudflare Turnstile, usually unseen. When Turnstile can't run, for example because it is blocked, the browser solves a puzzle by itself instead, which takes a second or two and makes sending in bulk slow and costly for a script. Finishing a saved partial is checked too. Spam protection is on by default.",
       },
       {
         title: "Limits on floods",

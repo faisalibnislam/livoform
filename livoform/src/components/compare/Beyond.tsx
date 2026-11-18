@@ -47,7 +47,7 @@ const TABS = [
     id: "drop",
     icon: TrendingDown,
     label: "See where people stop",
-    body: "Drop-off by question and partial answers kept, on every plan, so a long form tells you where it loses people.",
+    body: "Drop-off by question and partial answers kept, on every plan, so you can see where a long form loses people.",
     scene: null,
     hint: "Pick a question to see who stopped there",
   },

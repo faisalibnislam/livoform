@@ -15,7 +15,7 @@ import { coreOnSale } from "@/lib/onSale";
 
 const TITLE = "Compare form builders";
 const DESCRIPTION =
-  "Livoform compared honestly with Google Forms, Typeform, Jotform, Tally, Fillout, Microsoft Forms, SurveyMonkey and Paperform, on published pricing.";
+  "Livoform compared with Google Forms, Typeform, Jotform, Tally, Fillout, Microsoft Forms, SurveyMonkey and Paperform, using their published pricing.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -66,9 +66,9 @@ export default async function ComparePage() {
             </nav>
             <h1 className="lf-cmp-h1">Livoform, next to the form builders you know</h1>
             <p className="lf-cmp-hero-p">
-              Plenty of form builders collect answers well. This is what each one gives
-              you for free, stated plainly, without attack language or invented
-              specifications.
+              Plenty of form builders collect answers well. Here is what each one gives
+              you for free, in plain terms and taken only from what each product
+              publishes.
             </p>
             <ul className="lf-cmp-facts">
               <li>
@@ -188,8 +188,8 @@ export default async function ComparePage() {
 
             <div className="lf-cmp-close" data-rise>
               <p>
-                Choose the tool that fits the job. Choose Livoform when the form is part of
-                how people see you.
+                Use whichever tool fits the job. Livoform is for forms that are part of how
+                people see you.
               </p>
               <Link href="/signup" className="lf-pill lf-pill-dark lf-pill-md">
                 Build a form <ArrowRight size={16} strokeWidth={1.8} aria-hidden />

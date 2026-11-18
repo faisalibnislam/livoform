@@ -27,7 +27,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Only the pages you share",
-        body: "When you connect, Notion asks which pages Livoform may use, and only those are offered. Livoform gets the access it asks for and nothing more. The sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Livoform.",
+        body: "When you connect, Notion asks which pages Livoform may use, and only those are offered. Livoform asks for no more access than that. The sign-in opens in a new tab that closes itself when it is done, and you stay signed in to Livoform.",
       },
       {
         title: "Changed responses update their row",
@@ -146,7 +146,7 @@ export const INTEGRATION_PAGES: Story[] = [
     seo: "Send form responses to Google Sheets",
     meta: "Send Livoform form responses to Google Sheets: a spreadsheet Livoform makes and keeps up to date, or a private link your own sheet reads. On {plan:connect.sheets}.",
     kicker: "Google Sheets integration",
-    lead: "Two ways in. Sign in with Google and Livoform makes a spreadsheet in your Drive, adding a row for each response. Or keep your own sheet and have it read your responses from a private link, with nothing to sign in to.",
+    lead: "There are two ways to do it. Sign in with Google and Livoform makes a spreadsheet in your Drive, adding a row for each response. Or keep your own sheet and have it read your responses from a private link, with nothing to sign in to.",
     icon: "sheet",
     plan: "{plan:connect.sheets}",
     sections: [
@@ -290,7 +290,7 @@ export const INTEGRATION_PAGES: Story[] = [
         body: "Open Workflows in the channel and pick “Post to a channel when a webhook request is received”. It gives you an address; Livoform checks it is a Teams workflow address before saving it. The Teams dialog shows it in three steps, with a link to the full guide.",
       },
       {
-        title: "A card, not a wall of text",
+        title: "An Adaptive Card per response",
         body: "Each response is an Adaptive Card with the form's name in bold and the first few answers below. Payments get a card of their own saying who paid and how much.",
       },
       {
@@ -335,7 +335,7 @@ export const INTEGRATION_PAGES: Story[] = [
         points: ["response.created: a new response", "response.updated: the person changed one they sent", "response.paid: a payment went through", "response.deleted: you deleted one; only its id is sent", "response.test: a test you sent"],
       },
       {
-        title: "Signed, so you can trust it",
+        title: "Signed, so you can check it",
         body: "Each webhook has a secret, shown once. Every delivery carries Livoform-Signature: t=…,v1=…, an HMAC-SHA256 of the timestamp and the body. New secret makes another, and the old one stops matching at once.",
       },
       {
@@ -371,7 +371,7 @@ export const INTEGRATION_PAGES: Story[] = [
     seo: "Stripe payment form builder",
     meta: "Build a Stripe payment form with Livoform: fixed, calculated or pay what you want, with quantities, promotion codes and Stripe Tax. No Livoform fee. On {plan:payments}.",
     kicker: "Stripe integration",
-    lead: "Connect your own Stripe account with a restricted key and people pay as they send the form. Their answers arrive once the payment has gone through, and the money goes straight to you. Livoform takes nothing.",
+    lead: "Connect your own Stripe account with a restricted key and people pay as they send the form. Their answers arrive once the payment has gone through, and the money goes straight to you, with no Livoform fee.",
     icon: "credit-card",
     plan: "{plan:payments}",
     sections: [
