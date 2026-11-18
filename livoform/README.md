@@ -20,7 +20,7 @@ npm run dev
 ```
 
 `npx convex dev` needs to reach `api.convex.dev`. Where it cannot, run
-`node scripts/convex-codegen.mjs` instead - it writes `convex/_generated/` from
+`node scripts/convex-codegen.mjs` instead. It writes `convex/_generated/` from
 the modules on disk so the app typechecks and builds offline. Run it after
 adding a Convex module.
 
@@ -33,9 +33,9 @@ Two different places hold secrets, and it matters which.
 | Key | Value |
 | --- | --- |
 | `NEXT_PUBLIC_CONVEX_URL` | The Convex deployment the browser connects to |
-| `NEXT_PUBLIC_SITE_URL` | `https://livoform.com` - canonicals, Open Graph, sitemap |
+| `NEXT_PUBLIC_SITE_URL` | `https://livoform.com`, for canonicals, Open Graph and the sitemap |
 
-**The Convex deployment** - these are server-side and never reach the browser,
+**The Convex deployment**: these are server-side and never reach the browser,
 so they are set with `npx convex env set`, not in `.env.local`:
 
 Two of them are Convex Auth's own signing keys, and nothing works without
@@ -127,10 +127,10 @@ deploy` hands the resulting deployment URL to the inner `npm run build` as
 Production and preview point at different Convex deployments on purpose, so a
 preview build never writes to production data. Both `CONVEX_DEPLOY_KEY` and
 `NEXT_PUBLIC_CONVEX_URL` are set per target and the two must name the same
-deployment - change one and change the other.
+deployment. If you change one, change the other.
 
 Environment variables do not travel between Convex deployments. A new
-deployment starts with none - including `JWT_PRIVATE_KEY` and `JWKS` - so the
+deployment starts with none, not even `JWT_PRIVATE_KEY` and `JWKS`, so the
 whole list above has to be set again on it before anyone can sign up.
 
 To push Convex by hand instead:
@@ -202,9 +202,9 @@ src/styles/        tokens copied from the design system, then one file per area
 
 ## Looking at the signed-in app
 
-The application is drawn almost entirely from Convex queries, so it cannot be
-looked at without a backend - which is how it came to be written without ever
-being rendered. `scripts/preview/` swaps the Convex hooks for fixtures:
+Almost everything in the signed-in app comes from Convex queries, so you cannot
+look at it without a backend. That is how it ended up being written without
+ever being rendered. `scripts/preview/` swaps the Convex hooks for fixtures:
 
 ```bash
 npm run preview     # the whole app on fixture data, at the real routes
@@ -235,14 +235,14 @@ are in `../project/shots/`.
 ## Things worth knowing before changing them
 
 - **The record dock is the app's navigation.** The tabs along the bottom of the
-  sky band are it - there is deliberately no second row of tabs in the bar
+  sky band are it; there is deliberately no second row of tabs in the bar
   above. `ClientTab` in `src/components/app/ds.tsx` is a locked design: the
   active tab's concave bottom shoulders are a radial-gradient square parked
   outside each corner, because `border-radius` cannot express a concave corner.
   The dock is the last thing in the band and the band carries no padding below
   it, so the tabs meet its edge however tall the active one grows.
 - **A builder card is always `draggable`.** `onCardPointerDown` decides whether
-  the press may start a drag - it arms `gripArm` unless the pointer landed on a
+  the press may start a drag: it arms `gripArm` unless the pointer landed on a
   control, and `onDragStart` cancels the drag when the flag is unset. Setting
   `draggable` from state on mousedown does not work: the browser reads the
   attribute before that state lands. What is being dragged is held in a ref as
@@ -262,7 +262,7 @@ are in `../project/shots/`.
   from `getBoundingClientRect()` makes the bar flicker as it hides itself.
 - **The landing hero leans toward the pointer.** The floating form parts, and
   the pill in the headline, bob on a clock of their own and tilt in 3D toward
-  the cursor - `floaties()` in `scrollEngine.ts`, on its own rAF loop because
+  the cursor. That is `floaties()` in `scrollEngine.ts`, on its own rAF loop because
   the scroll loop parks itself once everything has settled. The stage needs its
   `perspective`, and everything stops under `prefers-reduced-motion`.
 - **Nothing between a menu and `.lf-app-head` may carry a `z-index`.** Any that

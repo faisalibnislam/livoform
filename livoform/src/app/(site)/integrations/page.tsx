@@ -45,7 +45,7 @@ export default async function IntegrationsPage() {
         base="integrations"
         crumb="Integrations"
         title="Every response, in the tools you already use."
-        lead="Livoform sends each response where your work happens: a row in a sheet or database, a contact in your CRM, a message in your team’s channel, or a signed webhook to your own code."
+        lead="Livoform sends each response on to the tools you work in: a row in a sheet or database, a contact in your CRM, a message in your team’s channel, or a signed webhook to your own code."
       />
     </>
   );

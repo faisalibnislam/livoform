@@ -143,8 +143,8 @@ const ENDS = [
 
 const CAN = [
   { icon: GitBranch, title: "Skip, show and hide", body: "Send people past what doesn't apply to them.", plan: "Every plan" },
-  { icon: Split, title: "Groups and comparisons", body: "And, or, more than, contains, the first rule that matches wins.", plan: "Every plan" },
-  { icon: Waypoints, title: "The logic map and tester", body: "Every path at once, and a made-up person to walk it.", plan: "Every plan" },
+  { icon: Split, title: "Groups and comparisons", body: "And, or, more than, contains. The first rule that matches wins.", plan: "Every plan" },
+  { icon: Waypoints, title: "The logic map and tester", body: "See every path at once, and walk a made-up person through it.", plan: "Every plan" },
   { icon: AiIcon, title: "Describe a rule", body: "Say it in words; the AI writes it against your questions.", plan: "{core:Every plan but Core|Every plan}" },
   { icon: Eye, title: "AI decides", body: "“Does this sound urgent?” The AI reads the answer and picks the path.", plan: "{plan:logic.ai}" },
   { icon: Calculator, title: "Calculations and endings", body: "Add answers into a price or a score, then end in the right place.", plan: "{plan:logic.calc}" },
@@ -222,7 +222,7 @@ export function LogicSection({ core }: { core: boolean }) {
         <h2 id="lg-title" className="lf-lp-h2">
           Say what should happen.
           <br />
-          The rule writes itself.
+          Livoform writes the rule.
         </h2>
         <p className="lf-lp-lede">
           Type a rule in plain words. Livoform writes it against your questions, draws it on

@@ -33,7 +33,7 @@ const RAW_ROWS = [
     points: [
       "{ai:free.builds} AI-built forms a month on Free, {ai:pro.builds} on {plan:pro}",
       "On {plan:ai.brief}, build from a brief, a document or an old form",
-      "It drafts, you decide: nothing goes live until you publish",
+      "It drafts and you decide. Nothing goes live until you publish",
     ],
     href: "/features/ai-form-builder",
     link: "How AI builds forms",
@@ -46,7 +46,7 @@ const RAW_ROWS = [
     body: "On {plan:logic.ai}, the AI reads each answer, picks where the person goes next, and keeps facts like a budget for later.",
     points: [
       "Skip, show and hide on every plan",
-      "AI decides: “is this a good fit?” picks the path",
+      "AI answers “is this a good fit?” and picks the path",
       "Calculations, several endings and quizzes on {plan:logic.calc}",
     ],
     href: "/features/logic",
@@ -56,7 +56,7 @@ const RAW_ROWS = [
     id: "ai-act",
     n: "03",
     kicker: "Act on every answer",
-    title: "Every response, answered. Every answer, understood.",
+    title: "Reply to every response and see what each one says.",
     body: "Each person gets a reply written from your own facts. You get how they feel, what they want and a lead score.",
     points: [
       "A personal reply to every response, on {plan:ai.reply}",
@@ -157,8 +157,8 @@ export function AiBand({ core }: { core: boolean }) {
           AI that builds the form, <span>runs it, and answers for you.</span>
         </h2>
         <p>
-          Writing the form, sorting the people who fill it in, and getting back to each of them. Livoform takes the
-          first pass at all three, and you stay in charge of every word.
+          Livoform takes the first pass at writing the form, sorting the people who fill it in and getting back to
+          each of them. You stay in charge of every word.
         </p>
         <nav className="lf-aib-jump" aria-label="AI features">
           {ROWS.map((r, i) => (

@@ -269,7 +269,7 @@ export function renderResumeLink({
     eyebrow: reminder ? "A reminder" : "Your answers are saved",
     heading: reminder ? `You started ${title}` : `Finish ${title} when you are ready`,
     lede: reminder
-      ? "You did not get to the end. Everything you answered is kept, so it only takes the rest."
+      ? "You did not get to the end. Everything you answered is saved, so only the rest is left."
       : "Everything you answered so far is kept. Open the link to carry on where you left off.",
     body: `${button("Carry on", link, b.color ?? undefined)}${paragraph(
       "Anyone with this link can see and change your answers, so keep it to yourself.",

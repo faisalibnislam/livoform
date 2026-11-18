@@ -82,7 +82,7 @@ export const TEMPLATES: FormTemplate[] = [
     ],
     who: [
       "Studios, freelancers and consultants who currently gather this over email and end up chasing three of the answers a week later. The form replaces the back-and-forth with one link you send when a project is agreed.",
-      "It also doubles as a record. Six months in, when somebody asks what was agreed about sign-off, the answer is in the response rather than in a thread.",
+      "It is also a record. Six months in, when somebody asks what was agreed about sign-off, you look it up in the response instead of searching a thread.",
     ],
     faqs: [
       {
@@ -159,9 +159,9 @@ export const TEMPLATES: FormTemplate[] = [
     pages: "1",
     logic: false,
     blurb:
-      "Six questions people will actually finish, ending with the one that tells you whether to change anything.",
+      "Six questions people will finish, ending with the one that tells you whether to change anything.",
     meta: "A free customer feedback form template: six short questions on how the work landed, what to change, and whether they would recommend you.",
-    lead: "Short on purpose. Feedback forms fail because they are long, so this one asks six questions on a single page and can be finished in about two minutes. A thank-you written by AI to what each person said, and AI insights across every answer, are set up and switch on with {plan:ai.reply}.",
+    lead: "People abandon long feedback forms, so this one asks six questions on a single page and takes about two minutes. A thank-you written by AI to what each person said, and AI insights across every answer, are set up and switch on with {plan:ai.reply}.",
     questions: [
       q("How did the work land?", "Rating", "star"),
       q("What worked best?", "Long text", "circle-check"),
@@ -171,7 +171,7 @@ export const TEMPLATES: FormTemplate[] = [
       q("Anything else we should hear?", "Long text", "message-square"),
     ],
     who: [
-      "Anybody finishing a piece of client work who wants an honest read while it is still fresh. Send it the day you deliver, not a month later.",
+      "Anybody finishing a piece of client work who wants an honest read while it is still fresh, so send it the day you deliver.",
       "The rating and the scale give you something to track across projects; the three open questions give you the reason behind the number.",
     ],
     faqs: [
@@ -219,7 +219,7 @@ export const TEMPLATES: FormTemplate[] = [
     faqs: [
       {
         q: "Will asking about budget put people off?",
-        a: "A range framed as a scale is far easier to answer than an open field. If you would rather not ask, delete the question. The rest of the form stands on its own.",
+        a: "A range framed as a scale is far easier to answer than an open field. If you would rather not ask, delete the question. The rest of the form works without it.",
       },
       {
         q: "Can different enquiry types go to different people?",
@@ -289,9 +289,9 @@ export const TEMPLATES: FormTemplate[] = [
     pages: "3",
     logic: false,
     blurb:
-      "Ten questions that get at what someone actually does today, rather than what they say they would like.",
+      "Ten questions about what someone does today, which tells you more than what they say they would like.",
     meta: "A free product research form template: the problem, the current workaround, what breaks, what they would pay for, and permission to follow up.",
-    lead: "Written to avoid the usual trap of asking people to predict their own behaviour. Most questions are about what already happens, not what might. A rule shows the question about why they stopped only once they have said what they tried.",
+    lead: "People are poor at predicting their own behaviour, so most questions ask about what already happens. A rule shows the question about why they stopped only once they have said what they tried.",
     questions: [
       q("What are you trying to get done?", "Long text", "circle-help"),
       q("How do you do it today?", "Long text", "settings-2"),

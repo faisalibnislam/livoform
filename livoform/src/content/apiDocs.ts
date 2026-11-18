@@ -86,7 +86,7 @@ export const API_DOCS: LegalSection[] = [
     id: "responses",
     title: "Read responses",
     paras: [
-      "GET /api/v2/forms/{id}/responses returns responses newest first. Add ?limit= (1–100, default 25), and any of status (new, read, reviewed), tag, since and until (ISO times), and complete (true or false). Follow next as ?cursor= for the page after; a filtered page can hold fewer than the limit.",
+      "GET /api/v2/forms/{id}/responses returns responses newest first. Add ?limit= (1 to 100, default 25), and any of status (new, read, reviewed), tag, since and until (ISO times), and complete (true or false). Follow next as ?cursor= for the page after; a filtered page can hold fewer than the limit.",
       "GET /api/v2/forms/{id}/search?q= finds responses by their answers, names and tags. GET /api/v2/responses/{id} returns one. Each has its answers (a file or voice recording has a fileUrl, and a transcript when it was written out), who sent it, its status and tags, and the AI's reading of it where there is one.",
       "PATCH /api/v2/responses/{id} with status, tags (the whole list), addTags or removeTags marks and tags it.",
     ],
@@ -120,7 +120,7 @@ export const API_DOCS: LegalSection[] = [
     title: "Forms AI agents can fill in",
     paras: [
       "When a form's owner switches on Settings → Security → Let AI agents fill it in, someone's AI assistant can answer it for them without a browser. No key is needed: GET https://livoform.com/api/agent/forms/{slug} describes the questions (their ids, keys, types, options and whether they're required), and a POST to the same address sends the answers. The form's page also names this address in a link rel=\"alternate\" tag.",
-      "The answers go through the same checks as the form in a browser - its rules, required questions, places left and one answer per person - plus a spam check, at most 10 an hour from one caller and 60 an hour for the form. A reply of 422 lists what to fix, question by question. The response reaches the owner labelled as sent by an AI agent. Forms with a password, a payment, a quiz, or a required upload, signature or recording can't be filled in this way.",
+      "The answers go through the same checks as the form in a browser (its rules, required questions, places left and one answer per person), plus a spam check, at most 10 an hour from one caller and 60 an hour for the form. A reply of 422 lists what to fix, question by question. The response reaches the owner labelled as sent by an AI agent. Forms with a password, a payment, a quiz, or a required upload, signature or recording can't be filled in this way.",
     ],
     code: [
       'curl https://livoform.com/api/agent/forms/book-a-call \\\n  -H "Content-Type: application/json" \\\n  -d \'{"agent": {"name": "Ada"}, "onBehalfOf": "Sam Lee",\n       "answers": {"<question id>": "Sam Lee", "<question id>": "sam@example.com"}}\'',
