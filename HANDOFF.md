@@ -2,7 +2,7 @@
 
 > Read this first if you are a Claude (or any agent) picking this project up, on this Mac or another one. Then read CLAUDE.md / AGENTS.md. Keep this file current: after every change to the project, update "Current state", "Next steps" and "Change log", and commit it.
 
-Last updated: 2026-11-19 · Written on: Faisal's MacBook Pro M5
+Last updated: 2026-11-25 · Written on: Faisal's MacBook Pro M5
 
 ## 1. What this is
 
@@ -26,6 +26,7 @@ Livoform ("forms people actually finish") is a web form builder: a drag-and-drop
   - `integrations/hubspot/` — the HubSpot developer project for Livoform's HubSpot app.
   - `marketing/` — **untracked, exists only on this Mac**: `linkedin-launch/` (LinkedIn/Facebook launch image set, rendered with Playwright) and `seo-outreach/OUTREACH.md` (listing and outreach drafts, nothing sent).
 - Backend: Convex production deployment `formal-terrier-849`; preview/development deployment `confident-goat-482`. Vercel project `livoform` (team `faisalibnislam`).
+- Staging: **https://staging.livoform.com** serves the long-lived `staging` branch (Vercel preview, behind deployment protection) on the preview Convex `confident-goat-482`. Preview Vercel `NEXT_PUBLIC_SITE_URL` and preview Convex `SITE_URL` are both `https://staging.livoform.com`. To update staging: push to `staging` (e.g. `git push origin origin/main:staging`). DNS for livoform.com is at Namecheap (`registrar-servers.com`), not Vercel.
 
 ## 3. Setting up on a new Mac
 
@@ -117,6 +118,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 **Git (anything uncommitted or unpushed exists only on this Mac):**
 - Branch `main`, level with `origin/main` (`64a1b22`, Dependabot bump #129, 2026-11-18).
+- 2026-11-25: new long-lived remote branch `staging` (staging site source). This worktree's branch `claude/graphify-token-reduction-025507` carries the HANDOFF commits, not yet merged to main.
 - Uncommitted: 3 untracked items — `marketing/` (26 files: LinkedIn/Facebook launch image set and the SEO outreach drafts; **never committed**), `.claude/launch.json` (preview launch config), and `graphify-out/` (generated knowledge graph, not project work).
 - Stashes: none.
 - Worktrees (10), all under `~/Documents/GitHub/Airly Studio/livoform/.claude/worktrees/` (= this repo's `.claude/worktrees/`): `agent-a260d...` (claude/custom-controls), `agent-a3275...`, `agent-a7325...`, `agent-ad9b2...` (local-only `worktree-agent-*` branches with 2026-11-03 audit-fix commits; their content most likely landed as PRs #119/#120, a guess), `busy-jepsen-a4009f`, `context-menus`, `gracious-germain-e79d4e`, `livoform-rename-0af77e` (has an uncommitted edit to the old `formkit/AGENTS.md` path), `loving-nightingale-ea87dc`, `website-setup-17f6de` (detached). Most only have an untracked `.claude/`.
@@ -127,16 +129,16 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 **What works:** production site and app at livoform.com, CI green as of the last merges (unverified today), 1,268 unit tests and 42 e2e checks passed in the 2026-11-15 audit.
 
-**Known gaps (from `livoform/AUDIT-2026-11-15.md` and `STAGING-CHECKS-2026-11-15.md`):** staging (preview) OAuth and integration callbacks redirect to production `livoform.com` or the obsolete `formkit.app`; preview Convex has no Polar, Google, Sheets, Notion, Airtable, HubSpot or `SECRETS_KEY` settings, so provider success flows (payments, OAuth connections, email delivery, custom-domain DNS, push delivery, paid AI) are unverified; Safari, Firefox and physical devices untested; no load testing; uploads have no client timeout (deliberate).
+**Known gaps (from `livoform/AUDIT-2026-11-15.md` and `STAGING-CHECKS-2026-11-15.md`):** staging origin fixed 2026-11-25 (see section 2), pending the DNS record; preview Convex has no Polar, Google, Sheets, Notion, Airtable, HubSpot or `SECRETS_KEY` settings, so provider success flows (payments, OAuth connections, email delivery, custom-domain DNS, push delivery, paid AI) are unverified; Safari, Firefox and physical devices untested; no load testing; uploads have no client timeout (deliberate).
 
 ## 10. Next steps / open work
 
-1. Fix staging origin alignment: one stable staging URL; set preview Vercel `NEXT_PUBLIC_SITE_URL` and preview Convex `SITE_URL` to it (Convex preview currently says `https://formkit.app`). Then configure staging-only provider credentials (list in `STAGING-CHECKS-2026-11-15.md`) and run provider success flows.
+1. Staging origin is aligned on `https://staging.livoform.com` (2026-11-25). Still to do: (a) owner adds the Namecheap DNS record `CNAME staging → cname.vercel-dns.com` (until then the domain doesn't resolve); (b) configure staging-only provider credentials on preview Convex (list in `STAGING-CHECKS-2026-11-15.md`), registering callbacks at `https://staging.livoform.com/integrations/callback/<provider>`, then run provider success flows. Note local `npx convex dev` shares this backend, so emails and passkeys from local dev now use the staging origin.
 2. Decide what to do with `marketing/`: commit it (owner's call) or move it elsewhere; it is not backed up anywhere else. `marketing/seo-outreach/OUTREACH.md` says PR #118 had to merge before sending outreach (it has, 2026-11-03); nothing has been sent.
 3. Cut the next release when the owner asks (many changes since 1.0.00 on 2026-10-29); use `npm run release -- <patch|update> --dry-run` first.
 4. Cross-browser (Safari/Firefox) and real-device testing; dataset-based profiling of large-account form lists (audit follow-ups).
 5. Housekeeping (ask first): remove finished worktrees and local scratch branches (`sim*`, `tmp-77`, `fix-*`, `merge-*`, `worktree-agent-*`), prune merged remote branches.
-6. Rename leftovers: Vercel link display name `formkit`, `formkit.app` origin in preview Convex, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
+6. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 
 ## 11. Gotchas
 
@@ -155,4 +157,5 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-11-25 — Staging origin: `staging` branch pushed; `staging.livoform.com` added to Vercel for it; preview `NEXT_PUBLIC_SITE_URL` split out from production and set to the staging origin; preview Convex `SITE_URL` changed from `https://formkit.app` to it. graphify graph built (`graphify-out/`, ignored).
 - 2026-11-19 — Handoff created.
