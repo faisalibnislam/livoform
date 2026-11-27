@@ -140,7 +140,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 3. Cut the next release when the owner asks (many changes since 1.0.00 on 2026-10-29); use `npm run release -- <patch|update> --dry-run` first.
 4. Cross-browser (Safari/Firefox) and real-device testing; dataset-based profiling of large-account form lists (audit follow-ups).
 5. Housekeeping (ask first): remove finished worktrees and local scratch branches (`sim*`, `tmp-77`, `fix-*`, `merge-*`, `worktree-agent-*`), prune merged remote branches.
-6. Operator details outside the code (owner, by hand): Polar organisation/business profile and checkout seller name, Google Cloud OAuth consent screens (app publisher, home page, privacy and terms links), HubSpot developer account company and marketplace listing (company name, address, website), Notion/Airtable integration publisher details, Resend sender details, Vercel/Convex team billing names, Google Search Console/business profiles. The untracked `marketing/` drafts don't name Airly Studio (checked 2026-11-27). Have a lawyer review the Virginia clause.
+6. Operator details outside the code. Checked 2026-11-27, no change needed: Polar organisation (stays 'Livoform', livoform.com, support@livoform.com, country Bangladesh to match the verified holder; Polar is merchant of record, so receipts name Polar; owner decided to keep the account in their own name for now and will move the legal entity/payouts to Space Cherries LLC themselves via Polar verification), Google OAuth consent screen (project `formkit-511907`: name Livoform, livoform.com links; no publisher field), Notion connection (name and logo only; Marketplace listing unpublished), Airtable OAuth integration (no company field; links on livoform.com), Resend (team name left as is by owner's choice). Still open (owner): HubSpot developer account company and marketplace listing (skipped 2026-11-27, needs sign-in), Vercel/Convex team billing names, Google Search Console/business profiles. The untracked `marketing/` drafts don't name Airly Studio (checked 2026-11-27). Have a lawyer review the Virginia clause.
 7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 
 ## 11. Gotchas
@@ -160,6 +160,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-11-27 — Provider dashboards checked for the operator change (Polar, Google OAuth, Notion, Airtable, Resend): no edits needed; HubSpot skipped.
 - 2026-11-27 — Operator details: Space Cherries LLC (address, website) added to the footer, legal pages, contact page, emails, JSON-LD, llms.txt and Livoform AI's knowledge, replacing Airly Studio; Terms gain Virginia governing law. Source of truth `livoform/src/lib/operator.ts` (PR #132).
 - 2026-11-25 — Staging origin: `staging` branch pushed; `staging.livoform.com` added to Vercel for it; preview `NEXT_PUBLIC_SITE_URL` split out from production and set to the staging origin; preview Convex `SITE_URL` changed from `https://formkit.app` to it. graphify graph built (`graphify-out/`, ignored).
 - 2026-11-19 — Handoff created.
