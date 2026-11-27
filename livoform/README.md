@@ -3,6 +3,13 @@
 Forms people actually finish. Next.js 16 on the front, Convex for data and auth,
 Resend for email, Vercel for hosting.
 
+Livoform is operated by **Space Cherries LLC**, 5242 Elbetee Lane, Alexandria,
+VA 22312, USA ([www.spacecherries.com](https://www.spacecherries.com)). The
+name, website and address live in one place, `src/lib/operator.ts`, which the
+site footer, the legal pages (the terms are governed by Virginia law), the
+contact page, the structured data, `llms.txt`, Livoform AI's site knowledge
+and the email footer all read. Change it there, never in copy.
+
 Livoform has three plans: Free, Pro and Business, billed per seat through Polar
 (see `convex/model/plans.ts`, the single source of truth for what each
 includes). AI is Google Gemini (`convex/model/gemini.ts`), on for every account

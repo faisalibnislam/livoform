@@ -4,6 +4,7 @@ import { INTEGRATION_PAGES } from "../../src/content/integrations";
 import { RIVALS } from "../../src/content/compare";
 import { TEMPLATES } from "../../src/content/templates";
 import { SECURITY } from "../../src/content/legal";
+import { OPERATOR, OPERATOR_LINE } from "../../src/lib/operator";
 import { planText } from "../../src/lib/planCopy";
 import { CREDIT_PACKS, FEATURES, PLANS, PLAN_ORDER, perSeat } from "./plans";
 import { API_RATE } from "./apiAuth";
@@ -94,6 +95,7 @@ export function chunks(core = false): Chunk[] {
       ),
     );
   }
+  out.push(chunk("Who runs Livoform", "/contact", `${OPERATOR_LINE} Its website is ${OPERATOR.site}. The terms of service are governed by the laws of Virginia, USA.`));
   out.push(chunk("Security at Livoform", "/security", SECURITY.map((s) => `${s.title}: ${[...(s.paras ?? []), ...(s.bullets ?? [])].join(" ")}`).join("\n")));
   cache.set(core, out);
   return out;

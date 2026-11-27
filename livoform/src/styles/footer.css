@@ -164,6 +164,15 @@
 .lf-foot-bottom a:hover {
   color: var(--neutral-0);
 }
+/* Who runs Livoform and where: the line under the legal links. */
+.lf-foot-operator {
+  width: 100%;
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.48);
+}
 
 /* A phone: the three groups sit side by side as short columns rather than one
    long centred stack. */

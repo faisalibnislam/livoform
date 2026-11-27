@@ -4,6 +4,7 @@ import { GUIDE_PAGES } from "@/content/guides";
 import { HELP_CATEGORIES } from "@/content/help";
 import { PAIRS, RIVALS, ROUNDUPS, pairSlug } from "@/content/compare";
 import { TEMPLATES } from "@/content/templates";
+import { OPERATOR, OPERATOR_LINE } from "@/lib/operator";
 import { SITE_URL } from "@/lib/site";
 import { coreOnSale } from "@/lib/onSale";
 import { planText } from "@/lib/planCopy";
@@ -30,6 +31,8 @@ export async function GET() {
     "# Livoform",
     "",
     `> Livoform is an online form builder. Build a form by describing it to the AI or with a drag-and-drop builder, add conditional and AI logic, take payments, and have AI write a personal reply to every response. Free for unlimited forms, responses and members; {core:Core is $${core.price.month} a month for the whole company with no AI, |}Pro is $${pro.price.month} a month for the whole company and Business $${business.price.month} a seat a month.`,
+    "",
+    `${OPERATOR_LINE} Website: ${OPERATOR.url}`,
     "",
     `Livoform AI sits in the corner of every screen in the app: it reads the page you have open, answers about it, and acts on it (views, filters, exports and moving between pages at once; anything that changes data waits for Confirm). It chats in any language, can answer questions across your forms, and builds forms with matrix, ranking and NPS questions, hidden fields, content blocks, logic that jumps ahead or to one of several endings, scoring and quizzes. It uses Google's Gemini models.`,
     "",

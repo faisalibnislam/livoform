@@ -2,7 +2,7 @@
 
 > Read this first if you are a Claude (or any agent) picking this project up, on this Mac or another one. Then read CLAUDE.md / AGENTS.md. Keep this file current: after every change to the project, update "Current state", "Next steps" and "Change log", and commit it.
 
-Last updated: 2026-11-25 · Written on: Faisal's MacBook Pro M5
+Last updated: 2026-11-27 · Written on: Faisal's MacBook Pro M5
 
 ## 1. What this is
 
@@ -127,6 +127,8 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 **Recent activity (last ~20 commits on main, newest first):** Dependabot bumps (#129, #128); plainer wording across website, emails and docs (#126); Next.js 16.4.6 and CI audit unblock (#127); interface polish (#124); reliability audit fixes — race-safe uploads/submission, stricter validation, bounded caches (#122, 2026-11-15); November QA audit fixes (#120); every advertised feature matched to reality (#119); client onboarding kit and agency templates (#118); plan names from the plan list everywhere (#117); custom right-click menus (#115); uploaded avatars and demo faces (#114); version control and 1.0.00 (#113); Google sign-in on first paint (#112); phone layout fixes (#111); HubSpot app ids kept (#108); "how do I" answers in Livoform AI (#110); company deletion asks for its name (#109); app folder renamed to `livoform/` (#106).
 
+**Operator (2026-11-27):** Livoform is operated by **Space Cherries LLC**, 5242 Elbetee Lane, Alexandria, VA 22312, USA (www.spacecherries.com). It replaced "Airly Studio" everywhere. One source: `livoform/src/lib/operator.ts`, read by the site footer (© year Space Cherries LLC + an operator line with the address), the Terms/Privacy/DPA/Security pages (Space Cherries LLC is "we"; the DPA's processor; the Terms now have a "Which law applies" section: Virginia law, state or federal courts in Virginia, consumers keep their local protections; Terms/Privacy/DPA dated 27 November 2026), the contact page (a Company block), the JSON-LD Organization (`parentOrganization` with a PostalAddress), `llms.txt`, Livoform AI's site knowledge, and the footer of every Livoform email (customer-branded emails unchanged). The company name links to spacecherries.com on the site, not in emails.
+
 **What works:** production site and app at livoform.com, CI green as of the last merges (unverified today), 1,268 unit tests and 42 e2e checks passed in the 2026-11-15 audit.
 
 **Known gaps (from `livoform/AUDIT-2026-11-15.md` and `STAGING-CHECKS-2026-11-15.md`):** staging origin fixed 2026-11-25 (see section 2), pending the DNS record; preview Convex has no Polar, Google, Sheets, Notion, Airtable, HubSpot or `SECRETS_KEY` settings, so provider success flows (payments, OAuth connections, email delivery, custom-domain DNS, push delivery, paid AI) are unverified; Safari, Firefox and physical devices untested; no load testing; uploads have no client timeout (deliberate).
@@ -138,7 +140,8 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 3. Cut the next release when the owner asks (many changes since 1.0.00 on 2026-10-29); use `npm run release -- <patch|update> --dry-run` first.
 4. Cross-browser (Safari/Firefox) and real-device testing; dataset-based profiling of large-account form lists (audit follow-ups).
 5. Housekeeping (ask first): remove finished worktrees and local scratch branches (`sim*`, `tmp-77`, `fix-*`, `merge-*`, `worktree-agent-*`), prune merged remote branches.
-6. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
+6. Operator details outside the code (owner, by hand): Polar organisation/business profile and checkout seller name, Google Cloud OAuth consent screens (app publisher, home page, privacy and terms links), HubSpot developer account company and marketplace listing (company name, address, website), Notion/Airtable integration publisher details, Resend sender details, Vercel/Convex team billing names, Google Search Console/business profiles. The untracked `marketing/` drafts don't name Airly Studio (checked 2026-11-27). Have a lawyer review the Virginia clause.
+7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 
 ## 11. Gotchas
 
@@ -157,5 +160,6 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-11-27 — Operator details: Space Cherries LLC (address, website) added to the footer, legal pages, contact page, emails, JSON-LD, llms.txt and Livoform AI's knowledge, replacing Airly Studio; Terms gain Virginia governing law. Source of truth `livoform/src/lib/operator.ts` (PR #132).
 - 2026-11-25 — Staging origin: `staging` branch pushed; `staging.livoform.com` added to Vercel for it; preview `NEXT_PUBLIC_SITE_URL` split out from production and set to the staging origin; preview Convex `SITE_URL` changed from `https://formkit.app` to it. graphify graph built (`graphify-out/`, ignored).
 - 2026-11-19 — Handoff created.

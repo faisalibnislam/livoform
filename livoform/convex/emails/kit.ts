@@ -17,6 +17,8 @@
  * public/email/, drawn by scripts/email-assets.mjs.
  */
 
+import { OPERATOR_LINE } from "../../src/lib/operator";
+
 const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const ASSETS = `${SITE}/email`;
 
@@ -221,6 +223,7 @@ function livoformFoot(reason?: string, links?: { label: string; href: string }[]
               ${all.map((l) => `<a href="${e(l.href)}" style="color:${C.ink};text-decoration:none;font-weight:500;">${e(l.label)}</a>`).join(`<span style="color:${C.faint};">&nbsp;&nbsp;·&nbsp;&nbsp;</span>`)}
             </p>
             <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:${C.faint};">Livoform: forms people actually finish.</p>
+            <p style="margin:4px 0 0;font-size:12px;line-height:1.6;color:${C.faint};">${e(OPERATOR_LINE)}</p>
           </td>
         </tr>
       </table>`;

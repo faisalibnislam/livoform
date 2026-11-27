@@ -1,3 +1,4 @@
+import { OPERATOR } from "@/lib/operator";
 import { SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
 import { PLANS } from "../../../convex/model/plans";
 
@@ -39,8 +40,8 @@ export function faqPage(faqs: { q: string; a: string }[]) {
 }
 
 /**
- * Livoform the form builder, made by Airly Studio. The alternate name, the
- * maker and the stable @id tell search engines which Livoform this is. Add
+ * Livoform the form builder, operated by Space Cherries LLC. The alternate
+ * name, the operator and the stable @id tell search engines which Livoform this is. Add
  * profile links to `sameAs` as they go live (LinkedIn, X, Product Hunt, G2, Capterra).
  */
 export function organization(siteUrl: string) {
@@ -53,7 +54,20 @@ export function organization(siteUrl: string) {
     logo: `${siteUrl}/icon.png`,
     description:
       "An online form builder: build with AI, add logic that reads answers, take payments, and reply to every response.",
-    parentOrganization: { "@type": "Organization", name: "Airly Studio", url: "https://airlystudio.com" },
+    parentOrganization: {
+      "@type": "Organization",
+      name: OPERATOR.name,
+      legalName: OPERATOR.name,
+      url: OPERATOR.url,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: OPERATOR.street,
+        addressLocality: OPERATOR.city,
+        addressRegion: OPERATOR.region,
+        postalCode: OPERATOR.postalCode,
+        addressCountry: OPERATOR.countryCode,
+      },
+    },
     contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: `${siteUrl}/contact` },
     sameAs: SOCIAL_PROFILES.map((p) => p.href),
   };

@@ -2,7 +2,24 @@ import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import type { LegalSection } from "@/content/legal";
 import { coreOnSale } from "@/lib/onSale";
+import { OPERATOR } from "@/lib/operator";
 import { withPlans } from "@/lib/planCopy";
+
+/** The operator's name, wherever a paragraph says it, links to its website. */
+function withOperatorLink(text: string) {
+  const parts = text.split(OPERATOR.name);
+  if (parts.length === 1) return text;
+  return parts.flatMap((part, i) =>
+    i === 0
+      ? [part]
+      : [
+          <a key={i} href={OPERATOR.url} style={{ color: "var(--blue-700)", fontWeight: 500 }}>
+            {OPERATOR.name}
+          </a>,
+          part,
+        ],
+  );
+}
 
 /**
  * The shared shell for the privacy policy and the terms: a Night Sky hero, a
@@ -157,7 +174,7 @@ export async function LegalDocument({
                       textWrap: "pretty",
                     }}
                   >
-                    {para}
+                    {withOperatorLink(para)}
                   </p>
                 ))}
                 {(sec.bullets ?? []).map((b) => (
@@ -190,7 +207,7 @@ export async function LegalDocument({
                         textWrap: "pretty",
                       }}
                     >
-                      {b}
+                      {withOperatorLink(b)}
                     </span>
                   </div>
                 ))}
@@ -211,7 +228,7 @@ export async function LegalDocument({
                 textWrap: "pretty",
               }}
             >
-              {foot}
+              {withOperatorLink(foot)}
             </div>
           </div>
         </div>
