@@ -2,9 +2,14 @@
  * The privacy policy and terms of service, as authored in the design.
  *
  * Both are plain-English and accurate to how the product actually behaves, but
- * the retention windows, jurisdictions and the liability paragraph have not
- * been through a lawyer. Have them reviewed before launch.
+ * the retention windows, the governing-law clause and the liability paragraph
+ * have not been through a lawyer. Have them reviewed before launch.
+ *
+ * Livoform is operated by Space Cherries LLC (src/lib/operator.ts), the "we"
+ * of every document here. The legal pages link the company name to its site.
  */
+
+import { OPERATOR, OPERATOR_ADDRESS } from "../lib/operator";
 
 export type LegalSection = {
   id: string;
@@ -15,11 +20,12 @@ export type LegalSection = {
   code?: string[];
 };
 
-export const LEGAL_UPDATED = "26 October 2026";
+/** The terms named the operator, Space Cherries LLC, and Virginia law. */
+export const LEGAL_UPDATED = "27 November 2026";
 /** The privacy policy moved on with the security work: spam check, email limits, retention, where data lives. */
-export const PRIVACY_UPDATED = "3 November 2026";
+export const PRIVACY_UPDATED = "27 November 2026";
 /** The data processing agreement moved on with the security measures and where data lives. */
-export const DPA_UPDATED = "3 November 2026";
+export const DPA_UPDATED = "27 November 2026";
 
 export const PRIVACY: LegalSection[] = [
   {
@@ -28,6 +34,7 @@ export const PRIVACY: LegalSection[] = [
     paras: [
       "Livoform is a form builder. You write questions, share a link, and the answers come back to you. This policy explains what we do with two different sets of data: the information about you as a Livoform user, and the answers your respondents send through your forms.",
       "The two are treated differently, and the difference matters. Your account is ours to look after. The answers in your forms are yours. We hold them on your behalf and do not use them for anything of our own.",
+      `Livoform is operated by ${OPERATOR.name}, ${OPERATOR_ADDRESS} ("we", "us"). ${OPERATOR.name} is responsible for your account data.`,
     ],
   },
   {
@@ -144,6 +151,7 @@ export const PRIVACY: LegalSection[] = [
     paras: [
       "If we change anything that affects you, we will tell you in the app and by email before it takes effect. Not quietly, and not after the fact.",
       "Questions, requests and complaints go to privacy@livoform.com. We answer within five working days.",
+      `By post: ${OPERATOR.name}, ${OPERATOR_ADDRESS}.`,
     ],
   },
 ];
@@ -158,6 +166,7 @@ export const TERMS: LegalSection[] = [
     paras: [
       "Use Livoform to build and share forms. Do not use it to hurt people. The Free plan costs nothing; {core:{plan:core}, }{plan:pro} and Business are paid by subscription through Polar, and you can cancel any time. We will do our best to keep it running, and we do not promise perfection.",
       "The rest of this page is the same thing said carefully. Using Livoform means you accept it.",
+      `These terms are an agreement between you and ${OPERATOR.name}, which operates Livoform ("we", "us"), of ${OPERATOR_ADDRESS}.`,
     ],
   },
   {
@@ -239,11 +248,19 @@ export const TERMS: LegalSection[] = [
     ],
   },
   {
+    id: "governing-law",
+    title: "Which law applies",
+    paras: [
+      "These terms are governed by the laws of the Commonwealth of Virginia, USA, without regard to its conflict-of-law rules. Any dispute about them or about Livoform goes to the state or federal courts in Virginia, and both of us agree to those courts hearing it.",
+      "If you use Livoform as a consumer, this does not take away the protection of the mandatory laws of the country where you live, or your right to bring a claim in your local courts.",
+    ],
+  },
+  {
     id: "changes",
     title: "Changes to these terms",
     paras: [
       "We will post any change here and tell you in the app before it takes effect. Carrying on using Livoform after that means you accept the new version.",
-      "Questions go to hello@livoform.com.",
+      `Questions go to hello@livoform.com, or by post to ${OPERATOR.name}, ${OPERATOR_ADDRESS}.`,
     ],
   },
 ];
@@ -261,7 +278,7 @@ export const DPA: LegalSection[] = [
     id: "parties",
     title: "Who this is between",
     paras: [
-      "This agreement is between you, the Livoform customer who builds forms and collects responses (the controller), and Livoform (the processor). It forms part of the terms of service and applies whenever Livoform processes personal data in the responses your forms collect.",
+      `This agreement is between you, the Livoform customer who builds forms and collects responses (the controller), and ${OPERATOR.name}, which operates Livoform, of ${OPERATOR_ADDRESS} (the processor; "Livoform", "we"). It forms part of the terms of service and applies whenever Livoform processes personal data in the responses your forms collect.`,
       "It is included with the Business plan. Customers on any plan may rely on it; if your organisation needs a countersigned copy, ask from Settings → Controls or at livoform.com/contact.",
     ],
   },
@@ -378,6 +395,7 @@ export const SECURITY: LegalSection[] = [
     title: "The short version",
     paras: [
       "Your forms and the answers in them are yours, and keeping them safe is part of the product, not an add-on. This page says what Livoform does to protect them, in plain words. What it says is how Livoform works today; when that changes, this page changes with it.",
+      `Livoform is operated by ${OPERATOR.name}, ${OPERATOR_ADDRESS}.`,
     ],
   },
   {

@@ -5,6 +5,7 @@ import { NightSky } from "@/components/brand/NightSky";
 import { PublicPage } from "@/components/site/PublicPage";
 import { JsonLd, breadcrumb, organization } from "@/components/site/JsonLd";
 import { SupportForm } from "@/components/support/ContactSupport";
+import { OPERATOR } from "@/lib/operator";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Contact";
@@ -126,6 +127,17 @@ export default function ContactPage() {
                   </span>
                 </a>
               ))}
+              <div className="lf-contact-company">
+                <span className="lf-contact-name">Company</span>
+                <span className="lf-contact-what">
+                  Livoform is operated by{" "}
+                  <a href={OPERATOR.url}>{OPERATOR.name}</a>
+                  <br />
+                  {OPERATOR.street}
+                  <br />
+                  {OPERATOR.city}, {OPERATOR.region} {OPERATOR.postalCode}, {OPERATOR.country}
+                </span>
+              </div>
             </section>
             <SupportForm />
           </div>

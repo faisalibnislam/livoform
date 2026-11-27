@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { GA_ID, openConsentSettings } from "@/lib/consent";
+import { OPERATOR, OPERATOR_ADDRESS } from "@/lib/operator";
 import { FOOTER_COLUMNS } from "@/lib/site";
 
 /**
@@ -104,7 +105,9 @@ export function SiteFooter() {
       </div>
 
       <div className="lf-foot-bottom">
-        <span>© {new Date().getFullYear()} Livoform by Airly Studio</span>
+        <span>
+          © {new Date().getFullYear()} <a href={OPERATOR.url}>{OPERATOR.name}</a>
+        </span>
         <Link href="/contact">Contact</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
@@ -116,6 +119,9 @@ export function SiteFooter() {
           </button>
         )}
       </div>
+      <p className="lf-foot-operator">
+        Livoform is operated by {OPERATOR.name}, {OPERATOR_ADDRESS}.
+      </p>
     </footer>
   );
 }

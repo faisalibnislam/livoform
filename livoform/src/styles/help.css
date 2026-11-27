@@ -310,6 +310,15 @@
   color: var(--color-text-secondary);
 }
 
+/* Who runs Livoform, under the inboxes. */
+.lf-contact-company {
+  padding: 6px 18px 0;
+}
+.lf-contact-company a {
+  color: var(--blue-700);
+  font-weight: 500;
+}
+
 /* "See <article>" links inside an article, and what the page adds after it. */
 .lf-article a {
   color: var(--blue-700);
