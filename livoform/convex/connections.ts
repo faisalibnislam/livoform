@@ -95,6 +95,7 @@ export const forForm = query({
         _id: c._id,
         kind: c.kind,
         label: c.label ?? null,
+        madeBy: c.viaApi ? await makerName(ctx, c.viaSource) : null,
         url: c.kind === "sheets" || APP_KINDS.has(c.kind) ? null : (c.url ?? null),
         place: c.target ? { name: c.target.name, url: c.target.url ?? null } : null,
         events: c.kind === "sheets" ? [] : (c.events ?? (CHAT.has(c.kind) ? CHAT_DEFAULT : [...EVENTS])),
@@ -121,6 +122,24 @@ export const forForm = query({
     );
   },
 });
+
+/** Who made a webhook through the API, as the owner knows them: the key's or app's name. */
+async function makerName(ctx: QueryCtx, source: string | undefined) {
+  if (source?.startsWith("key:")) {
+    const id = ctx.db.normalizeId("apiKeys", source.slice(4));
+    const key = id ? await ctx.db.get(id) : null;
+    if (key) return `API key “${key.name}”`;
+  }
+  if (source?.startsWith("app:")) {
+    const clientId = source.slice(4);
+    const app = await ctx.db
+      .query("oauthClients")
+      .withIndex("by_client", (q) => q.eq("clientId", clientId))
+      .first();
+    if (app) return app.name;
+  }
+  return "the API";
+}
 
 export const add = mutation({
   args: {

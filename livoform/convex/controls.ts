@@ -9,7 +9,7 @@ import { audit, auditAlways, managesAccount } from "./model/team";
 import { sha256Hex } from "./model/apiKeys";
 import { LEGACY_SCOPES, SCOPES, scopesOf } from "./model/apiAuth";
 import { countChange } from "./model/responseCounts";
-import { dropHooksOf } from "./apiV2";
+import { dropHooksOf, hooksOf } from "./apiV2";
 import { dropFile, formFiles } from "./model/keptFiles";
 
 /**
@@ -188,9 +188,9 @@ export const apiKeys = query({
       .query("apiKeys")
       .withIndex("by_owner", (q) => q.eq("ownerId", me._id))
       .collect();
-    return rows
+    return await Promise.all(rows
       .sort((a, b) => b.createdAt - a.createdAt)
-      .map((k) => ({
+      .map(async (k) => ({
         _id: k._id,
         name: k.name,
         prefix: k.prefix,
@@ -199,7 +199,8 @@ export const apiKeys = query({
         lastUsedAt: k.lastUsedAt ?? null,
         expiresAt: k.expiresAt ?? null,
         expired: !!k.expiresAt && k.expiresAt < Date.now(),
-      }));
+        webhooks: (await hooksOf(ctx, me._id, `key:${k._id}`)).length,
+      })));
   },
 });
 

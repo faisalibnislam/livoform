@@ -141,6 +141,7 @@ function KeysPanel() {
                   {k.prefix}… · {k.scopes.map((s) => SCOPE_TEXT[s].label.toLowerCase()).join(", ")} · made {relativeTime(k.createdAt)} ·{" "}
                   {k.lastUsedAt ? `last used ${relativeTime(k.lastUsedAt)}` : "never used"}
                   {k.expired ? " · expired" : k.expiresAt ? ` · expires ${new Date(k.expiresAt).toLocaleDateString()}` : ""}
+                  {k.webhooks ? ` · ${k.webhooks === 1 ? "1 webhook" : `${k.webhooks} webhooks`}, removed with it` : ""}
                 </span>
               </span>
               <span className="lf-row-side">
@@ -223,6 +224,7 @@ function AppsPanel() {
               <span className="lf-row-meta">
                 {a.scopes.join(", ")} · connected {relativeTime(a.since)}
                 {a.lastUsedAt ? ` · last used ${relativeTime(a.lastUsedAt)}` : ""}
+                {a.webhooks ? ` · ${a.webhooks === 1 ? "1 webhook" : `${a.webhooks} webhooks`}, removed when disconnected` : ""}
               </span>
             </span>
             <span className="lf-row-side">

@@ -416,6 +416,7 @@ export function ConnectionsSection({
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }} {...connectionMenu(c, meta.label)}>
               <span className="lf-connect-icon">{meta.icon}</span>
               <strong style={{ fontWeight: 500 }}>{c.label ?? meta.label}</strong>
+              {c.madeBy && <Badge tone="neutral">Added by {c.madeBy}</Badge>}
               {c.last ? (
                 c.last.ok ? (
                   <Badge tone="success">Delivered</Badge>

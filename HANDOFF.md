@@ -2,7 +2,7 @@
 
 > Read this first if you are a Claude (or any agent) picking this project up, on this Mac or another one. Then read CLAUDE.md / AGENTS.md. Keep this file current: after every change to the project, update "Current state", "Next steps" and "Change log", and commit it.
 
-Last updated: 2026-11-27 · Written on: Faisal's MacBook Pro M5
+Last updated: 2026-11-29 · Written on: Faisal's MacBook Pro M5
 
 ## 1. What this is
 
@@ -129,6 +129,8 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 **Operator (2026-11-27):** Livoform is operated by **Space Cherries LLC**, 5242 Elbetee Lane, Alexandria, VA 22312, USA (www.spacecherries.com). It replaced "Airly Studio" everywhere. One source: `livoform/src/lib/operator.ts`, read by the site footer (© year Space Cherries LLC + an operator line with the address), the Terms/Privacy/DPA/Security pages (Space Cherries LLC is "we"; the DPA's processor; the Terms now have a "Which law applies" section: Virginia law, state or federal courts in Virginia, consumers keep their local protections; Terms/Privacy/DPA dated 27 November 2026), the contact page (a Company block), the JSON-LD Organization (`parentOrganization` with a PostalAddress), `llms.txt`, Livoform AI's site knowledge, and the footer of every Livoform email (customer-branded emails unchanged). The company name links to spacecherries.com on the site, not in emails.
 
+**App-registered webhooks (2026-11-29):** `GET/POST/DELETE /api/v2/hooks` in `livoform/convex/apiV2.ts` let a connected app such as Climbos subscribe itself. POST takes `formIds` (up to 25), `url`, `events`, `label` and returns one hook per form plus one shared signing secret, once. A key or app lists and removes only its own. Caps: 100 per key/app per account, 30 creates an hour, still 10 connections per form. Permission stays `responses:read`; webhooks stay Pro, and a non-Pro account gets a 403 with `error.code: "plan_required"` (also on summary/insights) so an app can fall back to polling. The form's Connections panel badges "Added by <app>"; Settings → Developers shows each key's and app's webhook count. Revoking a key or disconnecting an app removes its hooks and their delivery logs. Docs in `src/content/apiDocs.ts`; tests in `convex/tests/appHooks.test.ts`. Account-wide hooks (every current and future form) were left out on purpose; they need `connections.formId` to become optional.
+
 **What works:** production site and app at livoform.com, CI green as of the last merges (unverified today), 1,268 unit tests and 42 e2e checks passed in the 2026-11-15 audit.
 
 **Known gaps (from `livoform/AUDIT-2026-11-15.md` and `STAGING-CHECKS-2026-11-15.md`):** staging origin fixed 2026-11-25 (see section 2), pending the DNS record; preview Convex has no Polar, Google, Sheets, Notion, Airtable, HubSpot or `SECRETS_KEY` settings, so provider success flows (payments, OAuth connections, email delivery, custom-domain DNS, push delivery, paid AI) are unverified; Safari, Firefox and physical devices untested; no load testing; uploads have no client timeout (deliberate).
@@ -160,6 +162,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-11-29 — App-registered webhooks via `/api/v2/hooks` (list, multi-form/multi-event create, own-only delete, per-app caps and rate limit, app name shown in settings, `plan_required` error code).
 - 2026-11-27 — Provider dashboards checked for the operator change (Polar, Google OAuth, Notion, Airtable, Resend): no edits needed; HubSpot skipped.
 - 2026-11-27 — Operator details: Space Cherries LLC (address, website) added to the footer, legal pages, contact page, emails, JSON-LD, llms.txt and Livoform AI's knowledge, replacing Airly Studio; Terms gain Virginia governing law. Source of truth `livoform/src/lib/operator.ts` (PR #132).
 - 2026-11-25 — Staging origin: `staging` branch pushed; `staging.livoform.com` added to Vercel for it; preview `NEXT_PUBLIC_SITE_URL` split out from production and set to the staging origin; preview Convex `SITE_URL` changed from `https://formkit.app` to it. graphify graph built (`graphify-out/`, ignored).
