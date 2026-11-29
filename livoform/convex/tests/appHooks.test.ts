@@ -138,7 +138,12 @@ test("requests are checked, and each app has a cap and an hourly allowance", asy
   const app = client(t, await connectApp(t, owner.userId, "climbos", "Climbos", ["responses:read"]));
   const url = "https://climbos.example/in";
 
-  expect((await app("POST", "hooks", { formIds: [formId], url })).status).toBe(403); // Free plan
+  const free = await app("POST", "hooks", { formIds: [formId], url });
+  expect(free.status).toBe(403);
+  expect(free.body.error).toMatchObject({ code: "plan_required" });
+  // Missing a permission is a 403 too, without that code.
+  const noScope = client(t, await connectApp(t, owner.userId, "formsonly", "Forms only", ["forms:read"]));
+  expect((await noScope("GET", "hooks")).body.error.code).toBeUndefined();
   await t.run((ctx) => ctx.db.patch(owner.userId, { plan: "pro", planStatus: "active" } as never));
   expect((await app("POST", "hooks", { url })).status).toBe(422);
   expect((await app("POST", "hooks", { formIds: [theirs], url })).status).toBe(404);

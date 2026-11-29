@@ -134,7 +134,7 @@ export const API_DOCS: LegalSection[] = [
     bullets: [
       "400: the body is not valid JSON, or a search has no q.",
       "401: no key, or a key or token that is wrong, expired or revoked.",
-      "403: the key was not given that permission, or the feature is not on the plan.",
+      "403: the key was not given that permission, or the feature is not on the plan. When it is the plan, the error also has code \"plan_required\", so a program can tell the two apart (an app can poll GET /api/v2/forms/{id}/responses instead of subscribing).",
       "404: no such endpoint, or nothing with that id on this account.",
       "409: the form is not in a state for that (closing a draft, or publishing on a team that approves first).",
       "422: the spec or change could not be used; the message says which step and why.",

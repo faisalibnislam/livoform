@@ -59,7 +59,8 @@ const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const MAX_TAGS = 12;
 
 const ok = (body: Json, status = 200): Out => ({ status, body });
-const err = (status: number, message: string): Out => ({ status, body: { error: { status, message } } });
+/** `code`, where set, is for programs to act on: "plan_required" means the account's plan lacks the feature (an app can fall back to polling). */
+const err = (status: number, message: string, code?: "plan_required"): Out => ({ status, body: { error: { status, ...(code ? { code } : {}), message } } });
 const NOT_FOUND = err(404, "Not found.");
 
 const json = (out: Out, extra: Record<string, string> = {}) =>
@@ -312,7 +313,7 @@ export const read = internalQuery({
     }
 
     if (route === "summary" || route === "insights") {
-      if (!pro) return err(403, "Summaries and AI insights through the API are part of Pro.");
+      if (!pro) return err(403, "Summaries and AI insights through the API are part of Pro.", "plan_required");
       if (route === "insights") {
         const latest = await ctx.db
           .query("aiReports")
@@ -420,7 +421,7 @@ export const write = internalMutation({
       for (const fid of formIds) {
         const form = await ownForm(ctx, ownerId, fid);
         if (!form) return err(404, `No form ${fid} on this account.`);
-        if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to a webhook is part of Pro.");
+        if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to a webhook is part of Pro.", "plan_required");
         const existing = await ctx.db
           .query("connections")
           .withIndex("by_form", (q) => q.eq("formId", form._id))
