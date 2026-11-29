@@ -25,7 +25,7 @@ test("An automation tool subscribes a URL to a Pro form's new responses, and uns
   const made = await call("POST", "hooks", { formId, url: "https://hooks.example.com/x" });
   expect(made.status).toBe(201);
   const hook = await t.run((ctx) => ctx.db.get(made.body.id as never));
-  expect(hook).toMatchObject({ kind: "webhook", viaApi: true, events: ["response.created"], label: "API webhook" });
+  expect(hook).toMatchObject({ kind: "webhook", viaApi: true, events: ["response.created"], label: "Automation" });
 
   // A connection made in Livoform itself cannot be removed through the API.
   const own = await owner.as.mutation(api.connections.add, { formId, kind: "webhook", url: "https://example.com/hook" });

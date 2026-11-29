@@ -24,6 +24,7 @@ import { summarize } from "./model/summary";
 import { searchTextOf } from "./model/responseSearch";
 import { statusesOfForm } from "./model/statuses";
 import { EVENTS, publicHttps } from "./connections";
+import { auditAlways } from "./model/team";
 
 /**
  * The API, version 2: what scripts, automation tools and AI assistants (through the
@@ -42,8 +43,9 @@ import { EVENTS, publicHttps } from "./connections";
  *   GET   /api/v2/responses/{id}              responses:read
  *   PATCH /api/v2/responses/{id}              responses:write status and tags
  *   GET   /api/v2/me                          any             who the key belongs to
- *   POST  /api/v2/hooks                       responses:read  subscribe a URL to new responses (Pro)
- *   DELETE /api/v2/hooks/{id}                 responses:read  unsubscribe it
+ *   GET   /api/v2/hooks                       responses:read  the caller's own webhooks
+ *   POST  /api/v2/hooks                       responses:read  subscribe a URL to one or more forms' responses (Pro)
+ *   DELETE /api/v2/hooks/{id}                 responses:read  unsubscribe one of the caller's own
  *
  * Authorization: Bearer lf_live_… (a key from Settings → Developers) or an
  * access token a connected app was given. One account's own forms only, and
@@ -57,7 +59,8 @@ const SITE = process.env.SITE_URL ?? "https://livoform.com";
 const MAX_TAGS = 12;
 
 const ok = (body: Json, status = 200): Out => ({ status, body });
-const err = (status: number, message: string): Out => ({ status, body: { error: { status, message } } });
+/** `code`, where set, is for programs to act on: "plan_required" means the account's plan lacks the feature (an app can fall back to polling). */
+const err = (status: number, message: string, code?: "plan_required"): Out => ({ status, body: { error: { status, ...(code ? { code } : {}), message } } });
 const NOT_FOUND = err(404, "Not found.");
 
 const json = (out: Out, extra: Record<string, string> = {}) =>
@@ -75,7 +78,7 @@ const json = (out: Out, extra: Record<string, string> = {}) =>
 /* Who is calling                                                       */
 
 /** `source`: the key ("key:<id>") or connected app ("app:<client id>") itself, so what it makes can go when it is revoked. */
-export type Caller = { ownerId: Id<"users">; scopes: Scope[]; pro: boolean; via: "key" | "app"; source: string };
+export type Caller = { ownerId: Id<"users">; scopes: Scope[]; pro: boolean; via: "key" | "app"; source: string; name: string };
 
 /**
  * The key or app token behind a request, counted against its account's
@@ -87,6 +90,7 @@ export const authorize = internalMutation({
     let ownerId: Id<"users">;
     let scopes: Scope[];
     let source: string;
+    let name: string;
     if (kind === "key") {
       const key = await ctx.db
         .query("apiKeys")
@@ -97,6 +101,7 @@ export const authorize = internalMutation({
       ownerId = key.ownerId;
       scopes = scopesOf(key.scopes);
       source = `key:${key._id}`;
+      name = key.name;
       if (Date.now() - (key.lastUsedAt ?? 0) > 60_000) await ctx.db.patch(key._id, { lastUsedAt: Date.now() });
     } else {
       const token = await ctx.db
@@ -109,6 +114,7 @@ export const authorize = internalMutation({
       ownerId = token.userId;
       scopes = scopesOf(token.scopes);
       source = `app:${token.clientId}`;
+      name = token.clientName;
       if (!(await flagOn(ctx, "api.connectedApps", ownerId))) {
         return { ok: false, status: 503, message: "Connected apps are paused for a moment. Try again later." };
       }
@@ -120,7 +126,7 @@ export const authorize = internalMutation({
     if (!(await allow(ctx, `api:${ownerId}`, API_RATE[plan === "free" ? "free" : "paid"]))) {
       return { ok: false, status: 429, message: "Too many requests this minute. Wait a little and try again." };
     }
-    return { ok: true, ownerId, scopes, pro: await hasFeature(ctx, ownerId, "ai.insights"), via: kind === "key" ? "key" : "app", source };
+    return { ok: true, ownerId, scopes, pro: await hasFeature(ctx, ownerId, "ai.insights"), via: kind === "key" ? "key" : "app", source, name };
   },
 });
 
@@ -222,8 +228,15 @@ export const read = internalQuery({
     route: v.string(),
     id: v.optional(v.string()),
     params: v.record(v.string(), v.string()),
+    source: v.optional(v.string()),
   },
-  handler: async (ctx, { ownerId, pro, route, id, params }): Promise<Out> => {
+  handler: async (ctx, { ownerId, pro, route, id, params, source }): Promise<Out> => {
+    if (route === "hooks") {
+      const rows = source ? await hooksOf(ctx, ownerId, source) : [];
+      const only = params.formId;
+      return ok({ data: rows.filter((h) => !only || h.formId === only).sort((a, b) => b.createdAt - a.createdAt).map(hookRow) });
+    }
+
     if (route === "forms") {
       const status = params.status;
       const term = params.search?.trim().toLowerCase();
@@ -300,7 +313,7 @@ export const read = internalQuery({
     }
 
     if (route === "summary" || route === "insights") {
-      if (!pro) return err(403, "Summaries and AI insights through the API are part of Pro.");
+      if (!pro) return err(403, "Summaries and AI insights through the API are part of Pro.", "plan_required");
       if (route === "insights") {
         const latest = await ctx.db
           .query("aiReports")
@@ -355,8 +368,9 @@ export const write = internalMutation({
     body: v.any(),
     via: v.union(v.literal("key"), v.literal("app")),
     source: v.optional(v.string()),
+    name: v.optional(v.string()),
   },
-  handler: async (ctx, { ownerId, route, id, body: raw, via, source }): Promise<Out> => {
+  handler: async (ctx, { ownerId, route, id, body: raw, via, source, name }): Promise<Out> => {
     const body = (raw && typeof raw === "object" ? raw : {}) as Body;
     const owner = await ctx.db.get(ownerId);
     if (!owner) return err(401, "That account no longer exists.");
@@ -377,42 +391,74 @@ export const write = internalMutation({
     }
 
     if (route === "hook-remove") {
+      // Only the key or app that made a webhook may remove it through the API.
       const hookId = ctx.db.normalizeId("connections", id ?? "");
       const hook = hookId ? await ctx.db.get(hookId) : null;
-      if (!hook || hook.ownerId !== ownerId || !hook.viaApi) return NOT_FOUND;
-      await ctx.db.delete(hook._id);
+      if (!hook || hook.ownerId !== ownerId || !hook.viaApi || !source || hook.viaSource !== source) return NOT_FOUND;
+      const form = await ctx.db.get(hook.formId);
+      await removeHook(ctx, hook._id);
+      await auditAlways(ctx, ownerId, owner, "data", `${name ?? "An app"} stopped sending responses from ${form?.title ?? "a form"} to a webhook`, hook.url);
       return ok({ id: hook._id, removed: true });
     }
 
     if (route === "hook-add") {
-      const form = await ownForm(ctx, ownerId, String(body.formId ?? ""));
-      if (!form) return err(404, "No form with that `formId` on this account.");
-      if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to a webhook is part of Pro.");
+      if (!source) return err(403, "This key cannot make webhooks.");
+      if (!(await allow(ctx, `hooks:${ownerId}:${source}`, HOOK_RATE))) {
+        return err(429, `Too many webhooks made this hour. ${HOOK_RATE.max} an hour is the most one key or app can make.`);
+      }
+      const rawForms = Array.isArray(body.formIds) ? body.formIds : body.formId !== undefined ? [body.formId] : [];
+      const formIds = [...new Set(rawForms.map((f) => String(f)))];
+      if (!formIds.length) return err(422, "Send `formIds`, the forms whose responses to send.");
+      if (formIds.length > MAX_HOOK_FORMS) return err(422, `At most ${MAX_HOOK_FORMS} forms in one request.`);
       const url = publicHttps(String(body.url ?? ""));
       if (!url) return err(422, "`url` must be a public https address.");
-      const event = String(body.event ?? "response.created");
-      if (!(EVENTS as readonly string[]).includes(event)) return err(422, `\`event\` is one of ${EVENTS.join(", ")}.`);
-      const existing = await ctx.db
-        .query("connections")
-        .withIndex("by_form", (q) => q.eq("formId", form._id))
-        .collect();
-      if (existing.length >= 10) return err(409, "Ten connections is the most one form can have.");
-      const hookId = await ctx.db.insert("connections", {
-        formId: form._id,
-        ownerId,
-        kind: "webhook",
-        label: str(body.label, 60) || "API webhook",
-        url,
-        secret: `fks_${crypto.randomUUID().replace(/-/g, "")}`,
-        events: [event],
-        viaApi: true,
-        viaSource: source,
-        enabled: true,
-        createdAt: Date.now(),
-      });
-      const made = await ctx.db.get(hookId);
+      const rawEvents = Array.isArray(body.events) ? body.events.map((e) => String(e)) : [String(body.event ?? "response.created")];
+      const bad = rawEvents.find((e) => !(EVENTS as readonly string[]).includes(e));
+      if (bad !== undefined || !rawEvents.length) return err(422, `\`events\` are from ${EVENTS.join(", ")}.`);
+      const events = EVENTS.filter((e) => rawEvents.includes(e));
+
+      const forms: Doc<"forms">[] = [];
+      for (const fid of formIds) {
+        const form = await ownForm(ctx, ownerId, fid);
+        if (!form) return err(404, `No form ${fid} on this account.`);
+        if (!(await hasFeature(ctx, form, "connect.webhooks"))) return err(403, "Sending responses to a webhook is part of Pro.", "plan_required");
+        const existing = await ctx.db
+          .query("connections")
+          .withIndex("by_form", (q) => q.eq("formId", form._id))
+          .collect();
+        if (existing.length >= 10) return err(409, `Ten connections is the most one form can have, and ${form.title} has ten.`);
+        forms.push(form);
+      }
+      const mine = await hooksOf(ctx, ownerId, source);
+      if (mine.length + forms.length > MAX_HOOKS_PER_SOURCE) {
+        return err(409, `${MAX_HOOKS_PER_SOURCE} webhooks is the most one key or app can have on an account. Remove some first.`);
+      }
+
+      // One secret for the whole request, so the receiver checks every delivery with it.
+      const secret = `fks_${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+      const label = str(body.label, 60) || name || "API webhook";
+      const now = Date.now();
+      const made: Doc<"connections">[] = [];
+      for (const form of forms) {
+        const hookId = await ctx.db.insert("connections", {
+          formId: form._id,
+          ownerId,
+          kind: "webhook",
+          label,
+          url,
+          secret,
+          events: [...events],
+          viaApi: true,
+          viaSource: source,
+          enabled: true,
+          createdAt: now,
+        });
+        made.push((await ctx.db.get(hookId))!);
+        await auditAlways(ctx, ownerId, owner, "data", `${name ?? "An app"} sent responses from ${form.title} to a webhook`, url);
+      }
       // The signing secret, once: without it the receiver can't check a delivery came from Livoform.
-      return ok({ id: hookId, formId: form._id, url, event, secret: made!.secret }, 201);
+      // `id`, `formId` and `event` describe the first, for callers written when a request covered one form.
+      return ok({ id: made[0]!._id, formId: made[0]!.formId, url, event: events[0], events, secret, hooks: made.map(hookRow) }, 201);
     }
 
     if (route === "response") {
@@ -612,6 +658,7 @@ const NEEDS: Record<string, Scope> = {
   response: "responses:read",
   "response-write": "responses:write",
   me: "forms:read",
+  hooks: "responses:read",
   "hook-add": "responses:read",
   "hook-remove": "responses:read",
   summary: "insights:read",
@@ -634,6 +681,7 @@ export function routeOf(method: string, path: string): { route: string; id?: str
     if (method === "PATCH") return { route: "response", id: p[1], write: true };
   }
   if (p[0] === "me" && p.length === 1 && method === "GET") return { route: "me", write: false };
+  if (p[0] === "hooks" && p.length === 1 && method === "GET") return { route: "hooks", write: false };
   if (p[0] === "hooks" && p.length === 1 && method === "POST") return { route: "hook-add", write: true };
   if (p[0] === "hooks" && p.length === 2 && method === "DELETE") return { route: "hook-remove", id: p[1], write: true };
   return null;
@@ -666,7 +714,7 @@ export const handle = httpAction(async (ctx, req) => {
   if (!op.write) {
     const params: Record<string, string> = {};
     for (const [k, val] of url.searchParams) params[k] = val.slice(0, 200);
-    return json(await ctx.runQuery(internal.apiV2.read, { ownerId: who.ownerId, pro: who.pro, route: op.route, id: op.id, params }));
+    return json(await ctx.runQuery(internal.apiV2.read, { ownerId: who.ownerId, pro: who.pro, route: op.route, id: op.id, params, source: who.source }));
   }
   let body: unknown = {};
   const text = await req.text();
@@ -678,7 +726,7 @@ export const handle = httpAction(async (ctx, req) => {
       return json(err(400, "The body is not valid JSON."));
     }
   }
-  return json(await ctx.runMutation(internal.apiV2.write, { ownerId: who.ownerId, route: op.route, id: op.id, body, via: who.via, source: who.source }));
+  return json(await ctx.runMutation(internal.apiV2.write, { ownerId: who.ownerId, route: op.route, id: op.id, body, via: who.via, source: who.source, name: who.name }));
 });
 
 /**
@@ -691,7 +739,7 @@ export async function dropHooksOf(ctx: MutationCtx, ownerId: Id<"users">, source
     .query("connections")
     .withIndex("by_source", (q) => q.eq("viaSource", source))
     .collect()) {
-    if (hook.ownerId === ownerId) await ctx.db.delete(hook._id);
+    if (hook.ownerId === ownerId) await removeHook(ctx, hook._id);
   }
   // Webhooks made through the API before it recorded which key or app made
   // them: any made once this key or app existed could be its, so they are
@@ -704,6 +752,44 @@ export async function dropHooksOf(ctx: MutationCtx, ownerId: Id<"users">, source
       if (hook.ownerId === ownerId && hook.viaApi && hook.enabled && hook.createdAt >= since) await ctx.db.patch(hook._id, { enabled: false });
     }
   }
+}
+
+/** Most webhooks one key or app may have on an account, forms in one request, and new ones an hour. */
+export const MAX_HOOKS_PER_SOURCE = 100;
+const MAX_HOOK_FORMS = 25;
+const HOOK_RATE = { max: 30, windowMs: 60 * 60_000 };
+
+/** The webhooks a key or app made on an account. */
+export async function hooksOf(ctx: QueryCtx, ownerId: Id<"users">, source: string) {
+  return (await ctx.db
+    .query("connections")
+    .withIndex("by_source", (q) => q.eq("viaSource", source))
+    .collect()).filter((h) => h.ownerId === ownerId && h.viaApi);
+}
+
+/** How an API webhook is shown to the key or app that made it: never its secret. */
+function hookRow(h: Doc<"connections">) {
+  return {
+    id: h._id,
+    formId: h.formId,
+    url: h.url ?? null,
+    events: h.events ?? [...EVENTS],
+    label: h.label ?? null,
+    enabled: h.enabled,
+    createdAt: new Date(h.createdAt).toISOString(),
+    lastDelivery: h.last ? { at: new Date(h.last.at).toISOString(), ok: h.last.ok, status: h.last.status } : null,
+  };
+}
+
+/** A webhook and its delivery log. */
+async function removeHook(ctx: MutationCtx, id: Id<"connections">) {
+  for (const d of await ctx.db
+    .query("deliveries")
+    .withIndex("by_connection", (q) => q.eq("connectionId", id))
+    .collect()) {
+    await ctx.db.delete(d._id);
+  }
+  await ctx.db.delete(id);
 }
 
 /** viaSource of an API webhook whose maker couldn't be told apart (stampLegacyHooks). */

@@ -8,7 +8,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { requireRecentAuth, requireUser } from "./model/identity";
 import { auditAlways } from "./model/team";
-import { appSince, dropHooksOf } from "./apiV2";
+import { appSince, dropHooksOf, hooksOf } from "./apiV2";
 import { sha256Hex } from "./model/apiKeys";
 import { SCOPES, SCOPE_TEXT, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
@@ -538,9 +538,11 @@ export const connectedApps = query({
       a.lastUsedAt = Math.max(a.lastUsedAt ?? 0, r.lastUsedAt ?? 0) || null;
       apps.set(r.clientId, a);
     }
-    return [...apps.values()]
+    const out = [...apps.values()]
       .sort((a, b) => b.since - a.since)
-      .map((a) => ({ ...a, scopes: scopesOf([...a.scopes]).map((s) => SCOPE_TEXT[s].label) }));
+      .map((a) => ({ ...a, scopes: scopesOf([...a.scopes]).map((s) => SCOPE_TEXT[s].label) }))
+      .map(async (a) => ({ ...a, webhooks: (await hooksOf(ctx, me._id, `app:${a.clientId}`)).length }));
+    return await Promise.all(out);
   },
 });
 

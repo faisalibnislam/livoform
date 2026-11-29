@@ -103,7 +103,9 @@ export const API_DOCS: LegalSection[] = [
     id: "hooks",
     title: "Subscribe to new responses ({plan:connect.webhooks})",
     paras: [
-      "POST /api/v2/hooks with formId, url (a public https address) and optionally event (response.created, response.updated, response.paid or response.deleted) sends that form's responses to the address as they happen, in the webhook format below. The address must be public: not localhost, a private network or a cloud metadata address, and it is checked again before every delivery. It answers with the subscription's id; DELETE /api/v2/hooks/{id} ends it. Automation tools can subscribe this way. GET /api/v2/me says which account a key belongs to.",
+      "POST /api/v2/hooks with formIds (up to 25 of your forms), url (a public https address) and optionally events (any of response.created, response.updated, response.paid and response.deleted; response.created when left out) and label sends those forms' responses to the address as they happen, in the webhook format below. The address must be public: not localhost, a private network or a cloud metadata address, and it is checked again before every delivery. It answers with hooks, one subscription per form, and secret, the signing secret they share. The secret is shown only this once, so keep it. A single formId and event still work.",
+      "GET /api/v2/hooks lists the subscriptions the calling key or app made (add ?formId= for one form), with each one's events, whether it is on and its last delivery; never the secret. DELETE /api/v2/hooks/{id} ends one. A key or app sees and removes only its own, never another's or one made in Livoform. All three need the responses:read permission.",
+      "Each key or app can have 100 subscriptions on an account and make 30 an hour; a form has at most ten connections in all. The account's owner sees each one in the form's Settings → Connections, marked with the app's or key's name, and can turn it off or remove it there. Disconnecting the app or revoking the key removes everything it subscribed. GET /api/v2/me says which account a key belongs to.",
     ],
   },
   {
@@ -132,7 +134,7 @@ export const API_DOCS: LegalSection[] = [
     bullets: [
       "400: the body is not valid JSON, or a search has no q.",
       "401: no key, or a key or token that is wrong, expired or revoked.",
-      "403: the key was not given that permission, or the feature is not on the plan.",
+      "403: the key was not given that permission, or the feature is not on the plan. When it is the plan, the error also has code \"plan_required\", so a program can tell the two apart (an app can poll GET /api/v2/forms/{id}/responses instead of subscribing).",
       "404: no such endpoint, or nothing with that id on this account.",
       "409: the form is not in a state for that (closing a draft, or publishing on a team that approves first).",
       "422: the spec or change could not be used; the message says which step and why.",
