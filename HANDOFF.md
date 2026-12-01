@@ -117,7 +117,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 ## 9. Current state (as of 2026-11-29)
 
 **Git (anything uncommitted or unpushed exists only on this Mac):**
-- `origin/main` is at `ae54b56` (PR #137, 2026-12-01). Earlier: `c9b8754` (PR #134, merged and deployed to production 2026-11-29: Vercel deploy and CI passed, home and `/api-docs` load, `GET /api/v2/hooks` without a key returns 401; webhook list/create/delete with a real key not tried live).
+- `origin/main` is at `1df6a3f` (PR #138, 2026-12-01). Earlier: `ae54b56` (PR #137), and `c9b8754` (PR #134, merged and deployed to production 2026-11-29: Vercel deploy and CI passed, home and `/api-docs` load, `GET /api/v2/hooks` without a key returns 401; webhook list/create/delete with a real key not tried live).
 - Local `main` (main checkout) is 4 behind and 1 ahead: its extra commit `595faff` is an earlier "Add HANDOFF.md", superseded by `origin/main`.
 - Long-lived remote branch `staging` (staging site source) is at `64a1b22`, 4 commits behind `origin/main`.
 - Open PR: #130 (Dependabot, 6 minor/patch updates), not merged.
@@ -150,7 +150,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 8. App-registered webhooks (#134): try list, create and delete against production with a real key or the connected app (Climbos).
 9. Review Dependabot PR #130.
-10. Sentry (project slug renamed `formkit` → `livoform` 2026-12-01; display name field still `formkit`, DSN unchanged; org is "Faisal Islam"): most open issues look like noise. The Facebook/Snapchat/Google Translate blocks on live forms come from the report-only policy, so nothing is blocked; consider filtering them. `EmptyRanges` appears to come from an injected script. Blocked scripts on `/app/settings/developers` explained (2026-12-01): that address does not exist, and a missing address with three or more segments under an enforced-policy path serves the static `/404`, whose scripts carry no nonce, so the browser blocks them all (seen on `/signin/a/b`: 20 scripts, 0 with the nonce). The real Settings page is not affected by this. Fixed on branch `claude/strict-404-nonce` (**not deployed**): `src/app/(missing)/<area>/[...missing]` routes render the 404 per request (`src/lib/missingPage.ts`); verified on a local production build (`/signin/a/b`: all scripts carry the nonce, no console errors). A new area in `STRICT_PATHS` needs its own catch-all; `src/lib/missingPage.test.ts` checks that.
+10. Sentry (project slug renamed `formkit` → `livoform` 2026-12-01; display name field still `formkit`, DSN unchanged; org is "Faisal Islam"): most open issues look like noise. The Facebook/Snapchat/Google Translate blocks on live forms come from the report-only policy, so nothing is blocked; consider filtering them. `EmptyRanges` appears to come from an injected script. Blocked scripts on `/app/settings/developers` explained (2026-12-01): that address does not exist, and a missing address with three or more segments under an enforced-policy path serves the static `/404`, whose scripts carry no nonce, so the browser blocks them all (seen on `/signin/a/b`: 20 scripts, 0 with the nonce). The real Settings page is not affected by this. Fixed in PR #138 (`1df6a3f`), deployed 2026-12-01 and checked live: `src/app/(missing)/<area>/[...missing]` routes render the 404 per request (`src/lib/missingPage.ts`); verified (`/signin/a/b`: all scripts carry the nonce, no console errors). A new area in `STRICT_PATHS` needs its own catch-all; `src/lib/missingPage.test.ts` checks that.
 11. Vercel also shows a few `auth:signIn` errors from the human check ("couldn't check that you're a person", 29-30 November) and one unexplained server error on 29 November.
 
 ## 11. Gotchas
@@ -172,7 +172,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
-- 2026-12-01 — Missing addresses under signed-in paths now render the 404 per request, so its scripts are no longer blocked (not yet deployed).
+- 2026-12-01 — Missing addresses under signed-in paths now render the 404 per request, so its scripts are no longer blocked (PR #138, deployed).
 - 2026-12-01 — Share image fix deployed (PR #137); Sentry issues reviewed and the project slug renamed to `livoform`.
 - 2026-12-01 — Fixed the 500 on a form's share image when its text cannot be shaped.
 - 2026-11-29 — PR #134 merged to `main` (`c9b8754`) and deployed to production; current state and next steps refreshed.
