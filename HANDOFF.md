@@ -117,7 +117,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 ## 9. Current state (as of 2026-11-29)
 
 **Git (anything uncommitted or unpushed exists only on this Mac):**
-- `origin/main` is at `c9b8754` (PR #134, merged and deployed to production 2026-11-29: Vercel deploy and CI passed, home and `/api-docs` load, `GET /api/v2/hooks` without a key returns 401; webhook list/create/delete with a real key not tried live).
+- `origin/main` is at `ae54b56` (PR #137, 2026-12-01). Earlier: `c9b8754` (PR #134, merged and deployed to production 2026-11-29: Vercel deploy and CI passed, home and `/api-docs` load, `GET /api/v2/hooks` without a key returns 401; webhook list/create/delete with a real key not tried live).
 - Local `main` (main checkout) is 4 behind and 1 ahead: its extra commit `595faff` is an earlier "Add HANDOFF.md", superseded by `origin/main`.
 - Long-lived remote branch `staging` (staging site source) is at `64a1b22`, 4 commits behind `origin/main`.
 - Open PR: #130 (Dependabot, 6 minor/patch updates), not merged.
@@ -133,7 +133,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 **App-registered webhooks (2026-11-29):** `GET/POST/DELETE /api/v2/hooks` in `livoform/convex/apiV2.ts` let a connected app such as Climbos subscribe itself. POST takes `formIds` (up to 25), `url`, `events`, `label` and returns one hook per form plus one shared signing secret, once. A key or app lists and removes only its own. Caps: 100 per key/app per account, 30 creates an hour, still 10 connections per form. Permission stays `responses:read`; webhooks stay Pro, and a non-Pro account gets a 403 with `error.code: "plan_required"` (also on summary/insights) so an app can fall back to polling. The form's Connections panel badges "Added by <app>"; Settings → Developers shows each key's and app's webhook count. Revoking a key or disconnecting an app removes its hooks and their delivery logs. Docs in `src/content/apiDocs.ts`; tests in `convex/tests/appHooks.test.ts`. Account-wide hooks (every current and future form) were left out on purpose; they need `connections.formId` to become optional.
 
-**Form preview card crash (2026-12-01):** the share image of a public form returned 500 when the renderer could not shape its text (`lookupType: 5 - substFormat: 3 is not yet supported`, an Arabic-script description; Vercel counted 460 errors in 7 days). Fix on local branch `claude/og-card-unsupported-scripts`, **not pushed or deployed**: `formCard` in `src/lib/og.tsx` draws the picture before responding and, if that fails, draws it again without non-Latin text, then with none of the owner's text. Tests in `src/lib/og.test.ts`; typecheck and 1,277 unit tests passed.
+**Form preview card crash (2026-12-01):** the share image of a public form returned 500 when the renderer could not shape its text (`lookupType: 5 - substFormat: 3 is not yet supported`, an Arabic-script description; Vercel counted 460 errors in 7 days). Fixed in PR #137 (`ae54b56`), deployed 2026-12-01; the failing image then returned 200. `formCard` in `src/lib/og.tsx` draws the picture before responding and, if that fails, draws it again without non-Latin text, then with none of the owner's text. Tests in `src/lib/og.test.ts`; typecheck and 1,277 unit tests passed.
 
 **What works:** production site and app at livoform.com; CI passed on `main` at `c9b8754` (2026-11-29). Test counts last recorded in the 2026-11-15 audit: 1,268 unit tests, 42 e2e checks.
 
@@ -150,8 +150,8 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 8. App-registered webhooks (#134): try list, create and delete against production with a real key or the connected app (Climbos).
 9. Review Dependabot PR #130.
-10. Ship the preview card fix (branch `claude/og-card-unsupported-scripts`), then confirm `/lakna/lakna/opengraph-image-xsiqgr` returns 200.
-11. Look through Sentry itself (not yet seen: no signed-in access on 2026-12-01). Vercel also shows a few `auth:signIn` errors from the human check ("couldn't check that you're a person", 29-30 November) and one unexplained server error on 29 November.
+10. Sentry (project slug renamed `formkit` → `livoform` 2026-12-01; display name field still `formkit`, DSN unchanged; org is "Faisal Islam"): most open issues look like noise. The Facebook/Snapchat/Google Translate blocks on live forms come from the report-only policy, so nothing is blocked; consider filtering them. `EmptyRanges` appears to come from an injected script. Blocked scripts on `/app/settings/developers` explained (2026-12-01): that address does not exist, and a missing address with three or more segments under an enforced-policy path serves the static `/404`, whose scripts carry no nonce, so the browser blocks them all (seen on `/signin/a/b`: 20 scripts, 0 with the nonce). The real Settings page is not affected by this. Fixed on branch `claude/strict-404-nonce` (**not deployed**): `src/app/(missing)/<area>/[...missing]` routes render the 404 per request (`src/lib/missingPage.ts`); verified on a local production build (`/signin/a/b`: all scripts carry the nonce, no console errors). A new area in `STRICT_PATHS` needs its own catch-all; `src/lib/missingPage.test.ts` checks that.
+11. Vercel also shows a few `auth:signIn` errors from the human check ("couldn't check that you're a person", 29-30 November) and one unexplained server error on 29 November.
 
 ## 11. Gotchas
 
@@ -172,7 +172,9 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
-- 2026-12-01 — Fixed (not yet deployed) the 500 on a form's share image when its text cannot be shaped.
+- 2026-12-01 — Missing addresses under signed-in paths now render the 404 per request, so its scripts are no longer blocked (not yet deployed).
+- 2026-12-01 — Share image fix deployed (PR #137); Sentry issues reviewed and the project slug renamed to `livoform`.
+- 2026-12-01 — Fixed the 500 on a form's share image when its text cannot be shaped.
 - 2026-11-29 — PR #134 merged to `main` (`c9b8754`) and deployed to production; current state and next steps refreshed.
 - 2026-11-29 — App-registered webhooks via `/api/v2/hooks` (list, multi-form/multi-event create, own-only delete, per-app caps and rate limit, app name shown in settings, `plan_required` error code).
 - 2026-11-27 — Provider dashboards checked for the operator change (Polar, Google OAuth, Notion, Airtable, Resend): no edits needed; HubSpot skipped.
