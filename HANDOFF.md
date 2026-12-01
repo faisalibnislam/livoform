@@ -2,7 +2,7 @@
 
 > Read this first if you are a Claude (or any agent) picking this project up, on this Mac or another one. Then read CLAUDE.md / AGENTS.md. Keep this file current: after every change to the project, update "Current state", "Next steps" and "Change log", and commit it.
 
-Last updated: 2026-11-29 · Written on: Faisal's MacBook Pro M5
+Last updated: 2026-12-01 · Written on: Faisal's MacBook Pro M5
 
 ## 1. What this is
 
@@ -133,6 +133,8 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 **App-registered webhooks (2026-11-29):** `GET/POST/DELETE /api/v2/hooks` in `livoform/convex/apiV2.ts` let a connected app such as Climbos subscribe itself. POST takes `formIds` (up to 25), `url`, `events`, `label` and returns one hook per form plus one shared signing secret, once. A key or app lists and removes only its own. Caps: 100 per key/app per account, 30 creates an hour, still 10 connections per form. Permission stays `responses:read`; webhooks stay Pro, and a non-Pro account gets a 403 with `error.code: "plan_required"` (also on summary/insights) so an app can fall back to polling. The form's Connections panel badges "Added by <app>"; Settings → Developers shows each key's and app's webhook count. Revoking a key or disconnecting an app removes its hooks and their delivery logs. Docs in `src/content/apiDocs.ts`; tests in `convex/tests/appHooks.test.ts`. Account-wide hooks (every current and future form) were left out on purpose; they need `connections.formId` to become optional.
 
+**Form preview card crash (2026-12-01):** the share image of a public form returned 500 when the renderer could not shape its text (`lookupType: 5 - substFormat: 3 is not yet supported`, an Arabic-script description; Vercel counted 460 errors in 7 days). Fix on local branch `claude/og-card-unsupported-scripts`, **not pushed or deployed**: `formCard` in `src/lib/og.tsx` draws the picture before responding and, if that fails, draws it again without non-Latin text, then with none of the owner's text. Tests in `src/lib/og.test.ts`; typecheck and 1,277 unit tests passed.
+
 **What works:** production site and app at livoform.com; CI passed on `main` at `c9b8754` (2026-11-29). Test counts last recorded in the 2026-11-15 audit: 1,268 unit tests, 42 e2e checks.
 
 **Known gaps (from `livoform/AUDIT-2026-11-15.md` and `STAGING-CHECKS-2026-11-15.md`):** staging origin fixed 2026-11-25 (see section 2), pending the DNS record (still not resolving 2026-11-29); preview Convex has no Polar, Google, Sheets, Notion, Airtable, HubSpot or `SECRETS_KEY` settings, so provider success flows (payments, OAuth connections, email delivery, custom-domain DNS, push delivery, paid AI) are unverified; Safari, Firefox and physical devices untested; no load testing; uploads have no client timeout (deliberate).
@@ -148,6 +150,8 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 8. App-registered webhooks (#134): try list, create and delete against production with a real key or the connected app (Climbos).
 9. Review Dependabot PR #130.
+10. Ship the preview card fix (branch `claude/og-card-unsupported-scripts`), then confirm `/lakna/lakna/opengraph-image-xsiqgr` returns 200.
+11. Look through Sentry itself (not yet seen: no signed-in access on 2026-12-01). Vercel also shows a few `auth:signIn` errors from the human check ("couldn't check that you're a person", 29-30 November) and one unexplained server error on 29 November.
 
 ## 11. Gotchas
 
@@ -168,6 +172,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-12-01 — Fixed (not yet deployed) the 500 on a form's share image when its text cannot be shaped.
 - 2026-11-29 — PR #134 merged to `main` (`c9b8754`) and deployed to production; current state and next steps refreshed.
 - 2026-11-29 — App-registered webhooks via `/api/v2/hooks` (list, multi-form/multi-event create, own-only delete, per-app caps and rate limit, app name shown in settings, `plan_required` error code).
 - 2026-11-27 — Provider dashboards checked for the operator change (Polar, Google OAuth, Notion, Airtable, Resend): no edits needed; HubSpot skipped.

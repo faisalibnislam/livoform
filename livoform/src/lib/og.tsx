@@ -128,6 +128,43 @@ export async function formCard({ title, owner, about, color }: { title: string; 
     ...(bold ? [{ name: "Outfit", data: bold, weight: 600 as const, style: "normal" as const }] : []),
   ];
   const accent = color && /^#[0-9a-f]{6}$/i.test(color) ? color : "#2e78bb";
+
+  // The renderer throws on some shaping rules (certain Arabic ligatures, for
+  // one), and only once the picture is read. So read it here, and if it fails
+  // draw again with less of the owner's text.
+  const full: CardText = { title, owner, about };
+  const latin: CardText = {
+    title: drawable(title) ?? "This form",
+    owner: drawable(owner),
+    about: drawable(about),
+  };
+  const plain: CardText = { title: "This form", owner: null, about: null };
+
+  for (const text of [full, latin]) {
+    try {
+      return await drawn(formPicture(text, accent, fonts));
+    } catch (error) {
+      console.warn("Form card could not be drawn with its text:", error instanceof Error ? error.message : error);
+    }
+  }
+  return drawn(formPicture(plain, accent, fonts));
+}
+
+type CardText = { title: string; owner: string | null; about: string | null };
+type CardFonts = { name: string; data: ArrayBuffer; weight: 400 | 600; style: "normal" }[];
+
+/** The text if it is all Latin letters, digits and punctuation, otherwise nothing. */
+function drawable(text: string | null): string | null {
+  return text && !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(text) ? text : null;
+}
+
+/** Draws the whole picture now, so a failure throws here and not mid-response. */
+async function drawn(picture: ImageResponse): Promise<Response> {
+  const body = await picture.arrayBuffer();
+  return new Response(body, { status: picture.status, headers: picture.headers });
+}
+
+function formPicture({ title, owner, about }: CardText, accent: string, fonts: CardFonts) {
   const long = title.length > 48;
   return new ImageResponse(
     (
