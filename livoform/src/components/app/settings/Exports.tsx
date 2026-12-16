@@ -200,7 +200,7 @@ function EmailCopy() {
   return (
     <Panel
       title="Email a copy"
-      lede="Send every new response straight to an inbox as it arrives, with every answer and not just a notice."
+      lede="Send every new response to an inbox as it arrives, with all of its answers in the email."
       aside={gate.locked ? <ProChip feature="exports.copy" /> : null}
     >
       <Row label="Email each response">

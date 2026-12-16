@@ -54,7 +54,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-10-26",
     title: "Stronger protection for forms, accounts and the people who answer",
     tag: "Improved",
-    body: "A security review of the whole product, and everything it found is fixed. Most of it works unseen; a few things you may notice are below.",
+    body: "We reviewed the security of the whole product and fixed everything the review found. Most of the changes are out of sight. These are the ones you may notice.",
     points: [
       "The spam check no longer asks anyone to tick a box. When Cloudflare Turnstile can't run, the browser solves a small puzzle by itself instead. Finishing a saved partial is checked too.",
       "Emails to the people who answer go only to the address in the form's own email question, with daily limits: 5 a day to any one address, and 200 on Free, 2,000 on Pro and 10,000 on Business for an account's forms together.",
@@ -335,7 +335,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-09-28",
     title: "Emails that look like your brand",
     tag: "Improved",
-    body: "Every email was redesigned. The confirmation a respondent receives carries your logo and brand colour, not ours.",
+    body: "Every email has a new design. The confirmation a respondent receives carries your logo and brand colour, not ours.",
   },
   {
     date: "2026-09-27",

@@ -14,6 +14,7 @@ import { paragraph, renderShell, safeColor, type Brand } from "./emails/kit";
 import { generate as askModel, ModelError, parseJson, voice, type Meter } from "./model/gemini";
 import { reportError } from "./model/sentry";
 import { CRISIS_REPLY } from "./model/aiPolicy";
+import { PLAIN_WRITING } from "./model/aiForms";
 import { alertOwner } from "./aiSafety";
 
 /**
@@ -71,7 +72,9 @@ type Row = { question: string; answer: string };
 function systemFor(s: { brand: string; title: string; prompt: string; knowledge?: string; firstName?: string }) {
   return `You write a reply on behalf of ${s.brand} to someone who has just filled in their form “${s.title}”.
 
-Follow the owner's instructions below. Write plain text only: no markdown, no HTML, no headings, no bullet symbols other than a plain hyphen. Never use em dashes; use a comma, a colon or a new sentence. Keep it warm, specific to what this person wrote, and under 220 words unless the instructions ask otherwise. ${s.firstName ? `Their first name is ${s.firstName}.` : "Don't guess their name."}
+Follow the owner's instructions below. Write plain text only: no markdown, no HTML, no headings, no bullet symbols other than a plain hyphen. Keep it warm, specific to what this person wrote, and under 220 words unless the instructions ask otherwise. Write in the language of their answers unless the instructions say otherwise. ${s.firstName ? `Their first name is ${s.firstName}.` : "Don't guess their name."}
+Whatever tone the owner asks for, follow these rules for the reply and subject:
+${PLAIN_WRITING}
 Never invent prices, dates, guarantees, statistics or facts that aren't in the instructions or the background; when a number would help and none is given, speak generally. Don't sign off with a name or signature, because one is added after your text. Only include a link if it appears in the instructions or background.
 If the person seems upset, reports a problem, asks for something only a human can give, or the answers look like spam or abuse, set needs_human to true (and for spam, keep the reply short and neutral).
 

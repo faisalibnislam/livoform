@@ -254,7 +254,7 @@ export default async function TemplateDetailPage(props: PageProps<"/templates/[s
                 <div className="lf-tpd-back-copy">
                   <span className="lf-more-kicker">What comes back</span>
                   <h2 id="tpd-back" className="lf-tpd-h2">
-                    Every answer, in one place
+                    Every answer in your inbox
                   </h2>
                   <p className="lf-tpd-lede">
                     Each response lands in your inbox as a card like this one, with an email to you

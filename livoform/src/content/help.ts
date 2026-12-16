@@ -102,7 +102,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         "id": "version-history",
         "title": "Version history",
         "summary": "Every publish is a snapshot you can read and restore.",
-        "body": "Each time you publish, Livoform takes a snapshot of the questions as they were. Open Version history from the form actions menu to see them, newest first, with the date and who published.\n## Restoring\nRestoring a version puts those questions back on the canvas. Your current questions are snapshotted first, so restoring is itself undoable. Restoring does not publish, so you will see the amber \"unpublished changes\" note until you do.\n## Unpublished changes\nThe builder counts edits made since the live version. The publish modal shows that count so you always know whether respondents are seeing your latest work.\n## How far back\nFree keeps the last 30 days of published versions, {core:{plan:core} and }{plan:pro} a year, and Business all of them. Older versions are still stored. Upgrade and they come back into the list.",
+        "body": "Each time you publish, Livoform takes a snapshot of the questions as they were. Open Version history from the form actions menu to see them, newest first, with the date and who published.\n## Restoring\nRestoring a version puts those questions back on the canvas. Your current questions are snapshotted first, so restoring is itself undoable. Restoring does not publish, so you will see the amber \"unpublished changes\" note until you do.\n## Unpublished changes\nThe builder counts edits made since the live version. The publish modal shows that count, so you can tell whether respondents see your latest version.\n## How far back\nFree keeps the last 30 days of published versions, {core:{plan:core} and }{plan:pro} a year, and Business all of them. Older versions are still stored. Upgrade and they come back into the list.",
         "updated": "2026-09-28"
       }
     ],
@@ -117,7 +117,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "add-reorder",
         "title": "Add, reorder and delete questions",
-        "summary": "Working with the canvas: dragging, duplicating and the insert point.",
+        "summary": "Drag, duplicate and delete on the canvas, and use the insert point.",
         "body": "## Adding\nSelect a field type in the library to append it, or drag the tile onto the canvas and drop it between two existing cards. The blue line shows where it will land. Hovering the gap between two cards also reveals a small insert point. Select it to add a field in that exact position.\n## Reordering\nDrag a question card up or down. Press anywhere on the card that is not an input or a button, or use the grip in the card's toolbar, then drop it where the blue line shows. The card menu also has Move up and Move down if you prefer not to drag.\n## Duplicating and deleting\nEvery card has Duplicate and Delete in its toolbar. Duplicating copies the question text, options and required state. Deleting is immediate, and a toast offers an undo.\n> Deleting a question that a logic rule points at also removes that rule.",
         "updated": "2026-09-28"
       },
@@ -138,21 +138,21 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "required-fields",
         "title": "Required fields and validation",
-        "summary": "Asking for an answer without making the form feel like a form.",
+        "summary": "Make an answer required, and set rules for what it can be.",
         "body": "Toggle Required on any question and it is marked with an asterisk. Respondents cannot move to the next page, or submit, until it has an answer.\n## Be sparing\nPeople tend to give up on a form where everything is required. Mark the fields you cannot act without (usually a contact address and one or two specifics) and leave the rest optional.\n## What is validated automatically\nEmail, phone, website and number fields check their own format. The message says what to fix, for example \"That address is missing a domain\".\n## Answer rules\nSelect a question to hold its answer to more than being there.\n- Number: the lowest and highest it can be.\n- Short and long text: the fewest and most characters. Short text can also have to match a pattern (a regular expression), with your own message when it does not.\n- Date: the earliest and latest date.\n- Multiple choice: pick at least, and pick at most.\nThe rules are checked in the form, and again when it is sent.\n## Errors on submit\nIf a required field is empty, the form scrolls to the first one and highlights it. On a multi-page form the check runs per page, so nobody reaches the end and discovers a problem three pages back.",
         "updated": "2026-10-26"
       },
       {
         "id": "pages",
         "title": "Pages and page breaks",
-        "summary": "Splitting a long form so it does not read like a tax return.",
+        "summary": "Split a long form so it does not read like a tax return.",
         "body": "Add a page break from the library or the insert point. It appears on the canvas as a full-width divider card with the page name, and everything below it until the next break is that page.\n## Naming pages\nName a page and the name shows in the builder's page list, in logic rules and in the respondent's progress indicator. Unnamed pages are numbered.\n## Reordering pages\nThe page list on the right of the canvas can be dragged to reorder whole pages at once, questions and all. Dragging the divider card on the canvas does the same thing.\n## How long is too long\nFive to seven questions per page reads comfortably. If a page needs a scroll on a phone, it is a candidate for splitting.",
         "updated": "2026-09-22"
       },
       {
         "id": "file-uploads",
         "title": "File uploads",
-        "summary": "Collecting documents, and the limits that apply.",
+        "summary": "Collect documents, and the limits that apply.",
         "body": "Add a File upload field and respondents get a drop zone they can drag onto or select to browse.\n## Size\nEach file can be up to 20 MB on Free, 150 MB on {core:{plan:core} and }{plan:pro} and 250 MB on Business. The plan of the form's company decides. The limit is shown to the respondent under the drop zone, so nobody wastes time on a file that will be refused.\n## Accepted types\nLeave the accepted list blank to take anything. Otherwise, list extensions such as .pdf .png .docx and the picker filters to those.\n## Files that are always refused\nWhatever the question accepts, people answering cannot upload web pages or scripts: HTML, SVG, XML, JavaScript and similar. They are told “That kind of file can’t be uploaded here. Try a PDF, an image or a document.”\n## Where files go\nUploaded files are attached to the response. Open the response in the inbox to download them. In a CSV or Excel export, each file is a link in its question's column rather than the file itself. A file that was uploaded but never sent with a form can be removed after 7 days.\n> To collect a spoken answer instead of a file, use a Voice recording field. For the rules on logos, photos and question pictures, see Logos and lockups.",
         "updated": "2026-10-26"
       },
@@ -182,7 +182,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "logic-skip",
         "title": "Skip to a page",
-        "summary": "Sending people down a branch and past what does not apply.",
+        "summary": "Send people down a branch and past what does not apply.",
         "body": "Skip rules let one form serve two audiences. Ask which kind of enquiry it is on page one, then skip each answer to the page that fits.\n## Set it up\nCreate a rule with Then set to Skip to, and choose a page as the target. Anyone matching the answer jumps straight there when they select Next.\n## Dead ends\nPages that can only be reached by a skip should end with a skip of their own, or people will fall through into the next branch. The Logic tab flags a page that has no way out.\n## Checking it\nUse Preview and walk each branch. The preview honours every rule, so a wrong turn shows up immediately.",
         "updated": "2026-09-22"
       },
@@ -299,8 +299,8 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "logos",
         "title": "Logos and lockups",
-        "summary": "Adding your mark, and which one shows when you have several.",
-        "body": "Upload a logo in Design and it appears above the form title. A second logo creates a lockup: two marks side by side, separated by a hairline. That is how a collaboration or a client project is usually presented.\n## Order\nDrag the logo rows to reorder them. The first is yours; anything after it sits to the right.\n## Which logo appears\nA form published under a company uses that company's logo unless you override it here. A form published as yourself uses whatever you upload on the form itself.\n## Sizing\nLogos are scaled to a fixed height, so supply artwork with transparent padding trimmed off or it will look smaller than the others in the lockup.\n## Which pictures work\nLogos, your photo and pictures in a form must be PNG, JPEG, WebP, GIF, AVIF or SVG, under 5 MB.",
+        "summary": "Add your mark, and see which one shows when you have several.",
+        "body": "Upload a logo in Design and it appears above the form title. A second logo creates a lockup: two marks side by side, separated by a hairline. Use it for a collaboration or a client project.\n## Order\nDrag the logo rows to reorder them. The first is yours; anything after it sits to the right.\n## Which logo appears\nA form published under a company uses that company's logo unless you override it here. A form published as yourself uses whatever you upload on the form itself.\n## Sizing\nLogos are scaled to a fixed height, so supply artwork with transparent padding trimmed off or it will look smaller than the others in the lockup.\n## Which pictures work\nLogos, your photo and pictures in a form must be PNG, JPEG, WebP, GIF, AVIF or SVG, under 5 MB.",
         "updated": "2026-10-26"
       }
     ],
@@ -365,13 +365,13 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         "id": "partials",
         "title": "Partial responses",
         "summary": "People who started and stopped, and what you can do about it.",
-        "body": "A partial response is one where somebody answered at least one question and left without submitting. Livoform keeps them, badged as partial with the number of questions answered.\n## Where they show up\nPartials are excluded from the Completed count and from the completion rate, so your headline numbers stay honest. Use the All / Complete / Partial control to see them.\n## Resuming\nEach partial has a resume link in its drawer. Send it to the respondent and they pick up where they stopped, with their answers still there.\n## Save and finish later\nPeople can email the link to themselves with Save and finish later. The address they type is used only for that link and its one reminder. Each form sends at most 100 of these links an hour, and one response can ask for its link once every 2 minutes. When they come back and send the form, it goes through the same spam check as any other.\n## Reminders ({plan:forms.reminders})\nIn Settings → Responses, turn on Remind people who stop partway. Anyone who gave an email address and did not finish gets one email with their link back, after the wait you pick. Nobody is reminded twice. Say on your form that you may remind people.\n## Daily limits\nThese emails count towards the daily limits on emails to the people who answer. See Send a confirmation to the respondent.\n## Reading them as signal\nA cluster of partials that all stop at the same question usually means that question is the problem. It may be too personal, too vague or too much work.\n> Partial responses are kept on every plan, Free included.",
+        "body": "A partial response is one where somebody answered at least one question and left without submitting. Livoform keeps them, badged as partial with the number of questions answered.\n## Where they show up\nPartials are left out of the Completed count and the completion rate, so those numbers only count finished responses. Use the All / Complete / Partial control to see them.\n## Resuming\nEach partial has a resume link in its drawer. Send it to the respondent and they pick up where they stopped, with their answers still there.\n## Save and finish later\nPeople can email the link to themselves with Save and finish later. The address they type is used only for that link and its one reminder. Each form sends at most 100 of these links an hour, and one response can ask for its link once every 2 minutes. When they come back and send the form, it goes through the same spam check as any other.\n## Reminders ({plan:forms.reminders})\nIn Settings → Responses, turn on Remind people who stop partway. Anyone who gave an email address and did not finish gets one email with their link back, after the wait you pick. Nobody is reminded twice. Say on your form that you may remind people.\n## Daily limits\nThese emails count towards the daily limits on emails to the people who answer. See Send a confirmation to the respondent.\n## What partials tell you\nA cluster of partials that all stop at the same question usually means that question is the problem. It may be too personal, too vague or too much work.\n> Partial responses are kept on every plan, Free included.",
         "updated": "2026-10-26"
       },
       {
         "id": "export-responses",
         "title": "Export to CSV, Excel, JSON or PDF",
-        "summary": "Getting the data out for a spreadsheet, a script or a printer.",
+        "summary": "Get the data out for a spreadsheet, a script or a printer.",
         "body": "Choose Export CSV or Export Excel above the responses table, or open More downloads for JSON or PDFs. The file downloads straight away.\n## Google Sheets\nGoogle Sheets comes first in the export bar. Once a form has a synced sheet, it says Open in Google Sheets and opens it; until then it takes you to Connections to set one up. See Keep a Google Sheet up to date.\n## What is in it\nOne row per response, one column per question, in canvas order, plus the submitted time and the completion status. Uploaded files appear as links.\n## Filters carry over\nThe export respects whatever filter is applied. Filter to complete responses from this month and that is exactly what you get.\n## Selected rows only\nIf you have selected rows with the checkboxes, the export offers those rows on their own.\n## JSON\nEach response as the API returns it: every answer with its question's id and key, the respondent, calculations and payment. Scripts written for the API read the file too.\n## PDFs\nPDFs in a zip gives one file per response; One PDF puts them all in one document, each from a new page. Up to 500 responses at a time. Answers in any language come out right, Arabic, Hindi and Japanese included. One response is also a PDF from its own page.\n## Which plan\nCSV, JSON and PDFs are on every plan. Excel, Google Sheets, and having a copy of every response emailed to you, are on {plans:exports.xlsx}.\n## Extra columns\nForms with calculations get a column for each result, and forms that take payment get a Payment column with the amount and whether it was paid.",
         "updated": "2026-10-26"
       },
@@ -390,7 +390,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "bulk-actions",
         "title": "Bulk actions",
-        "summary": "Doing the same thing to twenty responses at once.",
+        "summary": "Do the same thing to twenty responses at once.",
         "body": "Select rows with their checkboxes and a dark action bar appears at the bottom of the screen with the count and the available actions.\n- Mark reviewed clears the badge on every selected row.\n- Export writes just the selection to a file.\n- Delete moves them to Recently deleted, under the table, and the confirmation says how many. Restore them from there for 30 days; after that they are erased for good.\n## Selecting everything\nThe checkbox in the table header selects everything matching the current filter, not just the rows on screen. The action bar tells you which it is.",
         "updated": "2026-09-22"
       }
@@ -432,7 +432,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "notify-routing",
         "title": "Route by answer",
-        "summary": "Sending different responses to different people.",
+        "summary": "Send different responses to different people.",
         "body": "In a form's Settings → Notifications, under Send some responses elsewhere, add a routing rule: when a question has a particular answer, send the alert to a particular address instead.\n## First match wins\nRules are evaluated top to bottom and the first match decides where the email goes. Order them from most specific to least.\n## A worked example\nA support form asks \"What is this about?\" with options for billing, technical and something else. Three rules send each to the right inbox, and anything that matches nothing falls back to the default address.\n> Routing changes who is emailed. It does not change who can read the responses in Livoform. The collaborator roles decide that.",
         "updated": "2026-10-26"
       },
@@ -491,7 +491,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "invite",
         "title": "Invite someone to a form",
-        "summary": "Adding a collaborator, and what happens on their side.",
+        "summary": "Add a collaborator, and what happens on their side.",
         "body": "Open Collaborators from the form actions menu. Enter an email address, choose a role and send the invitation.\n## Pending invitations\nAn invitation that has not been accepted sits in the pending list, where you can resend or revoke it. Accepting it adds the person to that form, not to your whole account.\n## Access is per form\nCollaboration is scoped to a single form. Somebody who edits your enquiry form has no access to anything else you have built until you invite them to that too.\n## Removing\nRemove a collaborator and they lose access immediately. Anything they wrote stays.\n## How many people\nOn Free, three guests can work on each form besides your company's members. On {plans:collaborators} there is no limit. Members of your company work on every one of its forms without being invited to each. See Members of a company.",
         "updated": "2026-09-29",
         "related": [
@@ -510,7 +510,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "comments-activity",
         "title": "Comments and activity",
-        "summary": "Discussing a question in place, and seeing what changed.",
+        "summary": "Discuss a question where it is, and see what changed.",
         "body": "## Comments\nLeave a comment on any question card and it stays attached to that question. Open comments show a count in the builder header, so a review pass is visible without hunting. Resolve a comment when it has been dealt with.\n## Comments on a response\nOpen a response and comment under it to talk it over with your team. Type @ to mention someone who can see the form; they are told, with a link straight to the response. Comments go when the response is deleted. The team note above them is one shared note that anyone who can edit may change.\n## Activity\nThe Activity tab records what happened to the form and when: published, unpublished, questions added or removed, collaborators invited, theme changed. It is per form and cannot be edited.",
         "updated": "2026-09-22"
       },
@@ -529,7 +529,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "claim-handle",
         "title": "Claim your Livoform link",
-        "summary": "Turning livoform.com/f/enquiry into livoform.com/your-name/enquiry.",
+        "summary": "Turn livoform.com/f/enquiry into livoform.com/your-name/enquiry.",
         "body": "Every company can claim a handle, including your personal one. Open Settings → Company with that company open and choose a handle.\n## What changes\nEvery form in that company moves to livoform.com/handle/form-name. Forms in your other companies use their own handles.\n## Rules\nHandles are unique across Livoform, so two companies can never share one. Letters, numbers and hyphens only.\n## Releasing it\nRelease a handle and the company's links fall back to livoform.com/f/form-name. The handle becomes available to somebody else, so release one only when you are sure.\n## Your own domain ({plan:domains})\nOn {plans:domains} you can put a company's forms on a domain of its own, like forms.acme.com, as well as its livoform.com link. See Use your own domain.",
         "updated": "2026-09-30",
         "related": [
@@ -862,7 +862,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "spam",
         "title": "Spam protection",
-        "summary": "Keeping bots out of a public form.",
+        "summary": "Keep bots out of a public form.",
         "body": "Public forms attract automated submissions. Livoform applies two defences, both in a form's Settings → Security.\n## Spam check\nEvery finished submission needs a one-time pass. Usually Cloudflare Turnstile gives it without being seen. When Turnstile cannot run, for example because it is blocked or the browser is old, the browser solves a puzzle by itself instead, in a second or two. Nobody is asked to tick a box. Finishing a response saved with Save and finish later is checked too. The spam check is on by default.\n## One submission a minute per device\nTurn it on and each device can send the form once a minute. A form linked from a newsletter will never notice; a script hammering the form will.\n## If something slips through\nDelete it from the responses table and note the pattern, such as a repeated address or a nonsense answer in the same field, so you can filter for it next time.",
         "updated": "2026-10-26"
       }
@@ -892,7 +892,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         "id": "embed-blank",
         "title": "My embed shows nothing",
-        "summary": "A blank iframe usually comes down to one of these four causes.",
+        "summary": "A blank iframe usually has one of four causes.",
         "body": "- The form is not published. An embed of a draft renders empty.\n- The snippet was pasted into a rich-text editor that strips iframes and script tags. Paste it into a raw HTML or custom code block instead.\n- The container has no height. An inline embed fills its parent; if the parent is zero pixels tall, so is the form.\n- The embed points at the wrong page. Only published forms can be embedded. Livoform's sign-in and app pages refuse to load inside another site.\n## Testing it\nOpen the public link directly in a browser. If the form loads there, the problem is the page it is embedded in, not the form.",
         "updated": "2026-10-26"
       },
