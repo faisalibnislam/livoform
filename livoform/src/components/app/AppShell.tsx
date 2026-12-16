@@ -468,7 +468,7 @@ function AppFrame({ children }: { children: ReactNode }) {
         ? ""
         : counts.all
           ? "Here's what's happening with your forms."
-          : "Nothing here yet. One form is all it takes to start.",
+          : "Nothing here yet. Create your first form to get started.",
     },
     forms: {
       eyebrow: orgLine,

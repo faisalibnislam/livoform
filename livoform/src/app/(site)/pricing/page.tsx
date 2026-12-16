@@ -74,7 +74,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** What every plan has, Free included. */
 const EVERYONE: { icon: typeof Check; title: string; line: string; soon?: boolean }[] = [
-  { icon: Inbox, title: "Unlimited forms and responses", line: "No caps and no counting, so no surprise upgrade." },
+  { icon: Inbox, title: "Unlimited forms and responses", line: "There is no cap to hit, so an upgrade never comes as a surprise." },
   { icon: GitBranch, title: "Pages and conditional logic", line: "Every question type, voice included; skip, show, hide and jump back." },
   { icon: Undo2, title: "Undo and redo", line: "The last 40 changes to questions, pages and logic." },
   { icon: Palette, title: "Themes and your logo", line: "Colours, type and layout that look like you." },
@@ -377,7 +377,7 @@ export default async function PricingPage() {
               <div className="lf-price-section-head">
                 <span className="lf-price-kicker">On every plan</span>
                 <h2 className="lf-price-h2">The whole form builder, free.</h2>
-                <p className="lf-price-lede">None of this is a trial. It is all part of Free.</p>
+                <p className="lf-price-lede">All of it is part of Free, for as long as you like.</p>
               </div>
               <div className="lf-price-tiles">
                 {EVERYONE.map((t, i) => (

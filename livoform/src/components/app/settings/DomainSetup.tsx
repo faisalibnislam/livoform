@@ -65,7 +65,7 @@ const PROVIDERS: Provider[] = [
       `Sign in to Cloudflare and click ${apex}.`,
       `Open DNS → Records and click Add record.`,
       `Choose ${r.type}. In Name, type ${host}. In ${r.type === "A" ? "IPv4 address" : "Target"}, paste ${r.value}.`,
-      `Turn Proxy status off, so the cloud is grey and says DNS only. This matters: with the orange cloud on, the domain cannot connect.`,
+      `Turn Proxy status off, so the cloud is grey and says DNS only. With the orange cloud on, the domain cannot connect.`,
       `Click Save.`,
     ],
   },

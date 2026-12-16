@@ -123,7 +123,7 @@ export function Dashboard() {
               <FilePlus2 size={30} strokeWidth={1.7} aria-hidden />
             </span>
             <h2>No forms yet.</h2>
-            <p>Let&rsquo;s make something people actually want to fill out.</p>
+            <p>Let&rsquo;s make a form people want to fill out.</p>
             <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 26, flexWrap: "wrap" }}>
               <Button iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setCreating(true)}>
                 Create your first form

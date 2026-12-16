@@ -87,7 +87,7 @@ const SECTIONS: {
     group: "",
     icon: <ChartPie size={17} strokeWidth={1.8} aria-hidden />,
     title: "Overview",
-    lede: "Signups, how people are standing, and how much of the AI allowance is actually being used.",
+    lede: "Signups, how people are standing, and how much of the AI allowance is being used.",
   },
   {
     key: "users",

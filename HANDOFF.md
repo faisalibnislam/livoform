@@ -113,6 +113,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 - Pictures never pass through a mutation (upload URL, then storage id).
 - A hidden question is never required.
 - Do not mention "Formkit" in public copy or outreach.
+- Copy is plain and warm: short sentences, everyday words, "you", no hype, no em dashes, no "not X but Y", no filler openers or closers. Livoform AI's own writing follows the same rules through `PLAIN_WRITING` in `convex/model/aiForms.ts` (part of `VOICE`, and added to the reply, helper, site assistant, admin, insights and digest prompts).
 
 ## 9. Current state (as of 2026-11-29)
 
@@ -172,6 +173,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-12-16 — Copy pass across the site, help, app, emails and AI prompts to remove AI-sounding phrasing (about 45 strings; most copy was already plain). New `PLAIN_WRITING` style rules for Livoform AI; AI replies now follow the respondent's language, insights reports the owner's.
 - 2026-12-01 — Missing addresses under signed-in paths now render the 404 per request, so its scripts are no longer blocked (PR #138, deployed).
 - 2026-12-01 — Share image fix deployed (PR #137); Sentry issues reviewed and the project slug renamed to `livoform`.
 - 2026-12-01 — Fixed the 500 on a form's share image when its text cannot be shaped.

@@ -257,8 +257,8 @@ export const setFormPayment = mutation({
       await requireFeature(ctx, form, "payments");
       if (!(await accountOf(ctx, form.ownerId))) throw new ConvexError("Connect a Stripe account first.");
       if (choose) {
-        if (!(choose.minimum >= 0)) throw new ConvexError("The least someone can pay can't be below nothing.");
-        if (choose.suggested !== undefined && choose.suggested < choose.minimum) throw new ConvexError("The suggested amount is below the least someone can pay.");
+        if (!(choose.minimum >= 0)) throw new ConvexError("The minimum amount can't be below zero.");
+        if (choose.suggested !== undefined && choose.suggested < choose.minimum) throw new ConvexError("The suggested amount is below the minimum.");
       } else if (fromCalc) {
         if (!(form.calc ?? []).some((c) => c.name === fromCalc)) throw new ConvexError("That calculation is not on this form.");
       } else if (!amount || amount <= 0) {

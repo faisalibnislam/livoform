@@ -535,7 +535,7 @@ export const USE_CASES: Story[] = [
     seo: "Forms for teachers: quizzes and registrations",
     meta: "Livoform for teachers and trainers: quizzes with a timer and marking, course registration, applications and course evaluations.",
     kicker: "For teachers and trainers",
-    lead: "Run knowledge checks with a timer and a pass mark, take registrations and applications, and ask students what worked, all in one place.",
+    lead: "Run knowledge checks with a timer and a pass mark, take registrations and applications, and ask students what worked.",
     icon: "graduation-cap",
     plan: "Free to start · quizzes on {plan:quiz}",
     sections: [
@@ -559,7 +559,7 @@ export const USE_CASES: Story[] = [
     seo: "Lead capture forms that qualify and reply",
     meta: "Livoform for sales: lead qualification forms with AI logic, a personal AI reply to every lead, lead scores, and routing to your CRM.",
     kicker: "For sales teams",
-    lead: "Ask the questions that matter, let the AI decide which leads fit, reply to every one in your voice, and send the good ones to your CRM straight away.",
+    lead: "Ask what you need to know, let the AI decide which leads fit, reply to every one in your voice, and send the good ones to your CRM straight away.",
     icon: "magnet",
     plan: "Free to start · AI on {plan:ai.reply}",
     sections: [

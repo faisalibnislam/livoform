@@ -347,7 +347,7 @@ function Password({ email }: { email: string }) {
 function Activity() {
   const rows = useQuery(api.security.activity, {});
   return (
-    <Panel title="Recent security activity" lede="Changes to how your account is reached, and to who or what can get at its data.">
+    <Panel title="Recent security activity" lede="Changes to how you sign in, and to who or what can get at your data.">
       {rows === undefined ? null : rows.length === 0 ? (
         <p className="lf-setpanel-text">Nothing yet.</p>
       ) : (

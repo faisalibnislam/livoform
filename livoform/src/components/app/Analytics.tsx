@@ -324,7 +324,7 @@ export function Analytics({ formId }: { formId?: Id<"forms"> }) {
         <section className="lf-panel">
           <EmptyState
             title="Nothing to measure yet."
-            description="Views, drop-off and completion appear here once a form is out in the world."
+            description="Views, drop-off and completion appear here once a form is published and people open it."
           />
         </section>
       ) : (
