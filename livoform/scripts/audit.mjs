@@ -4,10 +4,8 @@ import { execFileSync } from "node:child_process";
 
 // Remove an entry as soon as a patched version ships.
 const ALLOWED = new Map([
-  // picomatch <= 4.0.7, no patched release. Reached only through
-  // @sentry/nextjs build tooling (rollup, vite), not request handling.
-  // Added 2026-11-18.
-  ["GHSA-fc5q-39xc-vjpf", "picomatch ReDoS, no fix published"],
+  // Empty: the picomatch exception (GHSA-fc5q-39xc-vjpf) was removed on
+  // 2026-12-16 once the audit stopped reporting it.
 ]);
 
 let out;

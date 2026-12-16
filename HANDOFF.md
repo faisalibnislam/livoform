@@ -173,6 +173,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-12-16 — Security update: `@convex-dev/auth` 0.0.98 → 0.0.100 (fixes critical GHSA-v5f6-vr9p-5pr6 phone sign-in takeover and GHSA-8294-qrgq-r2pw password brute force past the rate limit), `convex` 1.51.2 (brings `ws` 8.23.1), `dompurify` 3.5.1 via jspdf. Removed the stale picomatch exception from `scripts/audit.mjs`. Copy pass merged as PR #148.
 - 2026-12-16 — Copy pass across the site, help, app, emails and AI prompts to remove AI-sounding phrasing (about 45 strings; most copy was already plain). New `PLAIN_WRITING` style rules for Livoform AI; AI replies now follow the respondent's language, insights reports the owner's.
 - 2026-12-01 — Missing addresses under signed-in paths now render the 404 per request, so its scripts are no longer blocked (PR #138, deployed).
 - 2026-12-01 — Share image fix deployed (PR #137); Sentry issues reviewed and the project slug renamed to `livoform`.
