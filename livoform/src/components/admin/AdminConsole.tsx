@@ -5,7 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignOut } from "@/lib/leaving";
 import {
   Building2,
   ChartPie,
@@ -219,7 +219,7 @@ const SECTIONS: {
 
 export function AdminConsole() {
   const router = useRouter();
-  const { signOut } = useAuthActions();
+  const signOut = useSignOut();
   const me = useQuery(api.admin.who, {});
   // Asked only once the console can open: for anyone else the server refuses
   // it, which would show an error instead of "Not found" or the two-factor step.

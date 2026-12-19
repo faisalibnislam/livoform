@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useConfirmed } from "@/components/app/Reauth";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { markLeaving, useSignOut } from "@/lib/leaving";
 import {
   Copy,
   Download,
@@ -698,7 +698,7 @@ function CodeCheck({ mode, onClose }: { mode: "disable" | "recovery"; onClose: (
 
 function DeleteAccount({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const { signOut } = useAuthActions();
+  const signOut = useSignOut();
   const remove = useConfirmed(useMutation(api.security.deleteAccount));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -730,6 +730,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
             onClick={async () => {
               setBusy(true);
               try {
+                markLeaving();
                 await remove({ confirm: text });
                 clearViewerHint();
                 await signOut().catch(() => undefined);

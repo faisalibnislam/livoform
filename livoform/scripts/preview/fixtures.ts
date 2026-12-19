@@ -192,7 +192,7 @@ const RESPONSES: Row[] = [
             { blockId: "b6", question: "When does it need to be live?", value: "Early March", fileName: null },
           ]),
     ],
-    files: [],
+    files: [], fileCount: 0,
     respondentName: name,
     respondentEmail: email,
     respondentPhone: i % 2 === 0 ? `+44 7700 900${String(100 + i * 7).slice(-3)}` : null,
@@ -260,7 +260,7 @@ const RESPONSES: Row[] = [
     answeredCount: 2,
     totalCount: 5,
     answers: [{ blockId: "b1", question: "What should we call you?", value: "Test", fileName: null }],
-    files: [],
+    files: [], fileCount: 0,
     respondentName: "Test",
     respondentEmail: null,
     respondentPhone: null,
@@ -699,7 +699,7 @@ export const QUERIES: Record<string, unknown> = {
             ? {
                 ...r,
                 answers: [{ blockId: "bv", question: "Tell us about the project in your own words", value: null, fileName: "voice-recording-0m48s.webm" }, ...(r.answers as unknown[])],
-                files: [{ blockId: "bv", name: "voice-recording-0m48s.webm", url: "/__preview_audio.wav", audio: true }],
+                fileCount: 1, files: [{ blockId: "bv", name: "voice-recording-0m48s.webm", url: "/__preview_audio.wav", audio: true }],
               }
             : r,
         )

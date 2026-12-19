@@ -44,7 +44,9 @@ const report = () => (reportUri() ? [`report-uri ${reportUri()}`] : []);
 /** Report-only, for statically built pages that can't carry a nonce. */
 export const REPORT_ONLY_CSP = [
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com",
-  ...REST,
+  // Chrome's "Translate this page" loads its stylesheet from gstatic, and
+  // people do translate live forms.
+  ...REST.map((d) => (d.startsWith("style-src ") ? `${d} https://www.gstatic.com` : d)),
   ...report(),
 ].join("; ");
 

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignOut } from "@/lib/leaving";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
@@ -67,7 +67,7 @@ function ReauthDialog({ onDone, onCancel }: { onDone: () => void; onCancel: () =
   const methods = useQuery(api.security.reauthMethods, {});
   const withPassword = useAction(api.security.reauthWithPassword);
   const withCode = useMutation(api.security.reauthWithCode);
-  const { signOut } = useAuthActions();
+  const signOut = useSignOut();
   const router = useRouter();
   const [mode, setMode] = useState<"password" | "code" | null>(null);
   const [value, setValue] = useState("");

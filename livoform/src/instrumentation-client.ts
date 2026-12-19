@@ -1,6 +1,9 @@
 import * as Sentry from "@sentry/nextjs";
 import { APP_BUILD, SENTRY_RELEASE } from "@/content/releases";
-import { scrub } from "@/lib/sentryScrub";
+import { isNoise, scrub } from "@/lib/sentryScrub";
+import { guardTranslatedPages } from "@/lib/translateGuard";
+
+guardTranslatedPages();
 
 /**
  * Browser error tracking (Sentry), on only when NEXT_PUBLIC_SENTRY_DSN is
@@ -16,7 +19,7 @@ if (dsn) {
     release: SENTRY_RELEASE,
     dist: APP_BUILD,
     tracesSampleRate: 0,
-    beforeSend: scrub,
+    beforeSend: (event) => (isNoise(event) ? null : scrub(event)),
   });
 }
 
