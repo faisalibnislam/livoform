@@ -115,12 +115,11 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 - Do not mention "Formkit" in public copy or outreach.
 - Copy is plain and warm: short sentences, everyday words, "you", no hype, no em dashes, no "not X but Y", no filler openers or closers. Livoform AI's own writing follows the same rules through `PLAIN_WRITING` in `convex/model/aiForms.ts` (part of `VOICE`, and added to the reply, helper, site assistant, admin, insights and digest prompts).
 
-## 9. Current state (as of 2026-11-29)
+## 9. Current state (as of 2026-12-19)
 
 **Git (anything uncommitted or unpushed exists only on this Mac):**
-- `origin/main` is at `1df6a3f` (PR #138, 2026-12-01). Earlier: `ae54b56` (PR #137), and `c9b8754` (PR #134, merged and deployed to production 2026-11-29: Vercel deploy and CI passed, home and `/api-docs` load, `GET /api/v2/hooks` without a key returns 401; webhook list/create/delete with a real key not tried live).
-- Local `main` (main checkout) is 4 behind and 1 ahead: its extra commit `595faff` is an earlier "Add HANDOFF.md", superseded by `origin/main`.
-- Long-lived remote branch `staging` (staging site source) is at `64a1b22`, 4 commits behind `origin/main`.
+- `origin/main` was at `d6893f5` (PR #149, 2026-12-16, live in production) before the Sentry fixes of 2026-12-19. Earlier: `87feced` (PR #148), `1df6a3f` (PR #138), `ae54b56` (PR #137), `c9b8754` (PR #134; webhook list/create/delete with a real key not tried live).
+- Long-lived remote branch `staging` (staging site source) is at `64a1b22`, 10 commits behind `origin/main`.
 - Open PR: #130 (Dependabot, 6 minor/patch updates), not merged.
 - Untracked: `marketing/` (LinkedIn/Facebook launch image set and the SEO outreach drafts; **never committed**), `.claude/` (preview launch config, in the main checkout and in worktree `project-mount-ee6649`) and `graphify-out/` (generated knowledge graph, git-ignored).
 - Stashes: none.
@@ -151,7 +150,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 8. App-registered webhooks (#134): try list, create and delete against production with a real key or the connected app (Climbos).
 9. Review Dependabot PR #130.
-10. Sentry (project slug renamed `formkit` → `livoform` 2026-12-01; display name field still `formkit`, DSN unchanged; org is "Faisal Islam"): most open issues look like noise. The Facebook/Snapchat/Google Translate blocks on live forms come from the report-only policy, so nothing is blocked; consider filtering them. `EmptyRanges` appears to come from an injected script. Blocked scripts on `/app/settings/developers` explained (2026-12-01): that address does not exist, and a missing address with three or more segments under an enforced-policy path serves the static `/404`, whose scripts carry no nonce, so the browser blocks them all (seen on `/signin/a/b`: 20 scripts, 0 with the nonce). The real Settings page is not affected by this. Fixed in PR #138 (`1df6a3f`), deployed 2026-12-01 and checked live: `src/app/(missing)/<area>/[...missing]` routes render the 404 per request (`src/lib/missingPage.ts`); verified (`/signin/a/b`: all scripts carry the nonce, no console errors). A new area in `STRICT_PATHS` needs its own catch-all; `src/lib/missingPage.test.ts` checks that.
+10. Sentry (project slug `livoform`; display name field still `formkit`; org is "Faisal Islam"): all 13 open issues were reviewed on 2026-12-19 (see the change log). Blocks of Facebook and Snapchat scripts on live forms are added by those apps' own browsers, and the policy there is report-only, so nothing breaks; they are archived. Browser reports go straight to Sentry, so code can't filter them. A `[CONVEX Q(...)] Server Error` hides its cause: look up its request ID in the Convex dashboard logs soon after it happens. Source maps are not uploaded yet, so browser stack traces show built file names. A new area in `STRICT_PATHS` needs its own catch-all under `src/app/(missing)`; `src/lib/missingPage.test.ts` checks that.
 11. Vercel also shows a few `auth:signIn` errors from the human check ("couldn't check that you're a person", 29-30 November) and one unexplained server error on 29 November.
 
 ## 11. Gotchas
@@ -173,6 +172,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-12-19 — Sentry fixes. (1) The inbox list (`responses.rows`, `byIds`, `recent`) no longer looks up every file of every response, which most likely hit Convex's read limit on "Load more" for voice forms; it returns `fileCount`, and `responses.get` has the links. (2) A session that ends while the app is open now leads to sign in and back (`src/app/(app)/error.tsx`, coded errors from `requireUser`); sign-outs go through `useSignOut` in `src/lib/leaving.ts`. (3) Live forms survive Google Translate (`src/lib/translateGuard.ts`). (4) Reports nobody can act on are dropped in the browser (`isNoise` in `src/lib/sentryScrub.ts`), and the report-only policy allows Translate's stylesheet. Also `vite` 7.3.7 → 7.3.8 (critical GHSA-p4f5-76q4-ffq7, dev server only).
 - 2026-12-16 — Security update: `@convex-dev/auth` 0.0.98 → 0.0.100 (fixes critical GHSA-v5f6-vr9p-5pr6 phone sign-in takeover and GHSA-8294-qrgq-r2pw password brute force past the rate limit), `convex` 1.51.2 (brings `ws` 8.23.1), `dompurify` 3.5.1 via jspdf. Removed the stale picomatch exception from `scripts/audit.mjs`. Copy pass merged as PR #148.
 - 2026-12-16 — Copy pass across the site, help, app, emails and AI prompts to remove AI-sounding phrasing (about 45 strings; most copy was already plain). New `PLAIN_WRITING` style rules for Livoform AI; AI replies now follow the respondent's language, insights reports the owner's.
 - 2026-12-01 — Missing addresses under signed-in paths now render the 404 per request, so its scripts are no longer blocked (PR #138, deployed).

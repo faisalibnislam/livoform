@@ -4,7 +4,7 @@ import { useViewer } from "@/lib/seed";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignOut } from "@/lib/leaving";
 import { KeyRound, LogOut, RotateCcw, ShieldCheck } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { NightSky } from "@/components/brand/NightSky";
@@ -182,7 +182,7 @@ function SuspendedGate({ onSignOut }: { onSignOut: () => void }) {
  */
 export function SessionGate({ children }: { children: ReactNode }) {
   const viewer = useViewer();
-  const { signOut } = useAuthActions();
+  const signOut = useSignOut();
   const router = useRouter();
   const leave = () => {
     clearViewerHint();

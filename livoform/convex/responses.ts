@@ -11,7 +11,7 @@ import { requireRecentAuth, requireUser } from "./model/identity";
 import { formFor, ownersOf } from "./model/forms";
 import { currentSpace, membersOf, roleIn, spaceForms, spaceOfForm } from "./model/spaces";
 import { nameOf, notify } from "./model/inbox";
-import { labelOf, statusesOfForm } from "./model/statuses";
+import { labelOf, statusesOfForm, type Status } from "./model/statuses";
 import { accessOf } from "./model/access";
 import { searchTextOf } from "./model/responseSearch";
 import { tellDeleted } from "./connections";
@@ -46,8 +46,27 @@ export function withFollowUp(text: string | null, f?: { question: string; answer
   return `${text ?? ""}\n\n↳ ${f.question}\n${f.answer.trim()}`;
 }
 
-async function shape(ctx: QueryCtx, r: Doc<"responses">, formTitle: string) {
-  const files = await Promise.all(
+/** What the rows of one request share, so each is looked up once: a form's statuses and a teammate's name. */
+function shaper(ctx: QueryCtx) {
+  const statuses = new Map<string, Promise<Status[]>>();
+  const names = new Map<string, Promise<string>>();
+  return {
+    statuses(formId: Id<"forms">) {
+      const found =
+        statuses.get(formId) ?? ctx.db.get(formId).then((f): Status[] | Promise<Status[]> => (f ? statusesOfForm(ctx, f) : []));
+      statuses.set(formId, found);
+      return found;
+    },
+    name(userId: Id<"users">) {
+      const found = names.get(userId) ?? ctx.db.get(userId).then((u) => u?.name?.trim() || u?.email || "Someone");
+      names.set(userId, found);
+      return found;
+    },
+  };
+}
+
+async function filesOf(ctx: QueryCtx, r: Doc<"responses">) {
+  return Promise.all(
     r.answers
       .filter((a) => a.fileId)
       .map(async (a) => {
@@ -63,6 +82,31 @@ async function shape(ctx: QueryCtx, r: Doc<"responses">, formTitle: string) {
         };
       }),
   );
+}
+
+/** A response as the inbox shows it, with its files' links: for one opened on its own. */
+async function shape(ctx: QueryCtx, r: Doc<"responses">, formTitle: string) {
+  return { ...(await shapeRow(shaper(ctx), r, formTitle)), files: await filesOf(ctx, r) };
+}
+
+/**
+ * Responses as a list shows them. Files are only counted: each costs two
+ * reads, and a page of responses to a form of voice questions needs more than
+ * Convex allows one query. `responses.get` has the links.
+ */
+async function shapeList(ctx: QueryCtx, list: { row: Doc<"responses">; title: string }[]) {
+  const shared = shaper(ctx);
+  return Promise.all(
+    list.map(async ({ row, title }) => ({
+      ...(await shapeRow(shared, row, title)),
+      files: [] as Awaited<ReturnType<typeof filesOf>>,
+    })),
+  );
+}
+
+async function shapeRow(shared: ReturnType<typeof shaper>, r: Doc<"responses">, formTitle: string) {
+  const list = await shared.statuses(r.formId);
+  const status = list.find((x) => x.key === r.status);
   return {
     _id: r._id,
     formId: r.formId,
@@ -79,7 +123,8 @@ async function shape(ctx: QueryCtx, r: Doc<"responses">, formTitle: string) {
       fileName: a.fileName ?? null,
       transcript: a.transcript ?? null,
     })),
-    files,
+    /** How many files came with it. */
+    fileCount: r.answers.filter((a) => a.fileId).length,
     respondentName: r.respondentName ?? null,
     respondentEmail: r.respondentEmail ?? null,
     respondentPhone: r.respondentPhone ?? null,
@@ -91,19 +136,9 @@ async function shape(ctx: QueryCtx, r: Doc<"responses">, formTitle: string) {
     durationMs: r.durationMs ?? null,
     status: r.status,
     /** The status as the form's company names and colours it. */
-    statusInfo: await (async () => {
-      const f = await ctx.db.get(r.formId);
-      const list = f ? await statusesOfForm(ctx, f) : [];
-      const s = list.find((x) => x.key === r.status);
-      return { label: s?.label ?? labelOf(list, r.status), tone: s?.tone ?? "neutral" };
-    })(),
+    statusInfo: { label: status?.label ?? labelOf(list, r.status), tone: status?.tone ?? ("neutral" as const) },
     note: r.note ?? null,
-    assignee: r.assigneeId
-      ? await (async () => {
-          const u = await ctx.db.get(r.assigneeId!);
-          return { id: r.assigneeId!, name: u?.name?.trim() || u?.email || "Someone" };
-        })()
-      : null,
+    assignee: r.assigneeId ? { id: r.assigneeId, name: await shared.name(r.assigneeId) } : null,
     tags: r.tags ?? [],
     versionNumber: r.versionNumber ?? null,
     resumeToken: r.partial ? (r.resumeToken ?? null) : null,
@@ -287,7 +322,7 @@ export const rows = query({
     const { rows: found, more } = await gather(source, keep, limit);
     if (term) found.sort((a, b) => (args.order === "asc" ? a.submittedAt - b.submittedAt : b.submittedAt - a.submittedAt));
     return {
-      rows: await Promise.all(found.map((r) => shape(ctx, r, titles.get(r.formId) ?? "A form"))),
+      rows: await shapeList(ctx, found.map((row) => ({ row, title: titles.get(row.formId) ?? "A form" }))),
       more,
     };
   },
@@ -422,7 +457,7 @@ export const recent = query({
         partial: forms.reduce((n, f) => n + Math.max(0, f.responsesCount - f.completedCount), 0),
         week,
       },
-      responses: await Promise.all(rows.map((r) => shape(ctx, r, titles.get(r.formId) ?? "A form"))),
+      responses: await shapeList(ctx, rows.map((row) => ({ row, title: titles.get(row.formId) ?? "A form" }))),
     };
   },
 });
@@ -561,7 +596,7 @@ export const setStatus = mutation({
 export const byIds = query({
   args: { ids: v.array(v.id("responses")) },
   handler: async (ctx, { ids }) => {
-    const out = [];
+    const out: { row: Doc<"responses">; title: string }[] = [];
     const titles = new Map<string, string>();
     for (const id of ids.slice(0, 50)) {
       const r = await ctx.db.get(id);
@@ -574,9 +609,9 @@ export const byIds = query({
         }
       }
       const title = titles.get(r.formId)!;
-      if (title) out.push(await shape(ctx, r, title));
+      if (title) out.push({ row: r, title });
     }
-    return out;
+    return shapeList(ctx, out);
   },
 });
 
