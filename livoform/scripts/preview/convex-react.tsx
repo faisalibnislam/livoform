@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getFunctionName } from "convex/server";
+import { ConvexError } from "convex/values";
 import { aiReply, fixtureFor } from "./fixtures";
 
 function nameOf(reference: unknown) {
@@ -42,6 +43,11 @@ export function useQuery(reference: unknown, ...args: unknown[]) {
   // Like Convex, the same answer object until the data changes, so code that
   // compares answers between renders behaves as it does in the product.
   const name = nameOf(reference);
+  // ?lf_refused=session-ended (or signed-out) refuses this query as requireUser does.
+  if (ready && name === "forms:summary") {
+    const code = new URLSearchParams(window.location.search).get("lf_refused");
+    if (code) throw new ConvexError({ code, message: "Sign in to do that." });
+  }
   const answer = useMemo(() => (ready && !skipped ? fixtureFor(name) : undefined), [ready, skipped, name]);
   return answer as never;
 }

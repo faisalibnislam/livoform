@@ -21,6 +21,22 @@ export function scrubUrl(url: string) {
   return url.replace(/[?#].*$/, "").replace(SECRET_PATHS, "/$1/[token]");
 }
 
+/**
+ * Reports nobody can act on, dropped in the browser:
+ * - "EmptyRanges", from a script that an in-app browser adds to the page.
+ * - A request the network cut off, or media playback stopped partway, when
+ *   no code was waiting for it. A caught failure still gets reported.
+ */
+export function isNoise(event: ErrorEvent) {
+  const [x] = event.exception?.values ?? [];
+  if (!x) return false;
+  const text = x.value ?? "";
+  if (x.type === "ReferenceError" && /\bEmptyRanges\b/.test(text)) return true;
+  if (!x.mechanism?.type?.includes("onunhandledrejection")) return false;
+  if (x.type === "TypeError") return /^(Failed to fetch|Load failed|NetworkError when attempting to fetch)/.test(text);
+  return x.type === "AbortError" && /^The operation was aborted/.test(text);
+}
+
 export function scrub(event: ErrorEvent): ErrorEvent {
   if (event.request?.url) event.request.url = scrubUrl(event.request.url);
   if (event.request) {

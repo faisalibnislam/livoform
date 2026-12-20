@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useConfirmed } from "@/components/app/Reauth";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { markLeaving, useSignOut } from "@/lib/leaving";
 import {
   Copy,
   Download,
@@ -347,7 +347,7 @@ function Password({ email }: { email: string }) {
 function Activity() {
   const rows = useQuery(api.security.activity, {});
   return (
-    <Panel title="Recent security activity" lede="Changes to how your account is reached, and to who or what can get at its data.">
+    <Panel title="Recent security activity" lede="Changes to how you sign in, and to who or what can get at your data.">
       {rows === undefined ? null : rows.length === 0 ? (
         <p className="lf-setpanel-text">Nothing yet.</p>
       ) : (
@@ -698,7 +698,7 @@ function CodeCheck({ mode, onClose }: { mode: "disable" | "recovery"; onClose: (
 
 function DeleteAccount({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const { signOut } = useAuthActions();
+  const signOut = useSignOut();
   const remove = useConfirmed(useMutation(api.security.deleteAccount));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -730,6 +730,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
             onClick={async () => {
               setBusy(true);
               try {
+                markLeaving();
                 await remove({ confirm: text });
                 clearViewerHint();
                 await signOut().catch(() => undefined);

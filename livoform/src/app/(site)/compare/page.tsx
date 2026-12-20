@@ -66,9 +66,8 @@ export default async function ComparePage() {
             </nav>
             <h1 className="lf-cmp-h1">Livoform, next to the form builders you know</h1>
             <p className="lf-cmp-hero-p">
-              Plenty of form builders collect answers well. Here is what each one gives
-              you for free, in plain terms and taken only from what each product
-              publishes.
+              Plenty of form builders collect answers well. This page shows what each one
+              gives you for free, using only what each product publishes.
             </p>
             <ul className="lf-cmp-facts">
               <li>

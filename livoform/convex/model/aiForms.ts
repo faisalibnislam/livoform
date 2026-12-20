@@ -31,12 +31,25 @@ const OPTION_TYPES = new Set([...CHOICE_TYPES, "ranking", "matrix"]);
 export const RULE_ACTIONS = ["show", "hide", "require", "jump", "ending"] as const;
 const ALL_OPERATORS = [...RULE_OPERATORS];
 
+/**
+ * How anything a person reads should sound, so it does not read as written by
+ * AI. Shared by every prompt whose output someone sees: forms, chat answers,
+ * insights, replies to respondents, the form helper and the site assistant.
+ * Each prompt keeps its own rule for which language to write in.
+ */
+export const PLAIN_WRITING = `Plain writing:
+- Everyday words and short sentences. Make the point first, then stop.
+- Never use em dashes. Use a comma, a colon, brackets or a new sentence instead.
+- No "not X but Y" or "not just X" contrasts, no lists of three for rhythm, no dramatic one-line endings.
+- No hype or stock AI words: seamless, effortless, unlock, elevate, empower, powerful, robust, streamline, leverage, crucial, delve, journey.
+- No filler openers or closers: no "Great question", "Certainly", "Absolutely", "I hope this helps", "Feel free to", and no closing line that repeats what was already said.`;
+
 export const VOICE = `House style:
 - Sentence case: capitalise the first word and proper nouns only, never Title Case, never all lowercase.
 - British spelling: colour, organisation, summarise, personalise.
 - Plain, short and a little dry. Second person, addressed to the person answering.
 - No emoji, no exclamation marks, no sales words (fast, easy, simply, just, powerful, seamless).
-- Never use em dashes. Use a comma, a colon, brackets or a new sentence instead.`;
+${PLAIN_WRITING}`;
 
 export const FORM_RULES = `${VOICE}
 

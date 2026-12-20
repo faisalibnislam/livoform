@@ -7,7 +7,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignOut } from "@/lib/leaving";
 import { PlanChip } from "@/components/plan/PlanBadge";
 import { CompanySwitcher } from "./CompanySwitcher";
 import {
@@ -193,7 +193,7 @@ function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const router = useRouter();
-  const { signOut } = useAuthActions();
+  const signOut = useSignOut();
 
   // Drawn from the server's copy until the live answer arrives (lib/seed);
   // anything that writes waits for the live one.
@@ -468,7 +468,7 @@ function AppFrame({ children }: { children: ReactNode }) {
         ? ""
         : counts.all
           ? "Here's what's happening with your forms."
-          : "Nothing here yet. One form is all it takes to start.",
+          : "Nothing here yet. Create your first form to get started.",
     },
     forms: {
       eyebrow: orgLine,

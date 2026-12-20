@@ -354,8 +354,12 @@ function Responses({
   const selected = [...picked].filter((id) => shownIds.has(id)) as Id<"responses">[];
   // A response opened from a link may not be among the rows loaded yet.
   const inList = rows.find((r) => r._id === open) ?? null;
-  const fetched = useQuery(api.responses.get, open && !inList ? { responseId: open as Id<"responses"> } : "skip");
-  const current = inList ?? fetched ?? null;
+  // The list carries no files, so an open response fetches its own.
+  const fetched = useQuery(api.responses.get, open ? { responseId: open as Id<"responses"> } : "skip");
+  const current = useMemo(
+    () => (inList && fetched?._id === inList._id ? { ...inList, files: fetched.files } : (inList ?? fetched ?? null)),
+    [inList, fetched],
+  );
   const allPicked = rows.length > 0 && selected.length === rows.length;
 
   /** Any change of filter starts the list again from its first page. */
@@ -1008,11 +1012,11 @@ function Responses({
                         )}
                         <td className="lf-table-quiet">
                           {r.partial ? `${r.answeredCount} of ${r.totalCount}` : `${r.answeredCount}`}
-                          {r.files.length > 0 && (
+                          {r.fileCount > 0 && (
                             <Paperclip
                               size={13}
                               strokeWidth={1.8}
-                              aria-label={`${r.files.length} attached`}
+                              aria-label={`${r.fileCount} attached`}
                               style={{ marginLeft: 6, verticalAlign: -2 }}
                             />
                           )}

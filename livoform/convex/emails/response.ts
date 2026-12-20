@@ -146,7 +146,7 @@ export function renderInvite({
     heading: `${inviter} added you to ${formTitle}`,
     lede: `As ${as === "Editor" ? "an" : "a"} ${as}. ${can}`,
     body: `${note ? quote(note, inviter) : ""}${paragraph(
-      "Sign in, or make an account, with this email address, and the form is waiting in your list.",
+      "Sign in or create an account with this email address. The form will be in your list.",
       { top: note ? 22 : 0 },
     )}${button("Open the form", link)}`,
     reason: `${inviter} shared a form with this address on Livoform.`,
@@ -244,7 +244,7 @@ export function renderTeamInvite({
     heading: `${inviter} added you to ${company}`,
     lede: `As ${as}. ${can}`,
     body: `${paragraph(
-      `Sign in, or make an account, with this email address, and ${company} is in the company menu at the top of Livoform.`,
+      `Sign in or create an account with this email address. You will find ${company} in the company menu at the top of Livoform.`,
     )}${button("Open Livoform", link)}`,
     reason: `${inviter} added this address to ${company} on Livoform.`,
   });
@@ -269,14 +269,14 @@ export function renderResumeLink({
     eyebrow: reminder ? "A reminder" : "Your answers are saved",
     heading: reminder ? `You started ${title}` : `Finish ${title} when you are ready`,
     lede: reminder
-      ? "You did not get to the end. Everything you answered is saved, so only the rest is left."
+      ? "You did not get to the end. Everything you answered is saved, so you can pick up where you stopped."
       : "Everything you answered so far is kept. Open the link to carry on where you left off.",
     body: `${button("Carry on", link, b.color ?? undefined)}${paragraph(
       "Anyone with this link can see and change your answers, so keep it to yourself.",
       { muted: true, top: 22 },
     )}`,
     reason: reminder
-      ? `Sent once by ${b.name}, because you started this form with this address. There will not be another.`
+      ? `Sent once by ${b.name}, because you started this form with this address. We will not send another.`
       : `Sent because you asked ${b.name} to save your place.`,
   });
 }
@@ -291,7 +291,7 @@ export function renderSecurityChange({ heading, lede, link }: { heading: string;
       "If this was you, there is nothing to do. If it was not, reset your password now and sign out every other device from Settings → Account.",
       { top: 4 },
     )}${button("Review security", link)}`,
-    reason: "Livoform always tells you about changes to how your account is reached.",
+    reason: "Livoform always emails you when something like this changes on your account.",
     links: [{ label: "Security settings", href: `${EMAIL_SITE}/app/settings` }],
   });
 }
