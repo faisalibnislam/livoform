@@ -30,7 +30,7 @@ Livoform ("forms people actually finish") is a web form builder: a drag-and-drop
 
 ## 3. Setting up on a new Mac
 
-Toolchain: Node 22 (CI uses 22; this Mac has Node 24, compatibility unverified), npm (`livoform/package-lock.json`), Next.js 16.4.x, React 19.3, Convex 1.50, Vitest 5, Playwright 1.65, Tailwind 4, TypeScript 5. Optional: Vercel CLI, `gh`, HubSpot CLI via `npx -p @hubspot/cli@8.15.0`.
+Toolchain: Node 22 (CI uses 22; this Mac has Node 24, compatibility unverified), npm (`livoform/package-lock.json`), Next.js 16.5.x, React 19.3, Convex 1.50, Vitest 5, Playwright 1.66, Tailwind 4, TypeScript 5. Optional: Vercel CLI, `gh`, HubSpot CLI via `npx -p @hubspot/cli@8.15.0`.
 
 ```bash
 git clone https://github.com/faisalibnislam/livoform.git
@@ -115,12 +115,12 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 - Do not mention "Formkit" in public copy or outreach.
 - Copy is plain and warm: short sentences, everyday words, "you", no hype, no em dashes, no "not X but Y", no filler openers or closers. Livoform AI's own writing follows the same rules through `PLAIN_WRITING` in `convex/model/aiForms.ts` (part of `VOICE`, and added to the reply, helper, site assistant, admin, insights and digest prompts).
 
-## 9. Current state (as of 2026-12-19)
+## 9. Current state (as of 2026-12-21)
 
 **Git (anything uncommitted or unpushed exists only on this Mac):**
-- `origin/main` was at `988f482` (PR #153, 2026-12-19, live in production) before the security alert update of the same day. Earlier: `d6893f5` (PR #149), `87feced` (PR #148), `1df6a3f` (PR #138), `ae54b56` (PR #137), `c9b8754` (PR #134; webhook list/create/delete with a real key not tried live).
-- Long-lived remote branch `staging` (staging site source) is at `64a1b22`, 11 commits behind `988f482`.
-- Open Dependabot PRs: #151 (13 minor/patch updates) and #142 (actions/setup-node), not merged. #141, #145 and #150 are replaced by the 2026-12-19 security alert update.
+- `origin/main` is at `d75fafb` (PR #142, 2026-12-21, live in production), plus this handoff update. Earlier: `7404014` (PR #151), `52e4d75` (PR #154), `988f482` (PR #153), `d6893f5` (PR #149), `87feced` (PR #148), `1df6a3f` (PR #138), `ae54b56` (PR #137), `c9b8754` (PR #134; webhook list/create/delete with a real key not tried live).
+- Long-lived remote branch `staging` (staging site source) is at `64a1b22`, behind main by everything since then.
+- Open Dependabot PRs: none (2026-12-21). Open Dependabot alerts: none.
 - Untracked: `marketing/` (LinkedIn/Facebook launch image set and the SEO outreach drafts; **never committed**), `.claude/` (preview launch config, in the main checkout and in worktree `project-mount-ee6649`) and `graphify-out/` (generated knowledge graph, git-ignored).
 - Stashes: none.
 - Worktrees (14 besides the main checkout) in `.claude/worktrees/` (also reachable via `~/Documents/GitHub/Airly Studio/livoform`): `agent-a260d...` (claude/custom-controls), `agent-a3275...`, `agent-a7325...`, `agent-ad9b2...` (local-only `worktree-agent-*` branches with 2026-11-03 audit-fix commits; their content most likely landed as PRs #119/#120, a guess), `busy-jepsen-a4009f`, `context-menus`, `gracious-germain-e79d4e`, `livoform-rename-0af77e` (has an uncommitted edit to the old `formkit/AGENTS.md` path), `loving-nightingale-ea87dc`, `website-setup-17f6de` (detached), `busy-visvesvaraya-38e9f3` (detached, PR #132), `graphify-token-reduction-025507` (detached), `project-mount-ee6649`, `stoic-liskov-95102e` (PR #134, merged).
@@ -149,7 +149,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 6. Operator details outside the code. Checked 2026-11-27, no change needed: Polar organisation (stays 'Livoform', livoform.com, support@livoform.com, country Bangladesh to match the verified holder; Polar is merchant of record, so receipts name Polar; owner decided to keep the account in their own name for now and will move the legal entity/payouts to Space Cherries LLC themselves via Polar verification), Google OAuth consent screen (project `formkit-511907`: name Livoform, livoform.com links; no publisher field), Notion connection (name and logo only; Marketplace listing unpublished), Airtable OAuth integration (no company field; links on livoform.com), Resend (team name left as is by owner's choice). Still open (owner): HubSpot developer account company and marketplace listing (skipped 2026-11-27, needs sign-in), Vercel/Convex team billing names, Google Search Console/business profiles. The untracked `marketing/` drafts don't name Airly Studio (checked 2026-11-27). Have a lawyer review the Virginia clause.
 7. Rename leftovers: Vercel link display name `formkit`, unused `FORMKIT_PROXY_SECRET` on Vercel production, `formkit/AGENTS.md` edit in the `livoform-rename-0af77e` worktree (guess: stale).
 8. App-registered webhooks (#134): try list, create and delete against production with a real key or the connected app (Climbos).
-9. Review Dependabot PRs #151 and #142 (routine updates, no security fixes).
+9. Dependabot: nothing open. If `@dependabot rebase` gets no answer, `gh pr update-branch <n>` brings a PR up to date and reruns CI. After a Playwright update, run `npx playwright install chromium` once on this Mac before local e2e.
 10. Sentry (project slug `livoform`; display name field still `formkit`; org is "Faisal Islam"): all 13 open issues were reviewed on 2026-12-19 (see the change log). Blocks of Facebook and Snapchat scripts on live forms are added by those apps' own browsers, and the policy there is report-only, so nothing breaks; they are archived. Browser reports go straight to Sentry, so code can't filter them. A `[CONVEX Q(...)] Server Error` hides its cause: look up its request ID in the Convex dashboard logs soon after it happens. Source maps are not uploaded yet, so browser stack traces show built file names. A new area in `STRICT_PATHS` needs its own catch-all under `src/app/(missing)`; `src/lib/missingPage.test.ts` checks that.
 11. Vercel also shows a few `auth:signIn` errors from the human check ("couldn't check that you're a person", 29-30 November) and one unexplained server error on 29 November.
 
@@ -172,6 +172,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-12-21 — Merged the two routine Dependabot PRs, both deployed. #151: 13 minor/patch updates (`next` and `eslint-config-next` 16.5.2, `@sentry/nextjs` 11.27.0, `@playwright/test` 1.66.0, `resend` 6.45.0, `lucide-react` 1.92.0, `convex-test` 0.0.76, `vitest` 5.1.2 and smaller ones); typecheck, lint, audit, 1,287 unit tests and 45 e2e tests passed locally and in CI. #142: `actions/setup-node` 7.1.0 → 7.2.0 in CI and IndexNow workflows; its old failure was the audit step on a stale base, green after updating the branch.
 - 2026-12-19 — Cleared the last 6 Dependabot security alerts, lockfile only: `cross-spawn` 7.1.2 (critical GHSA-ghv9-86vm-4v8m, high GHSA-w3gc-668g-rf8f and GHSA-m6qr-m48x-3xhh), `semver` 7.8.6 and 6.3.2, `minimatch` 11.0.10. `npm audit` reports 0.
 - 2026-12-19 — Sentry fixes, PR #153, deployed; all 13 issues closed in Sentry. (1) The inbox list (`responses.rows`, `byIds`, `recent`) no longer looks up every file of every response, which most likely hit Convex's read limit on "Load more" for voice forms; it returns `fileCount`, and `responses.get` has the links. (2) A session that ends while the app is open now leads to sign in and back (`src/app/(app)/error.tsx`, coded errors from `requireUser`); sign-outs go through `useSignOut` in `src/lib/leaving.ts`. (3) Live forms survive Google Translate (`src/lib/translateGuard.ts`). (4) Reports nobody can act on are dropped in the browser (`isNoise` in `src/lib/sentryScrub.ts`), and the report-only policy allows Translate's stylesheet. Also `vite` 7.3.7 → 7.3.8 (critical GHSA-p4f5-76q4-ffq7, dev server only).
 - 2026-12-16 — Security update: `@convex-dev/auth` 0.0.98 → 0.0.100 (fixes critical GHSA-v5f6-vr9p-5pr6 phone sign-in takeover and GHSA-8294-qrgq-r2pw password brute force past the rate limit), `convex` 1.51.2 (brings `ws` 8.23.1), `dompurify` 3.5.1 via jspdf. Removed the stale picomatch exception from `scripts/audit.mjs`. Copy pass merged as PR #148.
