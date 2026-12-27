@@ -143,6 +143,10 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+.lf-support-lede a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .lf-support-lede {
   margin: 0;
   font-size: 14.5px;

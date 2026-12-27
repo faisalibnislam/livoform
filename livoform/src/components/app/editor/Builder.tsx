@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogBox } from "@/components/ui/DialogBox";
 import { conditionsOf } from "../../../../convex/model/logicEval";
 import { useSeededQuery } from "@/lib/seed";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -1242,7 +1243,13 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
         {narrow && sheet && active && (
           <Portal>
             <span className="lf-inspector-scrim" onClick={() => setSheet(false)} aria-hidden />
-            <div className="lf-inspector-sheet" role="dialog" aria-modal="true" aria-label="Question settings">
+            <DialogBox
+              className="lf-inspector-sheet"
+              aria-label="Question settings"
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && !e.defaultPrevented) setSheet(false);
+              }}
+            >
               <div className="lf-inspector-sheet-head">
                 <span>{active.kind === "pagebreak" ? "Page settings" : "Question settings"}</span>
                 <Button size="sm" onClick={() => setSheet(false)}>
@@ -1250,7 +1257,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                 </Button>
               </div>
               {settings}
-            </div>
+            </DialogBox>
           </Portal>
         )}
       </aside>

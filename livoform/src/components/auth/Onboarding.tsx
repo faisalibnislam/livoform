@@ -153,7 +153,7 @@ export function Onboarding() {
           </span>
         </div>
         <div style={{ margin: "16px 0 26px" }}>
-          <ProgressBar value={(step + 1) * 25} />
+          <ProgressBar label="Setup progress" value={(step + 1) * 25} />
         </div>
 
         {step === 0 && (

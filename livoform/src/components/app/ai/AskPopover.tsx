@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, X } from "lucide-react";
 import { useVisibleViewport } from "@/lib/viewport";
@@ -30,6 +31,7 @@ export function AskPopover({
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement | null>(null);
+  const box = useDialogFocus<HTMLElement>({ modal: false });
   const atEnd = useRef(true);
   const [away, setAway] = useState(false);
   useVisibleViewport();
@@ -71,7 +73,7 @@ export function AskPopover({
   }, [onClose]);
 
   return (
-    <section className="lf-ask-pop" role="dialog" aria-label={title}>
+    <section ref={box} tabIndex={-1} className="lf-ask-pop" role="dialog" aria-label={title}>
       <button type="button" className="lf-ask-pop-close" aria-label={`Close ${title}`} title="Close" onClick={onClose}>
         <X size={17} strokeWidth={1.8} aria-hidden />
       </button>

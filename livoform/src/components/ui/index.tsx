@@ -19,6 +19,7 @@ import {
 import { Portal } from "./Portal";
 import { ColorPicker } from "./ColorPicker";
 import { useCoarsePointer } from "./useCoarsePointer";
+import { useDialogFocus } from "./useDialogFocus";
 import { fontOf, skinStyle, type Skin } from "./popover";
 import { Check, ChevronDown, Pipette, X } from "lucide-react";
 
@@ -109,7 +110,11 @@ export function Field({
   const auto = useId();
   const field =
     isValidElement<{ id?: string; "aria-label"?: string }>(children) &&
-    (children.type === Input || children.type === Textarea || children.type === "input" || children.type === "textarea")
+    (children.type === Input ||
+      children.type === Textarea ||
+      children.type === "input" ||
+      children.type === "textarea" ||
+      (children.type as { takesId?: boolean }).takesId)
       ? children
       : null;
   const id = field ? (field.props.id ?? auto) : undefined;
@@ -245,11 +250,12 @@ export function Switch({
   );
 }
 
-export function ProgressBar({ value, color }: { value: number; color?: string }) {
+export function ProgressBar({ value, color, label }: { value: number; color?: string; label: string }) {
   return (
     <div
       className="ui-progress"
       role="progressbar"
+      aria-label={label}
       aria-valuenow={Math.round(value)}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -633,7 +639,7 @@ export function Select({
 
 const HEX = /^[0-9a-fA-F]{6}$/;
 
-function isLight(hex: string) {
+export function isLight(hex: string) {
   const h = hex.replace("#", "");
   if (!HEX.test(h)) return false;
   const r = parseInt(h.slice(0, 2), 16);
@@ -895,6 +901,7 @@ export function Modal({
   /** A mark before the title, like the logo of the service being connected. */
   icon?: ReactNode;
 }) {
+  const box = useDialogFocus<HTMLDivElement>();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -912,6 +919,8 @@ export function Modal({
       }}
     >
       <div
+        ref={box}
+        tabIndex={-1}
         className="ui-modal"
         role="dialog"
         aria-modal="true"
@@ -969,6 +978,7 @@ export function Drawer({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const box = useDialogFocus<HTMLElement>();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -986,7 +996,7 @@ export function Drawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="ui-drawer" role="dialog" aria-modal="true" aria-label={title}>
+      <aside ref={box} tabIndex={-1} className="ui-drawer" role="dialog" aria-modal="true" aria-label={title}>
         <div
           style={{
             display: "flex",

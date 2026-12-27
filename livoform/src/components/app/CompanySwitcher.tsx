@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { HeaderMenu } from "@/components/ui/MenuList";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { Check, ChevronsUpDown, Plus, Settings2 } from "lucide-react";
@@ -73,18 +74,20 @@ export function CompanySwitcher() {
         className="lf-switcher-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Company: ${current.name}. Switch company`}
+        aria-label={`${current.name} ${PLAN_WORD[current.plan]}. Switch company`}
         onClick={() => setOpen((v) => !v)}
       >
-        {mark(current, 24)}
-        <span className="lf-switcher-name">{current.name}</span>
+        <span aria-hidden style={{ display: "inline-flex" }}>
+          {mark(current, 24)}
+        </span>
+        <span className="lf-switcher-name">{current.name}</span>{" "}
         <span className="lf-switcher-plan">{PLAN_WORD[current.plan]}</span>
         <ChevronsUpDown size={15} strokeWidth={1.8} aria-hidden />
       </button>
       {open && (
         <>
           <span className="lf-menu-scrim" onClick={() => setOpen(false)} aria-hidden />
-          <span className="lf-menu lf-switcher-menu" data-align="left" role="menu">
+          <HeaderMenu label="Your companies" className="lf-menu lf-switcher-menu" data-align="left">
             <span className="lf-menu-head">Your companies</span>
             {data.spaces.map((s) => (
               <button
@@ -123,7 +126,7 @@ export function CompanySwitcher() {
               <Settings2 size={16} strokeWidth={1.8} aria-hidden />
               {current.name} settings
             </Link>
-          </span>
+          </HeaderMenu>
         </>
       )}
       {creating && <CreateCompany onClose={() => setCreating(false)} />}

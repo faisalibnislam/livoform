@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { useEffect, useRef, useState } from "react";
 import { CirclePlus, X } from "lucide-react";
 import { Portal } from "@/components/ui";
@@ -26,6 +27,7 @@ export function FieldPicker({
   const [term, setTerm] = useState("");
   const input = useRef<HTMLInputElement | null>(null);
   const matches = matchFieldTypes(term);
+  const box = useDialogFocus<HTMLDivElement>();
   useVisibleViewport();
 
   useEffect(() => {
@@ -46,6 +48,8 @@ export function FieldPicker({
         }}
       >
         <div
+          ref={box}
+          tabIndex={-1}
           className="lf-picker"
           role="dialog"
           aria-modal="true"

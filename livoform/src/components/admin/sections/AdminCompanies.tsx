@@ -439,7 +439,7 @@ function CompanyPanel({
                   {c.ai.used[k]} of {c.ai.pool[k]}
                 </em>
               </span>
-              <ProgressBar value={c.ai.pool[k] ? Math.min(100, (c.ai.used[k] / c.ai.pool[k]) * 100) : 0} />
+              <ProgressBar label={`${c.ai.used[k]} of ${c.ai.pool[k]} used`} value={c.ai.pool[k] ? Math.min(100, (c.ai.used[k] / c.ai.pool[k]) * 100) : 0} />
             </div>
           ))}
           <div className="lf-admin-row" style={{ flexWrap: "wrap" }}>

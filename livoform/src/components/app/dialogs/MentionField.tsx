@@ -118,7 +118,6 @@ export function MentionField({
     placeholder,
     "aria-label": label,
     "aria-autocomplete": "list" as const,
-    "aria-expanded": open,
     onChange: (e: { target: HTMLTextAreaElement | HTMLInputElement }) => {
       onChange(e.target.value);
       read(e.target);

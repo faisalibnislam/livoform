@@ -416,6 +416,7 @@ export function AvatarPill({
     <button
       type="button"
       className="lf-avatarpill"
+      aria-label={name || "Account"}
       aria-haspopup="menu"
       aria-expanded={expanded}
       onClick={onClick}

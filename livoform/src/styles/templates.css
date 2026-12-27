@@ -215,7 +215,7 @@
 .lf-tp-kicker {
   font-size: 12px;
   font-weight: 600;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .lf-tp-welcome h3 {
   margin: 0;
@@ -232,7 +232,7 @@
 }
 .lf-tp-welcome small {
   font-size: 12px;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .lf-tp-done {
   display: inline-grid;
@@ -648,7 +648,7 @@
 }
 .lf-tb-cats span {
   font-size: 12px;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 .lf-tpl-group-head span {
   margin-left: 6px;

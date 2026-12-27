@@ -202,9 +202,13 @@ export function DraftPill({
   );
 }
 
+DraftPill.takesId = true;
+
 /** A `DraftTextarea` in the design system's field. */
 export function DraftArea(
   props: Common & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">,
 ) {
   return <DraftTextarea {...props} className={`ui-textarea ${props.className ?? ""}`} />;
 }
+// `Field` names these by their label, as it does a plain input.
+DraftArea.takesId = true;

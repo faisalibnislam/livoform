@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogBox } from "@/components/ui/DialogBox";
 import { useEffect, useState } from "react";
 import { useMutation } from "convex/react";
 import { Flag, X } from "lucide-react";
@@ -63,7 +64,7 @@ export function ReportForm({ formId, lang }: { formId: Id<"forms">; lang: Lang }
       </button>
       {open && (
         <div className="lf-live-report-scrim" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="lf-live-report-box" role="dialog" aria-modal="true" aria-labelledby="lf-report-title">
+          <DialogBox className="lf-live-report-box" aria-labelledby="lf-report-title">
             <div className="lf-live-report-head">
               <h2 id="lf-report-title">{t("reportTitle")}</h2>
               <button type="button" aria-label={t("close")} onClick={() => setOpen(false)}>
@@ -100,7 +101,7 @@ export function ReportForm({ formId, lang }: { formId: Id<"forms">; lang: Lang }
                 </button>
               </form>
             )}
-          </div>
+          </DialogBox>
         </div>
       )}
     </>

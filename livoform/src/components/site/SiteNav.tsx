@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HeaderMenu } from "@/components/ui/MenuList";
 import { PlanAvatar, PlanBadge, PlanChip } from "@/components/plan/PlanBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, LifeBuoy, LogOut, Mail, Menu, X } from "lucide-react";
@@ -196,7 +197,7 @@ export function SiteNav({ current }: { current?: NavKey }) {
           </button>
 
           {menuOpen && (
-            <span role="menu" className="lf-nav-menu">
+            <HeaderMenu label="Account" className="lf-nav-menu">
               <span className="lf-nav-menu-head">
                 <span
                   style={{
@@ -246,7 +247,7 @@ export function SiteNav({ current }: { current?: NavKey }) {
                 <LogOut size={16} strokeWidth={1.8} aria-hidden />
                 Log out
               </button>
-            </span>
+            </HeaderMenu>
           )}
         </span>
       ) : account === "unknown" ? (

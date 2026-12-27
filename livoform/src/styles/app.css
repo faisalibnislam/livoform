@@ -558,7 +558,8 @@ button.lf-chip {
   top: 14px;
   left: 0;
   right: 0;
-  z-index: 280;
+  /* Over the page and its buttons, under a dialog's scrim (200). */
+  z-index: 190;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -2745,7 +2746,16 @@ button.lf-chip {
 .lf-pagechip-count {
   flex: 0 0 auto;
   font-size: 12.5px;
-  opacity: 0.6;
+  opacity: 0.75;
+}
+
+/* Two fields side by side shrink to share the panel. */
+.lf-inspector .ui-field,
+.lf-inspector .ui-input-wrap {
+  min-width: 0;
+}
+.lf-inspector .ui-input-wrap > input {
+  min-width: 0;
 }
 
 /* The inspector's rows. */
@@ -3424,6 +3434,18 @@ button.lf-chip {
 body:has(.lf-live-lang) .lf-live-credit {
   top: 64px;
 }
+/* On a phone the form is as wide as the window, so it starts below them. */
+@media (max-width: 640px) {
+  body:has(.lf-live-credit) .lf-live {
+    padding-top: 62px;
+  }
+  body:has(.lf-live-lang) .lf-live {
+    padding-top: 62px;
+  }
+  body:has(.lf-live-lang):has(.lf-live-credit) .lf-live {
+    padding-top: 110px;
+  }
+}
 .lf-live-choices {
   display: flex;
   flex-direction: column;
@@ -3695,7 +3717,7 @@ body:has(.lf-live-lang) .lf-live-credit {
 .lf-statcard[data-tone="sky"] .lf-statcard-label,
 .lf-statcard[data-tone="sky"] .lf-statcard-caption,
 .lf-statcard[data-tone="sky"] .lf-statcard-delta {
-  color: var(--neutral-700);
+  color: var(--neutral-800);
 }
 .lf-statcard-value {
   display: flex;
@@ -4934,6 +4956,9 @@ body:has(.lf-live-lang) .lf-live-credit {
   align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
+}
+.lf-setpanel > .ui-field + .ui-field {
+  margin-top: 16px;
 }
 .lf-setpanel-head > .ui-select,
 .lf-setpanel-head > .ui-btn {
@@ -6495,16 +6520,64 @@ html.lf-own-bar::-webkit-scrollbar {
   margin-top: -15px;
 }
 
+/* A response status: its badge, name, colour and delete button. */
+.lf-statusrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 /* On a phone a settings row keeps its words readable: a switch still sits
    beside them, anything wider drops underneath. */
 @media (max-width: 560px) {
-  .lf-setpanel .lf-proprow {
+  .lf-panel .lf-proprow {
     flex-wrap: wrap;
   }
-  .lf-setpanel .lf-proprow > div:first-child {
+  .lf-panel .lf-proprow > div:first-child,
+  .lf-setpanel-head > div:first-child {
     min-width: 62% !important;
   }
+  /* A control that dropped under the heading keeps off the rows below. */
+  .lf-setpanel-head > .ui-btn,
+  .lf-setpanel-head > .ui-select,
+  .lf-setpanel-head > [role="radiogroup"] {
+    margin-bottom: 8px;
+  }
+  /* The same for a list row that carries a menu or two buttons: the name and
+     details keep the line, the controls go under them. */
+  .lf-person:has(.ui-select, .ui-btn, .ui-iconbtn),
+  .lf-session:has(.ui-btn ~ .ui-btn),
+  .lf-row:has(.ui-select, .ui-btn),
+  .lf-maillog-row:has(.ui-btn, a[download]) {
+    flex-wrap: wrap;
+  }
+  .lf-person:has(.ui-select, .ui-btn, .ui-iconbtn) > :nth-child(2),
+  .lf-session:has(.ui-btn ~ .ui-btn) > :nth-child(2),
+  .lf-maillog-row:has(.ui-btn, a[download]) > :nth-child(2) {
+    flex-basis: calc(100% - 60px) !important;
+  }
+  .lf-row:has(.ui-select, .ui-btn) > .lf-row-main,
+  .lf-row:has(.ui-select, .ui-btn) > .lf-row-side {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .lf-row:has(.ui-select, .ui-btn) > .lf-row-side {
+    flex-wrap: wrap;
+  }
+  .lf-row-side > div:has(> .ui-select) {
+    width: 104px !important;
+  }
+  .lf-statusrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 38px;
+  }
+  .lf-statusrow > :first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
+
 
 /* ---------- who a form belongs to ---------- */
 .lf-owner-mark {
@@ -6764,6 +6837,10 @@ html.lf-own-bar::-webkit-scrollbar {
   color: var(--color-text-tertiary);
 }
 @media (max-width: 640px) {
+  /* The button sits partway along the bar, so the menu hangs from the bar. */
+  .lf-switcher {
+    position: static;
+  }
   .lf-switcher-plan,
   .lf-switcher-name {
     display: none;
@@ -7374,9 +7451,11 @@ html.lf-own-bar::-webkit-scrollbar {
 .lf-live-lang select {
   font: inherit;
   font-size: 14px;
-  padding: 7px 12px;
+  padding: 7px 4px 7px 14px;
   border-radius: 999px;
-  border: 0;
+  /* Clear, so the browser's arrow stays off the rounded end. */
+  border: solid transparent;
+  border-width: 0 10px 0 0;
   background: rgba(255, 255, 255, 0.85);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   color: #21282e;
@@ -7675,7 +7754,8 @@ html.lf-own-bar::-webkit-scrollbar {
 @media (max-width: 860px) {
   /* A tap selects a question, so its tools show without hover. */
   .lf-qcard-actions {
-    top: 10px;
+    /* Beside the type, clear of the question under it. */
+    top: 4px;
     right: 10px;
   }
 }

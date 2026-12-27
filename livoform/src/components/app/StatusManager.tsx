@@ -81,14 +81,14 @@ export function StatusManager({
         {rows.map((r, i) => {
           const builtIn = r.key === "new" || r.key === "read";
           return (
-            <div key={r.key ?? `new-${i}`} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div key={r.key ?? `new-${i}`} className="lf-statusrow">
               <Badge tone={r.tone}>{r.label || "…"}</Badge>
               <Input
                 value={r.label}
                 maxLength={24}
                 aria-label="Status name"
                 onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                wrapStyle={{ flex: 1, minWidth: 0 }}
+                wrapStyle={{ flex: "1 1 120px", minWidth: 0 }}
               />
               <div style={{ width: 110 }}>
                 <Select

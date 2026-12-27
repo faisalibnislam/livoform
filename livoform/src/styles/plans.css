@@ -195,6 +195,14 @@ button.lf-prochip[data-plan="business"]:hover {
 .lf-domainadd > div {
   flex: 1 1 180px;
 }
+/* A field with help under it would push its neighbours down: line up the tops
+   instead, and drop the button by the height of a label. */
+.lf-domainadd:has(.ui-help) {
+  align-items: flex-start;
+}
+.lf-domainadd:has(.ui-help) > .ui-btn {
+  margin-top: 28px;
+}
 .lf-domainadd > .ui-btn {
   flex: 0 0 auto;
 }

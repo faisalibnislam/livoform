@@ -396,7 +396,7 @@ export function AuthCard({ initialView }: { initialView: View }) {
                       }}
                     >
                       <div style={{ flex: 1 }}>
-                        <ProgressBar value={strength(password) * 25} />
+                        <ProgressBar label="Password strength" value={strength(password) * 25} />
                       </div>
                       <span
                         style={{

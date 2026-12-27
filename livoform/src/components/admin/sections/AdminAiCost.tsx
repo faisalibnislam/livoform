@@ -96,7 +96,8 @@ export function AdminAiCost() {
         </div>
       </section>
 
-      <section className="lf-panel">
+      {/* Scrolls sideways on a phone, so the keyboard needs to reach it. */}
+      <section className="lf-panel" tabIndex={0} aria-label="Against what each plan pays">
         <h3>Against what each plan pays</h3>
         <p className="lf-panel-lede">
           AI cost over the period for each plan’s accounts, beside what those accounts pay for the same period at the
