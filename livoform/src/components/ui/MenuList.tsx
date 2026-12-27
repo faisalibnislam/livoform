@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, type KeyboardEvent, type ReactNode } from "react";
+import { useMenuFocus } from "./useDialogFocus";
 
 /**
  * One entry in a menu: the "more actions" menus (ActionMenu) and the
@@ -28,7 +29,7 @@ export function menuItems(entries: MenuEntries): MenuItem[] {
 
 /** The items a key moves focus between: enabled ones only. */
 function enabled(list: HTMLElement | null) {
-  return Array.from(list?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? []);
+  return Array.from(list?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? []);
 }
 
 /**
@@ -52,6 +53,27 @@ export function menuKeyDown(e: KeyboardEvent<HTMLElement>) {
   if (!next) return;
   e.preventDefault();
   next.focus();
+}
+
+/** A menu drawn beside its button in a header: named, with focus and arrow keys as in MenuList. */
+export function HeaderMenu({
+  label,
+  className = "lf-menu",
+  children,
+  ...rest
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+  style?: React.CSSProperties;
+  "data-align"?: "left" | "right";
+}) {
+  const ref = useMenuFocus<HTMLSpanElement>();
+  return (
+    <span ref={ref} className={className} role="menu" aria-label={label} onKeyDown={menuKeyDown} {...rest}>
+      {children}
+    </span>
+  );
 }
 
 /** Focuses the first enabled item. */

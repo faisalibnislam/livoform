@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogFocus } from "@/components/ui/useDialogFocus";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { BatteryFull, Eye, Lock, Monitor, RotateCcw, Smartphone, Tablet, Wifi, X } from "lucide-react";
@@ -38,6 +39,7 @@ export function PreviewOverlay({
   const [run, setRun] = useState(0);
   const [clock, setClock] = useState("");
   const frame = useRef<HTMLDivElement | null>(null);
+  const box = useDialogFocus<HTMLDivElement>();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,7 +85,7 @@ export function PreviewOverlay({
 
   return (
     <Portal>
-      <div className="lf-preview" role="dialog" aria-modal="true" aria-label="Preview">
+      <div ref={box} tabIndex={-1} className="lf-preview" role="dialog" aria-modal="true" aria-label="Preview">
         <div className="lf-preview-bar">
           <Badge>
             <Eye size={13} strokeWidth={1.8} aria-hidden /> Preview

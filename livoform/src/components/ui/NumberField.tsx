@@ -147,3 +147,6 @@ export const NumberField = forwardRef<
     </span>
   );
 });
+
+// `Field` names it by its label, as it does a plain input.
+Object.assign(NumberField, { takesId: true });

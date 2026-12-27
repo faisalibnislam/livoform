@@ -242,8 +242,10 @@ function FlowMap({ form, rules }: { form: Form; rules: Rule[] }) {
                     {on.map((r) => (
                       <span key={r._id} className="lf-lmap-effect">
                         <CornerDownRight size={13} strokeWidth={1.8} aria-hidden />
-                        {ACTION_WORD[r.action] ?? r.action} <Words rule={r} byId={byId} />
-                        {r.action === "hide-options" && r.options?.length ? `, hiding ${r.options.join(", ")}` : ""}
+                        <span>
+                          {ACTION_WORD[r.action] ?? r.action} <Words rule={r} byId={byId} />
+                          {r.action === "hide-options" && r.options?.length ? `, hiding ${r.options.join(", ")}` : ""}
+                        </span>
                       </span>
                     ))}
                   </li>

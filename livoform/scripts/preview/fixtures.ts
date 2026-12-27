@@ -1311,6 +1311,7 @@ export const QUERIES: Record<string, unknown> = {
       email: "maya@studionine.co",
       role: "owner",
       permissions: PERMS,
+      twoFactor: true,
     },
   },
   "admin:overview": {

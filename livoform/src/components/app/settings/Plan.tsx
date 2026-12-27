@@ -531,7 +531,7 @@ function AiThisMonth({ canBuy }: { canBuy: boolean }) {
               <span className="lf-proprow-hint" style={{ display: "block", textAlign: "right", marginBottom: 6 }}>
                 {Math.min(s.used[k.key], s.pool[k.key]).toLocaleString("en-US")} of {s.pool[k.key].toLocaleString("en-US")} used
               </span>
-              <ProgressBar value={s.pool[k.key] ? (Math.min(s.used[k.key], s.pool[k.key]) / s.pool[k.key]) * 100 : 0} />
+              <ProgressBar label={k.label} value={s.pool[k.key] ? (Math.min(s.used[k.key], s.pool[k.key]) / s.pool[k.key]) * 100 : 0} />
             </span>
           </Row>
         ),

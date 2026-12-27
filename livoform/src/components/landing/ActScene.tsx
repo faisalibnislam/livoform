@@ -146,7 +146,7 @@ export function ActScene() {
         <div className="lf-act">
           <ul className="lf-act-list" role="listbox" aria-label="Responses">
             {PEOPLE.map((x, i) => (
-              <li key={x.id}>
+              <li key={x.id} role="presentation">
                 <button type="button" role="option" aria-selected={i === at} onClick={() => pick(i)}>
                   <span className="lf-act-av" data-mood={x.mood}>
                     <Face name={x.name} />
@@ -228,7 +228,7 @@ export function ActScene() {
           <span className="lf-act-week-label">
             This week · <b>38</b> responses
           </span>
-          <span className="lf-act-bar" aria-label="61% positive, 26% neutral, 13% negative">
+          <span className="lf-act-bar" role="img" aria-label="61% positive, 26% neutral, 13% negative">
             <i style={{ flexGrow: 61 }} data-mood="positive" />
             <i style={{ flexGrow: 26 }} data-mood="neutral" />
             <i style={{ flexGrow: 13 }} data-mood="negative" />

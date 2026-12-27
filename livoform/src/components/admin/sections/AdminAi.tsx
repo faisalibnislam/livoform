@@ -84,7 +84,7 @@ export function AdminAi() {
             help="For Free accounts without a limit of their own (Pro gets 50, Business 200). Apply to all also clears every personal limit."
           >
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <NumberField
+              <NumberField aria-label="Free plan monthly credits"
                 min={0}
                 value={typed}
                 onChange={(e) => setDraftDefault(e.target.value)}
@@ -145,7 +145,7 @@ export function AdminAi() {
                       {u.used} of {u.limit}
                     </strong>
                   </div>
-                  <ProgressBar value={u.limit ? (u.used / u.limit) * 100 : 100} color={u.used >= u.limit ? "var(--red-400)" : undefined} />
+                  <ProgressBar label={`${u.used} of ${u.limit} used`} value={u.limit ? (u.used / u.limit) * 100 : 100} color={u.used >= u.limit ? "var(--red-400)" : undefined} />
                 </div>
               ))}
             </div>

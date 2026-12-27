@@ -4,6 +4,7 @@ import { Scroller } from "./Scroller";
 import { useSeededQuery } from "@/lib/seed";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { HeaderMenu } from "@/components/ui/MenuList";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "convex/react";
@@ -50,14 +51,16 @@ const DIALOGS = {
   ShareDialog: () => import("./dialogs/ShareDialog").then((m) => m.ShareDialog),
   VersionsDialog: () => import("./dialogs/VersionsDialog").then((m) => m.VersionsDialog),
 };
-const CloseFormDialog = dynamic(DIALOGS.CloseFormDialog);
-const CollaboratorsDialog = dynamic(DIALOGS.CollaboratorsDialog);
-const CommentsDrawer = dynamic(DIALOGS.CommentsDrawer);
-const PreviewOverlay = dynamic(DIALOGS.PreviewOverlay);
-const SaveTemplateDialog = dynamic(DIALOGS.SaveTemplateDialog);
-const PublishDialog = dynamic(DIALOGS.PublishDialog);
-const ShareDialog = dynamic(DIALOGS.ShareDialog);
-const VersionsDialog = dynamic(DIALOGS.VersionsDialog);
+// `loading` gives each its own boundary: without one, opening it the first time
+// hides the whole page for a moment and takes focus off the button.
+const CloseFormDialog = dynamic(DIALOGS.CloseFormDialog, { loading: () => null });
+const CollaboratorsDialog = dynamic(DIALOGS.CollaboratorsDialog, { loading: () => null });
+const CommentsDrawer = dynamic(DIALOGS.CommentsDrawer, { loading: () => null });
+const PreviewOverlay = dynamic(DIALOGS.PreviewOverlay, { loading: () => null });
+const SaveTemplateDialog = dynamic(DIALOGS.SaveTemplateDialog, { loading: () => null });
+const PublishDialog = dynamic(DIALOGS.PublishDialog, { loading: () => null });
+const ShareDialog = dynamic(DIALOGS.ShareDialog, { loading: () => null });
+const VersionsDialog = dynamic(DIALOGS.VersionsDialog, { loading: () => null });
 
 /**
  * The editor's own header: the form's name, edited in place, what it is doing
@@ -307,7 +310,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
               {actionsOpen && (
                 <>
                   <span className="lf-menu-scrim" onClick={() => setActionsOpen(false)} aria-hidden />
-                  <span className="lf-menu" data-align="right" role="menu" style={{ top: 56 }}>
+                  <HeaderMenu label="Form actions" data-align="right" style={{ top: 56 }}>
                     <button className="lf-menu-item" role="menuitem" onClick={() => { setActionsOpen(false); setDialog("publish"); }}>
                       <Rocket size={16} strokeWidth={1.8} aria-hidden />{" "}
                       {form.status === "draft" ? "Publish this form" : "Publishing and status"}
@@ -342,7 +345,7 @@ export function EditorHeader({ formId, tab }: { formId: Id<"forms">; tab: string
                         </>
                       )}
                     </button>
-                  </span>
+                  </HeaderMenu>
                 </>
               )}
             </span>

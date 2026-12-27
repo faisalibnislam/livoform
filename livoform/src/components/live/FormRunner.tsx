@@ -6,7 +6,7 @@ import { MatrixControl, RankingControl } from "./GridControls";
 import { LANG_NAMES, LangContext, RTL, isLang, localize, pickLang, tr, useT, type Lang, type Translation } from "./i18n";
 import { VoiceRecorder } from "./VoiceRecorder";
 import { voiceLength } from "../../../convex/model/voice";
-import { ArrowLeft, Check, Clock3, CornerDownLeft, CreditCard, Lock, Paperclip, } from "lucide-react";
+import { ChevronDown, ArrowLeft, Check, Clock3, CornerDownLeft, CreditCard, Lock, Paperclip, } from "lucide-react";
 import type { Id } from "../../../convex/_generated/dataModel";
 import {
   cleanCss,
@@ -26,7 +26,7 @@ import { ruleProblem } from "../../../convex/model/validate";
 import { videoEmbed } from "../../../convex/model/video";
 import { LogoLockup } from "./LogoLockup";
 import { Logo } from "@/components/brand/Logo";
-import { Select } from "@/components/ui";
+import { Select, isLight } from "@/components/ui";
 import { DateField, type DateWords } from "@/components/ui/DateField";
 import { TimeField, type TimeWords } from "@/components/ui/TimeField";
 import { NumberInput } from "@/components/ui/NumberField";
@@ -1448,6 +1448,8 @@ export function Shell({
         {
           background: t.bg,
           color: t.text,
+          // The browser's own date, time and list controls follow the theme.
+          colorScheme: /^#[0-9a-f]{6}$/i.test(t.bg) && !isLight(t.bg) ? "dark" : "light",
           fontSize: 16 * SIZE_SCALE[t.size],
           fontFamily: brandFont ? `"${brandFont}", ${fontStack(t.font)}` : fontStack(t.font),
           "--lf-live-heading": brandFont ? `"${brandFont}", ${fontStack(t.heading)}` : fontStack(t.heading),
@@ -1782,21 +1784,31 @@ function Control({
         disabled: left !== null && left <= 0,
       }));
       if (coarse) {
-        // A finger: the phone's own list.
+        // A finger: the phone's own list, with our box and arrow around it. Safari
+        // drops the padding and rounding of a list that keeps its own arrow.
         return (
-          <select
-            style={box}
-            value={value?.value ?? ""}
-            {...native}
-            onChange={(e) => onChange({ value: e.target.value })}
-          >
-            <option value="">{tx("chooseOne")}</option>
-            {choices.map((c) => (
-              <option key={c.value} value={c.value} disabled={c.disabled}>
-                {c.note ? `${c.label} (${c.note})` : c.label}
-              </option>
-            ))}
-          </select>
+          <span style={{ position: "relative", display: "block" }}>
+            <select
+              style={{ ...box, appearance: "none", WebkitAppearance: "none", paddingRight: 44 }}
+              value={value?.value ?? ""}
+              {...native}
+              onChange={(e) => onChange({ value: e.target.value })}
+            >
+              <option value="">{tx("chooseOne")}</option>
+              {choices.map((c) => (
+                <option key={c.value} value={c.value} disabled={c.disabled}>
+                  {c.note ? `${c.label} (${c.note})` : c.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="ui-select-chevron"
+              size={18}
+              strokeWidth={1.8}
+              aria-hidden
+              style={{ position: "absolute", right: 16, top: "50%", marginTop: -9, pointerEvents: "none", color: "inherit", opacity: 0.6 }}
+            />
+          </span>
         );
       }
       return (

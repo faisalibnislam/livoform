@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { keepImport, takeImport } from "@/lib/pendingImport";
 
-const ImportFormDialog = dynamic(() => import("./ImportFormDialog").then((m) => m.ImportFormDialog));
+const ImportFormDialog = dynamic(() => import("./ImportFormDialog").then((m) => m.ImportFormDialog), { loading: () => null });
 
 /** A link pasted on a compare page before signing up, imported on arrival. */
 export function PendingImport() {

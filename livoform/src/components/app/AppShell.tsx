@@ -4,6 +4,7 @@ import { Scroller } from "./Scroller";
 import { useSeedClock, useSeeded, useSeededQuery } from "@/lib/seed";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { HeaderMenu } from "@/components/ui/MenuList";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
@@ -59,9 +60,11 @@ const PANELS = {
   NotificationsDrawer: () => import("./NotificationsDrawer").then((m) => m.NotificationsDrawer),
   CommandPalette: () => import("./CommandPalette").then((m) => m.CommandPalette),
 };
-const CreateFormDialog = dynamic(PANELS.CreateFormDialog);
-const NotificationsDrawer = dynamic(PANELS.NotificationsDrawer);
-const CommandPalette = dynamic(PANELS.CommandPalette);
+// `loading` gives each its own boundary: without one, opening it the first time
+// hides the whole page for a moment and takes focus off the button.
+const CreateFormDialog = dynamic(PANELS.CreateFormDialog, { loading: () => null });
+const NotificationsDrawer = dynamic(PANELS.NotificationsDrawer, { loading: () => null });
+const CommandPalette = dynamic(PANELS.CommandPalette, { loading: () => null });
 
 /**
  * The signed-in shell.
@@ -532,6 +535,7 @@ function AppFrame({ children }: { children: ReactNode }) {
                 className="lf-ring-btn"
                 data-on-sky="true"
                 aria-label="Sections"
+                aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((v) => !v)}
               >
@@ -540,7 +544,7 @@ function AppFrame({ children }: { children: ReactNode }) {
               {menuOpen && (
                 <>
                   <span className="lf-menu-scrim" onClick={() => setMenuOpen(false)} aria-hidden />
-                  <span className="lf-menu" data-align="left" role="menu">
+                  <HeaderMenu label="Sections" data-align="left">
                     {nav.map((n) => (
                       <Link
                         key={n.value}
@@ -554,7 +558,7 @@ function AppFrame({ children }: { children: ReactNode }) {
                         <span style={{ flex: 1, minWidth: 0 }}>{n.label}</span>
                       </Link>
                     ))}
-                  </span>
+                  </HeaderMenu>
                 </>
               )}
             </span>
@@ -632,7 +636,7 @@ function AppFrame({ children }: { children: ReactNode }) {
               {accountOpen && (
                 <>
                   <span className="lf-menu-scrim" onClick={() => setAccountOpen(false)} aria-hidden />
-                  <span className="lf-menu" data-align="right" role="menu">
+                  <HeaderMenu label="Account" data-align="right">
                     <span className="lf-menu-head">
                       {/* In a company, the plan below is the company's: say whose it is. */}
                       <span style={{ display: "block" }}>
@@ -693,7 +697,7 @@ function AppFrame({ children }: { children: ReactNode }) {
                       <LogOut size={16} strokeWidth={1.8} aria-hidden />
                       Sign out
                     </button>
-                  </span>
+                  </HeaderMenu>
                 </>
               )}
             </span>

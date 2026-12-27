@@ -1032,6 +1032,12 @@ input[type="number"] {
   background: var(--neutral-0);
   box-shadow: var(--shadow-lg);
 }
+/* Focus starts on the dialog itself, which is not a control to ring. */
+.ui-modal:focus,
+.ui-drawer:focus,
+[role="dialog"][tabindex="-1"]:focus {
+  outline: none;
+}
 .ui-modal-head {
   display: flex;
   align-items: flex-start;
@@ -1049,6 +1055,11 @@ input[type="number"] {
   align-items: center;
   gap: 10px;
   padding: 16px 24px 24px;
+}
+@media (max-width: 560px) {
+  .ui-modal-foot {
+    flex-wrap: wrap;
+  }
 }
 
 .ui-drawer {

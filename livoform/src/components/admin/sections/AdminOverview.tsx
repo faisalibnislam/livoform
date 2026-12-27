@@ -86,7 +86,7 @@ export function AdminOverview() {
                   <span>{row.label}</span>
                   <strong>{row.n.toLocaleString()}</strong>
                 </div>
-                <ProgressBar value={(row.n / total) * 100} color={row.color} />
+                <ProgressBar label={row.label} value={(row.n / total) * 100} color={row.color} />
               </div>
             ))}
           </div>
@@ -99,7 +99,7 @@ export function AdminOverview() {
           <p className="lf-panel-lede">
             {stats.aiUsed.toLocaleString()} of {stats.aiCapacity.toLocaleString()} credits accounts could spend this month.
           </p>
-          <ProgressBar value={stats.aiCapacity ? (stats.aiUsed / stats.aiCapacity) * 100 : 0} />
+          <ProgressBar label="Credits used this month" value={stats.aiCapacity ? (stats.aiUsed / stats.aiCapacity) * 100 : 0} />
           <div className="lf-admin-row" style={{ marginTop: 18 }}>
             <span style={{ flex: 1 }}>
               {stats.aiPaused ? "Paused for everyone" : "Running"}

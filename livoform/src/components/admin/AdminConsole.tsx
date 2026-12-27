@@ -244,6 +244,17 @@ export function AdminConsole() {
     void noteSession({ what: "in" }).catch(() => {});
   }, [staffId, noteSession]);
 
+  // On a phone the rail is a strip that scrolls sideways: bring the open section into it.
+  const ready = Boolean(me?.staff?.twoFactor);
+  useEffect(() => {
+    const on = ready ? document.querySelector<HTMLElement>('.lf-admin-rail [aria-current="page"]') : null;
+    const rail = on?.closest<HTMLElement>(".lf-admin-rail");
+    if (!on || !rail || rail.scrollWidth <= rail.clientWidth) return;
+    const a = on.getBoundingClientRect();
+    const b = rail.getBoundingClientRect();
+    rail.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+  }, [key, ready]);
+
   if (me === undefined) return null;
 
   if (!me.staff) {
