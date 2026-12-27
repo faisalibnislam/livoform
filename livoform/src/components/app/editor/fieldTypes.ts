@@ -30,6 +30,7 @@ export type FieldType = {
     | "statement"
     | "image"
     | "video"
+    | "booking"
     | "matrix"
     | "ranking";
   defaultOptions?: string[];
@@ -102,6 +103,7 @@ export const FIELD_TYPES: FieldType[] = [
   { type: "statement", label: "Text", group: "Content", icon: "pilcrow", preview: "statement" },
   { type: "image", label: "Image", group: "Content", icon: "image", preview: "image" },
   { type: "video", label: "Video", group: "Content", icon: "video", preview: "video" },
+  { type: "booking", label: "Booking", group: "Content", icon: "calendar-check", preview: "booking" },
 ];
 
 /**
@@ -130,7 +132,7 @@ export function scoresOptions(type: string | null | undefined) {
 export const DEFAULT_ROWS = ["Speed", "Price", "Support"];
 
 /** Library entries that are content (kind "content"), not questions. */
-export const CONTENT_TYPES = new Set(["statement", "image", "video"]);
+export const CONTENT_TYPES = new Set(["statement", "image", "video", "booking"]);
 
 export function hasScale(type: string | null | undefined) {
   return ["scale", "rating"].includes(type ?? "");
@@ -165,6 +167,7 @@ export function defaultTitle(type: string) {
   if (t.type === "nps") return "How likely are you to recommend us to a friend?";
   if (t.type === "statement") return "A few words before the next question";
   if (t.type === "image" || t.type === "video") return "";
+  if (t.type === "booking") return "Pick a time";
   return t.type === "short-text" ? "Untitled question" : `${t.label} question`;
 }
 

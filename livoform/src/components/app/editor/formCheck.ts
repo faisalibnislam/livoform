@@ -14,6 +14,7 @@ export type CheckBlock = {
   imageId?: string | null;
   alt?: string | null;
   videoUrl?: string | null;
+  bookingUrl?: string | null;
 };
 
 export type Finding = { level: "warn" | "info"; text: string };
@@ -73,6 +74,7 @@ export function formChecks(blocks: CheckBlock[]): Finding[] {
     }
     if (b.type === "image" && !b.imageId) out.push({ level: "warn", text: "A picture block has no picture yet." });
     if (b.type === "video" && !b.videoUrl) out.push({ level: "warn", text: "A video block has no video yet." });
+    if (b.type === "booking" && !b.bookingUrl) out.push({ level: "warn", text: "A booking step has no booking link yet, so people won't see it." });
   }
   return out;
 }

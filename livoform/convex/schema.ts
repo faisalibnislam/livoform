@@ -40,10 +40,11 @@ export const questionType = v.union(
   v.literal("matrix"),
   /** The options, put in order. */
   v.literal("ranking"),
-  /** Content, not questions (kind "content"): text, a picture or a video between questions. */
+  /** Content, not questions (kind "content"): text, a picture, a video or a booking page between questions. */
   v.literal("statement"),
   v.literal("image"),
   v.literal("video"),
+  v.literal("booking"),
 );
 
 /**
@@ -84,10 +85,11 @@ export const blockExtras = {
   rows: v.optional(v.array(v.string())),
   /** Matrix questions: several columns may be ticked in a row. */
   matrixMulti: v.optional(v.boolean()),
-  /** Content blocks: an uploaded image and its description, or a video link. */
+  /** Content blocks: an uploaded image and its description, a video link, or a Meetrao booking link. */
   imageId: v.optional(v.id("_storage")),
   alt: v.optional(v.string()),
   videoUrl: v.optional(v.string()),
+  bookingUrl: v.optional(v.string()),
 };
 
 /** One condition of a logic rule; see model/logicEval.ts for what each part means. */

@@ -24,6 +24,7 @@ import { applyLogic, conditionsOf, type Rule as LogicRule } from "../../../conve
 import { endingOf, nextPage as jumpNext, type JumpPage } from "../../../convex/model/jumps";
 import { ruleProblem } from "../../../convex/model/validate";
 import { videoEmbed } from "../../../convex/model/video";
+import { BookingFrame } from "./BookingFrame";
 import { prefilled } from "./prefill";
 import { LogoLockup } from "./LogoLockup";
 import { Logo } from "@/components/brand/Logo";
@@ -95,6 +96,7 @@ export type Block = {
   imageUrl?: string | null;
   alt?: string | null;
   videoUrl?: string | null;
+  bookingUrl?: string | null;
 };
 
 export type Validation = {
@@ -2062,7 +2064,8 @@ function Control({
 
 /**
  * Content between questions: words, a picture (shown only with its
- * description) or a YouTube or Vimeo video, embedded without tracking cookies.
+ * description), a YouTube or Vimeo video, embedded without tracking cookies,
+ * or a Meetrao booking page.
  */
 function ContentBlock({ block, say, big }: { block: Block; say: (t: string | null | undefined) => string; big: boolean }) {
   const embed = block.type === "video" && block.videoUrl ? videoEmbed(block.videoUrl) : null;
@@ -2081,6 +2084,7 @@ function ContentBlock({ block, say, big }: { block: Block; say: (t: string | nul
           {block.title && <figcaption className="lf-live-q-help">{say(block.title)}</figcaption>}
         </figure>
       )}
+      {block.type === "booking" && block.bookingUrl && <BookingFrame link={block.bookingUrl} title={say(block.title)} />}
       {embed && (
         <>
           {block.title && <div className="lf-live-q-title">{say(block.title)}</div>}

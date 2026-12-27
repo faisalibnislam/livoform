@@ -20,6 +20,7 @@ export function QuestionPreview({
   imageUrl,
   alt,
   videoUrl,
+  bookingUrl,
 }: {
   type: string | null;
   options?: string[] | null;
@@ -32,6 +33,7 @@ export function QuestionPreview({
   imageUrl?: string | null;
   alt?: string | null;
   videoUrl?: string | null;
+  bookingUrl?: string | null;
 }) {
   const shape = fieldType(type).preview;
   const choices = (options ?? []).slice(0, 4);
@@ -52,6 +54,14 @@ export function QuestionPreview({
     return (
       <div className="lf-ghost" data-tall="true" style={{ display: "grid", placeItems: "center", fontSize: 13 }}>
         {videoUrl ? `Video: ${videoUrl}` : "Paste a YouTube or Vimeo link in its settings"}
+      </div>
+    );
+  }
+
+  if (shape === "booking") {
+    return (
+      <div className="lf-ghost" data-tall="true" style={{ display: "grid", placeItems: "center", fontSize: 13 }}>
+        {bookingUrl ? `Booking page: ${bookingUrl}` : "Paste a Meetrao booking link in its settings"}
       </div>
     );
   }

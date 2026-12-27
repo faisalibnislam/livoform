@@ -1007,7 +1007,7 @@ export function ContentSettings({ block, imageUrl }: { block: Doc<"blocks">; ima
     <section className="lf-panel" data-pad="tight">
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
         <h3 style={{ flex: 1, margin: 0 }}>Content settings</h3>
-        <Badge>{block.type === "image" ? "Image" : block.type === "video" ? "Video" : "Text"}</Badge>
+        <Badge>{block.type === "image" ? "Image" : block.type === "video" ? "Video" : block.type === "booking" ? "Booking" : "Text"}</Badge>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {block.type === "statement" && (
@@ -1039,6 +1039,16 @@ export function ContentSettings({ block, imageUrl }: { block: Doc<"blocks">; ima
               <DraftArea value={block.alt ?? ""} rows={2} maxLength={300} onCommit={(v) => patch({ alt: v })} />
             </Field>
             <Field label="Caption (optional)">
+              <DraftPill value={block.title ?? ""} maxLength={200} onCommit={(v) => patch({ title: v })} />
+            </Field>
+          </>
+        )}
+        {block.type === "booking" && (
+          <>
+            <Field label="Meetrao booking link" help="People pick a time here, inside the form. The booking is made and kept in Meetrao.">
+              <DraftPill value={block.bookingUrl ?? ""} placeholder="https://meetrao.com/you/intro-call" maxLength={500} onCommit={(v) => patch({ bookingUrl: v })} />
+            </Field>
+            <Field label="Title (optional)" help="Shown above the booking page, and read out as its name.">
               <DraftPill value={block.title ?? ""} maxLength={200} onCommit={(v) => patch({ title: v })} />
             </Field>
           </>

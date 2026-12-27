@@ -289,6 +289,7 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
       imageUrl: b.kind === "content" && b.imageId ? await ctx.storage.getUrl(b.imageId) : null,
       alt: b.alt ?? null,
       videoUrl: b.kind === "content" ? (b.videoUrl ?? null) : null,
+      bookingUrl: b.type === "booking" ? (b.bookingUrl ?? null) : null,
     }))),
     /** Business: the quiz's settings the form itself needs - never the answers. */
     quiz: quizPublic,

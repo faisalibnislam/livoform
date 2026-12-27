@@ -8,6 +8,7 @@ import { formFor, recount } from "./model/forms";
 import { requireFeature } from "./model/plans";
 import { validKey } from "./model/calc";
 import { voiceLength } from "./model/voice";
+import { bookingEmbed } from "./model/booking";
 import { videoEmbed } from "./model/video";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -45,6 +46,12 @@ const blockFields = {
 function checkedVideo(url: string) {
   if (!url.trim()) return undefined;
   if (!videoEmbed(url)) throw new ConvexError("Paste a YouTube or Vimeo link.");
+  return url.trim().slice(0, 500);
+}
+
+function checkedBooking(url: string) {
+  if (!url.trim()) return undefined;
+  if (!bookingEmbed(url)) throw new ConvexError("Paste a Meetrao booking link, like https://meetrao.com/you/intro-call.");
   return url.trim().slice(0, 500);
 }
 
@@ -104,13 +111,14 @@ export const add = mutation({
         ? { pageName: fields.pageName ?? "New page" }
         : kind === "content"
           ? {
-              // A statement, a picture or a video: shown, never answered.
-              type: fields.type === "image" || fields.type === "video" ? fields.type : "statement",
+              // A statement, a picture, a video or a booking page: shown, never answered.
+              type: fields.type === "image" || fields.type === "video" || fields.type === "booking" ? fields.type : "statement",
               title: fields.title ?? "",
               help: fields.help,
               imageId: fields.imageId,
               alt: fields.alt,
               videoUrl: fields.videoUrl === undefined ? undefined : checkedVideo(fields.videoUrl),
+              bookingUrl: fields.bookingUrl === undefined ? undefined : checkedBooking(fields.bookingUrl),
             }
           : {
             type: fields.type ?? "short-text",
@@ -159,6 +167,7 @@ export const update = mutation({
     }
     if (patch.maxSeconds !== undefined) patch = { ...patch, maxSeconds: voiceLength(patch.maxSeconds) };
     if (patch.videoUrl !== undefined) patch = { ...patch, videoUrl: checkedVideo(patch.videoUrl) ?? "" };
+    if (patch.bookingUrl !== undefined) patch = { ...patch, bookingUrl: checkedBooking(patch.bookingUrl) ?? "" };
     if (patch.imageId && patch.imageId !== block.imageId) {
       await checkImage(ctx, patch.imageId);
       await keepFiles(ctx, [patch.imageId], "image", userFiles(form.ownerId));
