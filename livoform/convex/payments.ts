@@ -3,6 +3,7 @@ import { action, httpAction, internalAction, internalMutation, internalQuery, mu
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
+import { announce } from "./connections";
 import { formFor } from "./model/forms";
 import { requireUser } from "./model/identity";
 import { CURRENCIES, fromMinor, toMinor } from "./model/money";
@@ -533,7 +534,7 @@ export const markPaid = internalMutation({
     if (ownerId && r.ownerId !== ownerId) return null;
     await ctx.db.patch(responseId, { payment: { ...r.payment, status: "paid", sessionId, at: Date.now() } });
     // Anything listening hears about the payment too.
-    await ctx.scheduler.runAfter(0, internal.connections.fanout, { responseId, event: "response.paid" });
+    await announce(ctx, responseId, "response.paid");
     return null;
   },
 });
@@ -889,7 +890,7 @@ export const settle = internalMutation({
     );
     // Paid for and kept: the answers live on in the response, not here.
     await ctx.db.patch(holdId, { status: "paid", responseId, args: null });
-    await ctx.scheduler.runAfter(0, internal.connections.fanout, { responseId, event: "response.paid" });
+    await announce(ctx, responseId, "response.paid");
     return responseId;
   },
 });

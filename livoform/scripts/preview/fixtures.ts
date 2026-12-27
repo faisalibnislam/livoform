@@ -944,6 +944,17 @@ export const QUERIES: Record<string, unknown> = {
             ],
       };
     }
+    if (flag("lf_booking")) {
+      // ?lf_booking=1: a question, then a booking step.
+      return {
+        ...RUNNER,
+        welcome: null,
+        blocks: [
+          { ...RUNNER.blocks[0]!, required: false },
+          { ...RUNNER.blocks[0]!, _id: "book", kind: "content", type: "booking", title: "Pick a time", help: null, required: false, bookingUrl: "https://meetrao.com/adam/30-minute-consultation" },
+        ],
+      };
+    }
     if (flag("lf_smart")) {
       return {
         ...RUNNER,

@@ -323,6 +323,11 @@ export async function purgeStep(ctx: MutationCtx, formId: Id<"forms">, ownerId?:
   const history = await ctx.db.query("draftHistory").withIndex("by_form_kind_at", (q) => q.eq("formId", formId)).take(batch);
   if (!(await gone(history)) || history.length === batch) return false;
 
+  // Webhook events hold a copy of the answers, so a few at a time too.
+  const few = Math.min(left, 8);
+  const events = await ctx.db.query("hookEvents").withIndex("by_form", (q) => q.eq("formId", formId)).take(few);
+  if (!(await gone(events)) || events.length === few) return false;
+
   // Connections, and what they delivered.
   for (const c of await ctx.db.query("connections").withIndex("by_form", (q) => q.eq("formId", formId)).take(50)) {
     const sent = await ctx.db.query("deliveries").withIndex("by_connection", (q) => q.eq("connectionId", c._id)).take(left);

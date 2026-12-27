@@ -146,7 +146,7 @@ export const API_DOCS: LegalSection[] = [
     id: "webhooks",
     title: "Webhook signatures",
     paras: [
-      "Webhooks ({plans:connect.webhooks}, in a form's Settings → Connections) POST each new response as JSON. The Livoform-Event header says what happened (response.created, response.updated when someone changes a response they sent, response.paid, response.deleted with only the response id, or response.test; each webhook picks which it is sent) and Livoform-Signature proves it came from Livoform:",
+      "Webhooks ({plans:connect.webhooks}, in a form's Settings → Connections) POST each new response as JSON. The Livoform-Event header says what happened (response.created, response.updated when someone changes a response they sent, response.paid, response.deleted with only the response id, or response.test; each webhook picks which it is sent). The body has the event's id, occurredAt and revision (see Webhook events), the event name, the form and the response. Livoform-Signature proves it came from Livoform:",
       "Livoform-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" keyed with the webhook's secret>. Check it, and refuse anything older than five minutes. In Node:",
     ],
     code: [
@@ -161,11 +161,46 @@ function verify(rawBody, header, secret) {
     ],
   },
   {
+    id: "events",
+    title: "Webhook events",
+    paras: [
+      "Every webhook body starts with an id, occurredAt and revision. The id stays the same when a delivery is tried again and when you choose Send again, so keep the ids you have handled and skip a repeat. Two webhooks told about the same event get the same id. Events are kept for 30 days: after that, Send again makes a new event, with a new id and the response as it is now.",
+      "The event holds the response as it was at occurredAt, however late it arrives. revision is a whole number that only goes up for one response. Keep the highest you have handled for each response.id and ignore an event with a lower one: a retry can arrive after newer news. A response.deleted event has a higher revision than everything before it, so nothing that arrives later should bring the response back.",
+    ],
+    code: [
+      `{
+  "id": "evt_5f0c2b7a9e314d68b1c7f2a4d9e80613",
+  "occurredAt": "2026-12-27T09:30:00.000Z",
+  "revision": 1,
+  "event": "response.created",
+  "form": { "id": "k57…", "title": "New client" },
+  "response": {
+    "id": "jd7…",
+    "submittedAt": "2026-12-27T09:30:00.000Z",
+    "respondent": { "name": "Sam Lee", "email": "sam@example.com" },
+    "answers": [
+      { "key": "budget", "question": "Your budget", "type": "number", "value": "1200" }
+    ],
+    "calculations": {},
+    "payment": null
+  }
+}`,
+    ],
+  },
+  {
+    id: "link-values",
+    title: "Carrying your own id through a form",
+    paras: [
+      "Add a Hidden field and give it a key, say client_id. Open the form with ?client_id=abc123 on its link and that value is saved with the response. It comes back in the webhook's answers and in GET /api/v2/responses/{id}, with the field's key. A value is cut at 500 characters. For an embedded form, put it on the form address in the embed code, not on your page's address.",
+      "Anyone can change a link before they open it, so the value only says what the link said. Never treat it as proof of who someone is: don't sign anyone in, show private details or change a record because of it alone. Use it to suggest a match, then check it against something you trust.",
+    ],
+  },
+  {
     id: "deliveries",
     title: "Webhook addresses and deliveries",
     bullets: [
       "The address must be public https. Localhost, private networks and cloud metadata addresses are refused, and the address is checked again with a DNS lookup before every delivery. One that no longer points to the public internet is logged as \"Not sent: that address does not point to the public internet.\"",
-      "A failed delivery is tried again after a minute, then after ten.",
+      "A failed delivery is tried again after a minute, ten minutes, an hour and four hours.",
       "The delivery log in Settings → Connections shows each delivery's status code, not what your server replied.",
     ],
   },

@@ -1,5 +1,6 @@
 import { hasLimits, placesLeft, placesTaken, startPlaceCounts } from "./model/places";
 import { liveLanguages } from "./translations";
+import { announce } from "./connections";
 import { isAudio, voiceLength } from "./model/voice";
 import { owed, takesPayment } from "./payments";
 import { ConvexError, v } from "convex/values";
@@ -288,6 +289,7 @@ async function payload(ctx: QueryCtx, live: Doc<"forms">, opts: { draft?: boolea
       imageUrl: b.kind === "content" && b.imageId ? await ctx.storage.getUrl(b.imageId) : null,
       alt: b.alt ?? null,
       videoUrl: b.kind === "content" ? (b.videoUrl ?? null) : null,
+      bookingUrl: b.type === "booking" ? (b.bookingUrl ?? null) : null,
     }))),
     /** Business: the quiz's settings the form itself needs - never the answers. */
     quiz: quizPublic,
@@ -733,6 +735,8 @@ export async function store(
     // An AI reply already written is kept when the answers are edited.
     aiReply: existing?.aiReply,
     insight: existing?.insight,
+    // Webhook events keep counting from where they were.
+    revision: existing?.revision,
     // Only an ending the form actually has.
     ending: args.ending && (form.endings ?? []).some((e) => e.id === args.ending) ? args.ending : undefined,
   };
@@ -809,7 +813,7 @@ export async function store(
   // Changing a response that was already sent: its integrations hear about
   // the change, and nothing that greets a new response runs again.
   if (!args.partial && !preview && existing && !existing.partial) {
-    await ctx.scheduler.runAfter(0, internal.connections.fanout, { responseId, event: "response.updated" });
+    await announce(ctx, responseId, "response.updated");
     if (form.semantic) await ctx.scheduler.runAfter(0, internal.semantic.index, { responseIds: [responseId] });
     return { responseId, resumeToken: record.resumeToken, pay: payment?.status === "pending" };
   }
@@ -837,7 +841,7 @@ export async function store(
       await ctx.scheduler.runAfter(0, internal.quiz.emailResult, { responseId });
     }
     await ctx.scheduler.runAfter(0, internal.notifications.onResponse, { responseId });
-    await ctx.scheduler.runAfter(0, internal.connections.fanout, { responseId });
+    await announce(ctx, responseId, "response.created");
   }
   return { responseId, resumeToken: record.resumeToken, pay: payment?.status === "pending" };
 }

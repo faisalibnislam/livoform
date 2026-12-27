@@ -1,3 +1,4 @@
+import { BOOKING_ORIGIN } from "../../convex/model/booking";
 import { HINT_SCRIPT } from "./viewerHintScript";
 
 /**
@@ -32,7 +33,8 @@ const REST = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https://*.convex.cloud",
   "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.convex.site https://*.sentry.io https://challenges.cloudflare.com https://*.google-analytics.com https://www.googletagmanager.com",
-  "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  // Booking steps show Meetrao's pages (convex/model/booking.ts), and no other site's.
+  `frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com ${BOOKING_ORIGIN}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

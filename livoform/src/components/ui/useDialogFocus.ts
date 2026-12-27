@@ -64,12 +64,13 @@ export function useDialogFocus<T extends HTMLElement>({ modal = true }: { modal?
 /** A menu beside its button: the first item has focus while it is open, and the button gets it back. */
 export function useMenuFocus<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
+  // Read while rendering: development runs effects twice, and by the second run an item has it.
+  const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
   useEffect(() => {
-    const before = document.activeElement;
     ref.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus({ preventScroll: true });
     return () => {
-      window.setTimeout(() => giveBack(before), 0);
+      window.setTimeout(() => giveBack(opener), 0);
     };
-  }, []);
+  }, [opener]);
   return ref;
 }

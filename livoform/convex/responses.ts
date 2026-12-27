@@ -818,6 +818,7 @@ export const remove = mutation({
         await ctx.db.delete(e._id);
       }
     }
+    if (ids.length) await ctx.scheduler.runAfter(0, internal.connections.forgetEvents, { responseIds: ids });
     return binned;
   },
 });

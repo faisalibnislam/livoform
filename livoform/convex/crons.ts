@@ -43,5 +43,6 @@ crons.interval("freeze the live version of forms published before snapshots", { 
 crons.interval("alert sign-ins that never opened the app", { minutes: 5 }, internal.security.alertUnseenSessions, {});
 crons.hourly("sweep used spam checks", { minuteUTC: 15 }, internal.publicForm.prunePasses, {});
 crons.daily("forget answer checks over a month old", { hourUTC: 3, minuteUTC: 50 }, internal.publicForm.pruneValidationLog, {});
+crons.daily("forget webhook events over a month old", { hourUTC: 3, minuteUTC: 20 }, internal.connections.pruneEvents, {});
 
 export default crons;

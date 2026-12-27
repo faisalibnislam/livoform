@@ -40,10 +40,11 @@ export const questionType = v.union(
   v.literal("matrix"),
   /** The options, put in order. */
   v.literal("ranking"),
-  /** Content, not questions (kind "content"): text, a picture or a video between questions. */
+  /** Content, not questions (kind "content"): text, a picture, a video or a booking page between questions. */
   v.literal("statement"),
   v.literal("image"),
   v.literal("video"),
+  v.literal("booking"),
 );
 
 /**
@@ -84,10 +85,11 @@ export const blockExtras = {
   rows: v.optional(v.array(v.string())),
   /** Matrix questions: several columns may be ticked in a row. */
   matrixMulti: v.optional(v.boolean()),
-  /** Content blocks: an uploaded image and its description, or a video link. */
+  /** Content blocks: an uploaded image and its description, a video link, or a Meetrao booking link. */
   imageId: v.optional(v.id("_storage")),
   alt: v.optional(v.string()),
   videoUrl: v.optional(v.string()),
+  bookingUrl: v.optional(v.string()),
 };
 
 /** One condition of a logic rule; see model/logicEval.ts for what each part means. */
@@ -756,6 +758,8 @@ export default defineSchema({
     assigneeId: v.optional(v.id("users")),
     /** The private part of the respondent's receipt link, made when it is sent. */
     receiptToken: v.optional(v.string()),
+    /** How many events webhooks were told about it (connections.keepEvent); only goes up. */
+    revision: v.optional(v.number()),
     /** Business: the AI-written reply to this response, and where it went. */
     aiReply: v.optional(
       v.object({
@@ -1739,12 +1743,34 @@ export default defineSchema({
     responseId: v.optional(v.id("responses")),
     /** What was sent, so it can be sent again. */
     event: v.optional(v.string()),
+    /** For a webhook: the kept event it carried. */
+    eventId: v.optional(v.id("hookEvents")),
     at: v.number(),
     attempt: v.number(),
     ok: v.boolean(),
     status: v.number(),
     detail: v.optional(v.string()),
   }).index("by_connection", ["connectionId", "at"]),
+
+  /**
+   * Events sent to webhooks, each kept as it was when it happened so every
+   * try carries the same thing. Written only while a webhook listens; gone
+   * with the response or form, and after 30 days (connections.pruneEvents).
+   */
+  hookEvents: defineTable({
+    formId: v.id("forms"),
+    responseId: v.id("responses"),
+    /** The id receivers see: evt_ and 32 hex digits. */
+    publicId: v.string(),
+    event: v.union(v.literal("response.created"), v.literal("response.updated"), v.literal("response.paid")),
+    revision: v.number(),
+    at: v.number(),
+    /** The JSON that is sent; missing when it was too big to keep. */
+    body: v.optional(v.string()),
+  })
+    .index("by_response", ["responseId"])
+    .index("by_form", ["formId"])
+    .index("by_at", ["at"]),
 
   /**
    * Pro: the form owner's own Stripe account, by a restricted key they

@@ -993,6 +993,7 @@ export function Builder({ formId }: { formId: Id<"forms"> }) {
                       imageUrl={form.images?.[b._id] ?? null}
                       alt={b.alt}
                       videoUrl={b.videoUrl}
+                      bookingUrl={b.bookingUrl}
                     />
                   </div>
                 </div>

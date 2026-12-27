@@ -35,6 +35,11 @@ describe("a sent response stays sent", () => {
   test("changing it tells integrations it was updated, and greets nobody again", async () => {
     vi.useFakeTimers();
     const { t, formId, q } = await setup();
+    await t.run(async (ctx) => {
+      const ownerId = (await ctx.db.get(formId))!.ownerId;
+      await ctx.db.patch(ownerId, { plan: "pro", planStatus: "active" } as never);
+      await ctx.db.insert("connections", { formId, ownerId, kind: "webhook", url: "https://example.com/hook", secret: "s", enabled: true, createdAt: Date.now() });
+    });
     const sent = await t.mutation(api.publicForm.submit, { formId, partial: false, answers: [{ blockId: q, value: "Ada" }] });
     const before = (await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).length;
     await t.mutation(api.publicForm.submit, {
@@ -45,7 +50,7 @@ describe("a sent response stays sent", () => {
     });
     const after = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     const added = after.slice(before);
-    expect(added.map((s) => [s.name, (s.args[0] as { event?: string }).event])).toEqual([["connections:fanout", "response.updated"]]);
+    expect(added.map((s) => [s.name, (s.args[0] as { event?: string }).event])).toEqual([["connections:deliver", "response.updated"]]);
     vi.useRealTimers();
   });
 });
