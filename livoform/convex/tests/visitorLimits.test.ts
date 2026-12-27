@@ -10,6 +10,8 @@ import { backend, form, person, type Backend } from "./fixtures.helpers";
  */
 
 const SECRET = "test-proxy-secret";
+/** Each guess is a real password hash, and thirty take a CI machine past the usual 5 seconds. */
+const SLOW = 30_000;
 afterEach(() => vi.unstubAllEnvs());
 
 async function lockedForm(t: Backend) {
@@ -29,7 +31,7 @@ test("a ticket is Livoform's, unchanged and recent, or it is nothing", async () 
   expect(await ticketAddress(undefined)).toBeNull();
 });
 
-test("new device ids don't buy more password guesses from the same address", async () => {
+test("new device ids don't buy more password guesses from the same address", { timeout: SLOW }, async () => {
   vi.stubEnv("LIVOFORM_PROXY_SECRET", SECRET);
   const t = backend();
   await lockedForm(t);
@@ -44,7 +46,7 @@ test("new device ids don't buy more password guesses from the same address", asy
   expect((await guess(await signTicket(SECRET, "198.51.100.1"))).problem).toBe("wrong");
 });
 
-test("with the flag on, callers without a ticket share one small allowance per form", async () => {
+test("with the flag on, callers without a ticket share one small allowance per form", { timeout: SLOW }, async () => {
   vi.stubEnv("LIVOFORM_PROXY_SECRET", SECRET);
   const t = backend();
   await lockedForm(t);
