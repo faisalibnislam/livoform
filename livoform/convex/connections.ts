@@ -19,7 +19,9 @@ import { forgetRefs, pushToApp } from "./integrations";
  * - Webhook: every complete response is POSTed as JSON to the owner's URL,
  *   signed with a secret (Livoform-Signature: t=<unix>,v1=<hex HMAC-SHA256 of
  *   "<t>.<body>">). Automation tools' webhook triggers take these too.
- *   A failed delivery is tried again after a minute, then after ten.
+ *   Each event has an id, a time and a revision, and is kept as it was, so
+ *   every try carries the same thing. A failed delivery is tried again after
+ *   a minute, ten minutes, an hour and four hours.
  * - Slack, Discord and Microsoft Teams: a short message in a channel, each
  *   in the shape that app shows well.
  * - Each webhook can pick its events: created, updated, paid, deleted.
@@ -246,7 +248,11 @@ export const rotateSecret = mutation({
   },
 });
 
-/** Sends a past delivery's response again, as it is now. */
+/**
+ * Sends a past delivery again. A webhook gets the same event, id and all;
+ * once that is no longer kept, a new event with the response as it is now.
+ * Chat apps and connected apps get the response as it is now.
+ */
 export const replay = mutation({
   args: { deliveryId: v.id("deliveries") },
   returns: v.null(),
@@ -259,7 +265,15 @@ export const replay = mutation({
     if (!(await ctx.db.get(d.responseId))) throw new ConvexError("That response has been deleted.");
     const event =
       d.event === "response.updated" || d.event === "response.paid" || d.event === "response.created" ? d.event : undefined;
-    await ctx.scheduler.runAfter(0, internal.connections.deliver, { connectionId: c._id, responseId: d.responseId, event, attempt: 1, replay: true });
+    const kept = c.kind === "webhook" && d.eventId ? await ctx.db.get(d.eventId) : null;
+    await ctx.scheduler.runAfter(0, internal.connections.deliver, {
+      connectionId: c._id,
+      responseId: d.responseId,
+      event,
+      attempt: 1,
+      replay: true,
+      ...(kept ? { eventId: kept._id } : {}),
+    });
     return null;
   },
 });
@@ -278,8 +292,11 @@ export async function tellDeleted(ctx: MutationCtx, r: Doc<"responses">) {
       .withIndex("by_form", (q) => q.eq("formId", r.formId))
       .collect()
   ).filter((c) => c.enabled && c.kind === "webhook" && hears(c, "response.deleted"));
+  // One event, however many webhooks hear it. Its revision is past every earlier one's.
+  const stamp = { eventId: newEventId(), revision: (r.revision ?? 0) + 1, at: Date.now() };
   for (const c of hooks) {
     await ctx.scheduler.runAfter(0, internal.connections.deliverDeleted, {
+      ...stamp,
       connectionId: c._id,
       formId: form._id,
       formTitle: form.title,
@@ -310,8 +327,10 @@ export const test = action({
     const c: Doc<"connections"> | null = await ctx.runQuery(internal.connections.ownConnection, { connectionId });
     if (!c) throw new ConvexError("That connection no longer exists.");
     if (APP_KINDS.has(c.kind)) throw new ConvexError("Send a real response to try it: it shows up there as it arrives.");
-    const payload: Payload | null = await ctx.runQuery(internal.connections.samplePayload, { formId: c.formId });
-    if (!payload) throw new ConvexError("That form no longer exists.");
+    const sample: Payload | null = await ctx.runQuery(internal.connections.samplePayload, { formId: c.formId });
+    if (!sample) throw new ConvexError("That form no longer exists.");
+    const payload: Payload | HookEvent =
+      c.kind === "webhook" ? { id: newEventId(), occurredAt: new Date().toISOString(), revision: 1, ...sample } : sample;
     return await sendOne(ctx, c, payload, undefined, 1, true);
   },
 });
@@ -346,6 +365,24 @@ type Payload = {
   };
 };
 
+/**
+ * What a webhook is sent: the payload, which event it is and where it falls.
+ * `id` is the same on every try and every "Send again". `revision` only goes
+ * up for one response, so a receiver can drop an older event that comes late.
+ */
+type HookEvent = { id: string; occurredAt: string; revision: number } & Payload;
+
+const newEventId = () => `evt_${randomHex(16)}`;
+
+/** When a failed webhook delivery is tried again: about five hours in all. */
+const HOOK_RETRIES = [60_000, 600_000, 3_600_000, 4 * 3_600_000];
+/** Chat and connected apps: a message hours late helps nobody. */
+const OTHER_RETRIES = [60_000, 600_000];
+
+function retryIn(kind: Doc<"connections">["kind"], attempt: number): number | undefined {
+  return (kind === "webhook" ? HOOK_RETRIES : OTHER_RETRIES)[attempt - 1];
+}
+
 async function blocksOf(ctx: QueryCtx, formId: Id<"forms">) {
   return (
     await ctx.db
@@ -375,43 +412,164 @@ async function fileLinks(ctx: QueryCtx, rows: Doc<"responses">[]) {
 
 const EVENT = v.optional(v.union(v.literal("response.created"), v.literal("response.updated"), v.literal("response.paid")));
 
+type Told = "response.created" | "response.updated" | "response.paid";
+
+/** The form's connections that hear this event, and that its plan still has. */
+async function listeners(ctx: QueryCtx, form: Doc<"forms">, event: Told) {
+  const connections = (
+    await ctx.db
+      .query("connections")
+      .withIndex("by_form", (q) => q.eq("formId", form._id))
+      .collect()
+  ).filter((c) => c.enabled && c.kind !== "sheets" && hears(c, event));
+  const allowed = [];
+  for (const c of connections) if (await hasFeature(ctx, form, FEATURE[c.kind])) allowed.push(c);
+  return allowed;
+}
+
+/** A response as it is now, in the shape connections are sent. */
+async function payloadOf(ctx: QueryCtx, form: Doc<"forms">, r: Doc<"responses">, event: Told): Promise<Payload> {
+  const byId = new Map((await blocksOf(ctx, form._id)).map((b) => [b._id as string, b]));
+  const links = await fileLinks(ctx, [r]);
+  return {
+    event,
+    form: { id: form._id, title: form.title },
+    response: {
+      id: r._id,
+      submittedAt: new Date(r.submittedAt).toISOString(),
+      respondent: { name: r.respondentName ?? null, email: r.respondentEmail ?? null },
+      answers: r.answers.map((a) => ({
+        key: byId.get(a.blockId)?.key ?? null,
+        question: a.question,
+        type: byId.get(a.blockId)?.type ?? null,
+        value: answerText(a),
+        ...(a.fileId ? { fileUrl: links.get(a.fileId) ?? null } : {}),
+      })),
+      calculations: r.calc ?? {},
+      payment: r.payment ? { status: r.payment.status, amount: r.payment.amount, currency: r.payment.currency } : null,
+    },
+  };
+}
+
+/** A finished, real response and its form, or nothing to tell anyone. */
+async function tellable(ctx: QueryCtx, responseId: Id<"responses">) {
+  const r = await ctx.db.get(responseId);
+  if (!r || r.partial || r.preview) return null;
+  const form = await ctx.db.get(r.formId);
+  return form ? { r, form } : null;
+}
+
 export const payloadFor = internalQuery({
   args: { responseId: v.id("responses"), event: EVENT },
-  handler: async (ctx, { responseId, event }) => {
-    const r = await ctx.db.get(responseId);
-    if (!r || r.partial || r.preview) return null;
-    const form = await ctx.db.get(r.formId);
-    if (!form) return null;
-    const blocks = await blocksOf(ctx, form._id);
-    const byId = new Map(blocks.map((b) => [b._id as string, b]));
-    const connections = (
-      await ctx.db
-        .query("connections")
-        .withIndex("by_form", (q) => q.eq("formId", form._id))
-        .collect()
-    ).filter((c) => c.enabled && c.kind !== "sheets" && hears(c, event ?? "response.created"));
-    const allowed = [];
-    for (const c of connections) if (await hasFeature(ctx, form, FEATURE[c.kind])) allowed.push(c._id);
-    const links = await fileLinks(ctx, [r]);
-    const payload: Payload = {
-      event: event ?? "response.created",
-      form: { id: form._id, title: form.title },
-      response: {
-        id: r._id,
-        submittedAt: new Date(r.submittedAt).toISOString(),
-        respondent: { name: r.respondentName ?? null, email: r.respondentEmail ?? null },
-        answers: r.answers.map((a) => ({
-          key: byId.get(a.blockId)?.key ?? null,
-          question: a.question,
-          type: byId.get(a.blockId)?.type ?? null,
-          value: answerText(a),
-          ...(a.fileId ? { fileUrl: links.get(a.fileId) ?? null } : {}),
-        })),
-        calculations: r.calc ?? {},
-        payment: r.payment ? { status: r.payment.status, amount: r.payment.amount, currency: r.payment.currency } : null,
-      },
+  handler: async (ctx, { responseId, event = "response.created" }) => {
+    const it = await tellable(ctx, responseId);
+    if (!it) return null;
+    return {
+      payload: await payloadOf(ctx, it.form, it.r, event),
+      connections: (await listeners(ctx, it.form, event)).map((c) => c._id),
     };
-    return { payload, connections: allowed };
+  },
+});
+
+/** The largest event kept, in bytes: a Convex document holds 1 MiB. */
+const MAX_KEPT = 900_000;
+
+/** Keeps one event as it is at this moment, a revision past the response's last. */
+async function keepEvent(ctx: MutationCtx, form: Doc<"forms">, r: Doc<"responses">, event: Told) {
+  const at = Date.now();
+  const revision = (r.revision ?? 0) + 1;
+  const publicId = newEventId();
+  const body: HookEvent = { id: publicId, occurredAt: new Date(at).toISOString(), revision, ...(await payloadOf(ctx, form, r, event)) };
+  const json = JSON.stringify(body);
+  await ctx.db.patch(r._id, { revision });
+  return await ctx.db.insert("hookEvents", {
+    formId: form._id,
+    responseId: r._id,
+    publicId,
+    event,
+    revision,
+    at,
+    // Too big to keep: sent with the response as it is then. A submission
+    // must never fail because its copy did not fit.
+    body: new TextEncoder().encode(json).length <= MAX_KEPT ? json : undefined,
+  });
+}
+
+/**
+ * Tells a form's connections about a response, from the mutation that changed
+ * it, so a webhook's event holds exactly what that change left.
+ */
+export async function announce(ctx: MutationCtx, responseId: Id<"responses">, event: Told) {
+  const it = await tellable(ctx, responseId);
+  if (!it) return;
+  const to = await listeners(ctx, it.form, event);
+  if (!to.length) return;
+  const eventId = to.some((c) => c.kind === "webhook") ? await keepEvent(ctx, it.form, it.r, event) : undefined;
+  for (const c of to) {
+    await ctx.scheduler.runAfter(0, internal.connections.deliver, {
+      connectionId: c._id,
+      responseId,
+      event,
+      attempt: 1,
+      ...(c.kind === "webhook" && eventId ? { eventId } : {}),
+    });
+  }
+}
+
+/** An event for a delivery that has none: one queued, or logged, before events were kept. */
+export const makeEvent = internalMutation({
+  args: { responseId: v.id("responses"), event: EVENT },
+  returns: v.union(v.id("hookEvents"), v.null()),
+  handler: async (ctx, { responseId, event = "response.created" }) => {
+    const it = await tellable(ctx, responseId);
+    return it ? await keepEvent(ctx, it.form, it.r, event) : null;
+  },
+});
+
+/** A kept event, ready to send. Nothing once its response is gone. */
+export const eventToSend = internalQuery({
+  args: { eventId: v.id("hookEvents") },
+  handler: async (ctx, { eventId }): Promise<HookEvent | null> => {
+    const e = await ctx.db.get(eventId);
+    const it = e ? await tellable(ctx, e.responseId) : null;
+    if (!e || !it) return null;
+    if (e.body) return JSON.parse(e.body) as HookEvent;
+    return { id: e.publicId, occurredAt: new Date(e.at).toISOString(), revision: e.revision, ...(await payloadOf(ctx, it.form, it.r, e.event)) };
+  },
+});
+
+/** Events hold a copy of the answers, up to 900 KB each, so few are read at once. */
+const EVENT_BATCH = 15;
+const EVENT_DAYS = 30;
+
+/** The kept events of erased responses go with them. */
+export const forgetEvents = internalMutation({
+  args: { responseIds: v.array(v.id("responses")) },
+  returns: v.null(),
+  handler: async (ctx, { responseIds }) => {
+    let left = EVENT_BATCH;
+    for (const [i, id] of responseIds.entries()) {
+      const rows = await ctx.db.query("hookEvents").withIndex("by_response", (q) => q.eq("responseId", id)).take(left);
+      for (const e of rows) await ctx.db.delete(e._id);
+      left -= rows.length;
+      if (left <= 0) {
+        await ctx.scheduler.runAfter(0, internal.connections.forgetEvents, { responseIds: responseIds.slice(i) });
+        break;
+      }
+    }
+    return null;
+  },
+});
+
+/** Daily: events over a month old. */
+export const pruneEvents = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const old = await ctx.db.query("hookEvents").withIndex("by_at", (q) => q.lt("at", Date.now() - EVENT_DAYS * 86_400_000)).take(EVENT_BATCH);
+    for (const e of old) await ctx.db.delete(e._id);
+    if (old.length === EVENT_BATCH) await ctx.scheduler.runAfter(0, internal.connections.pruneEvents, {});
+    return null;
   },
 });
 
@@ -441,7 +599,7 @@ export const samplePayload = internalQuery({
   },
 });
 
-/** Scheduled when a response is complete. */
+/** Queued by versions before `announce`; kept so what was waiting at a deploy still goes out. */
 export const fanout = internalAction({
   args: { responseId: v.id("responses"), event: EVENT },
   returns: v.null(),
@@ -470,23 +628,36 @@ export const deliver = internalAction({
     event: EVENT,
     attempt: v.number(),
     replay: v.optional(v.boolean()),
+    /** For a webhook: the kept event every try sends. */
+    eventId: v.optional(v.id("hookEvents")),
   },
   returns: v.null(),
-  handler: async (ctx, { connectionId, responseId, event, attempt, replay }): Promise<null> => {
+  handler: async (ctx, { connectionId, responseId, event, attempt, replay, eventId: given }): Promise<null> => {
     const c: Doc<"connections"> | null = await ctx.runQuery(internal.connections.connection, { connectionId });
     if (!c || !c.enabled) return null;
-    const job: { payload: Payload } | null = await ctx.runQuery(internal.connections.payloadFor, { responseId, event });
-    if (!job) return null;
-    const result = APP_KINDS.has(c.kind)
-      ? await logged(ctx, c, job.payload, responseId, attempt, await pushToApp(ctx, c, job.payload, responseId), replay)
-      : await sendOne(ctx, c, job.payload, responseId, attempt, false, replay);
+    let eventId: Id<"hookEvents"> | undefined;
+    let result: { ok: boolean };
+    if (c.kind === "webhook") {
+      eventId = given ?? (await ctx.runMutation(internal.connections.makeEvent, { responseId, event })) ?? undefined;
+      const body: HookEvent | null = eventId ? await ctx.runQuery(internal.connections.eventToSend, { eventId }) : null;
+      if (!body) return null;
+      result = await sendOne(ctx, c, body, responseId, attempt, false, replay, eventId);
+    } else {
+      const job: { payload: Payload } | null = await ctx.runQuery(internal.connections.payloadFor, { responseId, event });
+      if (!job) return null;
+      result = APP_KINDS.has(c.kind)
+        ? await logged(ctx, c, job.payload, responseId, attempt, await pushToApp(ctx, c, job.payload, responseId), replay)
+        : await sendOne(ctx, c, job.payload, responseId, attempt, false, replay);
+    }
     if (replay) return null;
-    if (!result.ok && attempt < 3) {
-      await ctx.scheduler.runAfter(attempt === 1 ? 60_000 : 600_000, internal.connections.deliver, {
+    const wait = retryIn(c.kind, attempt);
+    if (!result.ok && wait !== undefined) {
+      await ctx.scheduler.runAfter(wait, internal.connections.deliver, {
         connectionId,
         responseId,
         event,
         attempt: attempt + 1,
+        ...(eventId ? { eventId } : {}),
       });
     }
     return null;
@@ -494,19 +665,26 @@ export const deliver = internalAction({
 });
 
 export const deliverDeleted = internalAction({
-  args: { connectionId: v.id("connections"), formId: v.id("forms"), formTitle: v.string(), responseId: v.id("responses"), attempt: v.number() },
+  args: { connectionId: v.id("connections"), formId: v.id("forms"), formTitle: v.string(), responseId: v.id("responses"), attempt: v.number(),
+    /** Missing only on deletions queued before events had an id. */
+    eventId: v.optional(v.string()), revision: v.optional(v.number()), at: v.optional(v.number()) },
   returns: v.null(),
   handler: async (ctx, a): Promise<null> => {
     const c: Doc<"connections"> | null = await ctx.runQuery(internal.connections.connection, { connectionId: a.connectionId });
     if (!c || !c.enabled) return null;
-    const payload: Payload = {
+    const stamp = { eventId: a.eventId ?? newEventId(), revision: a.revision ?? 1, at: a.at ?? Date.now() };
+    const payload: HookEvent = {
+      id: stamp.eventId,
+      occurredAt: new Date(stamp.at).toISOString(),
+      revision: stamp.revision,
       event: "response.deleted",
       form: { id: a.formId, title: a.formTitle },
       response: { id: a.responseId, submittedAt: "", respondent: { name: null, email: null }, answers: [], calculations: {}, payment: null },
     };
     const result = await sendOne(ctx, c, payload, a.responseId, a.attempt, false);
-    if (!result.ok && a.attempt < 3) {
-      await ctx.scheduler.runAfter(a.attempt === 1 ? 60_000 : 600_000, internal.connections.deliverDeleted, { ...a, attempt: a.attempt + 1 });
+    const wait = retryIn(c.kind, a.attempt);
+    if (!result.ok && wait !== undefined) {
+      await ctx.scheduler.runAfter(wait, internal.connections.deliverDeleted, { ...a, ...stamp, attempt: a.attempt + 1 });
     }
     return null;
   },
@@ -643,6 +821,7 @@ async function sendOne(
   attempt: number,
   test: boolean,
   replay = false,
+  eventId?: Id<"hookEvents">,
 ) {
   const body = bodyFor(c, payload);
   const headers: Record<string, string> = {
@@ -691,6 +870,7 @@ async function sendOne(
     connectionId: c._id,
     responseId,
     event: test ? undefined : payload.event,
+    eventId,
     attempt,
     ok,
     status,
@@ -704,6 +884,7 @@ export const recordDelivery = internalMutation({
     connectionId: v.id("connections"),
     responseId: v.optional(v.id("responses")),
     event: v.optional(v.string()),
+    eventId: v.optional(v.id("hookEvents")),
     attempt: v.number(),
     ok: v.boolean(),
     status: v.number(),

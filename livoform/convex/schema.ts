@@ -756,6 +756,8 @@ export default defineSchema({
     assigneeId: v.optional(v.id("users")),
     /** The private part of the respondent's receipt link, made when it is sent. */
     receiptToken: v.optional(v.string()),
+    /** How many events webhooks were told about it (connections.keepEvent); only goes up. */
+    revision: v.optional(v.number()),
     /** Business: the AI-written reply to this response, and where it went. */
     aiReply: v.optional(
       v.object({
@@ -1739,12 +1741,34 @@ export default defineSchema({
     responseId: v.optional(v.id("responses")),
     /** What was sent, so it can be sent again. */
     event: v.optional(v.string()),
+    /** For a webhook: the kept event it carried. */
+    eventId: v.optional(v.id("hookEvents")),
     at: v.number(),
     attempt: v.number(),
     ok: v.boolean(),
     status: v.number(),
     detail: v.optional(v.string()),
   }).index("by_connection", ["connectionId", "at"]),
+
+  /**
+   * Events sent to webhooks, each kept as it was when it happened so every
+   * try carries the same thing. Written only while a webhook listens; gone
+   * with the response or form, and after 30 days (connections.pruneEvents).
+   */
+  hookEvents: defineTable({
+    formId: v.id("forms"),
+    responseId: v.id("responses"),
+    /** The id receivers see: evt_ and 32 hex digits. */
+    publicId: v.string(),
+    event: v.union(v.literal("response.created"), v.literal("response.updated"), v.literal("response.paid")),
+    revision: v.number(),
+    at: v.number(),
+    /** The JSON that is sent; missing when it was too big to keep. */
+    body: v.optional(v.string()),
+  })
+    .index("by_response", ["responseId"])
+    .index("by_form", ["formId"])
+    .index("by_at", ["at"]),
 
   /**
    * Pro: the form owner's own Stripe account, by a restricted key they

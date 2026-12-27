@@ -160,6 +160,7 @@ export const applyRetention = internalMutation({
             .withIndex("by_form_submitted", (q) => q.eq("formId", f._id).lt("submittedAt", cutoff))
             .take(budget);
           for (const r of old) await eraseResponse(ctx, r);
+          if (old.length) await ctx.scheduler.runAfter(0, internal.connections.forgetEvents, { responseIds: old.map((r) => r._id) });
           budget -= old.length;
           erased += old.length;
         }

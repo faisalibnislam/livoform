@@ -340,7 +340,7 @@ export const INTEGRATION_PAGES: Story[] = [
       },
       {
         title: "Retries and a log",
-        body: "If your end is down, Livoform tries again after a minute, then after ten. Recent deliveries are listed with the status code your end returned, not its reply, and Send again resends one.",
+        body: "If your end is down, Livoform tries again after a minute, ten minutes, an hour and four hours. Recent deliveries are listed with the status code your end returned, not its reply, and Send again resends one.",
       },
       {
         title: "Public addresses only",

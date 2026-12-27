@@ -124,7 +124,8 @@ test("a connect link started by one account can't be finished by another", async
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
-      tokenCalls.push(String(url));
+      // Deliveries queued by the tests above can still land here.
+      if (/oauth|token/.test(new URL(String(url)).pathname + new URL(String(url)).host)) tokenCalls.push(String(url));
       return new Response(JSON.stringify({ access_token: "victim-token", id_token: `x.${btoa(JSON.stringify({ email: "victim@gmail.com" }))}.y` }), { status: 200 });
     }),
   );
