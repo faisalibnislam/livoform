@@ -155,7 +155,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 11. Gotchas
 
-- **Vercel firewall rule out of date (found 2026-12-27, not changed):** "Live forms on custom domains" denies an IP for 5 minutes after 300 requests a minute on every host except `formkit.app` and `www.formkit.app`. `livoform.com` is not excepted, so the whole site is under it, static files included. A first page load makes 40 to 70 requests, so about 5 to 7 first visits a minute from one shared network can trigger the block. Keep live checks to a few pages. Fix: add `livoform.com` and `www.livoform.com` to the exceptions, and rename the two rules that mention formkit.app.
+- **Vercel firewall limits by IP address:** "Live forms on custom domains" blocks an IP for 5 minutes after 300 requests in a minute, on every host except `livoform.com`, `formkit.app` and their `www`. Static files count, and a first page load on the main site makes 40 to 70 requests, so a busy shared network could still hit the limit on a custom domain, `staging.livoform.com` or a preview URL. "Live forms on formkit.app" (old name) applies the same limit to `/f`, `/j`, `/q`, `/r`, `/receipt` and `/pay` on every host. A new main domain has to be added to the exceptions.
 - GitHub Actions did not start on 2026-12-27 because of an account billing problem, so PR #157 merged on local checks.
 - Run app commands inside `livoform/livoform/`, not the repo root. CI and Vercel both use that folder.
 - `npx convex deploy` from a machine with a production deploy key pushes straight to production. The Vercel build does this on every main push.
@@ -174,6 +174,7 @@ Read `livoform/AGENTS.md`, `livoform/README.md` (especially "Things worth knowin
 
 ## 12. Change log
 
+- 2026-12-27 — Vercel firewall (config version 3): added `livoform.com` and `www.livoform.com` to the exceptions of "Live forms on custom domains". The rule still named only formkit.app, so the whole main site was limited to 300 requests a minute per IP. Limit and block time unchanged. Checked by reading the active config back; not load tested.
 - 2026-12-27 — UI polish pass (PR #157, `c353fa9`), deployed and checked live: dark theme menus, a blank flash when dialogs first load, dialog focus (`useDialogFocus`), phone rows that were squeezed, published form header and dropdown on phones, staff console on phones. Lazy dialogs need `{ loading: () => null }`. Report and screenshots: `.claude/ui-polish/REPORT.md` in worktree `project-mount-ee6649` (git-ignored, this Mac only).
 - 2026-12-21 — Merged the two routine Dependabot PRs, both deployed. #151: 13 minor/patch updates (`next` and `eslint-config-next` 16.5.2, `@sentry/nextjs` 11.27.0, `@playwright/test` 1.66.0, `resend` 6.45.0, `lucide-react` 1.92.0, `convex-test` 0.0.76, `vitest` 5.1.2 and smaller ones); typecheck, lint, audit, 1,287 unit tests and 45 e2e tests passed locally and in CI. #142: `actions/setup-node` 7.1.0 → 7.2.0 in CI and IndexNow workflows; its old failure was the audit step on a stale base, green after updating the branch.
 - 2026-12-19 — Cleared the last 6 Dependabot security alerts, lockfile only: `cross-spawn` 7.1.2 (critical GHSA-ghv9-86vm-4v8m, high GHSA-w3gc-668g-rf8f and GHSA-m6qr-m48x-3xhh), `semver` 7.8.6 and 6.3.2, `minimatch` 11.0.10. `npm audit` reports 0.
