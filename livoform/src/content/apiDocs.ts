@@ -188,6 +188,14 @@ function verify(rawBody, header, secret) {
     ],
   },
   {
+    id: "link-values",
+    title: "Carrying your own id through a form",
+    paras: [
+      "Add a Hidden field and give it a key, say client_id. Open the form with ?client_id=abc123 on its link and that value is saved with the response. It comes back in the webhook's answers and in GET /api/v2/responses/{id}, with the field's key. A value is cut at 500 characters. For an embedded form, put it on the form address in the embed code, not on your page's address.",
+      "Anyone can change a link before they open it, so the value only says what the link said. Never treat it as proof of who someone is: don't sign anyone in, show private details or change a record because of it alone. Use it to suggest a match, then check it against something you trust.",
+    ],
+  },
+  {
     id: "deliveries",
     title: "Webhook addresses and deliveries",
     bullets: [

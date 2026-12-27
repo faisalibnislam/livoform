@@ -24,6 +24,7 @@ import { applyLogic, conditionsOf, type Rule as LogicRule } from "../../../conve
 import { endingOf, nextPage as jumpNext, type JumpPage } from "../../../convex/model/jumps";
 import { ruleProblem } from "../../../convex/model/validate";
 import { videoEmbed } from "../../../convex/model/video";
+import { prefilled } from "./prefill";
 import { LogoLockup } from "./LogoLockup";
 import { Logo } from "@/components/brand/Logo";
 import { Select, isLight } from "@/components/ui";
@@ -369,7 +370,7 @@ function FormRunnerInner({
   const [chosen, setChosen] = useState(() => String(data.payment?.choose?.suggested ?? data.payment?.choose?.minimum ?? ""));
   const [toStripe, setToStripe] = useState(false);
   const rounds = useRef<Record<string, number>>({});
-  const [answers, setAnswers] = useState<Record<string, Answer>>(() => resume?.answers ?? prefilled(blocks));
+  const [answers, setAnswers] = useState<Record<string, Answer>>(() => resume?.answers ?? (typeof window === "undefined" ? {} : prefilled(blocks, window.location.search)));
   // Hidden fields are sent with the answers but never shown.
   const hiddenFields = blocks.filter((b) => b.type === "hidden");
   const [problem, setProblem] = useState<string | null>(null);
@@ -2136,38 +2137,4 @@ function describeDevice() {
   if (/iPad|Tablet/i.test(ua)) return "Tablet";
   if (/Mobi|Android|iPhone/i.test(ua)) return "Phone";
   return "Desktop";
-}
-
-
-/**
- * Answers a link carries (every plan): ?budget=5000 fills the question keyed
- * "budget", and a hidden field takes its value from the link or its default.
- * A choice only takes a value that is one of its options.
- */
-function prefilled(blocks: Block[]): Record<string, Answer> {
-  if (typeof window === "undefined") return {};
-  const params = new URLSearchParams(window.location.search);
-  const out: Record<string, Answer> = {};
-  for (const b of blocks) {
-    if (b.kind !== "field" || !b.key) continue;
-    const raw = params.get(b.key);
-    if (b.type === "hidden") {
-      const value = (raw ?? b.defaultValue ?? "").slice(0, 500);
-      if (value) out[b._id] = { value };
-      continue;
-    }
-    if (!raw) continue;
-    const options = b.type === "yes-no" ? ["Yes", "No"] : (b.options ?? []);
-    const match = (v: string) => options.find((o) => o.toLowerCase() === v.trim().toLowerCase());
-    if (b.type === "multi-choice") {
-      const values = raw.split(",").map(match).filter((v): v is string => !!v);
-      if (values.length) out[b._id] = { values };
-    } else if (["single-choice", "dropdown", "yes-no"].includes(b.type ?? "")) {
-      const v = match(raw);
-      if (v) out[b._id] = { value: v };
-    } else if (!["file", "signature", "voice", "matrix", "ranking"].includes(b.type ?? "")) {
-      out[b._id] = { value: raw.slice(0, 2000) };
-    }
-  }
-  return out;
 }

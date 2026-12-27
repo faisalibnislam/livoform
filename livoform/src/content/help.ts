@@ -676,7 +676,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         "id": "hidden-fields",
         "title": "Hidden fields and pre-filled answers",
         "summary": "Carry a campaign, an ID or an answer in through the link.",
-        "body": "Give a question a key in its settings, say source. A link with ?source=newsletter fills that question in for the person answering.\n## Hidden fields\nAdd a Hidden field from the Smart group. People never see it, but its value is saved with the response: a campaign name, a customer ID, a referral code. Set a default value for when the link has none.\n## Pre-filling visible questions\nAny question with a key can be pre-filled the same way. The person sees the answer and can change it.\n> Hidden fields and pre-filled answers work on every plan.",
+        "body": "Give a question a key in its settings, say source. A link with ?source=newsletter fills that question in for the person answering.\n## Hidden fields\nAdd a Hidden field from the Smart group. People never see it, but its value is saved with the response: a campaign name, a customer ID, a referral code. Set a default value for when the link has none. Anyone can change a link, so don't treat the value as proof of who someone is.\n## Pre-filling visible questions\nAny question with a key can be pre-filled the same way. The person sees the answer and can change it.\n> Hidden fields and pre-filled answers work on every plan.",
         "updated": "2026-09-28"
       },
       {

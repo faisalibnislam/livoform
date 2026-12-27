@@ -141,6 +141,23 @@ test("erasing a form erases its events", async () => {
   expect(await kept(t)).toEqual([]);
 });
 
+test("a hidden field's value comes back in the response, the API and the event", async () => {
+  const { t, owner, formId, blockId } = await setup();
+  const client = await owner.as.mutation(api.blocks.add, { formId, kind: "field", type: "hidden", title: "Client", key: "client_id" });
+  await owner.as.mutation(api.forms.publish, { formId });
+  const { responseId } = await t.mutation(api.publicForm.submit, {
+    formId,
+    partial: false,
+    answers: [{ blockId, value: "An idea" }, { blockId: client, value: "k57abc123" }],
+  });
+  await settle(t);
+  expect(sent[0]!.response.answers).toContainEqual({ key: "client_id", question: "Client", type: "hidden", value: "k57abc123" });
+  const key = await owner.as.mutation(api.controls.createApiKey, { name: "Crossway", scopes: ["responses:read"] });
+  const res = await t.fetch(`/api/v2/responses/${responseId}`, { headers: { Authorization: `Bearer ${key}` } });
+  expect(res.status).toBe(200);
+  expect(JSON.stringify(await res.json())).toContain("k57abc123");
+});
+
 test("a form with no webhook keeps no copies", async () => {
   const { t, owner, hook, submit } = await setup();
   await owner.as.mutation(api.connections.remove, { connectionId: hook.id });
