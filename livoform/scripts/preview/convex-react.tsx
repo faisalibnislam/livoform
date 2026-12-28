@@ -61,6 +61,14 @@ export function useMutation(reference: unknown) {
     }
     // The upload flow posts to whatever this returns, so it has to be a URL.
     if (name === "users:generateUploadUrl" || name === "publicForm:uploadUrl") return "/__preview_upload";
+    if (name === "oauth:approve") {
+      // ?lf_approve=2fa (or reauth, signed-out, session-ended) refuses as the server does; app is a plain message.
+      const code = new URLSearchParams(window.location.search).get("lf_approve");
+      if (code === "app") throw new ConvexError("This app could not be checked. Start again from the app.");
+      if (code === "down") throw new Error("[CONVEX M(oauth:approve)] Server Error");
+      if (code) throw new ConvexError({ code, message: "Refused." });
+      return "preview-code";
+    }
     const canned = fixtureFor(`mutation:${name}`);
     if (typeof canned === "function") return (canned as () => unknown)();
     return canned;

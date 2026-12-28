@@ -130,3 +130,30 @@ test("loopback redirects may change their port but no other component", () => {
   expect(redirectAllowed(["http://[::1]:3334/cb"], "http://[::1]:9876/cb")).toBe(true);
   expect(redirectAllowed(["https://example.com:3334/cb"], "https://example.com:9876/cb")).toBe(false);
 });
+
+test("a session that still owes its two-factor code cannot allow an app, and can once it is given", async () => {
+  const t = backend();
+  const owner = await person(t, "owner@example.com");
+  await t.run((ctx) => ctx.db.patch(owner.userId, { twoFactor: { secret: "x", enabledAt: Date.now(), recovery: [] } } as never));
+  const redirect = "http://localhost:3217/connected";
+  const reg = await t.fetch("/oauth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client_name: "Crossway", redirect_uris: [redirect], token_endpoint_auth_method: "none" }),
+  });
+  const { client_id } = (await reg.json()) as { client_id: string };
+  const allow = async () =>
+    owner.as.mutation(api.oauth.approve, {
+      clientId: client_id,
+      redirectUri: redirect,
+      codeChallenge: await challenge("v".repeat(50)),
+      scopes: ["forms:read", "responses:read"],
+      resource: "https://livoform.com/api/v2",
+    });
+  // What the page needs, to ask for the code: this answer, and the viewer saying so.
+  await expect(allow()).rejects.toMatchObject({ data: { code: "2fa" } });
+  expect(await owner.as.query(api.users.viewer, {})).toMatchObject({ twoFactorNeeded: true });
+
+  await t.run((ctx) => ctx.db.insert("sessionInfo", { sessionId: owner.sessionId, userId: owner.userId, device: "Test", firstSeen: Date.now(), lastSeen: Date.now(), twoFactorAt: Date.now() } as never));
+  expect(await allow()).toMatch(/.{32,}/);
+});

@@ -621,6 +621,14 @@ export const QUERIES: Record<string, unknown> = {
     ],
   },
   "users:viewer": VIEWER,
+  "action:oauth:prepare": {
+    ok: true,
+    client: { name: "Crossway", host: "localhost:3217", logoUri: null, verified: false },
+    scopes: [
+      { scope: "forms:read", label: "See your forms", detail: "Titles and questions." },
+      { scope: "responses:read", label: "Read responses", detail: "Answers people sent." },
+    ],
+  },
   "flags:mine": { "ai.live": true, "ai.brief": true, "forms.partials": true, "app.dark": true, "exports.xlsx": true },
   "companies:list": COMPANIES.map((c) => ({ ...c, formCount: 4, logoId: null, ownerId: "u1" })),
   get "companies:current"() {
