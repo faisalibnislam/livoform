@@ -7,6 +7,7 @@ import { useConfirmed } from "@/components/app/Reauth";
 import { ShieldCheck } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { Button, Checkbox } from "@/components/ui";
+import { approveProblem, type ApproveProblem } from "./problem";
 
 /**
  * The consent screen an AI assistant sends someone to when it connects to
@@ -25,7 +26,7 @@ export function Consent() {
   const [ask, setAsk] = useState<Prepared | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<ApproveProblem | null>(null);
 
   const req = {
     clientId: q.get("client_id") ?? "",
@@ -54,6 +55,8 @@ export function Consent() {
     // The request is the address; it does not change while the page is open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  const signIn = () => router.push(`/signin?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
 
   const back = (params: Record<string, string>) => {
     const u = new URL(req.redirectUri);
@@ -91,9 +94,7 @@ export function Consent() {
             <p style={{ margin: 0, color: "var(--color-text-secondary)", lineHeight: 1.5 }}>{ask.message}</p>
             {ask.message.startsWith("Sign in") && (
               <div style={{ marginTop: 22 }}>
-                <Button onClick={() => router.push(`/signin?next=${encodeURIComponent(window.location.pathname + window.location.search)}`)}>
-                  Sign in
-                </Button>
+                <Button onClick={signIn}>Sign in</Button>
               </div>
             )}
             {ask.redirect && (
@@ -152,9 +153,18 @@ export function Consent() {
               Settings → Developers.
             </p>
             {problem && (
-              <p className="ui-error" style={{ margin: "14px 0 0" }}>
-                {problem}
-              </p>
+              <div role="alert" style={{ margin: "14px 0 0" }}>
+                <p className="ui-error" style={{ margin: 0 }}>
+                  {problem.message}
+                </p>
+                {problem.signIn && (
+                  <div style={{ marginTop: 12 }}>
+                    <Button variant="secondary" onClick={signIn}>
+                      Sign in
+                    </Button>
+                  </div>
+                )}
+              </div>
             )}
             <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 22 }}>
               <Button variant="ghost" disabled={busy} onClick={() => back({ error: "access_denied", error_description: "The person said no." })}>
@@ -174,8 +184,8 @@ export function Consent() {
                       resource: req.resource,
                     });
                     back({ code });
-                  } catch {
-                    setProblem("That did not go through. Start again from the app.");
+                  } catch (e) {
+                    setProblem(approveProblem(e));
                     setBusy(false);
                   }
                 }}

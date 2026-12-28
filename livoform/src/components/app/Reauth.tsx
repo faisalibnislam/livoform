@@ -20,6 +20,9 @@ import { Button, Field, Input, Modal } from "@/components/ui";
 type Confirm = <T>(run: () => Promise<T>) => Promise<T>;
 const ReauthContext = createContext<Confirm | null>(null);
 
+/** The person closed the window instead of confirming. */
+export class NotConfirmed extends Error {}
+
 /** Whether an error is the server asking to confirm it's the person. */
 export function needsReauth(e: unknown) {
   return (e as { data?: { code?: string } } | null)?.data?.code === "reauth";
@@ -52,7 +55,7 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
     const w = waiting.current;
     waiting.current = null;
     if (ok) w?.resolve();
-    else w?.reject(new Error("Not confirmed. Nothing was changed."));
+    else w?.reject(new NotConfirmed("Not confirmed. Nothing was changed."));
   };
 
   return (
