@@ -9,6 +9,14 @@ async function open(page: Page, query: string) {
   await expect(page.locator(".lf-formrow").first()).toBeVisible({ timeout: 45_000 });
 }
 
+/** Once nothing is fading in: text half way through a fade has too little contrast. */
+async function checkAccessible(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).length))
+    .toBe(0);
+  await expectAccessible(page, { exclude: ".lf-switcher-btn" });
+}
+
 test("someone with no folders sees no folder list, and can make the first one", async ({ page }) => {
   await open(page, "");
   await expect(rail(page)).toHaveCount(0);
@@ -29,7 +37,7 @@ test("opening a folder shows its forms, stays after a reload, and search still l
   await expect(page.locator(".lf-formrow")).toHaveCount(2);
   expect(page.url()).toContain("folder=d1");
   await expect(page.locator(".lf-formrow-folder")).toHaveText(["Acme Ltd / Hiring"]);
-  await expectAccessible(page, { exclude: ".lf-switcher-btn" });
+  await checkAccessible(page);
   await page.reload();
   await expect(page.locator(".lf-formrow")).toHaveCount(2, { timeout: 45_000 });
   await page.getByRole("textbox", { name: "Search forms" }).fill("e");
@@ -52,7 +60,7 @@ test("several forms are ticked and moved together", async ({ page }) => {
   const box = page.getByRole("dialog", { name: `Move ${n} forms` });
   await expect(box.getByRole("button", { name: "Move", exact: true })).toBeDisabled();
   await box.getByRole("radio", { name: "Northwind" }).check();
-  await expectAccessible(page, { exclude: ".lf-switcher-btn" });
+  await checkAccessible(page);
   await box.getByRole("button", { name: "Move", exact: true }).click();
   await expect(box).toHaveCount(0);
   await expect(page.getByText("Every form is in a folder.")).toBeVisible();
@@ -125,6 +133,14 @@ test("a view-only member can open folders but not change them", async ({ page })
   await expect(page.getByRole("button", { name: "New folder" })).toHaveCount(0);
   await expect(rail(page).getByRole("button", { name: /^Actions/ })).toHaveCount(0);
   await expect(page.locator(".lf-formrow").getByRole("checkbox")).toHaveCount(0);
+});
+
+test("the filters are titled Status", async ({ page }) => {
+  await open(page, "");
+  const status = page.getByRole("group", { name: "Status" });
+  await expect(status.getByText("Status", { exact: true }).or(page.locator("#lf-forms-status")).first()).toBeVisible();
+  await expect(status.getByRole("button", { name: /^Any status/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(status.getByRole("button", { name: /^Drafts/ })).toBeVisible();
 });
 
 test("on a phone the folders are one dropdown, and nothing runs off the side", async ({ page }) => {

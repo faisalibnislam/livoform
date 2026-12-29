@@ -62,7 +62,7 @@ type Sort = "updated" | "responses" | "title" | "completion";
 type Row = NonNullable<ReturnType<typeof useFormsList>>["forms"][number];
 
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "All" },
+  { value: "all", label: "Any status" },
   { value: "draft", label: "Drafts" },
   { value: "published", label: "Published" },
   { value: "closed", label: "Closed" },
@@ -402,19 +402,24 @@ export function FormsList() {
   return (
     <>
       <div className="lf-toolbar-panel">
-        <div className="lf-filters" role="group" aria-label="Which forms">
-          {FILTERS.filter((f) => f.value !== "shared" || filter === "shared" || (counts?.shared ?? 0) > 0).map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              className="lf-filter"
-              aria-pressed={filter === f.value}
-              onClick={() => show(f.value)}
-            >
-              {f.label}
-              {counts && counts[f.value] > 0 && <span className="lf-filter-count">{counts[f.value]}</span>}
-            </button>
-          ))}
+        <div className="lf-filterset">
+          <span className="lf-filterset-title" id="lf-forms-status">
+            Status
+          </span>
+          <div className="lf-filters" role="group" aria-labelledby="lf-forms-status">
+            {FILTERS.filter((f) => f.value !== "shared" || filter === "shared" || (counts?.shared ?? 0) > 0).map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                className="lf-filter"
+                aria-pressed={filter === f.value}
+                onClick={() => show(f.value)}
+              >
+                {f.label}
+                {counts && counts[f.value] > 0 && <span className="lf-filter-count">{counts[f.value]}</span>}
+              </button>
+            ))}
+          </div>
         </div>
 
         <span className="lf-section-spacer" />
@@ -431,7 +436,7 @@ export function FormsList() {
           wrapStyle={{ width: 240 }}
         />
 
-        <div style={{ width: 190 }}>
+        <div className="lf-toolbar-sort">
           <Select value={sort} onChange={(next) => {
               setSort(next as Sort);
               restart();

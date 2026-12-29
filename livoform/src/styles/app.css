@@ -4020,6 +4020,29 @@ body:has(.lf-live-lang) .lf-live-credit {
   overflow-x: auto;
   scrollbar-width: none;
 }
+.lf-toolbar-sort {
+  width: 190px;
+}
+
+/* The run of chips with a small title over it. */
+.lf-filterset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.lf-filterset-title {
+  padding-left: 4px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+/* The controls beside it sit level with the chips, not between them and the title. */
+.lf-toolbar-panel:has(> .lf-filterset) {
+  align-items: flex-end;
+}
 .lf-filters::-webkit-scrollbar {
   display: none;
 }
@@ -5025,6 +5048,11 @@ body:has(.lf-live-lang) .lf-live-credit {
   }
   .lf-toolbar-panel > .lf-section-spacer {
     display: none;
+  }
+  .lf-toolbar-sort {
+    flex: 1 1 130px;
+    width: auto;
+    min-width: 0;
   }
 
   /* Below this the dock cannot hold a readable tab, so the bar's own menu is
