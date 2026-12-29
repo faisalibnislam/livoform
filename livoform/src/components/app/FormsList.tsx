@@ -475,7 +475,7 @@ export function FormsList() {
                 Restoring puts a form back in your drafts.
               </span>
             </span>
-            {!!counts?.deleted && (
+            {!!counts?.deleted && data?.owns && (
               <Button
                 variant="destructive"
                 iconLeft={<Trash2 size={16} strokeWidth={1.8} aria-hidden />}
@@ -762,7 +762,7 @@ export function FormsList() {
 
       {(purgeOne || purgeAll) && (
         <Modal
-          title={purgeAll ? "Delete every deleted form forever?" : `Delete ${purgeOne!.title} forever?`}
+          title={purgeAll ? "Empty this company’s bin?" : `Delete ${purgeOne!.title} forever?`}
           description={
             purgeAll
               ? `${counts?.deleted ?? 0} ${counts?.deleted === 1 ? "form goes" : "forms go"}, with every response. This cannot be undone.`

@@ -136,3 +136,15 @@ test("on a phone the folders are one dropdown, and nothing runs off the side", a
   await expect(page.locator(".lf-formrow")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("only a company's owner is offered to empty its bin", async ({ page }) => {
+  const empty = page.getByRole("button", { name: "Empty the bin" });
+  await open(page, "?lf_folders=1");
+  await page.getByRole("button", { name: /^Deleted/ }).click();
+  await empty.click();
+  await expect(page.getByRole("dialog", { name: "Empty this company’s bin?" })).toContainText("This cannot be undone.");
+  await open(page, "?lf_folders=1&lf_role=editor");
+  await page.getByRole("button", { name: /^Deleted/ }).click();
+  await expect(page.getByText("Forms here are kept for 60 days")).toBeVisible();
+  await expect(empty).toHaveCount(0);
+});

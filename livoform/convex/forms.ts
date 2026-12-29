@@ -154,6 +154,8 @@ export const list = query({
       folders: tree.map((f) => ({ _id: f._id, name: f.name, parentId: f.parentId ?? null, count: filed.get(f._id) ?? 0 })),
       unfiled,
       canOrganize: (await roleIn(ctx, space, user._id)) !== "viewer",
+      /** Only a company's owner can empty its bin. */
+      owns: space.ownerId === user._id,
     };
     const nameOfFolder = (f: Doc<"forms">) => {
       const where = at(f);
@@ -1023,20 +1025,16 @@ export const purge = mutation({
     // Deleting forever can't be undone, so a stolen session alone can't do it.
     await requireRecentAuth(ctx, user);
 
+    // "All" is the bin on screen: this company's, never every company the person owns.
     const targets = all
-      ? (
-          await ctx.db
-            .query("forms")
-            .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
-            .collect()
-        ).filter((f) => f.deletedAt)
+      ? (await spaceForms(ctx, await currentSpace(ctx, user))).filter((f) => f.deletedAt)
       : formId
         ? [await formFor(ctx, formId)]
         : [];
 
     for (const form of targets) {
       // Only the owner empties the bin, and only what is already in it.
-      if (form.ownerId !== user._id) throw new Error("Only the owner can delete a form forever.");
+      if (form.ownerId !== user._id) throw new ConvexError("Only the owner can delete a form forever.");
       if (!form.deletedAt) throw new Error("Move the form to Deleted first.");
     }
 

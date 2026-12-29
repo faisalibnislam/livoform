@@ -57,6 +57,7 @@ export function formsList({ filter = "all", sort = "updated", search, folder: as
     folders: tree.map((f) => ({ ...f, count: forms.filter((x) => inside(x, f._id)).length })),
     unfiled: forms.filter((f) => !where(f)).length,
     canOrganize: flag("lf_role") !== "viewer",
+    owns: flag("lf_role") === null,
     counts: folder === "all" ? counts : { ...counts, all: scoped.length, draft: count("draft"), published: count("published"), closed: count("closed"), archived: count("archived") },
     total: rows.length,
     more: rows.length > limit,
