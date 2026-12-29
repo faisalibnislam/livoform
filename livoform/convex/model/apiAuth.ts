@@ -5,7 +5,7 @@ import type { Rule } from "./rateLimit";
  * nothing is ever deleted: writes change a draft, and publishing is its own
  * permission. Responses hold people's details, so reading them is separate.
  */
-export const SCOPES = ["forms:read", "forms:write", "forms:publish", "responses:read", "responses:write", "insights:read"] as const;
+export const SCOPES = ["forms:read", "forms:write", "forms:publish", "responses:read", "responses:write", "responses:create", "insights:read"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export const SCOPE_TEXT: Record<Scope, { label: string; detail: string }> = {
@@ -14,6 +14,7 @@ export const SCOPE_TEXT: Record<Scope, { label: string; detail: string }> = {
   "forms:publish": { label: "Publish, close and reopen forms", detail: "Changes go live for the people answering." },
   "responses:read": { label: "Read responses", detail: "Everything people sent, including names and email addresses." },
   "responses:write": { label: "Mark and tag responses", detail: "Their status and tags. Never deleted." },
+  "responses:create": { label: "Add responses", detail: "Puts answers into your forms, as if someone sent them. It can’t read what others sent." },
   "insights:read": { label: "Read summaries and AI insights", detail: "Totals per question, and reports already written. Pro." },
 };
 

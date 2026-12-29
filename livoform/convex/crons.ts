@@ -44,5 +44,6 @@ crons.interval("alert sign-ins that never opened the app", { minutes: 5 }, inter
 crons.hourly("sweep used spam checks", { minuteUTC: 15 }, internal.publicForm.prunePasses, {});
 crons.daily("forget answer checks over a month old", { hourUTC: 3, minuteUTC: 50 }, internal.publicForm.pruneValidationLog, {});
 crons.daily("forget webhook events over a month old", { hourUTC: 3, minuteUTC: 20 }, internal.connections.pruneEvents, {});
+crons.daily("forget what API callers named responses over a month ago", { hourUTC: 3, minuteUTC: 35 }, internal.apiResponses.pruneRefs, {});
 
 export default crons;

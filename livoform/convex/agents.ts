@@ -35,7 +35,7 @@ const SITE = (process.env.SITE_URL ?? "https://livoform.com").replace(/\/$/, "")
 const endpoint = (slug: string) => `${SITE}/api/agent/forms/${encodeURIComponent(slug)}`;
 
 /** Questions an agent can't answer for someone: they need the person's hand or voice. */
-const BY_HAND = new Set(["file", "signature", "voice"]);
+export const BY_HAND = new Set(["file", "signature", "voice"]);
 
 const FORMAT: Record<string, string> = {
   email: "an email address",
@@ -52,15 +52,57 @@ const FORMAT: Record<string, string> = {
   ranking: "every option, in order, as a list",
 };
 
-/** Why an agent can't fill the form in at all, or null. */
-async function blocker(ctx: QueryCtx, form: Doc<"forms">, blocks: Doc<"blocks">[]) {
-  const s = securityOf(form.security);
-  if (s.password) return "It needs a password.";
+/** Why the form can't be filled in without its page at all, or null. */
+export async function needsPage(ctx: QueryCtx, form: Doc<"forms">, blocks: Doc<"blocks">[]) {
   if (await takesPayment(ctx, form)) return "It takes a payment.";
   if (form.quiz?.enabled && (await hasFeature(ctx, form, "quiz"))) return "It is a quiz.";
   const byHand = blocks.find((b) => b.kind === "field" && b.required && BY_HAND.has(b.type ?? ""));
   if (byHand) return `“${byHand.title ?? "A question"}” needs the person themselves (an upload, a signature or a recording).`;
   return null;
+}
+
+/** Why an agent can't fill the form in at all, or null. */
+async function blocker(ctx: QueryCtx, form: Doc<"forms">, blocks: Doc<"blocks">[]) {
+  if (securityOf(form.security).password) return "It needs a password.";
+  return needsPage(ctx, form, blocks);
+}
+
+/** Answers by question id or key, in the shapes the form keeps, and the names that match no question. */
+export function readAnswers(fields: Doc<"blocks">[], given: Record<string, unknown>) {
+  const answers: AnswerIn[] = [];
+  const unknown: string[] = [];
+  for (const [k, raw] of Object.entries(given)) {
+    const q = fields.find((x) => x._id === k || (x.key && x.key === k));
+    if (!q) {
+      unknown.push(k);
+      continue;
+    }
+    const list = Array.isArray(raw) ? raw : [raw];
+    const strings = list
+      .filter((x) => x !== null && x !== undefined && x !== "")
+      .map((x) => (typeof x === "boolean" ? (x ? "Yes" : "No") : String(x).slice(0, MAX_ANSWER)))
+      .slice(0, MAX_PICKS);
+    if (!strings.length) continue;
+    answers.push(takesMany(q) ? { blockId: q._id, values: strings } : { blockId: q._id, value: strings[0] });
+  }
+  return { answers, unknown };
+}
+
+export const MAX_ANSWER = 5000;
+export const MAX_PICKS = 50;
+export const takesMany = (q: Doc<"blocks">) => q.type === "multi-choice" || q.type === "matrix" || q.type === "ranking";
+
+/** The ending the answers lead to, as the form in a browser would work it out. */
+export async function endingFor(ctx: QueryCtx, form: Doc<"forms">, served: Awaited<ReturnType<typeof servedForm>>, answers: AnswerIn[]) {
+  const types = Object.fromEntries(served.blocks.map((x) => [x._id as string, x.type]));
+  const advanced = await hasFeature(ctx, form, "logic.advanced");
+  const rules = served.rules.filter((r) => r.enabled && (advanced || (r.action !== "hide-options" && r.action !== "ending")));
+  const outcome = applyLogic(rules as unknown as Rule[], {
+    answers: Object.fromEntries(answers.map((a) => [a.blockId as string, { value: a.value, values: a.values }])),
+    types,
+  });
+  const finish = outcome.jumps.find((r) => !r.targetId && r.endingId);
+  return finish ? endingOf(finish.endingId!) : (outcome.ending ?? undefined);
 }
 
 type Reply = { status: number; body: Record<string, unknown> };
@@ -156,25 +198,8 @@ export const submit = internalMutation({
       return { status: 400, body: { error: "answers is an object: question id or key to the answer." } };
     }
 
-    // Answers by question id or key, in the shapes the form keeps.
     const fields = served.blocks.filter((x) => x.kind === "field" && x.type !== "hidden" && !BY_HAND.has(x.type ?? ""));
-    const answers: AnswerIn[] = [];
-    const unknown: string[] = [];
-    for (const [k, raw] of Object.entries(b.answers as Record<string, unknown>)) {
-      const q = fields.find((x) => x._id === k || (x.key && x.key === k));
-      if (!q) {
-        unknown.push(k);
-        continue;
-      }
-      const list = Array.isArray(raw) ? raw : [raw];
-      const strings = list
-        .filter((x) => x !== null && x !== undefined && x !== "")
-        .map((x) => (typeof x === "boolean" ? (x ? "Yes" : "No") : String(x).slice(0, 5000)))
-        .slice(0, 50);
-      if (!strings.length) continue;
-      const many = q.type === "multi-choice" || q.type === "matrix" || q.type === "ranking";
-      answers.push(many ? { blockId: q._id, values: strings } : { blockId: q._id, value: strings[0] });
-    }
+    const { answers, unknown } = readAnswers(fields, b.answers as Record<string, unknown>);
     if (unknown.length) {
       return { status: 422, body: { error: "Some answers name no question on this form.", unknown, questions: endpoint(slug) } };
     }
@@ -196,17 +221,7 @@ export const submit = internalMutation({
       };
     }
 
-    // The ending the answers lead to, as the form in a browser would work it out.
-    const types = Object.fromEntries(served.blocks.map((x) => [x._id as string, x.type]));
-    const advanced = await hasFeature(ctx, form, "logic.advanced");
-    const rules = served.rules.filter((r) => r.enabled && (advanced || (r.action !== "hide-options" && r.action !== "ending")));
-    const outcome = applyLogic(rules as unknown as Rule[], {
-      answers: Object.fromEntries(answers.map((a) => [a.blockId as string, { value: a.value, values: a.values }])),
-      types,
-    });
-    const finish = outcome.jumps.find((r) => !r.targetId && r.endingId);
-    const ending = finish ? endingOf(finish.endingId!) : (outcome.ending ?? undefined);
-
+    const ending = await endingFor(ctx, form, served, answers);
     const deviceId = `agent:${caller}`;
     try {
       await admit(ctx, form, { deviceId, answers }, null);

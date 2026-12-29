@@ -10,7 +10,7 @@ import { sha256Hex } from "./model/apiKeys";
 import { API_RATE, KEY_PATTERN, TOKEN_PATTERN, scopesOf, type Scope } from "./model/apiAuth";
 import { allow } from "./model/rateLimit";
 import { flagOn } from "./model/flags";
-import { hasFeature, planOfId } from "./model/plans";
+import { hasFeature, planOfId, type SpaceRef } from "./model/plans";
 import { formUrl } from "./model/handles";
 import { recount } from "./model/forms";
 import { needsApproval } from "./model/team";
@@ -25,18 +25,22 @@ import { searchTextOf } from "./model/responseSearch";
 import { statusesOfForm } from "./model/statuses";
 import { EVENTS, publicHttps } from "./connections";
 import { auditAlways } from "./model/team";
+import { addResponse } from "./apiResponses";
+import { personalSpace, spaceIdentity, spaceOfForm } from "./model/spaces";
 
 /**
  * The API, version 2: what scripts, automation tools and AI assistants (through the
  * MCP server at /api/mcp) use. Every plan; summaries and AI insights on Pro.
  *
- *   GET   /api/v2/forms                       forms:read
+ *   GET   /api/v2/workspaces                  forms:read      the account's own companies
+ *   GET   /api/v2/forms                       forms:read      ?workspace= for one company's
  *   POST  /api/v2/forms                       forms:write     a new draft from a spec
  *   GET   /api/v2/forms/{id}                  forms:read
  *   PATCH /api/v2/forms/{id}                  forms:write     changes to the draft only
  *   POST  /api/v2/forms/{id}/publish          forms:publish
  *   POST  /api/v2/forms/{id}/close|reopen     forms:publish
  *   GET   /api/v2/forms/{id}/responses        responses:read
+ *   POST  /api/v2/forms/{id}/responses        responses:create one answer from the account's own app
  *   GET   /api/v2/forms/{id}/search?q=        responses:read
  *   GET   /api/v2/forms/{id}/summary          insights:read
  *   GET   /api/v2/forms/{id}/insights         insights:read   reports already written
@@ -148,10 +152,41 @@ async function blocksOf(ctx: QueryCtx, formId: Id<"forms">) {
   ).sort((a, b) => a.order - b.order);
 }
 
-async function formRow(ctx: QueryCtx, f: Doc<"forms">) {
+type Workspace = { id: SpaceRef["brand"]; name: string };
+
+/** The company a form is in. "me" is the personal one, otherwise the company's id. */
+async function workspaceOf(ctx: QueryCtx, space: SpaceRef): Promise<Workspace> {
+  return { id: space.brand, name: (await spaceIdentity(ctx, space)).name };
+}
+
+/** The account's own companies, the personal one first. Ones it is only a member of are not here. */
+async function workspacesOf(ctx: QueryCtx, ownerId: Id<"users">): Promise<Workspace[]> {
+  const owned = await ctx.db
+    .query("companies")
+    .withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
+    .collect();
+  const rows: Workspace[] = [];
+  for (const c of owned) rows.push(await workspaceOf(ctx, { ownerId, brand: c._id }));
+  rows.sort((a, b) => a.name.localeCompare(b.name));
+  return [await workspaceOf(ctx, personalSpace(ownerId)), ...rows];
+}
+
+/** The company a caller named by its workspace id, or null when it is not this account's own. */
+async function ownWorkspace(ctx: QueryCtx, ownerId: Id<"users">, id: unknown): Promise<SpaceRef["brand"] | null> {
+  if (id === "me") return "me";
+  const companyId = typeof id === "string" ? ctx.db.normalizeId("companies", id) : null;
+  const company = companyId ? await ctx.db.get(companyId) : null;
+  return company?.ownerId === ownerId ? company._id : null;
+}
+
+/** The same answer whether the company does not exist or is someone else's. */
+const NO_WORKSPACE = err(422, "`workspace` is not one of this account's. GET /api/v2/workspaces lists them.");
+
+async function formRow(ctx: QueryCtx, f: Doc<"forms">, workspace?: Workspace) {
   return {
     id: f._id,
     title: f.title,
+    workspace: workspace ?? (await workspaceOf(ctx, spaceOfForm(f))),
     status: f.status,
     url: f.status === "published" || f.status === "closed" ? await formUrl(ctx, f) : null,
     editUrl: `${SITE}/app/forms/${f._id}`,
@@ -237,7 +272,11 @@ export const read = internalQuery({
       return ok({ data: rows.filter((h) => !only || h.formId === only).sort((a, b) => b.createdAt - a.createdAt).map(hookRow) });
     }
 
+    if (route === "workspaces") return ok({ data: await workspacesOf(ctx, ownerId) });
+
     if (route === "forms") {
+      const only = params.workspace === undefined ? undefined : await ownWorkspace(ctx, ownerId, params.workspace);
+      if (only === null) return NO_WORKSPACE;
       const status = params.status;
       const term = params.search?.trim().toLowerCase();
       const forms = (
@@ -246,11 +285,17 @@ export const read = internalQuery({
           .withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
           .collect()
       )
-        .filter((f) => !f.deletedAt && (!status || f.status === status) && (!term || f.title.toLowerCase().includes(term)))
+        .filter((f) => !f.deletedAt && (!only || f.brand === only) && (!status || f.status === status) && (!term || f.title.toLowerCase().includes(term)))
         .sort((a, b) => b.updatedAt - a.updatedAt)
         .slice(0, 200);
+      // Each company's name is looked up once, however many of its forms are listed.
+      const names = new Map<SpaceRef["brand"], Workspace>();
       const data = [];
-      for (const f of forms) data.push(await formRow(ctx, f));
+      for (const f of forms) {
+        const workspace = names.get(f.brand) ?? (await workspaceOf(ctx, spaceOfForm(f)));
+        names.set(f.brand, workspace);
+        data.push(await formRow(ctx, f, workspace));
+      }
       return ok({ data });
     }
 
@@ -379,8 +424,11 @@ export const write = internalMutation({
     if (route === "create") {
       const checked = toDraft(specOf(body), { verbatim: true });
       if (!checked) return err(422, "A form needs a title and at least one question in `items`. See livoform.com/api-docs.");
+      const brand = body.workspace === undefined ? undefined : await ownWorkspace(ctx, ownerId, body.workspace);
+      if (brand === null) return NO_WORKSPACE;
       const formId = await insertDraftForm(ctx, {
         draft: checked.draft,
+        brand,
         ownerId,
         actorId: ownerId,
         activity: `created the form ${how}`,
@@ -388,6 +436,12 @@ export const write = internalMutation({
       });
       const form = (await ctx.db.get(formId))!;
       return ok(await fullForm(ctx, form), 201);
+    }
+
+    if (route === "response-add") {
+      const form = await ownForm(ctx, ownerId, id ?? "");
+      if (!form) return NOT_FOUND;
+      return addResponse(ctx, form, body, { source: source ?? via, name: name ?? "API" });
     }
 
     if (route === "hook-remove") {
@@ -657,7 +711,9 @@ const NEEDS: Record<string, Scope> = {
   search: "responses:read",
   response: "responses:read",
   "response-write": "responses:write",
+  "response-add": "responses:create",
   me: "forms:read",
+  workspaces: "forms:read",
   hooks: "responses:read",
   "hook-add": "responses:read",
   "hook-remove": "responses:read",
@@ -673,6 +729,7 @@ export function routeOf(method: string, path: string): { route: string; id?: str
     if (p.length === 2) return method === "GET" ? { route: "form", id: p[1], write: false } : method === "PATCH" ? { route: "edit", id: p[1], write: true } : null;
     if (p.length === 3) {
       if (method === "POST" && ["publish", "close", "reopen"].includes(p[2]!)) return { route: p[2]!, id: p[1], write: true };
+      if (method === "POST" && p[2] === "responses") return { route: "response-add", id: p[1], write: true };
       if (method === "GET" && ["responses", "search", "summary", "insights"].includes(p[2]!)) return { route: p[2]!, id: p[1], write: false };
     }
   }
@@ -680,6 +737,7 @@ export function routeOf(method: string, path: string): { route: string; id?: str
     if (method === "GET") return { route: "response", id: p[1], write: false };
     if (method === "PATCH") return { route: "response", id: p[1], write: true };
   }
+  if (p[0] === "workspaces" && p.length === 1 && method === "GET") return { route: "workspaces", write: false };
   if (p[0] === "me" && p.length === 1 && method === "GET") return { route: "me", write: false };
   if (p[0] === "hooks" && p.length === 1 && method === "GET") return { route: "hooks", write: false };
   if (p[0] === "hooks" && p.length === 1 && method === "POST") return { route: "hook-add", write: true };
