@@ -317,6 +317,7 @@ export async function purgeStep(ctx: MutationCtx, formId: Id<"forms">, ownerId?:
     if (!(await gone(rows))) return false;
   }
   if (!(await gone(await ctx.db.query("placeCounts").withIndex("by_form_block", (q) => q.eq("formId", formId)).take(left)))) return false;
+  if (!(await gone(await ctx.db.query("apiRefs").withIndex("by_ref", (q) => q.eq("formId", formId)).take(left)))) return false;
   if (!(await gone(await ctx.db.query("responseEmbeddings").withIndex("by_form", (q) => q.eq("formId", formId)).take(left)))) return false;
   // Undo history holds whole drafts, so a few rows at a time.
   const batch = Math.min(left, 8);

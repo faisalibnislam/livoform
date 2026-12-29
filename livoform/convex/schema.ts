@@ -1773,6 +1773,21 @@ export default defineSchema({
     .index("by_at", ["at"]),
 
   /**
+   * What an API key or app called a response it added (apiResponses.ts), so
+   * sending it again adds nothing. Gone with the form, and after 30 days.
+   */
+  apiRefs: defineTable({
+    formId: v.id("forms"),
+    /** The key ("key:<id>") or app ("app:<client id>") that sent it. */
+    source: v.string(),
+    ref: v.string(),
+    responseId: v.id("responses"),
+    at: v.number(),
+  })
+    .index("by_ref", ["formId", "source", "ref"])
+    .index("by_at", ["at"]),
+
+  /**
    * Pro: the form owner's own Stripe account, by a restricted key they
    * pasted. Livoform opens checkouts on it; the money is theirs.
    */

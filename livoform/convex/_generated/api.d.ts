@@ -20,6 +20,7 @@ import type * as aiReply from "../aiReply.js";
 import type * as aiSafety from "../aiSafety.js";
 import type * as aiUsage from "../aiUsage.js";
 import type * as analytics from "../analytics.js";
+import type * as apiResponses from "../apiResponses.js";
 import type * as apiV2 from "../apiV2.js";
 import type * as approvals from "../approvals.js";
 import type * as auth from "../auth.js";
@@ -188,6 +189,7 @@ declare const fullApi: ApiFromModules<{
   aiSafety: typeof aiSafety;
   aiUsage: typeof aiUsage;
   analytics: typeof analytics;
+  apiResponses: typeof apiResponses;
   apiV2: typeof apiV2;
   approvals: typeof approvals;
   auth: typeof auth;
