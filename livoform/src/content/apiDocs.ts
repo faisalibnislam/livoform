@@ -37,6 +37,16 @@ export const API_DOCS: LegalSection[] = [
     ],
   },
   {
+    id: "workspaces",
+    title: "Workspaces",
+    paras: [
+      "If you run more than one company in Livoform, each is a workspace here. GET /api/v2/workspaces lists the ones your account owns, each with its id and name. Your personal one comes first, and its id is \"me\". Companies you are only a member of are not listed.",
+      "Every form has a workspace with that id and name. GET /api/v2/forms?workspace= lists one workspace's forms.",
+      "Send workspace with POST /api/v2/forms to choose where a new form goes. Leave it out and the form goes to the company whose branding you use, or to your personal one. An id that isn't one of yours gets a 422. A form's workspace can't be changed through the API.",
+    ],
+    code: ['curl "https://livoform.com/api/v2/forms?workspace=me" \\\n  -H "Authorization: Bearer lf_live_…"'],
+  },
+  {
     id: "create",
     title: "Create a form",
     paras: [

@@ -70,22 +70,34 @@ export async function insertDraftForm(
     actorId,
     activity,
     icon = "sparkles",
-  }: { draft: Draft; ownerId: Id<"users">; actorId: Id<"users">; activity: string; icon?: string },
+    brand: chosen,
+  }: {
+    draft: Draft;
+    ownerId: Id<"users">;
+    actorId: Id<"users">;
+    activity: string;
+    icon?: string;
+    /** The company to make it in, already checked to be the owner's. Left out, their branded one. */
+    brand?: SpaceRef["brand"];
+  },
 ) {
   const now = Date.now();
-  // In the owner's branded company when they have one, as a new form would be.
-  const companies = await ctx.db
-    .query("companies")
-    .withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
-    .collect();
-  const branded = companies.find((c) => c.useBranding);
+  let brand = chosen;
+  if (!brand) {
+    // In the owner's branded company when they have one, as a new form would be.
+    const companies = await ctx.db
+      .query("companies")
+      .withIndex("by_owner", (q) => q.eq("ownerId", ownerId))
+      .collect();
+    brand = companies.find((c) => c.useBranding)?._id ?? "me";
+  }
   // Parts the company's plan does not include are left out of the form.
-  const allowed = await draftAllowed(ctx, { ownerId, brand: branded ? branded._id : "me" });
+  const allowed = await draftAllowed(ctx, { ownerId, brand });
   const endings = allowed.advanced ? (draft.endings ?? []) : [];
   const quiz = Boolean(draft.quiz && allowed.quiz);
   const formId = await ctx.db.insert("forms", {
     ownerId,
-    brand: branded ? branded._id : "me",
+    brand,
     title: draft.title,
     description: draft.description || undefined,
     slug: await uniqueSlug(ctx, draft.title),
