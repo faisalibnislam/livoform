@@ -20,6 +20,7 @@ import {
   Radio,
   Send,
 } from "lucide-react";
+import { FIRST_FORMS } from "@/lib/formsPage";
 import { api } from "../../../convex/_generated/api";
 import { Badge, Button, EmptyState } from "@/components/ui";
 import {
@@ -70,7 +71,7 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false);
   const templates = useSeededQuery(api.templates.list, {});
   const create = useMutation(api.forms.create);
-  const forms = useSeededQuery(api.forms.list, { filter: "all" });
+  const forms = useSeededQuery(api.forms.list, FIRST_FORMS);
   // The totals and the newest few - not every response ever sent.
   const responses = useSeededQuery(api.responses.recent, {});
   const analytics = useSeededQuery(api.analytics.overview, {});

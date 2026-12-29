@@ -1,7 +1,7 @@
 "use client";
 
 import { useSeededQuery } from "@/lib/seed";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation } from "convex/react";
 import { useConfirmed } from "@/components/app/Reauth";
@@ -12,6 +12,9 @@ import {
   Clock,
   Copy,
   Eye,
+  Folder as FolderIcon,
+  FolderInput,
+  FolderPlus,
   LayoutGrid,
   Link2,
   List,
@@ -26,13 +29,13 @@ import {
 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { Badge, Button, EmptyState, IconButton, Input, Modal, Select } from "@/components/ui";
+import { Badge, Button, Checkbox, EmptyState, IconButton, Input, Modal, Select } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { ActionMenu, type MenuAction } from "./ActionMenu";
 import { openItems, useContextMenu } from "@/components/ui/ContextMenu";
 import type { MenuItem } from "@/components/ui/MenuList";
 import { copyWithToast } from "@/lib/clipboard";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CloseFormDialog } from "./dialogs/CloseFormDialog";
 import { SaveTemplateDialog } from "./dialogs/SaveTemplateDialog";
 import { ShareDialog } from "./dialogs/ShareDialog";
@@ -40,7 +43,12 @@ import { CreateFormDialog } from "./CreateFormDialog";
 import { FormCard, FormMark } from "./ds";
 import { relativeTime } from "./bits";
 import { PageSkeleton } from "./Skeleton";
-import { useFirstLoad } from "./useFirstLoad";
+import { useFirstLoad, useLastDefined } from "./useFirstLoad";
+import { useNarrow } from "./useNarrow";
+import { FolderList, FolderPicker } from "./forms/FolderList";
+import { DeleteFolderDialog, FolderNameDialog, MoveDialog, useMoveForms } from "./forms/FolderDialogs";
+import { pathOf, startDrag, type Folder, type Place } from "./forms/folders";
+import { FIRST_FORMS, FORMS_PAGE } from "@/lib/formsPage";
 
 /**
  * The forms list, the archive, and the bin.
@@ -82,8 +90,25 @@ const EMPTY: Record<Filter, { title: string; description: string }> = {
   shared: { title: "Nothing shared with you", description: "Forms other people add you to appear here." },
 };
 
-function useFormsList(filter: Filter, term: string) {
-  return useSeededQuery(api.forms.list, { filter, search: term || undefined });
+function useFormsList(filter: Filter, sort: Sort, limit: number, term: string, place: Place) {
+  // In FIRST_FORMS' order, so the server's first-paint copy is found (lib/seedKey.ts).
+  return useSeededQuery(api.forms.list, {
+    filter,
+    sort,
+    limit,
+    ...(term ? { search: term } : {}),
+    ...(place === "all" ? {} : { folder: place }),
+  });
+}
+
+/** Follows a value once it has been still for a moment, so typing asks once and not at every letter. */
+function useSettled<T>(value: T, ms = 200) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettled(value), ms);
+    return () => window.clearTimeout(t);
+  }, [value, ms]);
+  return settled;
 }
 
 function markFor(status: string) {
@@ -137,7 +162,22 @@ export function FormsList() {
   const menu = useContextMenu();
   const router = useRouter();
 
-  const data = useFormsList(filter, term);
+  // The open folder is in the address, so coming back from a form comes back to it.
+  const asked = useSearchParams().get("folder");
+  const place = (asked || "all") as Place;
+  const [limit, setLimit] = useState<number>(FIRST_FORMS.limit);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [naming, setNaming] = useState<{ folder?: Folder; parent?: Folder } | null>(null);
+  const [dropping, setDropping] = useState<Folder | null>(null);
+  const [moving, setMoving] = useState<Row[] | null>(null);
+  const [archiving, setArchiving] = useState<Row[] | null>(null);
+  const move = useMoveForms();
+  const narrow = useNarrow(1080);
+
+  const search = useSettled(term.trim());
+  const fresh = useFormsList(filter, sort, limit, search, place);
+  // While another part of the list is on its way, the last one stays.
+  const data = useLastDefined(fresh);
   const softDelete = useMutation(api.forms.softDelete);
   const restore = useMutation(api.forms.restore);
   const purge = useConfirmed(useMutation(api.forms.purge));
@@ -148,14 +188,55 @@ export function FormsList() {
   const counts = data?.counts;
   const inBin = filter === "deleted";
 
-  // The query returns newest-edited first; the other orders are the same rows
-  // read differently, so they do not need a round trip.
-  const forms = [...(data?.forms ?? [])].sort((a, b) => {
-    if (sort === "responses") return b.responses - a.responses;
-    if (sort === "title") return a.title.localeCompare(b.title);
-    if (sort === "completion") return b.completionRate - a.completionRate;
-    return b.updatedAt - a.updatedAt;
-  });
+  const forms = data?.forms ?? [];
+  const folders = data?.folders ?? [];
+  const hasFolders = folders.length > 0;
+  const mayOrganize = !!data?.canOrganize;
+  // Filing is for the company's own forms: not the bin's, nor ones shared from elsewhere.
+  const filing = mayOrganize && !inBin && filter !== "shared";
+  const picking = filing && (hasFolders || (counts?.all ?? 0) > 1);
+  const chosen = picking ? forms.filter((f) => picked.has(f._id)) : [];
+  const allPicked = forms.length > 0 && chosen.length === forms.length;
+
+  /** Any change to what is listed starts it again from the top, with nothing ticked. */
+  function restart() {
+    setLimit(FIRST_FORMS.limit);
+    setPicked(new Set());
+  }
+  function show(next: Filter) {
+    setFilter(next);
+    restart();
+  }
+  function openPlace(next: Place) {
+    const url = new URL(window.location.href);
+    if (next === "all") url.searchParams.delete("folder");
+    else url.searchParams.set("folder", next);
+    window.history.replaceState(null, "", url);
+    if (inBin || filter === "shared") setFilter("all");
+    setTerm("");
+    restart();
+  }
+  const toggle = (id: string) =>
+    setPicked((was) => {
+      const next = new Set(was);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const dropOn = async (ids: Id<"forms">[], folderId: Id<"formFolders"> | null) => {
+    if (await move(ids, folderId, folderId ? pathOf(folders, folderId) : "")) setPicked(new Set());
+  };
+
+  // The rest of a long list, as its end comes near.
+  const end = useRef<HTMLDivElement | null>(null);
+  const more = !!fresh?.more;
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !more) return;
+    const seen = new IntersectionObserver((hits) => hits.some((h) => h.isIntersecting) && setLimit((n) => n + FORMS_PAGE), { rootMargin: "400px" });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [more, limit]);
+
 
   async function dup(f: Row) {
     await duplicate({ formId: f._id });
@@ -175,6 +256,9 @@ export function FormsList() {
 
   // The "More actions" menu: the same items lead the row's right-click menu's second half.
   const moreFor = (f: Row): MenuAction[] => [
+    ...(filing
+      ? [{ label: "Move to folder…", icon: <FolderInput size={16} strokeWidth={1.8} aria-hidden />, onSelect: () => setMoving([f]) }]
+      : []),
     { label: "Duplicate", icon: <Copy size={16} strokeWidth={1.8} aria-hidden />, onSelect: () => dup(f) },
     {
       label: "Save as template",
@@ -299,6 +383,22 @@ export function FormsList() {
 
   if (!loaded) return <PageSkeleton kind="list" />;
 
+  // A folder from an old link that has gone shows every form (forms.list).
+  const inFolder = !!data && data.folder !== "all" && !inBin && filter !== "shared";
+  const rail = {
+    folders,
+    unfiled: data?.unfiled ?? 0,
+    // A folder counts the ones inside it, so the top level is all of them.
+    total: folders.filter((f) => !f.parentId).reduce((n, f) => n + f.count, data?.unfiled ?? 0),
+    place: inBin || filter === "shared" || search ? null : ((data?.folder ?? "all") as Place),
+    canOrganize: mayOrganize,
+    onOpen: openPlace,
+    onNew: (parent?: Folder) => setNaming({ parent }),
+    onRename: (folder: Folder) => setNaming({ folder }),
+    onDelete: setDropping,
+    onDrop: (ids: Id<"forms">[], folderId: Id<"formFolders"> | null) => void dropOn(ids, folderId),
+  };
+
   return (
     <>
       <div className="lf-toolbar-panel">
@@ -309,7 +409,7 @@ export function FormsList() {
               type="button"
               className="lf-filter"
               aria-pressed={filter === f.value}
-              onClick={() => setFilter(f.value)}
+              onClick={() => show(f.value)}
             >
               {f.label}
               {counts && counts[f.value] > 0 && <span className="lf-filter-count">{counts[f.value]}</span>}
@@ -321,7 +421,10 @@ export function FormsList() {
 
         <Input
           value={term}
-          onChange={(e) => setTerm(e.target.value)}
+          onChange={(e) => {
+            setTerm(e.target.value);
+            restart();
+          }}
           placeholder="Search forms"
           aria-label="Search forms"
           icon={<Search size={17} strokeWidth={1.8} aria-hidden />}
@@ -329,7 +432,10 @@ export function FormsList() {
         />
 
         <div style={{ width: 190 }}>
-          <Select value={sort} onChange={(next) => setSort(next as Sort)} options={SORTS} ariaLabel="Sort forms" />
+          <Select value={sort} onChange={(next) => {
+              setSort(next as Sort);
+              restart();
+            }} options={SORTS} ariaLabel="Sort forms" />
         </div>
 
         <div className="lf-viewtoggle" role="group" aria-label="How to show the forms">
@@ -340,6 +446,12 @@ export function FormsList() {
             <LayoutGrid size={17} strokeWidth={1.8} aria-hidden />
           </button>
         </div>
+
+        {mayOrganize && !hasFolders && (
+          <IconButton tip label="New folder" onClick={() => setNaming({})}>
+            <FolderPlus size={17} strokeWidth={1.8} aria-hidden />
+          </IconButton>
+        )}
 
         <Button iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />} onClick={() => setCreateOpen(true)} data-ask-spot="forms.create">
           Create form
@@ -376,13 +488,55 @@ export function FormsList() {
         </div>
       )}
 
+      {hasFolders && narrow && <FolderPicker {...rail} />}
+      <div className="lf-forms" data-folders={(hasFolders && !narrow) || undefined}>
+      {hasFolders && !narrow && <FolderList {...rail} />}
+      <div className="lf-forms-list">
+      {picking &&
+        forms.length > 0 &&
+        (chosen.length > 0 ? (
+          <div className="lf-bulkbar" role="region" aria-label="Selected forms">
+            <span style={{ flex: 1, minWidth: 120 }}>
+              {chosen.length.toLocaleString()} {chosen.length === 1 ? "form" : "forms"} selected
+            </span>
+            {!allPicked && (
+              <button type="button" className="lf-bulk-btn" onClick={() => setPicked(new Set(forms.map((f) => f._id)))}>
+                Select all {forms.length} shown
+              </button>
+            )}
+            <button type="button" className="lf-bulk-btn" onClick={() => setMoving(chosen)}>
+              <FolderInput size={15} strokeWidth={1.8} aria-hidden />
+              Move to folder
+            </button>
+            {chosen.some((f) => f.status !== "archived") && (
+              <button type="button" className="lf-bulk-btn" onClick={() => setArchiving(chosen.filter((f) => f.status !== "archived"))}>
+                <Archive size={15} strokeWidth={1.8} aria-hidden />
+                Archive
+              </button>
+            )}
+            <button type="button" className="lf-bulk-btn" data-tone="quiet" onClick={() => setPicked(new Set())}>
+              Clear
+            </button>
+          </div>
+        ) : null)}
+
       {data && forms.length === 0 ? (
         <div className="lf-panel">
           <EmptyState
-            title={term ? `Nothing matches “${term}”` : EMPTY[filter].title}
-            description={term ? "Try a shorter search, or another filter." : EMPTY[filter].description}
+            title={search ? `Nothing matches “${search}”` : inFolder ? "Nothing here yet" : EMPTY[filter].title}
+            description={
+              search
+                ? "Try a shorter search, or another filter."
+                : inFolder
+                  ? filter === "all"
+                    ? place === "none"
+                      ? "Every form is in a folder."
+                      : "Create a form here, or move some in from the list."
+                    : "Nothing in this folder matches the filter."
+                  : EMPTY[filter].description
+            }
             action={
-              !term && (filter === "all" || filter === "draft") ? (
+              !search && place !== "none" && (filter === "all" || filter === "draft") ? (
                 <Button onClick={() => setCreateOpen(true)} iconLeft={<Plus size={16} strokeWidth={1.8} aria-hidden />}>
                   Create a form
                 </Button>
@@ -419,12 +573,30 @@ export function FormsList() {
           {forms.map((f) => {
             const sched = schedule(f);
             return (
-              <div key={f._id} className="lf-formrow" {...menuFor(f)}>
+              <div
+                key={f._id}
+                className="lf-formrow"
+                data-picked={picked.has(f._id) || undefined}
+                draggable={(filing && hasFolders && !narrow) || undefined}
+                onDragStart={
+                  filing && hasFolders
+                    ? (e) => startDrag(e, picked.has(f._id) ? chosen.map((c) => c._id) : [f._id])
+                    : undefined
+                }
+                {...menuFor(f)}
+              >
+                {picking && <Checkbox label={`Select ${f.title}`} hideLabel checked={picked.has(f._id)} onChange={() => toggle(f._id)} />}
                 <FormMark accent={markFor(f.status)} />
 
                 <Link href={inBin ? "#" : `/app/forms/${f._id}`} className="lf-formrow-main" aria-disabled={inBin}>
                   <span className="lf-formrow-title">{f.title}</span>
                   <span className="lf-formrow-sub">
+                    {f.folder && f.folder._id !== place && (
+                      <span className="lf-formrow-folder">
+                        <FolderIcon size={13} strokeWidth={1.8} aria-hidden />
+                        {f.folder.name}
+                      </span>
+                    )}
                     {f.sharedAs
                       ? `${ROLE_WORD[f.sharedAs.role] ?? "Shared"} · ${f.sharedAs.owner}’s form`
                       : f.description || f.url}
@@ -443,7 +615,7 @@ export function FormsList() {
                   <span className="lf-formrow-figure">
                     {f.completionRate}%<span>completion</span>
                   </span>
-                  <span className="lf-formrow-figure" style={{ minWidth: 120 }}>
+                  <span className="lf-formrow-figure" data-wide="true">
                     {relativeTime(f.updatedAt)}
                     <span>last updated</span>
                   </span>
@@ -470,8 +642,83 @@ export function FormsList() {
         </div>
       )}
 
+      {data && forms.length > 0 && (data.more || forms.length > FORMS_PAGE) && (
+        <div className="lf-forms-more" ref={end}>
+          <span aria-live="polite">
+            {forms.length.toLocaleString()} of {data.total.toLocaleString()} forms
+          </span>
+          {data.more && (
+            <Button variant="secondary" size="sm" disabled={!fresh} onClick={() => setLimit((n) => n + FORMS_PAGE)}>
+              {fresh ? "Show more" : "Loading…"}
+            </Button>
+          )}
+        </div>
+      )}
+      </div>
+      </div>
+
       {share && <ShareDialog formId={share} onClose={() => setShare(null)} />}
-      {createOpen && <CreateFormDialog onClose={() => setCreateOpen(false)} />}
+      {createOpen && <CreateFormDialog onClose={() => setCreateOpen(false)} folder={inFolder && place !== "none" ? folders.find((f) => f._id === place) : undefined} />}
+      {naming && (
+        <FolderNameDialog
+          folder={naming.folder}
+          parent={naming.parent}
+          onClose={() => setNaming(null)}
+          onMade={(id, name) => {
+            openPlace(id);
+            toast("Folder created", { detail: name });
+          }}
+        />
+      )}
+      {dropping && (
+        <DeleteFolderDialog
+          folder={dropping}
+          folders={folders}
+          onClose={() => setDropping(null)}
+          onGone={() => place === dropping._id && openPlace("all")}
+        />
+      )}
+      {moving && (
+        <MoveDialog
+          ids={moving.map((f) => f._id)}
+          what={moving.length === 1 ? moving[0]!.title : `${moving.length.toLocaleString()} forms`}
+          current={moving.length === 1 ? (moving[0]!.folder?._id ?? null) : undefined}
+          folders={folders}
+          onClose={() => setMoving(null)}
+          onMoved={() => setPicked(new Set())}
+        />
+      )}
+      {archiving && (
+        <Modal
+          title={`Archive ${archiving.length === 1 ? archiving[0]!.title : `${archiving.length.toLocaleString()} forms`}?`}
+          description="Archived forms keep their responses, but their links stop working. Restoring one brings it back as a draft."
+          onClose={() => setArchiving(null)}
+          width={460}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setArchiving(null)}>
+                Keep them
+              </Button>
+              <Button
+                iconLeft={<Archive size={16} strokeWidth={1.8} aria-hidden />}
+                onClick={async () => {
+                  const these = archiving;
+                  setArchiving(null);
+                  setPicked(new Set());
+                  const done = await Promise.allSettled(these.map((f) => archive({ formId: f._id, archived: true })));
+                  const failed = done.filter((d) => d.status === "rejected").length;
+                  if (failed) toast(`${failed} could not be archived`, { detail: "Try those again in a moment.", tone: "error" });
+                  else toast("Archived", { detail: `${these.length.toLocaleString()} ${these.length === 1 ? "form" : "forms"}` });
+                }}
+              >
+                Archive
+              </Button>
+            </>
+          }
+        >
+          {null}
+        </Modal>
+      )}
       {template && (
         <SaveTemplateDialog
           formId={template._id}

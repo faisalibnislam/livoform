@@ -8,7 +8,8 @@
  * mutations log and resolve, so a click does not throw.
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { changeFolders, formsList, onPreviewChange, previewChanges } from "./folders";
 import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import { aiReply, fixtureFor } from "./fixtures";
@@ -48,7 +49,13 @@ export function useQuery(reference: unknown, ...args: unknown[]) {
     const code = new URLSearchParams(window.location.search).get("lf_refused");
     if (code) throw new ConvexError({ code, message: "Sign in to do that." });
   }
-  const answer = useMemo(() => (ready && !skipped ? fixtureFor(name) : undefined), [ready, skipped, name]);
+  const changes = useSyncExternalStore(onPreviewChange, previewChanges, () => 0);
+  const asked = JSON.stringify(skipped ? null : (args[0] ?? {}));
+  const answer = useMemo(
+    () => (ready && !skipped ? (name === "forms:list" ? formsList(JSON.parse(asked)) : fixtureFor(name)) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `changes` is when a preview folder was changed
+    [ready, skipped, name, asked, changes],
+  );
   return answer as never;
 }
 
@@ -61,6 +68,7 @@ export function useMutation(reference: unknown) {
     }
     // The upload flow posts to whatever this returns, so it has to be a URL.
     if (name === "users:generateUploadUrl" || name === "publicForm:uploadUrl") return "/__preview_upload";
+    if (name.startsWith("folders:")) return changeFolders(name, args as never);
     if (name === "oauth:approve") {
       // ?lf_approve=2fa (or reauth, signed-out, session-ended) refuses as the server does; app is a plain message.
       const code = new URLSearchParams(window.location.search).get("lf_approve");

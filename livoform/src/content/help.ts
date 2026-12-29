@@ -99,6 +99,17 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         "updated": "2026-10-14"
       },
       {
+        "id": "folders",
+        "title": "Keep forms in folders",
+        "summary": "Group forms by client, team or project, on every plan.",
+        "body": "## Make a folder\nOpen Forms and select New folder. Once there is one, your folders are listed beside your forms. A folder can hold other folders, one level down: open the menu beside it and pick New folder inside.\n## Put forms in it\n- Drag a form onto the folder.\n- Or open the form's More actions menu and pick Move to folder.\n- To move several, tick them and select Move to folder.\n- A form you create while a folder is open goes in that folder.\nA form is in one folder at a time. Moving it does not change its link, its responses or who can open it.\n## Find a form\nOpening a folder shows its forms and the ones in the folders inside it. Search always looks in every folder.\n## Delete a folder\nDeleting a folder never deletes a form. Its forms go to Not in a folder, and the folders inside it move up a level with their forms.\n## Working with a team\nEach company has its own folders, and everyone in it sees the same ones. Members with a view-only role can open folders but not change them. A form moved to another company leaves its folder.",
+        "updated": "2026-12-29",
+        "related": [
+          "publish-under",
+          "roles"
+        ]
+      },
+      {
         "id": "version-history",
         "title": "Version history",
         "summary": "Every publish is a snapshot you can read and restore.",

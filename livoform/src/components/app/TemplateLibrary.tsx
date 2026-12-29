@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowRight, Bookmark, Copy, Eye, FileText, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { FIRST_FORMS } from "@/lib/formsPage";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Drawer, EmptyState, IconButton, Input, Modal } from "@/components/ui";
@@ -34,7 +35,7 @@ function useTemplates() {
 export function TemplateLibrary() {
   const toast = useToast();
   const templates = useTemplates();
-  const forms = useSeededQuery(api.forms.list, { filter: "all" });
+  const forms = useSeededQuery(api.forms.list, FIRST_FORMS);
   const remove = useMutation(api.templates.remove);
   const duplicate = useMutation(api.templates.duplicate);
   const setShared = useMutation(api.templates.setShared);

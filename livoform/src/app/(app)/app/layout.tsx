@@ -6,6 +6,7 @@ import { seedQueries, seedViewer } from "@/lib/seedServer";
 import { headers } from "next/headers";
 import type { FunctionReference } from "convex/server";
 import type { Id } from "@convex/_generated/dataModel";
+import { FIRST_FORMS } from "@/lib/formsPage";
 import { api } from "@convex/_generated/api";
 import { FIRST_ROWS } from "@/lib/inbox";
 import { APP_THEME_SCRIPT } from "@/lib/csp";
@@ -21,8 +22,8 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /** The queries each app page opens with, by its path. */
 function pageSeeds(path: string): Seed[] {
-  if (path === "/app") return [[api.forms.list, { filter: "all" }], [api.responses.recent], [api.analytics.overview]];
-  if (path === "/app/forms" || path === "/app/templates") return [[api.forms.list, { filter: "all" }]];
+  if (path === "/app") return [[api.forms.list, FIRST_FORMS], [api.responses.recent], [api.analytics.overview]];
+  if (path === "/app/forms" || path === "/app/templates") return [[api.forms.list, FIRST_FORMS]];
   if (path === "/app/analytics") return [[api.forms.picker]];
   if (path === "/app/responses") return [[api.responses.summary, {}], [api.responses.rows, { ...FIRST_ROWS }]];
   const editor = path.match(/^\/app\/forms\/([a-z0-9]+)$/);

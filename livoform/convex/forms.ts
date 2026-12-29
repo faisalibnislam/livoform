@@ -31,6 +31,7 @@ import { builtinTemplate, type BuiltinTemplate } from "./model/builtinTemplates"
 import { applyTemplate } from "./model/templateSetup";
 import { closedReason, nameOf, notify, tellFormTeam } from "./model/inbox";
 import { livoformUrl, formUrl } from "./model/handles";
+import { foldersOf } from "./model/folders";
 import { hashPassword, newSalt, publicSecurity, securityOf } from "./model/security";
 import { keepExisting, keepFiles, themeFiles, userFiles } from "./model/keptFiles";
 
@@ -121,11 +122,52 @@ export const list = query({
       ),
     ),
     search: v.optional(v.string()),
+    sort: v.optional(v.union(v.literal("updated"), v.literal("responses"), v.literal("title"), v.literal("completion"))),
+    /** A folder's id, or "none" for forms in no folder. One that has gone counts as every form. */
+    folder: v.optional(v.string()),
+    /** How many to send, from the top. Pages opened before this existed leave it out and get them all. */
+    limit: v.optional(v.number()),
   },
-  handler: async (ctx, { filter = "all", search }) => {
+  handler: async (ctx, { filter = "all", search, sort = "updated", folder: asked, limit }) => {
     const user = await requireUser(ctx);
     // The company being worked in; "shared" is forms elsewhere this person is a guest on.
-    const all = await spaceForms(ctx, await currentSpace(ctx, user));
+    const space = await currentSpace(ctx, user);
+    const all = await spaceForms(ctx, space);
+
+    const tree = await foldersOf(ctx, space);
+    const byId = new Map<string, (typeof tree)[number]>(tree.map((f) => [f._id, f]));
+    // Where a form is: its folder while that exists, otherwise none.
+    const at = (f: Doc<"forms">) => (f.folderId ? byId.get(f.folderId) : undefined);
+    const folder = asked === "none" || (asked && byId.has(asked)) ? asked : "all";
+    const inside = (f: Doc<"forms">, id: string) => at(f)?._id === id || at(f)?.parentId === id;
+    const scoped = folder === "all" ? all : all.filter((f) => (folder === "none" ? !at(f) : inside(f, folder)));
+    const kept = all.filter((f) => !f.deletedAt);
+    const filed = new Map<string, number>();
+    let unfiled = 0;
+    for (const f of kept) {
+      const where = at(f);
+      if (!where) unfiled += 1;
+      else for (const id of where.parentId ? [where._id, where.parentId] : [where._id]) filed.set(id, (filed.get(id) ?? 0) + 1);
+    }
+    const shape = {
+      folder,
+      folders: tree.map((f) => ({ _id: f._id, name: f.name, parentId: f.parentId ?? null, count: filed.get(f._id) ?? 0 })),
+      unfiled,
+      canOrganize: (await roleIn(ctx, space, user._id)) !== "viewer",
+    };
+    const nameOfFolder = (f: Doc<"forms">) => {
+      const where = at(f);
+      if (!where) return null;
+      const parent = where.parentId ? byId.get(where.parentId) : undefined;
+      return { _id: where._id, name: parent ? `${parent.name} / ${where.name}` : where.name };
+    };
+    const order = (a: Doc<"forms">, b: Doc<"forms">) => {
+      if (sort === "responses") return b.responsesCount - a.responsesCount || b.updatedAt - a.updatedAt;
+      if (sort === "title") return a.title.localeCompare(b.title);
+      if (sort === "completion") return completionRate(b) - completionRate(a) || b.updatedAt - a.updatedAt;
+      return b.updatedAt - a.updatedAt;
+    };
+    const size = limit === undefined ? Infinity : Math.max(1, Math.floor(limit));
 
     // Forms other people put this person on, live ones only.
     const shares = (
@@ -148,26 +190,41 @@ export const list = query({
         .filter((s) =>
           term ? `${s.form.title} ${s.form.description ?? ""} ${s.owner}`.toLowerCase().includes(term) : true,
         )
-        .sort((a, b) => b.form.updatedAt - a.form.updatedAt);
+        .sort((a, b) => order(a.form, b.form));
       return {
+        ...shape,
         counts: countsOf(all, sharedForms.length),
+        total: picked.length,
+        more: picked.length > size,
         forms: await Promise.all(
-          picked.map(async (s) => ({ ...(await decorate(ctx, s.form)), sharedAs: { role: s.role, owner: s.owner } })),
+          picked.slice(0, size).map(async (s) => ({
+            ...(await decorate(ctx, s.form)),
+            folder: null as { _id: Id<"formFolders">; name: string } | null,
+            sharedAs: { role: s.role, owner: s.owner } as { role: string; owner: string } | null,
+          })),
         ),
       };
     }
-    const rows = all
+    // The bin is the whole company's, and a search looks in every folder.
+    const rows = (filter === "deleted" || term ? all : scoped)
       .filter((f) => (filter === "deleted" ? !!f.deletedAt : !f.deletedAt))
       .filter((f) => (filter === "all" || filter === "deleted" ? true : f.status === filter))
       .filter((f) =>
         term ? `${f.title} ${f.description ?? ""}`.toLowerCase().includes(term) : true,
       )
-      .sort((a, b) => b.updatedAt - a.updatedAt);
+      .sort(order);
 
     return {
-      counts: countsOf(all, sharedForms.length),
+      ...shape,
+      counts: { ...countsOf(term ? all : scoped, sharedForms.length), deleted: all.length - kept.length },
+      total: rows.length,
+      more: rows.length > size,
       forms: await Promise.all(
-        rows.map(async (f) => ({ ...(await decorate(ctx, f)), sharedAs: null as { role: string; owner: string } | null })),
+        rows.slice(0, size).map(async (f) => ({
+          ...(await decorate(ctx, f)),
+          folder: nameOfFolder(f),
+          sharedAs: null as { role: string; owner: string } | null,
+        })),
       ),
     };
   },
@@ -235,6 +292,7 @@ export const picker = query({
       title: f.title,
       status: f.status,
       responses: f.responsesCount,
+      questions: f.questionCount ?? 0,
       owner: owners.get(f._id)!,
     }));
   },
@@ -314,6 +372,8 @@ export const create = mutation({
     title: v.optional(v.string()),
     templateSlug: v.optional(v.string()),
     brand: v.optional(v.union(v.literal("me"), v.id("companies"))),
+    /** Made inside this folder, if it is still there and in the same company. */
+    folderId: v.optional(v.id("formFolders")),
   },
   returns: v.id("forms"),
   handler: async (ctx, args) => {
@@ -345,9 +405,11 @@ export const create = mutation({
     if (!role) throw new ConvexError("You are not a member of that company.");
     if (role === "viewer") throw new ConvexError("Your role in this company is read-only.");
 
+    const folder = args.folderId ? await ctx.db.get(args.folderId) : null;
     const formId = await ctx.db.insert("forms", {
       ownerId: space.ownerId,
       brand: space.brand,
+      folderId: folder?.ownerId === space.ownerId && folder.brand === space.brand ? folder._id : undefined,
       createdBy: space.ownerId === user._id ? undefined : user._id,
       title,
       slug: await uniqueSlug(ctx, title),
@@ -430,7 +492,9 @@ export const update = mutation({
     // Checked against the company the form ends up in.
     if (patch.theme) await themeAllowed(ctx, { ...form, brand: patch.brand ?? form.brand }, patch.theme, form.theme);
     if (patch.thanks) patch = { ...patch, thanks: cleanThanks(patch.thanks) };
-    await ctx.db.patch(formId, { ...patch, updatedAt: Date.now() });
+    // Folders belong to a company, so a form that changes company leaves its folder.
+    const left = patch.brand !== undefined && patch.brand !== form.brand ? { folderId: undefined } : {};
+    await ctx.db.patch(formId, { ...patch, ...left, updatedAt: Date.now() });
     return null;
   },
 });
@@ -1001,6 +1065,7 @@ export const duplicate = mutation({
     const copyId = await ctx.db.insert("forms", {
       ownerId: inCompany ? form.ownerId : user._id,
       brand: inCompany ? form.brand : "me",
+      folderId: inCompany ? form.folderId : undefined,
       createdBy: user._id,
       title,
       slug: await uniqueSlug(ctx, title),

@@ -1,3 +1,4 @@
+import { dropFolders } from "./model/folders";
 import { ConvexError, v } from "convex/values";
 import { checkImage } from "./model/uploads";
 import { mutation, query } from "./_generated/server";
@@ -151,8 +152,9 @@ export const remove = mutation({
       .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
       .collect();
     for (const form of forms) {
-      if (form.brand === companyId) await ctx.db.patch(form._id, { brand: "me" });
+      if (form.brand === companyId) await ctx.db.patch(form._id, { brand: "me", folderId: undefined });
     }
+    await dropFolders(ctx, user._id, companyId);
 
     if (company.handle) await releaseHandle(ctx, user._id, company.handle);
     await dropFile(ctx, company.logoId, userFiles(company.ownerId));
