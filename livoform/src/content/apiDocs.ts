@@ -26,6 +26,7 @@ export const API_DOCS: LegalSection[] = [
       "forms:publish: publish, close and reopen forms.",
       "responses:read: read responses, including names and email addresses.",
       "responses:write: mark responses new, read or reviewed, and tag them.",
+      "responses:create: add responses to your own forms. It can't read any.",
       "insights:read: per-question summaries and AI insight reports ({plan:ai.insights}).",
     ],
   },
@@ -99,6 +100,29 @@ export const API_DOCS: LegalSection[] = [
       "GET /api/v2/forms/{id}/responses returns responses newest first. Add ?limit= (1 to 100, default 25), and any of status (new, read, reviewed), tag, since and until (ISO times), and complete (true or false). Follow next as ?cursor= for the page after; a filtered page can hold fewer than the limit.",
       "GET /api/v2/forms/{id}/search?q= finds responses by their answers, names and tags. GET /api/v2/responses/{id} returns one. Each has its answers (a file or voice recording has a fileUrl, and a transcript when it was written out), who sent it, its status and tags, and the AI's reading of it where there is one.",
       "PATCH /api/v2/responses/{id} with status, tags (the whole list), addTags or removeTags marks and tags it.",
+    ],
+  },
+  {
+    id: "add-response",
+    title: "Add a response",
+    paras: [
+      "POST /api/v2/forms/{id}/responses puts an answer into one of your own published forms, such as a lead from your website. It needs the responses:create permission, which only a key or app you give it to has. answers names each question by its id or its key, and GET /api/v2/forms/{id} lists both. Hidden fields can be filled too. source is an optional label for where it came from, up to 80 characters; without it, the key's or app's name is shown.",
+      "It returns 201 with the response's id and url, its page in Livoform. From there it is a normal response: it counts, your webhooks hear about it, and the form's emails go out, including a confirmation to the person if the form sends one.",
+      "Send ref, your own name for the response (up to 100 characters), to make a retry safe. The same key or app sending the same ref for the same form gets 200 with the first response's id and url, and nothing is added. Refs are kept for 30 days. A refused request isn't remembered, so fix it and send the same ref again.",
+    ],
+    code: [
+      `curl -X POST https://livoform.com/api/v2/forms/FORM_ID/responses \\
+  -H "Authorization: Bearer lf_live_…" -H "Content-Type: application/json" \\
+  -d '{
+    "answers": { "QUESTION_ID": "Sam Lee", "email": "sam@example.com", "days": ["Mon", "Tue"] },
+    "ref": "lead-1042",
+    "source": "Pricing page"
+  }'`,
+    ],
+    bullets: [
+      "422: the answers don't fit. error.unknown lists names that match no question, or error.problems lists what to fix, each with the question's id and a message.",
+      "409: the form isn't published, takes a payment, is a quiz, or needs an upload, a signature or a recording. Also when a choice has filled up, or the form takes one answer per person and that email address has answered.",
+      "404: the form isn't on your account.",
     ],
   },
   {

@@ -13,7 +13,8 @@ export function protectedResource() {
   return {
     resource: MCP_URL,
     authorization_servers: [SITE_URL],
-    scopes_supported: SCOPES,
+    // No assistant tool adds responses, so assistants aren't led to ask for it.
+    scopes_supported: SCOPES.filter((s) => s !== "responses:create"),
     bearer_methods_supported: ["header"],
     resource_name: "Livoform",
     resource_documentation: `${SITE_URL}/api-docs`,

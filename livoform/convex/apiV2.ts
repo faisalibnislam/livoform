@@ -25,6 +25,7 @@ import { searchTextOf } from "./model/responseSearch";
 import { statusesOfForm } from "./model/statuses";
 import { EVENTS, publicHttps } from "./connections";
 import { auditAlways } from "./model/team";
+import { addResponse } from "./apiResponses";
 import { personalSpace, spaceIdentity, spaceOfForm } from "./model/spaces";
 
 /**
@@ -39,6 +40,7 @@ import { personalSpace, spaceIdentity, spaceOfForm } from "./model/spaces";
  *   POST  /api/v2/forms/{id}/publish          forms:publish
  *   POST  /api/v2/forms/{id}/close|reopen     forms:publish
  *   GET   /api/v2/forms/{id}/responses        responses:read
+ *   POST  /api/v2/forms/{id}/responses        responses:create one answer from the account's own app
  *   GET   /api/v2/forms/{id}/search?q=        responses:read
  *   GET   /api/v2/forms/{id}/summary          insights:read
  *   GET   /api/v2/forms/{id}/insights         insights:read   reports already written
@@ -436,6 +438,12 @@ export const write = internalMutation({
       return ok(await fullForm(ctx, form), 201);
     }
 
+    if (route === "response-add") {
+      const form = await ownForm(ctx, ownerId, id ?? "");
+      if (!form) return NOT_FOUND;
+      return addResponse(ctx, form, body, { source: source ?? via, name: name ?? "API" });
+    }
+
     if (route === "hook-remove") {
       // Only the key or app that made a webhook may remove it through the API.
       const hookId = ctx.db.normalizeId("connections", id ?? "");
@@ -703,6 +711,7 @@ const NEEDS: Record<string, Scope> = {
   search: "responses:read",
   response: "responses:read",
   "response-write": "responses:write",
+  "response-add": "responses:create",
   me: "forms:read",
   workspaces: "forms:read",
   hooks: "responses:read",
@@ -720,6 +729,7 @@ export function routeOf(method: string, path: string): { route: string; id?: str
     if (p.length === 2) return method === "GET" ? { route: "form", id: p[1], write: false } : method === "PATCH" ? { route: "edit", id: p[1], write: true } : null;
     if (p.length === 3) {
       if (method === "POST" && ["publish", "close", "reopen"].includes(p[2]!)) return { route: p[2]!, id: p[1], write: true };
+      if (method === "POST" && p[2] === "responses") return { route: "response-add", id: p[1], write: true };
       if (method === "GET" && ["responses", "search", "summary", "insights"].includes(p[2]!)) return { route: p[2]!, id: p[1], write: false };
     }
   }
