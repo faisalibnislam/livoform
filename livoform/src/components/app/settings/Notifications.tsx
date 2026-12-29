@@ -35,7 +35,7 @@ type Values = {
 
 export function NotificationsSection() {
   const viewer = useViewer();
-  const forms = useQuery(api.forms.list, { filter: "all" });
+  const forms = useQuery(api.forms.picker, {});
   const [scope, setScope] = useState("all");
 
   if (!viewer) return <PageSkeleton kind="panel" />;
@@ -56,7 +56,7 @@ export function NotificationsSection() {
           onChange={setScope}
           options={[
             { value: "all", label: "Every form" },
-            ...(forms?.forms ?? []).map((f) => ({ value: f._id, label: f.title })),
+            ...(forms ?? []).map((f) => ({ value: f._id, label: f.title })),
           ]}
         />
       }

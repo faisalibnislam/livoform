@@ -50,7 +50,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
   const [term, setTerm] = useState("");
   const [cursor, setCursor] = useState(0);
   const list = useRef<HTMLDivElement | null>(null);
-  const data = useQuery(api.forms.list, { filter: "all" });
+  const data = useQuery(api.forms.picker, {});
   const editingId = /^\/app\/forms\/([^/?#]+)/.exec(pathname)?.[1] as Id<"forms"> | undefined;
   const editing = useQuery(api.forms.get, editingId ? { formId: editingId } : "skip");
 
@@ -125,7 +125,7 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
       { key: "templates", label: "Browse templates", meta: "Start from one that works", icon: icon(LayoutTemplate), group: "Actions", run: go("/app/templates") },
     );
 
-    const forms: Entry[] = (data?.forms ?? []).map((f) => ({
+    const forms: Entry[] = (data ?? []).map((f) => ({
       key: f._id,
       label: f.title,
       meta: `${f.status === "published" ? "Live" : f.status === "closed" ? "Closed" : "Draft"} · ${f.questions} questions`,
@@ -143,7 +143,9 @@ export function CommandPalette({ onClose, onCreate }: { onClose: () => void; onC
 
     const q = term.trim().toLowerCase();
     if (!q) return [...actions, ...forms.slice(0, 5), ...sections];
-    return [...actions, ...forms, ...sections].filter((e) => `${e.label} ${e.also ?? ""}`.toLowerCase().includes(q));
+    const fits = (e: Entry) => `${e.label} ${e.also ?? ""}`.toLowerCase().includes(q);
+    // An account can have thousands of forms; past this many, a longer word finds it sooner.
+    return [...actions.filter(fits), ...forms.filter(fits).slice(0, 50), ...sections.filter(fits)];
   }, [ask, data, editing, onClose, onCreate, router, term, toast]);
 
   const at = Math.min(cursor, Math.max(0, entries.length - 1));

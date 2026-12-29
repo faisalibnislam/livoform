@@ -4020,6 +4020,29 @@ body:has(.lf-live-lang) .lf-live-credit {
   overflow-x: auto;
   scrollbar-width: none;
 }
+.lf-toolbar-sort {
+  width: 190px;
+}
+
+/* The run of chips with a small title over it. */
+.lf-filterset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.lf-filterset-title {
+  padding-left: 4px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+/* The controls beside it sit level with the chips, not between them and the title. */
+.lf-toolbar-panel:has(> .lf-filterset) {
+  align-items: flex-end;
+}
 .lf-filters::-webkit-scrollbar {
   display: none;
 }
@@ -4148,6 +4171,9 @@ body:has(.lf-live-lang) .lf-live-credit {
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
+.lf-formrow-figure[data-wide] {
+  min-width: 120px;
+}
 .lf-formrow-figure span {
   font-size: 12.5px;
   color: var(--color-text-tertiary);
@@ -4157,6 +4183,193 @@ body:has(.lf-live-lang) .lf-live-credit {
   align-items: center;
   gap: 2px;
   flex: 0 0 auto;
+}
+.lf-formrow[data-picked] {
+  box-shadow: inset 0 0 0 1.5px var(--blue-400), var(--shadow-card);
+}
+/* Beside the folders a row has less room, so its parts sit closer and stay on one line. */
+.lf-forms[data-folders] .lf-formrow {
+  gap: 14px;
+}
+.lf-forms[data-folders] .lf-formrow-main {
+  flex-basis: 180px;
+}
+.lf-forms[data-folders] .lf-formrow-figures {
+  flex: 0 1 auto;
+  gap: 10px;
+}
+.lf-forms[data-folders] .lf-formrow-figure {
+  min-width: 68px;
+}
+.lf-forms[data-folders] .lf-formrow-figure[data-wide] {
+  min-width: 88px;
+}
+/* One width for every status, so the figures beside it line up down the list. */
+.lf-forms[data-folders] .lf-formrow > .ui-badge {
+  justify-content: center;
+  min-width: 76px;
+}
+.lf-formrow-folder {
+  display: inline-flex;
+  vertical-align: bottom;
+  align-items: center;
+  gap: 5px;
+  margin-right: 10px;
+  color: var(--color-text-secondary);
+}
+
+/* The company's folders, beside its forms. */
+.lf-forms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.lf-forms[data-folders] {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.lf-folders {
+  padding: 12px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-card);
+}
+.lf-folders ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.lf-folder {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  transition: var(--transition-control);
+}
+.lf-folder[data-nested] {
+  margin-left: 20px;
+}
+.lf-folder:hover {
+  background: var(--neutral-50);
+}
+.lf-folder[data-current] {
+  background: var(--neutral-100);
+}
+.lf-folder[data-over] {
+  background: var(--blue-100);
+  box-shadow: inset 0 0 0 1.5px var(--blue-400);
+}
+.lf-folder-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.lf-folder-open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.lf-folder-open svg {
+  flex: 0 0 auto;
+}
+.lf-folder[data-current] .lf-folder-open {
+  font-weight: 500;
+}
+.lf-folder-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lf-folder-count {
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-tertiary);
+}
+.lf-folderbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lf-folderbar > .ui-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* At the page's edge, so its tip opens inwards. */
+.lf-folderbar [data-tip][data-tip]::after {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.lf-forms-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0 4px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Choosing the folder forms go to. */
+.lf-moveto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(420px, 50vh);
+  overflow-y: auto;
+}
+.lf-moveto-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  cursor: pointer;
+}
+.lf-moveto-row[data-nested] {
+  margin-left: 26px;
+}
+.lf-moveto-row:hover {
+  background: var(--neutral-50);
+}
+.lf-moveto-row:has(input:checked) {
+  background: var(--neutral-100);
+}
+.lf-moveto-row:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--blue-500);
+}
+.lf-moveto-row input {
+  accent-color: var(--neutral-900);
+}
+.lf-moveto-row span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lf-moveto-row small {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
 }
 
 /* ---------- analytics ---------- */
@@ -4835,6 +5048,11 @@ body:has(.lf-live-lang) .lf-live-credit {
   }
   .lf-toolbar-panel > .lf-section-spacer {
     display: none;
+  }
+  .lf-toolbar-sort {
+    flex: 1 1 130px;
+    width: auto;
+    min-width: 0;
   }
 
   /* Below this the dock cannot hold a readable tab, so the bar's own menu is

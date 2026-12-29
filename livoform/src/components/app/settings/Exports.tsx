@@ -58,7 +58,7 @@ export function ExportsSection() {
 function ExportPanel() {
   const toast = useToast();
   const exportRows = useExporter();
-  const forms = useQuery(api.forms.list, { filter: "all" });
+  const forms = useQuery(api.forms.picker, {});
   const emailIt = useAction(api.notifications.exportByEmail);
   const excel = useFlag("exports.xlsx");
   const excelGate = useGate("exports.xlsx");
@@ -86,7 +86,7 @@ function ExportPanel() {
             onChange={setForm}
             options={[
               { value: "all", label: "Every form" },
-              ...(forms?.forms ?? []).map((f) => ({ value: f._id, label: f.title })),
+              ...(forms ?? []).map((f) => ({ value: f._id, label: f.title })),
             ]}
           />
         </Field>

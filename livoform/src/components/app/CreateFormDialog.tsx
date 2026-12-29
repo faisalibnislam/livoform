@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowRight, Check, Download, Search } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
 import { Button, Field, Input, Modal } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
 import { TEMPLATE_TOPICS } from "./dialogs/SaveTemplateDialog";
@@ -20,9 +21,12 @@ import { ImportFormDialog } from "./ImportFormDialog";
 export function CreateFormDialog({
   onClose,
   initialTemplate,
+  folder,
 }: {
   onClose: () => void;
   initialTemplate?: string;
+  /** The folder that was open: the form is made in it. */
+  folder?: { _id: Id<"formFolders">; name: string };
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -64,6 +68,7 @@ export function CreateFormDialog({
       const formId = await create({
         title: title.trim() || undefined,
         templateSlug: pick === "blank" ? undefined : pick,
+        folderId: folder?._id,
       });
       toast("Form created", { detail: chosen ? `From ${chosen.name}` : title });
       onClose();
@@ -84,7 +89,7 @@ export function CreateFormDialog({
   return (
     <Modal
       title="Create a form"
-      description="Start from scratch, or from something that already works."
+      description={folder ? `It goes in the folder ${folder.name}. Start from scratch, or from something that already works.` : "Start from scratch, or from something that already works."}
       onClose={onClose}
       width={760}
       footer={

@@ -1,3 +1,4 @@
+import { dropFolders } from "./folders";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
@@ -47,6 +48,8 @@ export async function eraseUser(ctx: MutationCtx, user: Doc<"users">) {
       await ctx.db.delete(row._id);
     }
   }
+
+  await dropFolders(ctx, userId);
 
   // Custom domains come off the Vercel project as well as out of the table.
   for (const d of await ctx.db.query("domains").withIndex("by_owner", (q) => q.eq("ownerId", userId)).collect()) {

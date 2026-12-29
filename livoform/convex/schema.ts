@@ -367,6 +367,8 @@ export default defineSchema({
   forms: defineTable({
     ownerId: v.id("users"),
     brand: brandIdentity,
+    /** The folder it is filed in, if any (convex/folders.ts). */
+    folderId: v.optional(v.id("formFolders")),
     /** Business: a team member asked for this form to be published. */
     approval: v.optional(
       v.object({
@@ -559,7 +561,17 @@ export default defineSchema({
     .index("by_opens_at", ["opensAt"])
     .index("by_remind", ["remind.hours"])
     .index("by_close_at", ["closing.closeAt"])
+    .index("by_folder", ["folderId"])
     .index("by_deleted", ["deletedAt"]),
+
+  /** Folders for a company's forms, shared by everyone in it. Two levels at most. */
+  formFolders: defineTable({
+    ownerId: v.id("users"),
+    brand: brandIdentity,
+    name: v.string(),
+    /** The folder it is inside; absent at the top. */
+    parentId: v.optional(v.id("formFolders")),
+  }).index("by_space", ["ownerId", "brand"]),
 
   /** Questions and page breaks share one ordered list, as in the builder. */
   blocks: defineTable({
