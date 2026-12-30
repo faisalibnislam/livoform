@@ -31,7 +31,7 @@ import { Ramps } from "@/components/brandguide/Ramps";
 import { RevealStage } from "@/components/brandguide/RevealStage";
 import { Corners, FormPieces } from "@/components/brandguide/ShapePlay";
 import { Shots } from "@/components/brandguide/Shots";
-import { Ads, SocialPosts } from "@/components/brandguide/Social";
+import { SocialPosts } from "@/components/brandguide/Social";
 import { TypeSets, WeightStage } from "@/components/brandguide/TypePlay";
 import { Voices } from "@/components/brandguide/Voices";
 import { JsonLd, breadcrumb } from "@/components/site/JsonLd";
@@ -60,7 +60,7 @@ const SECTIONS = [
   { id: "visual-language", label: "Visual language" },
   { id: "motion", label: "Motion" },
   { id: "merch", label: "Merch" },
-  { id: "social", label: "Social and ads" },
+  { id: "social", label: "Social" },
   { id: "applications", label: "In use" },
 ] as const satisfies readonly GuideSection[];
 
@@ -97,11 +97,11 @@ function Block({ title, rule, note, children }: { title: string; rule?: boolean;
 
 /** Share of the pixels on the home, dashboard and logic pages, counted from their pictures. */
 const MIX = [
-  ["Sky blues", 50, "var(--gradient-hero)", "#ffffff"],
+  ["Sky blues", 50, "#1c74b0", "#ffffff"],
   ["White", 18, "#ffffff", "#21282E"],
   ["Paper", 14, "#f7fbff", "#21282E"],
   ["Ink", 5, "#21282E", "#ffffff"],
-  ["The rest", 13, "linear-gradient(90deg,#c9ced2,#7ec973,#e5c34a,#f09090)", "#21282E"],
+  ["The rest", 13, "linear-gradient(180deg,#7ec973 16%,#e5c34a 0 32%,#f09090 0 48%,#c9ced2 0)", "#21282E"],
 ] as const;
 
 const ICONS = [
@@ -220,7 +220,6 @@ export default function BrandPage() {
                   <ul className="lf-bk-mix">
                     {MIX.map(([name, n, background, color]) => (
                       <li key={name} style={{ flexGrow: n, background, color }}>
-                        {name === "Sky blues" && <NightSky />}
                         <b>{n}%</b>
                         <span>{name}</span>
                       </li>
@@ -320,11 +319,8 @@ export default function BrandPage() {
                 <Merch />
               </Section>
 
-              <Section id="social" title="Social and ads" lede="Livoform in a feed. These are examples to start from.">
+              <Section id="social" title="Social" lede="Livoform in a feed. These are examples to start from.">
                 <SocialPosts />
-                <Block title="Digital ads" note="728 × 90, 300 × 250, 1200 × 628 and 300 × 600.">
-                  <Ads />
-                </Block>
               </Section>
 
               <Section id="applications" title="In use" lede="Real pages. Press a number.">

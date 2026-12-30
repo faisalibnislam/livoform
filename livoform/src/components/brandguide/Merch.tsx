@@ -9,7 +9,7 @@ const ITEMS = [
   { id: "tote", name: "Tote bag", w: 1122, h: 1402, alt: "A canvas tote bag with the Livoform logo, on the shoulder of a person in a blue shirt" },
   { id: "mugs", name: "Mugs", w: 1248, h: 832, alt: "A white mug reading What will you ask first? beside a black mug with the white symbol, on an oak table in morning light" },
   { id: "clothes", name: "T-shirt and shorts", w: 1248, h: 832, alt: "An ink T-shirt reading Forms people actually finish, and white shorts with a small logo at the hem, on an oak floor" },
-  { id: "badge", name: "Event badge", w: 1122, h: 1402, alt: "A white event badge for Maya Ortiz with a Night Sky band and the logo" },
+  { id: "badge", name: "Event badge", w: 1122, h: 1402, alt: "A white event badge for Maya Ortiz with an ink band and the logo" },
   { id: "bottle", name: "Water bottle", w: 864, h: 1152, alt: "A sky blue bottle with the ink logo running up its side, on a stone wall in a garden" },
   { id: "cap", name: "Cap", w: 1248, h: 832, alt: "An ink baseball cap with the white symbol stitched on the front, on a wooden bench by a window" },
   { id: "cards", name: "Business cards", w: 1536, h: 1024, alt: "A stack of ink business cards with the white logo, and a white one with a name and livoform.com, in leaf shadow" },

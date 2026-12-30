@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { Check } from "lucide-react";
-import { NightSky } from "@/components/brand/NightSky";
+import { FlatSky } from "./FlatSky";
 import { useCycle } from "./loops";
 
 const SITE = [
@@ -23,7 +23,7 @@ function Lines({ kind, title, lines, ms }: { kind: "site" | "product"; title: st
   const [words, where] = lines[index]!;
   return (
     <div ref={root} className="lf-bk-say" data-kind={kind} {...hold}>
-      {kind === "site" && <NightSky />}
+      {kind === "site" && <FlatSky hour="evening" />}
       <h3>{title}</h3>
       <p key={index} className="lf-bk-say-words">
         {kind === "product" && (

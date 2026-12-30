@@ -289,19 +289,21 @@ test("each easing dot stays on the curve drawn behind it", async ({ page }) => {
   expect(Math.max(...off)).toBeLessThan(1);
 });
 
-test("the ads mix their skies by themselves, and take one sky when asked", async ({ page }) => {
+test("one post follows the day, three stay still, and none uses a gradient", async ({ page }) => {
   await open(page, "/brand#social");
-  await page.locator(".lf-bk-ads").scrollIntoViewIfNeeded();
-  const skies = () => page.locator(".lf-bk-ads .lf-bk-live").evaluateAll((all) => all.map((s) => s.getAttribute("data-hour")).join());
-  const first = await skies();
-  await expect.poll(skies).not.toBe(first);
-  const pick = page.getByRole("group", { name: "Sky behind the ads" });
-  for (const name of ["Morning", "Afternoon", "Evening"]) {
-    await pick.getByRole("button", { name }).click();
-    expect(await skies()).toBe(Array(4).fill(name.toLowerCase()).join());
+  const posts = page.locator(".lf-bk-posts");
+  await posts.scrollIntoViewIfNeeded();
+  const sky = posts.locator(".lf-bk-live");
+  await expect(sky).toHaveCount(1);
+  const first = await sky.getAttribute("data-hour");
+  await expect.poll(() => sky.getAttribute("data-hour")).not.toBe(first);
+  for (const id of ["question", "stars", "shirt"]) {
+    expect(await posts.locator(`[data-post="${id}"]`).evaluate((e) => e.getAnimations({ subtree: true }).length), id).toBe(0);
   }
-  await pick.getByRole("button", { name: "Shuffle" }).click();
-  expect(new Set((await skies()).split(",")).size).toBeGreaterThan(1);
+  const gradients = await posts
+    .locator("*")
+    .evaluateAll((all) => all.filter((e) => getComputedStyle(e).backgroundImage.includes("gradient")).length);
+  expect(gradients).toBe(0);
 });
 
 test("the business card flips", async ({ page }) => {

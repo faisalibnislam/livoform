@@ -1,6 +1,6 @@
 import { AlignLeft, AtSign, Link2, Star } from "lucide-react";
 import type { CSSProperties } from "react";
-import { NightSky } from "@/components/brand/NightSky";
+import { FlatSky } from "./FlatSky";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -22,7 +22,7 @@ export function Journey() {
       </li>
       <li>
         <div className="lf-bk-scene" data-scene="publish" aria-hidden>
-          <NightSky />
+          <FlatSky hour="evening" />
           <span className="lf-bk-switch">
             <i />
           </span>
