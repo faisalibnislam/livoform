@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./helpers";
 
-const IDS = ["sky", "overview", "voice", "logo", "livoform-ai", "colors", "typography", "visual-language", "motion", "merch", "applications"];
+const IDS = ["overview", "sky", "voice", "logo", "livoform-ai", "colors", "typography", "visual-language", "motion", "merch", "social", "applications"];
 
 /** The heading is on screen, below everything that sticks to the top. */
 async function expectClear(page: Page, id: string) {
@@ -24,6 +24,28 @@ async function open(page: Page, path = "/brand") {
     return !!last && Object.keys(last).some((k) => k.startsWith("__reactProps"));
   });
 }
+/**
+ * The biggest difference in any channel between two pictures, 0 to 255. A logo
+ * that sits on part of a pixel can have its edges smoothed a hair differently
+ * each time it is drawn (6 at most, seen here), which nobody can see.
+ */
+const furthestApart = (page: Page, a: Buffer, b: Buffer) =>
+  page.evaluate(
+    async (pics) => {
+      const [x, y] = await Promise.all(
+        pics.map(async (p) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${p}`;
+          await img.decode();
+          const c = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
+          c.drawImage(img, 0, 0);
+          return c.getImageData(0, 0, img.width, img.height).data;
+        }),
+      );
+      return x!.length === y!.length ? x!.reduce((most, v, i) => Math.max(most, Math.abs(v - y![i]!)), 0) : 255;
+    },
+    [a.toString("base64"), b.toString("base64")],
+  );
 const rail = (page: Page) => page.getByRole("navigation", { name: "On this page" });
 
 test("every section link lands clear of the bars, marks itself, and Back and Forward follow", async ({ page }) => {
@@ -37,8 +59,8 @@ test("every section link lands clear of the bars, marks itself, and Back and For
     await expect(rail(page).locator("[aria-current=location]")).toHaveAttribute("href", `#${id}`);
   }
   await page.goBack();
-  await expect(page).toHaveURL(/#merch$/);
-  await expect(rail(page).locator("[aria-current=location]")).toHaveAttribute("href", "#merch");
+  await expect(page).toHaveURL(/#social$/);
+  await expect(rail(page).locator("[aria-current=location]")).toHaveAttribute("href", "#social");
   await page.goForward();
   await expect(page).toHaveURL(/#applications$/);
   await expect(rail(page).locator("[aria-current=location]")).toHaveAttribute("href", "#applications");
@@ -85,7 +107,7 @@ test("on a phone the menu shows where you are, closes on a choice, and moves the
   await page.keyboard.press("Tab"); // Pause motion
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await expect(page.locator("#sky")).toBeFocused();
+  await expect(page.locator("#overview")).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
@@ -191,7 +213,7 @@ for (const [name, kind] of [
     await page.waitForTimeout(2200);
     expect(await at.inputValue()).toBe(held);
 
-    // Asked for once, with reduced motion on: same pixels after as before.
+    // Asked for once, with reduced motion on: it looks the same after as before.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     await stage.scrollIntoViewIfNeeded();
@@ -202,7 +224,7 @@ for (const [name, kind] of [
     }).toPass();
     await expect(at).toHaveValue(end);
     await expect(button).toHaveText(/^Play/);
-    expect((await stage.screenshot()).equals(before)).toBe(true);
+    expect(await furthestApart(page, before, await stage.screenshot())).toBeLessThanOrEqual(8);
     expect(await root.locator("svg.lf-bk-reveal-logo > path").evaluateAll((ps) => ps.flatMap((p) => p.getAttributeNames()))).not.toEqual(
       expect.arrayContaining([expect.stringMatching(/transform|opacity|clip-path|mask/)]),
     );
@@ -265,6 +287,21 @@ test("each easing dot stays on the curve drawn behind it", async ({ page }) => {
   );
   expect(off).toHaveLength(9);
   expect(Math.max(...off)).toBeLessThan(1);
+});
+
+test("the ads mix their skies by themselves, and take one sky when asked", async ({ page }) => {
+  await open(page, "/brand#social");
+  await page.locator(".lf-bk-ads").scrollIntoViewIfNeeded();
+  const skies = () => page.locator(".lf-bk-ads .lf-bk-live").evaluateAll((all) => all.map((s) => s.getAttribute("data-hour")).join());
+  const first = await skies();
+  await expect.poll(skies).not.toBe(first);
+  const pick = page.getByRole("group", { name: "Sky behind the ads" });
+  for (const name of ["Morning", "Afternoon", "Evening"]) {
+    await pick.getByRole("button", { name }).click();
+    expect(await skies()).toBe(Array(4).fill(name.toLowerCase()).join());
+  }
+  await pick.getByRole("button", { name: "Shuffle" }).click();
+  expect(new Set((await skies()).split(",")).size).toBeGreaterThan(1);
 });
 
 test("the business card flips", async ({ page }) => {

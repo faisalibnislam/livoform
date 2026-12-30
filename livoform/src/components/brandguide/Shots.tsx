@@ -34,15 +34,6 @@ const SHOTS: Shot[] = [
     ],
   },
   {
-    src: "/brand-guide/feature.webp", width: 1600, height: 1000, title: "Feature page",
-    alt: "The logic page: headline on the left, a working product scene on the right",
-    notes: [
-      { x: 46, y: 32, text: "One plain sentence, tight and bold." },
-      { x: 94, y: 24, text: "The picture is the product itself." },
-      { x: 4, y: 84, text: "White cards on paper, with a thin blue ring." },
-    ],
-  },
-  {
     src: "/brand-guide/email.webp", width: 1100, height: 1229, title: "Email",
     alt: "A Livoform email with a six digit sample code, the white logo on a night sky band",
     notes: [

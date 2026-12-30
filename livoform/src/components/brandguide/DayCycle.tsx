@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartPie, CloudSun, FileText, Inbox, LayoutGrid, LocateFixed, Moon, Pause, Play, Sunrise } from "lucide-react";
 import { AppSky, periodFor, type SkyPeriod } from "@/components/brand/AppSky";
-import { CopySectionLink } from "./Copy";
 import { Layers } from "./Layers";
 import { setStill, useLoop, useStill } from "./loops";
 
@@ -85,31 +84,20 @@ export function DayCycle() {
     <div ref={root} className="lf-bk-day" data-period={period.id}>
       <div className="lf-bk-day-sky">
         <Layers on={now} layers={PERIODS.map((p) => <AppSky key={p.id} period={p.id} />)} />
-        <div className="lf-bk-day-inner lf-bk-measure">
+        <div className="lf-bk-day-inner">
           <div className="lf-bk-day-top">
-            <div>
-              <div className="lf-bk-head">
-                <h2 id="sky" tabIndex={-1}>
-                  A sky that keeps time
-                </h2>
-                <CopySectionLink id="sky" label="Sky" />
-              </div>
-              <p>Open the app at 9 am or 9 pm and you see a different sky.</p>
-            </div>
+            <p key={period.id} className="lf-bk-day-hello">
+              {[`Good `, `${period.id}, `, "Maya"].map((w, i) => (
+                <span key={w} style={{ "--i": i } as CSSProperties}>
+                  {w}
+                </span>
+              ))}
+            </p>
             <p className="lf-bk-day-clock" aria-hidden>
               <span ref={clock}>9:41</span>
               <small ref={half}>am</small>
             </p>
           </div>
-
-          <p key={period.id} className="lf-bk-day-hello">
-            {`Good ${period.id},`.split(" ").map((w, i) => (
-              <span key={w} style={{ "--i": i } as CSSProperties}>
-                {w}{" "}
-              </span>
-            ))}
-            <span style={{ "--i": 2 } as CSSProperties}>Maya</span>
-          </p>
 
           <div className="lf-bk-day-bar" role="group" aria-label="Time of day">
             <button
@@ -171,7 +159,7 @@ export function DayCycle() {
         </div>
       </div>
       <div className="lf-bk-day-page" aria-hidden>
-        <div className="lf-bk-measure">
+        <div>
           {[
             ["Total forms", "6"],
             ["Active forms", "4"],

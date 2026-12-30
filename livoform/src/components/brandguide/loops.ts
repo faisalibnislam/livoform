@@ -76,3 +76,32 @@ export function useCycle(ref: RefObject<Element | null>, count: number, ms: numb
     },
   };
 }
+
+/** A new pick for each, never the one it has, and never the same for all. */
+const reshuffle = (now: readonly number[], kinds: number) => {
+  const next = now.map((n) => (n + 1 + Math.floor(Math.random() * (kinds - 1))) % kinds);
+  if (next.every((n) => n === next[0])) next[0] = (next[0]! + 1) % kinds;
+  return next;
+};
+
+/** Gives each of several things one of `kinds`, and mixes them again every `ms` while they are on screen. */
+export function useShuffle(ref: RefObject<Element | null>, first: readonly number[], kinds: number, ms: number) {
+  const running = useLoop(ref);
+  const [now, setNow] = useState({ hours: first, picked: false });
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (!running || over) return;
+    const t = window.setTimeout(
+      () => setNow((n) => ({ hours: reshuffle(n.hours, kinds), picked: false })),
+      now.picked ? PICKED_MS : ms,
+    );
+    return () => window.clearTimeout(t);
+  }, [running, over, now, kinds, ms]);
+  return {
+    hours: now.hours,
+    running,
+    set: (kind: number) => setNow((n) => ({ hours: n.hours.map(() => kind), picked: true })),
+    shuffle: () => setNow((n) => ({ hours: reshuffle(n.hours, kinds), picked: true })),
+    hold: { onPointerEnter: () => setOver(true), onPointerLeave: () => setOver(false) },
+  };
+}

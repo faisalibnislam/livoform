@@ -17,11 +17,11 @@ const GROUNDS = [
 const REST_MS = 1700;
 
 /**
- * One reveal on a stage, with a chart of what moves when. It loops while it
+ * One reveal on a stage, with a slider through it. It loops while it
  * is on screen, on a new ground each time, until somebody takes over.
  */
 export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) {
-  const { duration, tracks } = REVEALS[kind];
+  const { duration } = REVEALS[kind];
   const logo = useRef<LogoRevealHandle | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   const slider = useRef<HTMLInputElement | null>(null);
@@ -39,7 +39,6 @@ export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) 
   // Written straight to the page: a React render per frame would be wasted work.
   const onFrame = (ms: number) => {
     const t = Math.round(ms);
-    root.current?.style.setProperty("--at", String(ms / duration));
     if (slider.current) {
       slider.current.value = String(t);
       slider.current.setAttribute("aria-valuetext", `${t} of ${duration} milliseconds`);
@@ -84,6 +83,7 @@ export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) 
       </div>
 
       <div className="lf-bk-reveal-bar">
+        <h3>{name}</h3>
         <button type="button" className="lf-pill lf-pill-dark lf-pill-md" onClick={toggle}>
           {running ? <Pause size={16} strokeWidth={1.8} aria-hidden /> : <Play size={16} strokeWidth={1.8} aria-hidden />}
           {running ? "Pause" : "Play"}
@@ -120,20 +120,6 @@ export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) 
             }}
           />
         </div>
-        {tracks.map((t) => (
-          <div key={t.part} className="lf-bk-track">
-            <span>{t.label}</span>
-            <span className="lf-bk-lane">
-              <span
-                className="lf-bk-lane-bar"
-                style={{ left: `${(t.start / duration) * 100}%`, width: `${((t.end - t.start) / duration) * 100}%` }}
-              />
-              <span className="sr-only">
-                {t.start} to {t.end} ms
-              </span>
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );

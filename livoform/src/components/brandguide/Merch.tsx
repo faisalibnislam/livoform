@@ -5,14 +5,14 @@ import { Logo } from "@/components/brand/Logo";
 import { useReducedMotion } from "./loops";
 
 const ITEMS = [
-  { id: "paper", name: "Letterhead, envelope, notebook", w: 1536, h: 1024, alt: "A white letterhead, a deep blue envelope and a sky blue notebook with the Livoform logo, on ink" },
-  { id: "tote", name: "Tote bag", w: 1122, h: 1402, alt: "A white tote bag printed with a Night Sky panel reading What will you ask first?" },
+  { id: "paper", name: "Letterhead, envelope, notebook", w: 1536, h: 1024, alt: "A letterhead and a deep blue envelope with the Livoform logo, and a sky blue cloth notebook with the symbol, on a dark desk in window light" },
+  { id: "tote", name: "Tote bag", w: 1122, h: 1402, alt: "A canvas tote bag with the Livoform logo, on the shoulder of a person in a blue shirt" },
   { id: "mugs", name: "Mugs", w: 1536, h: 1024, alt: "An ink mug with the white symbol beside a white mug reading What will you ask first?" },
   { id: "clothes", name: "T-shirt and shorts", w: 1536, h: 1024, alt: "An ink T-shirt reading Forms people actually finish, and white shorts with a small logo" },
   { id: "badge", name: "Event badge", w: 1122, h: 1402, alt: "A white event badge for Maya Ortiz with a Night Sky band and the logo" },
   { id: "bottle", name: "Water bottle", w: 1122, h: 1402, alt: "A sky blue bottle with the ink logo running up its side" },
   { id: "cap", name: "Cap", w: 1536, h: 1024, alt: "An ink baseball cap with the white symbol on the front" },
-  { id: "cards", name: "Business cards", w: 1536, h: 1024, alt: "Two business cards: ink with the white logo, and white with a name, livoform.com and the symbol" },
+  { id: "cards", name: "Business cards", w: 1536, h: 1024, alt: "A stack of ink business cards with the white logo, and a white one with a name and livoform.com, in leaf shadow" },
 ] as const;
 
 /** A business card in 3D. It turns by itself, follows the pointer, and flips when pressed. */
