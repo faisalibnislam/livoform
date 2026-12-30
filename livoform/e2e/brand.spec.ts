@@ -306,11 +306,12 @@ test("one post follows the day, three stay still, and none uses a gradient", asy
   expect(gradients).toBe(0);
 });
 
-test("the business card flips", async ({ page }) => {
+test("the merch stays still", async ({ page }) => {
   await open(page, "/brand#merch");
-  const card = page.getByRole("button", { name: /Flip the business card/ });
-  await card.click();
-  await expect(card).toHaveAttribute("aria-pressed", "true");
+  const merch = page.locator(".lf-bk-merch");
+  await merch.scrollIntoViewIfNeeded();
+  const running = await merch.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity).length);
+  expect(running).toBe(0);
 });
 
 test("without scripts the logo, the text and the section links are all there", async ({ browser, baseURL }) => {
