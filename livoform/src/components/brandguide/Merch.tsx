@@ -1,0 +1,72 @@
+"use client";
+
+import { useRef, useState, type PointerEvent } from "react";
+import { Logo } from "@/components/brand/Logo";
+import { useReducedMotion } from "./loops";
+
+const ITEMS = [
+  { id: "paper", name: "Letterhead, envelope, notebook", w: 1536, h: 1024, alt: "A white letterhead, a deep blue envelope and a sky blue notebook with the Livoform logo, on ink" },
+  { id: "tote", name: "Tote bag", w: 1122, h: 1402, alt: "A white tote bag printed with a Night Sky panel reading What will you ask first?" },
+  { id: "mugs", name: "Mugs", w: 1536, h: 1024, alt: "An ink mug with the white symbol beside a white mug reading What will you ask first?" },
+  { id: "clothes", name: "T-shirt and shorts", w: 1536, h: 1024, alt: "An ink T-shirt reading Forms people actually finish, and white shorts with a small logo" },
+  { id: "badge", name: "Event badge", w: 1122, h: 1402, alt: "A white event badge for Maya Ortiz with a Night Sky band and the logo" },
+  { id: "bottle", name: "Water bottle", w: 1122, h: 1402, alt: "A sky blue bottle with the ink logo running up its side" },
+  { id: "cap", name: "Cap", w: 1536, h: 1024, alt: "An ink baseball cap with the white symbol on the front" },
+  { id: "cards", name: "Business cards", w: 1536, h: 1024, alt: "Two business cards: ink with the white logo, and white with a name, livoform.com and the symbol" },
+] as const;
+
+/** A business card in 3D. It turns by itself, follows the pointer, and flips when pressed. */
+function TurningCard() {
+  const card = useRef<HTMLSpanElement | null>(null);
+  const [back, setBack] = useState(false);
+  const reduced = useReducedMotion();
+  const tilt = (e: PointerEvent<HTMLButtonElement>) => {
+    if (reduced || e.pointerType === "touch" || !card.current) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width - 0.5;
+    const y = (e.clientY - box.top) / box.height - 0.5;
+    card.current.style.transform = `rotateX(${-y * 26}deg) rotateY(${x * 34}deg)`;
+  };
+  return (
+    <button
+      type="button"
+      className="lf-bk-card3d"
+      aria-pressed={back}
+      onClick={() => setBack((b) => !b)}
+      onPointerMove={tilt}
+      onPointerLeave={() => card.current && (card.current.style.transform = "")}
+    >
+      <span className="sr-only">Flip the business card: </span>
+      <span ref={card} className="lf-bk-card3d-tilt">
+        <span className="lf-bk-card3d-flip" data-back={back || undefined}>
+          <span className="lf-bk-card3d-turn">
+            <span data-face="front">
+              <Logo size={40} tone="inverse" style={{ width: "54%", height: "auto" }} />
+            </span>
+            <span data-face="back">
+              <b>Maya Ortiz</b>{" "}
+              <small>livoform.com</small>
+              <Logo size={40} wordmark={false} style={{ width: "13%", height: "auto" }} />
+            </span>
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** Livoform on things you can hold. */
+export function Merch() {
+  return (
+    <div className="lf-bk-merch">
+      <TurningCard />
+      {ITEMS.map((m) => (
+        <figure key={m.id} data-item={m.id}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/brand-guide/merch/${m.id}.webp`} width={m.w} height={m.h} alt={m.alt} loading="lazy" decoding="async" />
+          <figcaption>{m.name}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}

@@ -1,9 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ChevronDown } from "lucide-react";
+import { ArrowUp, ChevronDown, Pause, Play } from "lucide-react";
+import { setStill, useStill } from "./loops";
 
 export type GuideSection = { id: string; label: string };
+
+/** Holds every loop on the page still, or sets them going again. */
+function StillButton() {
+  const still = useStill();
+  const Icon = still ? Play : Pause;
+  return (
+    <button type="button" className="lf-bk-still" onClick={() => setStill(!still)}>
+      <Icon size={15} strokeWidth={1.8} aria-hidden />
+      <span>{still ? "Play motion" : "Pause motion"}</span>
+    </button>
+  );
+}
 
 /**
  * The guide's section list: a sticky rail on a wide screen, a "Jump to
@@ -81,6 +94,7 @@ export function GuideNav({ sections }: { sections: readonly GuideSection[] }) {
         <a href="#top" className="lf-bk-top">
           <ArrowUp size={15} strokeWidth={1.8} aria-hidden /> Back to top
         </a>
+        <StillButton />
       </nav>
 
       <div
@@ -101,6 +115,7 @@ export function GuideNav({ sections }: { sections: readonly GuideSection[] }) {
           <span className="lf-bk-jump-now">{sections.find((s) => s.id === current)?.label}</span>
           <ChevronDown size={18} strokeWidth={1.8} aria-hidden />
         </button>
+        <StillButton />
         <nav id="lf-bk-jump-list" aria-label="Sections of this page" hidden={!open}>
           {links((id) => {
             setOpen(false);

@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { NightSky } from "@/components/brand/NightSky";
 import { LogoReveal, type LogoRevealHandle } from "./LogoReveal";
+import { setStill, useLoop, useReducedMotion, useStill } from "./loops";
 import { REVEALS, type RevealKind } from "./revealTimeline";
 
 const GROUNDS = [
@@ -12,15 +13,28 @@ const GROUNDS = [
   { id: "sky", label: "Night Sky" },
 ] as const;
 
-/** One reveal on a stage, with its controls and a chart of what moves when. */
+/** How long the finished logo stays before the next go. */
+const REST_MS = 1700;
+
+/**
+ * One reveal on a stage, with a chart of what moves when. It loops while it
+ * is on screen, on a new ground each time, until somebody takes over.
+ */
 export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) {
   const { duration, tracks } = REVEALS[kind];
   const logo = useRef<LogoRevealHandle | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   const slider = useRef<HTMLInputElement | null>(null);
   const clock = useRef<HTMLSpanElement | null>(null);
-  const [state, setState] = useState<"rest" | "playing" | "paused">("rest");
-  const [ground, setGround] = useState<(typeof GROUNDS)[number]["id"]>("white");
+  const [playing, setPlaying] = useState(false);
+  // Their own Pause, slider or ground wins over the loop.
+  const [held, setHeld] = useState(false);
+  const [picked, setPicked] = useState(false);
+  const [on, setOn] = useState(0);
+  const ground = GROUNDS[on]!.id;
+  const still = useStill();
+  const reduced = useReducedMotion();
+  const looping = useLoop(root) && !held;
 
   // Written straight to the page: a React render per frame would be wasted work.
   const onFrame = (ms: number) => {
@@ -33,52 +47,54 @@ export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) 
     if (clock.current) clock.current.textContent = `${(ms / 1000).toFixed(2)} s`;
   };
 
-  const play = () => {
-    setState("playing");
+  useEffect(() => {
+    const handle = logo.current;
+    if (!looping || !handle) return;
+    if (playing) {
+      handle.play();
+      return () => handle.pause();
+    }
+    const t = window.setTimeout(() => {
+      if (!picked) setOn((n) => (n + 1) % GROUNDS.length);
+      setPlaying(true);
+    }, REST_MS);
+    return () => window.clearTimeout(t);
+  }, [looping, playing, picked]);
+
+  const running = looping || (reduced && playing);
+  const toggle = () => {
+    if (running) {
+      setHeld(true);
+      setPlaying(false);
+      logo.current?.pause();
+      return;
+    }
+    if (still) setStill(false);
+    setHeld(false);
+    setPlaying(true);
+    // Asked for, so it plays once even with reduced motion on.
     logo.current?.play();
-  };
-  const pause = () => {
-    setState("paused");
-    logo.current?.pause();
-  };
-  const replay = () => {
-    logo.current?.seek(0);
-    play();
   };
 
   return (
     <div ref={root} className="lf-bk-reveal" data-kind={kind}>
       <div className="lf-bk-reveal-stage" data-ground={ground}>
         {ground === "sky" && <NightSky />}
-        <LogoReveal ref={logo} kind={kind} className="lf-bk-reveal-logo" onFrame={onFrame} onEnd={() => setState("rest")} />
+        <LogoReveal ref={logo} kind={kind} className="lf-bk-reveal-logo" onFrame={onFrame} onEnd={() => setPlaying(false)} />
       </div>
 
       <div className="lf-bk-reveal-bar">
-        <div className="lf-bk-reveal-buttons" role="group" aria-label={`${name} controls`}>
-          {/* aria-disabled, not disabled: a button that vanishes from the tab order mid-press loses the keyboard's place. */}
-          <button
-            type="button"
-            className="lf-pill lf-pill-dark lf-pill-md"
-            aria-disabled={state === "playing"}
-            onClick={() => state !== "playing" && play()}
-          >
-            <Play size={16} strokeWidth={1.8} aria-hidden /> Play
-          </button>
-          <button
-            type="button"
-            className="lf-pill lf-bk-soft lf-pill-md"
-            aria-disabled={state !== "playing"}
-            onClick={() => state === "playing" && pause()}
-          >
-            <Pause size={16} strokeWidth={1.8} aria-hidden /> Pause
-          </button>
-          <button type="button" className="lf-pill lf-bk-soft lf-pill-md" onClick={replay}>
-            <RotateCcw size={16} strokeWidth={1.8} aria-hidden /> Replay
-          </button>
-        </div>
+        <button type="button" className="lf-pill lf-pill-dark lf-pill-md" onClick={toggle}>
+          {running ? <Pause size={16} strokeWidth={1.8} aria-hidden /> : <Play size={16} strokeWidth={1.8} aria-hidden />}
+          {running ? "Pause" : "Play"}
+          <span className="sr-only"> {name.toLowerCase()}</span>
+        </button>
         <div className="lf-bk-seg" role="group" aria-label={`${name} background`}>
-          {GROUNDS.map((g) => (
-            <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => setGround(g.id)}>
+          {GROUNDS.map((g, i) => (
+            <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => {
+                setPicked(true);
+                setOn(i);
+              }}>
               {g.label}
             </button>
           ))}
@@ -98,9 +114,9 @@ export function RevealStage({ kind, name }: { kind: RevealKind; name: string }) 
             aria-label={`${name}, position`}
             aria-valuetext={`${duration} of ${duration} milliseconds`}
             onChange={(e) => {
-              const ms = Number(e.currentTarget.value);
-              setState(ms >= duration ? "rest" : "paused");
-              logo.current?.seek(ms);
+              setHeld(true);
+              setPlaying(false);
+              logo.current?.seek(Number(e.currentTarget.value));
             }}
           />
         </div>

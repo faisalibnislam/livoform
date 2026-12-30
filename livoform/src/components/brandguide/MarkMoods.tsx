@@ -1,45 +1,77 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, type CSSProperties } from "react";
+import { ArrowUp } from "lucide-react";
 import { LivoformAiMark, type AiMood } from "@/components/brand/LivoformAiMark";
+import { useCycle } from "./loops";
 
-/** When each mood shows in the product, and how long to hold it here. */
-const MOODS: { mood: AiMood; label: string; when: string; hold: number }[] = [
-  { mood: "typing", label: "Typing", when: "You are writing. It looks down at the box and blinks slowly.", hold: 3000 },
-  { mood: "thinking", label: "Thinking", when: "Your question is out. The eyes turn once every 1.4 seconds.", hold: 2800 },
-  { mood: "replied", label: "Replied", when: "An answer arrived. One soft bounce, 0.8 seconds.", hold: 1400 },
-  { mood: "done", label: "Done", when: "Something is finished. A grin and a wink.", hold: 1400 },
-  { mood: "error", label: "Error", when: "It did not work. The eyes drop and it shakes for 0.45 seconds.", hold: 1300 },
+/** One short chat, as the mark sees it: what it does at each step, and for how long. */
+const STEPS: { mood: AiMood; label: string; when: string; hold: number }[] = [
+  { mood: "typing", label: "Typing", when: "It looks down at what you write.", hold: 3000 },
+  { mood: "thinking", label: "Thinking", when: "Its eyes spin.", hold: 2800 },
+  { mood: "replied", label: "Replied", when: "One soft bounce.", hold: 2200 },
+  { mood: "done", label: "Done", when: "A grin and a wink.", hold: 2200 },
+  { mood: "error", label: "Error", when: "Its eyes drop, and it shakes.", hold: 2200 },
+  { mood: "idle", label: "Idle", when: "A blink or a glance, now and then.", hold: 2600 },
 ];
+const ASK = "Add a question about budget";
 
-/** Livoform AI's own mark, with the moods its launcher uses. */
+/** Livoform AI's own mark, going through its moods with the chat that causes them. */
 export function MarkMoods() {
-  const [now, setNow] = useState<AiMood>("idle");
-  const timer = useRef(0);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const root = useRef<HTMLDivElement | null>(null);
+  const { index, pick, hold } = useCycle(root, STEPS.length, STEPS.map((s) => s.hold));
+  const { mood, when } = STEPS[index]!;
+  const sent = mood !== "typing" && mood !== "idle";
   return (
-    <div className="lf-bk-moods">
+    <div ref={root} className="lf-bk-moods" {...hold}>
       <div className="lf-bk-moods-stage">
-        <LivoformAiMark size={148} mood={now} />
+        <div className="lf-bk-moods-face">
+          <LivoformAiMark size={220} mood={mood} lively />
+          <p key={mood}>{when}</p>
+        </div>
+        <div className="lf-bk-chat" aria-hidden>
+          <div className="lf-bk-chat-log">
+            {sent && <p data-from="you">{ASK}</p>}
+            {mood === "thinking" && (
+              <p data-from="ai" data-wait>
+                <i />
+                <i />
+                <i />
+              </p>
+            )}
+            {(mood === "replied" || mood === "done") && <p data-from="ai">Added, right after the project type.</p>}
+            {mood === "done" && <p data-from="ai">Your form is live.</p>}
+            {mood === "error" && (
+              <p data-from="ai" data-error>
+                That did not go through. Try again.
+              </p>
+            )}
+          </div>
+          <div className="lf-bk-chat-box">
+            {mood === "typing" ? (
+              <span className="lf-bk-chat-typed">
+                {ASK.split("").map((c, i) => (
+                  <span key={i} style={{ "--i": i } as CSSProperties}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span>Ask Livoform AI</span>
+            )}
+            <i>
+              <ArrowUp size={16} strokeWidth={2.2} />
+            </i>
+          </div>
+        </div>
       </div>
-      <ul className="lf-bk-moods-list">
-        {MOODS.map((m) => (
-          <li key={m.mood} data-on={now === m.mood || undefined}>
-            <button
-              type="button"
-              className="lf-pill lf-bk-soft"
-              onClick={() => {
-                window.clearTimeout(timer.current);
-                setNow(m.mood);
-                timer.current = window.setTimeout(() => setNow("idle"), m.hold);
-              }}
-            >
-              {m.label}
-            </button>
-            <p>{m.when}</p>
-          </li>
+      <div className="lf-bk-chips" role="group" aria-label="Livoform AI moods">
+        {STEPS.map((s, i) => (
+          <button key={s.mood} type="button" aria-pressed={i === index} onClick={() => pick(i)}>
+            {s.label}
+          </button>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
