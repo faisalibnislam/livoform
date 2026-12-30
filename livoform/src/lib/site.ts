@@ -60,6 +60,7 @@ export const FOOTER_COLUMNS = [
       { label: "Guides", href: "/guides" },
       { label: "Building with AI", href: "/help/ai-what" },
       { label: "API docs", href: "/api-docs" },
+      { label: "Brand guidelines", href: "/brand" },
       { label: "Contact us", href: "/contact" },
     ],
   },
